@@ -18,7 +18,9 @@ tools/
   check-legacy.mjs      repère les const réassignées (plantage silencieux du script en ligne)
 tests/
   unit/                 tests Node des modules extraits (node --test)
-  e2e/                  anciens tests Playwright Python (chemins /home/claude à adapter, phase 1)
+  e2e/                  tests dans Chrome (sans interface) : rulings, import, rejeu, simulation 54 decks
+    rulings.cases.mjs   un cas par ruling codé : en ajouter un à chaque nouveau ruling
+    lib/                pilote Chrome sans dépendance (protocole DevTools) + mise en place de la page
 docs/                   REPRISE.md (journal du projet), architecture/ (plan de migration)
 archive/                fichiers historiques hors build (anciens moteurs, scripts Python, build v13)
 ```
@@ -35,14 +37,18 @@ node tools/serve.mjs dist       # http://localhost:8765/  (version publiée)
 node tools/serve.mjs            # http://localhost:8765/dev.html (développement)
 node --test "tests/unit/*.test.js"
 node tools/check-legacy.mjs
+node --test "tests/e2e/*.test.mjs"     # après build ; ~2 min ; utilise le Chrome installé
 ```
+
+Variables des tests e2e : `RB_PAGE=dev` (teste dev.html), `RB_PAGE=archive/legacy-builds/index.html`
+(compare avec la v13), `RB_SIM_PER=3` (adversaires par deck), `CHROME_PATH` (autre navigateur).
 
 ## Routine après une modification
 
 1. Modifier le fichier concerné dans `src/` (jamais `dist/`).
-2. `node tools/check-legacy.mjs` puis `node tools/build.mjs` et `node --test "tests/unit/*.test.js"`.
-3. Ouvrir la page (dist ou dev.html) : console sans erreur, partie de test.
-4. `node tools/build.mjs --zip` pour Netlify.
+2. `npm test` (vérif. legacy + build + tests unitaires), puis `node --test "tests/e2e/*.test.mjs"`.
+3. Nouveau ruling codé : ajouter son cas dans `tests/e2e/rulings.cases.mjs`.
+4. `node tools/build.mjs --zip` pour Netlify, puis enregistrer dans git.
 
 ## Règles de compatibilité (script historique)
 

@@ -17,6 +17,13 @@
   après origins2.js) : façades `planPay/aiPay/costOf/applyPayment/pay/draw/importDeck/registerDecks` redevenues
   réassignables, dépendances du CombatEngine en liaison tardive, `DOMLABEL` non gelé, `NET.matchG=null` (netfix.js).
 - Les sections « Installation » et « Routine » ci-dessous décrivent l'ancien fonctionnement (avant le 02/12).
+- Phase 1 (02/12/2026) : tests e2e portés en Node (`tests/e2e/*.test.mjs`, pilote Chrome sans dépendance) :
+  rulings 34/34, import 54×4 + fenêtre, rejeu du tour, simulation 54 decks × 2. Anciens scripts Python dans
+  `archive/legacy-python/e2e/` (les t*.py ciblés dépendaient de fichiers /tmp absents : non portés).
+  Régression livrable-26 trouvée et corrigée : EffectEngine.hasTargets ignorait les enveloppes de tgFilter
+  (Public Execution, unités inciblables, protections) → `targetFilter` passé en liaison tardive.
+  Cas « champ contrôlé » rendu stable (échouait aussi en v13 quand le champ tiré était Rockfall Path).
+- Dépôt git initialisé (branche main) : un commit par étape validée.
 
 ## Installation dans une nouvelle session (ancien fonctionnement)
 - Dézipper, puis `ln -s "$PWD/riftbound" /home/claude/riftbound` (mknetlify.py et les tests utilisent le chemin absolu /home/claude/riftbound).

@@ -499,7 +499,8 @@ const FX={
         ai:c=>{const mine=G.bfs[b].units.filter(x=>x.owner===s).reduce((n,x)=>n+might(x),0);return strongestOf(c.filter(x=>might(x)<mine))||null;}});
       if(t){removeUnit(t);G.bfs[b].units.push(t);log(`Evelynn attire ${nm(t.k)} sur ${G.bfs[b].name} !`,s);G.pendingCombat={b,att:t.owner};}}}
 };
-APP_RUNTIME.effects=window.RiftboundEffectEngine.create({effects:FX,allUnits:()=>allUnits(),bfOf:(...args)=>bfOf(...args)});
+APP_RUNTIME.effects=window.RiftboundEffectEngine.create({effects:FX,allUnits:()=>allUnits(),bfOf:(...args)=>bfOf(...args),
+  targetFilter:(...args)=>tgFilter(...args)}); // tgFilter est enveloppée par origins, spiritforged, unleashed, vendetta, tricky
 async function kennenStun(u,s,onlyBF){
   if(!canPay(s,{e:2,p:{}},false)) return;
   const t=await chooseUnit(s,{prompt:"Kennen : payer 2 énergie pour étourdir une unité ? (Annuler pour ne rien faire)",filter:x=>x.owner!==s&&(onlyBF==null||bfOf(x)===onlyBF),optional:true,ai:c=>strongestOf(noDeflect(c.filter(atBF),s))});

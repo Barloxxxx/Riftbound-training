@@ -30,13 +30,17 @@
       };
     }
 
+    // Le filtre de la page (tgFilter) est enveloppé par les extensions (spec.filter, filterP, unités
+    // inciblables, protections) : hasTargets doit l'utiliser, comme le script historique.
+    const filterFor = (...args) => (typeof deps.targetFilter === "function" ? deps.targetFilter : targetFilter)(...args);
+
     function hasTargets(key, side, context) {
       const effect = get(key);
       if (!effect || !effect.tg) return true;
-      const first = deps.allUnits().filter(targetFilter(effect.tg[0], side, [], context));
+      const first = deps.allUnits().filter(filterFor(effect.tg[0], side, [], context));
       if (!first.length) return false;
       if (effect.tg.length > 1) {
-        return first.some(target => deps.allUnits().some(targetFilter(effect.tg[1], side, [target], context)));
+        return first.some(target => deps.allUnits().some(filterFor(effect.tg[1], side, [target], context)));
       }
       return true;
     }

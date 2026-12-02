@@ -51,6 +51,23 @@ test("applique les filtres friendly, enemy, champ, même champ et notSame", () =
   assert.deepEqual(matches({}, [], { bf: 1 }).map(x => x.uid), [3]);
 });
 
+test("hasTargets utilise le filtre de la page enveloppé par les extensions", () => {
+  // Comme vendetta.js / tricky.js : le filtre de la page ajoute des restrictions (protection, filterP).
+  const ally = unit(1, "P", 0), enemy = unit(2, "O", 0);
+  const effects = { exec: { tg: [{ who: "friendly" }, { who: "enemy" }] } };
+  let protectedEnemy = true;
+  const engine = factory.create({
+    effects, allUnits: () => [ally, enemy], bfOf: u => u.bf,
+    targetFilter: (spec, side, picks, ctx) => {
+      const base = engine.targetFilter(spec, side, picks, ctx);
+      return u => base(u) && !(protectedEnemy && u === enemy);
+    }
+  });
+  assert.equal(engine.hasTargets("exec", "P", {}), false);
+  protectedEnemy = false;
+  assert.equal(engine.hasTargets("exec", "P", {}), true);
+});
+
 test("vérifie les cibles multiples et les effets sans ciblage", () => {
   const ally = unit(1, "P", 0), enemy = unit(2, "O", 0), elsewhere = unit(3, "O", 1);
   const { engine } = setup({
