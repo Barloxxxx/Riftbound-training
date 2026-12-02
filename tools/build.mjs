@@ -53,20 +53,26 @@ function buildDist() {
   const jsVersion = md5(moduleSources.join("\n") + app);
   const moduleUrl = m => `${m}?v=${jsVersion}`;
   const page = fill(fill(template, MODULES_SLOT, modules.map(m => tag(moduleUrl(m))).join("")), LEGACY_SLOT, tag(appFile).trimEnd());
-  const version = md5(page);
+  const swTemplate = read("pwa/sw.template.js");
+  const version = md5(page + swTemplate); // change aussi quand seul le service worker change
   writeFile("index.html", page);
   writeFile("riftbound-entrainement.html", page);
   writeFile(appFile, app);
   modules.forEach((m, i) => writeFile(m, moduleSources[i]));
   for (const f of fs.readdirSync(path.join(ROOT, "pwa/icons"))) writeFile(`icons/${f}`, fs.readFileSync(path.join(ROOT, "pwa/icons", f)));
   writeFile("manifest.webmanifest", read("pwa/manifest.webmanifest"));
-  const precache = ["./", "./index.html", ...modules.map(m => `./${moduleUrl(m)}`), `./${appFile}`, "./manifest.webmanifest",
+  // pas de "./index.html" : Cloudflare Pages le redirige vers "./" (une redirection en cache casserait le hors-ligne)
+  const precache = ["./", ...modules.map(m => `./${moduleUrl(m)}`), `./${appFile}`, "./manifest.webmanifest",
     ...["icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png", "favicon-64.png"].map(f => `./icons/${f}`)];
-  writeFile("sw.js", read("pwa/sw.template.js").replace("__VERSION__", version).replace("__PRECACHE__", JSON.stringify(precache)));
+  writeFile("sw.js", swTemplate.replace("__VERSION__", version).replace("__PRECACHE__", JSON.stringify(precache)));
+  // _headers : même syntaxe sur Cloudflare Pages et Netlify. Cloudflare sert les pages sans « .html »
+  // (/ et /riftbound-entrainement) : on couvre les deux formes d'adresse.
   writeFile("_headers", [
     "/sw.js", "  Cache-Control: no-cache",
     "/manifest.webmanifest", "  Content-Type: application/manifest+json",
+    "/", "  Cache-Control: no-cache",
     "/index.html", "  Cache-Control: no-cache",
+    "/riftbound-entrainement", "  Cache-Control: no-cache",
     "/riftbound-entrainement.html", "  Cache-Control: no-cache",
     "/app.*", "  Cache-Control: public, max-age=31536000, immutable", ""].join("\n"));
   const ko = n => `${(n / 1024).toFixed(0)} Ko`;

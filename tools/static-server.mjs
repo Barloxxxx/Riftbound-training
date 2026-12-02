@@ -17,11 +17,17 @@ function netlifyHeaders(rel) {
  * Sert `root` ; les fichiers absents sont cherchés dans `fallback` (ex. pwa/ en dev).
  * cache:"none" (défaut, développement et tests) ou "netlify" (mesures de performance).
  */
-export function startStaticServer({ root, fallback = null, port = 0, cache = "none", host = "127.0.0.1" } = {}) {
+export function startStaticServer({ root, fallback = null, port = 0, cache = "none", host = "127.0.0.1", cloudflare = false } = {}) {
   root = path.resolve(root);
   const stats = { bytes: 0, requests: 0 }; // octets réellement envoyés (hors réponses 304)
   const server = http.createServer((req, res) => {
     let rel = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    if (cloudflare) { // comme Cloudflare Pages : /index.html -> /, /x.html -> /x (308), /x sert x.html
+      const q = new URL(req.url, "http://x").search;
+      if (/\/index\.html$/.test(rel)) { res.writeHead(308, { Location: rel.replace(/index\.html$/, "") + q }).end(); return; }
+      if (/\.html$/.test(rel)) { res.writeHead(308, { Location: rel.replace(/\.html$/, "") + q }).end(); return; }
+      if (!path.extname(rel) && !rel.endsWith("/") && fs.existsSync(path.join(root, rel + ".html"))) rel += ".html";
+    }
     if (rel.endsWith("/")) rel += fs.existsSync(path.join(root, rel, "index.html")) ? "index.html" : "dev.html";
     let file = path.join(root, rel);
     if (!file.startsWith(root)) { res.writeHead(403).end(); return; }

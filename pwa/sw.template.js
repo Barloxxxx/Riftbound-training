@@ -10,7 +10,10 @@ self.addEventListener("fetch",e=>{
   const r=e.request; if(r.method!=="GET")return;
   const u=new URL(r.url);
   if(r.mode==="navigate"){ // page : réseau d'abord, copie hors ligne sinon
-    e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(CORE).then(c=>c.put("./index.html",cp));return res;}).catch(async()=>(await caches.match("./index.html"))||(await caches.match("./"))));return;}
+    // Cloudflare Pages redirige /index.html vers / et /x.html vers /x : on ne garde que des réponses
+    // directes (jamais une redirection, refusée par le navigateur pour une page), rangées par adresse.
+    e.respondWith(fetch(r).then(res=>{if(res.ok&&res.type==="basic"&&!res.redirected){const cp=res.clone();caches.open(CORE).then(c=>c.put(r,cp));}return res;})
+      .catch(async()=>(await caches.match(r,{ignoreSearch:true}))||(await caches.match("./"))));return;}
   if(u.origin===location.origin){e.respondWith(caches.match(r).then(m=>m||fetch(r)));return;}
   if(/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){
     e.respondWith(caches.open(FONTS).then(async c=>{const m=await c.match(r);if(m)return m;const res=await fetch(r);c.put(r,res.clone());return res;}));return;}
