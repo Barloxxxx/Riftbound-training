@@ -69,5 +69,11 @@
   "legacy/sealed.js",
   "legacy/mm.js",
   "legacy/ana.js",
-  "legacy/tricky.js"
+  "legacy/regles.js",
+  "legacy/journal-rulings.js",
+  "legacy/rejouer-tour.js",
+  "legacy/bot-cartes.js",
+  "legacy/import-listes.js",
+  "legacy/interface.js",
+  "legacy/regle-champ-controle.js"
 ]

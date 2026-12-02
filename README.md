@@ -12,7 +12,12 @@ src/
                         les extensions enveloppent les fonctions) ; concaténés dans dist/app.<hash>.js
   core/ state/ engine/ managers/ ui/ ai/ utils/   modules extraits (refonte)
   data/                 données pures : cartes des 5 extensions, textes FR, codes officiels, combos
-  legacy/               scripts historiques (code)
+  legacy/               scripts historiques (code). Les cartes sont définies dans leur extension :
+                        origins.js / origins2.js (ODEF, ODEF2), spiritforged.js, unleashed.js, vendetta.js,
+                        radiance.js ; cartes de base dans engine2.js (+ blitz.js).
+                        regles.js : règles générales (et effets de cartes qui passent par une règle :
+                        Possession, Fortified Position, Lotus Trap + Ki Barrier…), journal-rulings.js,
+                        rejouer-tour.js, bot-cartes.js, import-listes.js, interface.js, regle-champ-controle.js
 pwa/                    manifest, icônes, sw.template.js (__VERSION__, __PRECACHE__)
 tools/
   build.mjs             build (dist/, zip Netlify, dev.html)
@@ -68,6 +73,18 @@ Variables des tests e2e : `RB_PAGE=dev` (teste dev.html), `RB_PAGE=archive/legac
 2. `npm test` (vérif. legacy + build + tests unitaires), puis `node --test "tests/e2e/*.test.mjs"`.
 3. Nouveau ruling codé : ajouter son cas dans `tests/e2e/rulings.cases.mjs`.
 4. `node tools/build.mjs --zip` pour Netlify, puis enregistrer dans git.
+
+## Corriger une carte
+
+1. Chercher la carte dans [docs/CARTES.md](docs/CARTES.md) : ligne de sa définition + autres endroits qui la mentionnent.
+2. Corriger **dans sa définition** (pas en fin de fichier) et citer le ruling en commentaire.
+   Attention : remplacer `FX[clé].run` après le chargement de l'extension retire la mécanique Repeat
+   (withRepeat, appliquée à tous les sorts) — c'est ce qui avait cassé le [Repeat] de Bellows Breath.
+3. Ajouter un cas dans `tests/e2e/rulings.cases.mjs`.
+4. Vérifier : `npm test`, `node --test --test-concurrency=1 "tests/e2e/*.test.mjs"`.
+   Pour un déplacement de code sans changement voulu : `node tools/snapshot.mjs save avant.json` avant,
+   `node tools/snapshot.mjs compare avant.json` après (empreinte du code final de chaque carte).
+5. `node tools/card-index.mjs` pour mettre l'index à jour.
 
 ## Règles de compatibilité (script historique)
 

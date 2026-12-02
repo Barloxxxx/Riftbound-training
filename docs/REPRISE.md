@@ -40,7 +40,18 @@
   lectures avant écritures (anims), calculs sautés quand le plateau ne change pas (arena, main en
   éventail, barre mobile via ResizeObserver). Téléphone simulé : render() médian 81 → 25 ms, action →
   image affichée médiane 117 → ~100 ms, 9e décile 665 → ~220-270 ms. Grand écran : render() 83 → 23 ms.
-  Minuteurs et observateurs : coût négligeable mesuré, laissés tels quels. Reste un coût fixe par image
+  Minuteurs et observateurs : coût négligeable mesuré, laissés tels quels.
+- Phase 3 (03/12/2026) : corrections de cartes de tricky.js/cardfix.js ramenées dans la définition de la carte
+  (20 cartes + vitesses de 9 capacités ; Blitzcrank dans legacy/blitz.js) ; reste de tricky.js découpé par thème
+  (regles.js, journal-rulings.js, rejouer-tour.js, bot-cartes.js, import-listes.js, interface.js,
+  regle-champ-controle.js), même ordre d'exécution (empreinte identique). Index des cartes : docs/CARTES.md.
+  Bug corrigé au passage : ces corrections remplaçaient l'effet après la mise en place de Repeat (withRepeat) et
+  le supprimaient : Bellows Breath avait perdu son [Repeat] imprimé ; Temporal Portal / The Academy / Syndra
+  ne s'appliquaient plus à Last Stand, Meditation, Divine Judgment, Stare Down, Crescent Strike. Test ajouté.
+  Restent dans regles.js (effets de cartes implémentés comme règles enveloppant des fonctions globales ; les
+  déplacer changerait l'ordre des enveloppes) : Possession, Fortified Position, Durand Memorial, Minotaur
+  Reckoner, Determined Sentry, Dockside Lock-Up, Crumbling Sands, Lotus Trap + Ki Barrier, Ahri Confident,
+  Sun Disc (marque g.old), Shadowblade Lurker (G.__fromTrash), Nasus, Ezreal, Helm of Suppression, Imperial Decree. Reste un coût fixe par image
   (~10 ms de styles + ~9 ms de mise en page, CPU ÷4) dû aux 2 081 règles CSS empilées : à traiter avec
   le nettoyage des phases 3-4.
 

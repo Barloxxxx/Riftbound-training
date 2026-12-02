@@ -323,7 +323,7 @@ les autres lignes du code qui la mentionnent (corrections, bot, interface).
 | Death from Below | `u186` | spell | legacy/unleashed.js:290 | legacy/unleashed.js:320<br>legacy/unleashed.js:583<br>legacy/unleashed.js:602<br>legacy/unleashed.js:661 |
 | Demacian Diplomat | `u092` | unit | legacy/unleashed.js:179 |  |
 | Determined Sentry | `dsentry` | unit | legacy/engine2.js:77 | legacy/unleashed.js:7 |
-| Diana, Lunari | `u079` | unit | legacy/unleashed.js:163 | legacy/unleashed.js:335<br>legacy/radiance.js:766<br>legacy/meta_decks.js:383<br>legacy/tricky.js:163 |
+| Diana, Lunari | `u079` | unit | legacy/unleashed.js:163 | legacy/unleashed.js:335<br>legacy/radiance.js:766<br>legacy/meta_decks.js:383<br>legacy/regles.js:164 |
 | Diana, No Longer Human | `u149` | unit | legacy/unleashed.js:250 | legacy/unleashed.js:335<br>legacy/unleashed.js:395 |
 | Disposal Order | `u103` | spell | legacy/unleashed.js:191 |  |
 | Divining Shells | `u161` | gear | legacy/unleashed.js:262 |  |
@@ -383,7 +383,7 @@ les autres lignes du code qui la mentionnent (corrections, bot, interface).
 | Lillia, Protector of Dreams | `u058` | unit | legacy/unleashed.js:140 | legacy/unleashed.js:335<br>legacy/unleashed.js:380<br>legacy/unleashed.js:505<br>legacy/unleashed.js:652 |
 | Lilting Lullaby | `u190` | spell | legacy/unleashed.js:293 | legacy/unleashed.js:318<br>legacy/unleashed.js:570<br>legacy/unleashed.js:574 |
 | Lord Broadmane | `u012` | unit | legacy/unleashed.js:88 | legacy/unleashed.js:651 |
-| Lotus Trap | `u013` | spell | legacy/unleashed.js:89 | legacy/tricky.js:147 |
+| Lotus Trap | `u013` | spell | legacy/unleashed.js:89 | legacy/regles.js:148 |
 | Loyal Poro | `u156` | unit | legacy/unleashed.js:257 | legacy/meta_decks.js:383 |
 | Lunar Boon | `u125` | spell | legacy/unleashed.js:214 | legacy/meta_decks.js:383 |
 | Maduli the Gatekeeper | `u144` | unit | legacy/unleashed.js:243 |  |
@@ -412,7 +412,7 @@ les autres lignes du code qui la mentionnent (corrections, bot, interface).
 | Red Brambleback | `u029` | unit | legacy/unleashed.js:107 | legacy/unleashed.js:412<br>legacy/meta_decks.js:383 |
 | Rengar, Trophy Hunter | `rengarTH` | unit | legacy/engine2.js:76 | legacy/engine2.js:126<br>legacy/origins.js:297<br>legacy/unleashed.js:7<br>legacy/meta_decks.js:383 |
 | Rengar, Unseen | `u024` | unit | legacy/unleashed.js:103 | legacy/unleashed.js:336 |
-| Repulse | `u106` | spell | legacy/unleashed.js:196 | legacy/unleashed.js:560<br>legacy/unleashed.js:574<br>legacy/meta_decks.js:383<br>legacy/tricky.js:41 |
+| Repulse | `u106` | spell | legacy/unleashed.js:196 | legacy/unleashed.js:560<br>legacy/unleashed.js:574<br>legacy/meta_decks.js:383<br>legacy/regles.js:42 |
 | Revna the Lorekeeper | `u005` | unit | legacy/unleashed.js:81 | legacy/unleashed.js:396 |
 | Rift Herald | `u179` | unit | legacy/unleashed.js:280 | legacy/meta_decks.js:383 |
 | Right of Conquest | `u015` | spell | legacy/unleashed.js:91 |  |
@@ -536,7 +536,7 @@ les autres lignes du code qui la mentionnent (corrections, bot, interface).
 | Guttural Roar | `v072` | spell | legacy/vendetta.js:153 | legacy/puzzles.js:30 |
 | Hand Hammer | `hammer` | gear | legacy/engine2.js:68 | legacy/origins2.js:6<br>legacy/meta_decks.js:383 |
 | Hand Hammer | `v027` | gear | legacy/vendetta.js:101 | legacy/vendetta.js:353<br>legacy/vendetta.js:544 |
-| Helm of Suppression | `v045` | gear | legacy/vendetta.js:121 | legacy/vendetta.js:365<br>legacy/vendetta.js:417<br>legacy/meta_decks.js:383<br>legacy/tricky.js:77 |
+| Helm of Suppression | `v045` | gear | legacy/vendetta.js:121 | legacy/vendetta.js:365<br>legacy/vendetta.js:417<br>legacy/meta_decks.js:383<br>legacy/regles.js:78 |
 | Hextech Disc | `v087` | gear | legacy/vendetta.js:170 |  |
 | Hextech Formula | `v062` | gear | legacy/vendetta.js:142 |  |
 | Horns of the Dragon | `v118` | unit | legacy/vendetta.js:213 | legacy/puzzles.js:15<br>legacy/puzzles.js:43<br>legacy/tutorial.js:301 |
@@ -552,7 +552,7 @@ les autres lignes du code qui la mentionnent (corrections, bot, interface).
 | Kennen, Keeper of Balance | `v135` | unit | legacy/vendetta.js:231 | legacy/vendetta.js:282 |
 | Kennen, Storm of Shuriken | `v113` | unit | legacy/vendetta.js:206 | legacy/vendetta.js:282<br>legacy/meta_decks.js:383 |
 | Kharox | `v114` | unit | legacy/vendetta.js:207 | legacy/meta_decks.js:383 |
-| Ki Barrier | `v126` | spell | legacy/vendetta.js:221 | legacy/meta_decks.js:383<br>legacy/tricky.js:147 |
+| Ki Barrier | `v126` | spell | legacy/vendetta.js:221 | legacy/meta_decks.js:383<br>legacy/regles.js:148 |
 | Kinkou Lifeblade | `v093` | unit | legacy/vendetta.js:182 | legacy/vendetta.js:362 |
 | Lacerate | `v127` | spell | legacy/vendetta.js:222 |  |
 | Legion Marauder | `v074` | unit | legacy/vendetta.js:155 | legacy/meta_decks.js:383 |
@@ -636,7 +636,7 @@ les autres lignes du code qui la mentionnent (corrections, bot, interface).
 
 | Carte | Clé | Type | Définition | Ailleurs |
 |---|---|---|---|---|
-| Ahri, Confident | `r038` | unit | legacy/radiance.js:182 | legacy/radiance.js:30<br>legacy/tricky.js:132 |
+| Ahri, Confident | `r038` | unit | legacy/radiance.js:182 | legacy/radiance.js:30<br>legacy/regles.js:133 |
 | Akali, Brash | `r015` | unit | legacy/radiance.js:148 |  |
 | Amateur Demolitionist | `r001` | unit | legacy/radiance.js:119 | legacy/meta_decks.js:383 |
 | An Offer You Can't Refuse | `r101` | spell | legacy/radiance.js:257 | legacy/meta_decks.js:383 |
@@ -892,17 +892,17 @@ les autres lignes du code qui la mentionnent (corrections, bot, interface).
 | Laurent Bladekeeper | `s096` | unit | — |  |
 | Laurent Duelist | `s156` | unit | legacy/spiritforged.js:381 |  |
 | Legion Quartermaster | `s044` | unit | legacy/spiritforged.js:240 |  |
-| Lonely Poro | `s036` | unit | legacy/spiritforged.js:232 | legacy/meta_decks.js:383<br>legacy/tricky.js:32 |
+| Lonely Poro | `s036` | unit | legacy/spiritforged.js:232 | legacy/meta_decks.js:383<br>legacy/regles.js:33 |
 | Long Sword | `s022` | gear | legacy/spiritforged.js:210 | legacy/meta_decks.js:383 |
 | Loyal Pup | `s126` | unit | legacy/spiritforged.js:350 | legacy/spiritforged.js:580 |
 | Lucian, Gunslinger | `s028` | unit | legacy/spiritforged.js:222 | legacy/spiritforged.js:468 |
 | Lucian, Merciless | `s113` | unit | legacy/spiritforged.js:333 | legacy/spiritforged.js:468<br>legacy/meta_decks.js:383<br>legacy/puzzles.js:8<br>legacy/puzzles.js:16<br>legacy/puzzles.js:22<br>legacy/puzzles.js:29<br>legacy/puzzles.js:43<br>legacy/puzzles.js:50<br>legacy/puzzles.js:57<br>legacy/puzzles.js:64<br>legacy/puzzles.js:71<br>legacy/puzzles.js:78<br>legacy/tutorial.js:32<br>legacy/tutorial.js:104<br>legacy/tutorial.js:121<br>legacy/tutorial.js:176<br>legacy/tutorial.js:189<br>legacy/tutorial.js:205<br>legacy/tutorial.js:241<br>legacy/tutorial.js:301<br>legacy/tutorial.js:312<br>legacy/tutorial.js:315<br>legacy/tutorial.js:316<br>legacy/tutorial.js:322<br>legacy/tutorial.js:325<br>legacy/tutorial.js:326<br>legacy/deck_tuto.js:49 |
 | Marching Orders | `s114` | spell | legacy/spiritforged.js:334 |  |
 | Master Bingwen | `s127` | unit | legacy/spiritforged.js:351 | legacy/puzzles.js:23<br>legacy/puzzles.js:44<br>legacy/puzzles.js:57<br>legacy/tutorial.js:32<br>legacy/tutorial.js:104<br>legacy/tutorial.js:176<br>legacy/tutorial.js:197<br>legacy/tutorial.js:243<br>legacy/tutorial.js:301<br>legacy/tutorial.js:312<br>legacy/tutorial.js:322<br>legacy/tutorial.js:328<br>legacy/tutorial.js:329 |
-| Minotaur Reckoner | `s014` | unit | legacy/spiritforged.js:203 | legacy/spiritforged.js:680<br>legacy/tricky.js:114 |
+| Minotaur Reckoner | `s014` | unit | legacy/spiritforged.js:203 | legacy/spiritforged.js:680<br>legacy/regles.js:115 |
 | Navori Scout | `s037` | unit | legacy/spiritforged.js:233 |  |
 | Needlessly Large Yordle | `s055` | unit | legacy/spiritforged.js:255 |  |
-| Not So Fast | `s045` | spell | legacy/spiritforged.js:241 | legacy/spiritforged.js:500<br>legacy/spiritforged.js:709<br>legacy/meta_decks.js:383<br>legacy/tricky.js:41 |
+| Not So Fast | `s045` | spell | legacy/spiritforged.js:241 | legacy/spiritforged.js:500<br>legacy/spiritforged.js:709<br>legacy/meta_decks.js:383<br>legacy/regles.js:42 |
 | On the Hunt | `s204` | spell | legacy/spiritforged.js:426 | legacy/spiritforged.js:465 |
 | Ornn, Blacksmith | `s058` | unit | legacy/spiritforged.js:257 | legacy/spiritforged.js:468<br>legacy/meta_decks.js:383 |
 | Ornn, Forge God | `s085` | unit | legacy/spiritforged.js:298 | legacy/spiritforged.js:468 |
