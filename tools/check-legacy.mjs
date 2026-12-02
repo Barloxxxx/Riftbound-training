@@ -6,8 +6,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const order = JSON.parse(fs.readFileSync(path.join(ROOT, "src/legacy/BUILD_ORDER.json"), "utf8"));
-const files = order.map(n => [n, fs.readFileSync(path.join(ROOT, "src/legacy", n), "utf8").split(/\r?\n/)]);
+const order = JSON.parse(fs.readFileSync(path.join(ROOT, "src/BUILD_ORDER.json"), "utf8"));
+const files = order.map(n => [n, fs.readFileSync(path.join(ROOT, "src", n), "utf8").split(/\r?\n/)]);
 
 const consts = new Map(); // nom -> "fichier:ligne"
 for (const [n, lines] of files) {

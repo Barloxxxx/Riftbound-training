@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { readPage, readWorker } = require("./_page");
 const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "../..");
@@ -182,8 +183,8 @@ test("pay gère le gratuit, le réseau, le bot et le choix du joueur", async () 
 });
 
 test("les pages utilisent les alias PaymentEngine et le service worker le précharge", () => {
-  const main = fs.readFileSync(path.join(root, "dist", "index.html"), "utf8");
-  const training = fs.readFileSync(path.join(root, "dist", "riftbound-entrainement.html"), "utf8");
+  const main = readPage("index.html");
+  const training = readPage("riftbound-entrainement.html");
   assert.equal(training, main);
   assert.match(main, /RiftboundPaymentEngine\.create\(/);
   // façades réassignables (les extensions enveloppent planPay, aiPay, applyPayment, costOf)
@@ -193,7 +194,7 @@ test("les pages utilisent les alias PaymentEngine et le service worker le préch
   assert.match(main, /facade:\(\)=>\(\{planPay,isFree,applyPayment,aiPay\}\)/);
   assert.doesNotMatch(main, /^function costOf\(k,s/m);
   assert.doesNotMatch(main, /^const \{costOf,planPay/m);
-  const worker = fs.readFileSync(path.join(root, "dist", "sw.js"), "utf8");
+  const worker = readWorker();
   assert.match(worker, /const V="[0-9a-f]{10}"/);
   assert.ok(worker.includes('"./src/engine/PaymentEngine.js"'));
 });

@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { readPage, readWorker } = require("./_page");
 const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "../..");
@@ -447,14 +448,14 @@ test("applique le coût d'un équipement non attachable sans afficher le choix d
 });
 
 test("les deux pages délèguent CardEngine et le service worker le précharge", () => {
-  const main = fs.readFileSync(path.join(root, "dist", "index.html"), "utf8");
-  const training = fs.readFileSync(path.join(root, "dist", "riftbound-entrainement.html"), "utf8");
+  const main = readPage("index.html");
+  const training = readPage("riftbound-entrainement.html");
   assert.equal(training, main);
   assert.match(main, /RiftboundCardEngine\.create\(/);
   assert.match(main, /APP_RUNTIME\.cards\.playCard\(s,k,o\)/);
   assert.match(main, /async function playCard\(s,k,o=\{\}\)\{return APP_RUNTIME\.cards\.playCard\(s,k,o\);\}/);
   assert.match(main, /playCard=async function/);
-  const worker = fs.readFileSync(path.join(root, "dist", "sw.js"), "utf8");
+  const worker = readWorker();
   assert.match(worker, /const V="[0-9a-f]{10}"/);
   assert.ok(worker.includes('"./src/engine/CardEngine.js"'));
 });

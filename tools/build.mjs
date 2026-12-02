@@ -1,13 +1,18 @@
 // Build Riftbound Entraînement.
-//   node tools/build.mjs          -> dist/ (pages publiées, sw.js, manifest, icônes, modules src/)
-//   node tools/build.mjs --zip    -> + riftbound-netlify.zip (dossier releases/)
+//   node tools/build.mjs          -> dist/ (pages publiées, app.<hash>.js, sw.js, manifest, icônes, modules src/)
+//   node tools/build.mjs --zip    -> + releases/riftbound-netlify-JJ-MM-<version>.zip
 //   node tools/build.mjs --dev    -> dev.html à la racine : chaque fichier chargé séparément, sans build
 //
 // Sources de vérité :
-//   src/index.template.html      page (CSS + HTML) avec deux marqueurs : <!--@MODULES--> et /*@LEGACY@*/
-//   src/MODULES.json             modules extraits (src/core, engine, ui...) chargés en <script src>
-//   src/legacy/BUILD_ORDER.json  ordre des scripts historiques, concaténés dans le <script> en ligne
-//   pwa/                         manifest, icônes, sw.template.js (__VERSION__, __PRECACHE__)
+//   src/index.template.html   page (CSS + HTML) avec deux marqueurs : <!--@MODULES--> et /*@LEGACY@*/
+//   src/MODULES.json          modules extraits (src/core, engine, ui...) chargés en <script src>
+//   src/BUILD_ORDER.json      scripts historiques (legacy/) et données (data/), dans l'ordre d'exécution ;
+//                             concaténés dans dist/app.<hash>.js (l'ordre compte : les extensions enveloppent)
+//   pwa/                      manifest, icônes, sw.template.js (__VERSION__, __PRECACHE__)
+//
+// Mise en cache : la page reste petite (réseau d'abord) ; le code est dans des fichiers versionnés
+// (app.<hash>.js, src/...?v=<hash>) que le service worker garde en cache : une visite suivante ne
+// retélécharge que la page.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -18,8 +23,9 @@ const DIST = path.join(ROOT, "dist");
 const args = new Set(process.argv.slice(2));
 const read = p => fs.readFileSync(path.join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const json = p => JSON.parse(read(p));
+const md5 = s => crypto.createHash("md5").update(s).digest("hex").slice(0, 10);
 
-const order = json("src/legacy/BUILD_ORDER.json");
+const order = json("src/BUILD_ORDER.json");
 const modules = json("src/MODULES.json");
 const template = read("src/index.template.html");
 const LEGACY_SLOT = "<script>\n/*@LEGACY@*/</script>";
@@ -27,16 +33,11 @@ const MODULES_SLOT = "<!--@MODULES-->\n";
 for (const slot of [LEGACY_SLOT, MODULES_SLOT]) {
   if (template.split(slot).length !== 2) throw new Error(`Marqueur absent ou dupliqué dans le template : ${slot}`);
 }
+for (const f of order) if (!fs.existsSync(path.join(ROOT, "src", f))) throw new Error(`BUILD_ORDER : fichier absent src/${f}`);
 
-const scriptTags = files => files.map(f => `<script src="./${f}"></script>\n`).join("");
 // split/join plutôt que replace() : le code contient des séquences « $& », « $' »...
 const fill = (tpl, slot, content) => tpl.split(slot).join(content);
-
-function buildPage() {
-  const legacy = order.map(n => read(`src/legacy/${n}`)).join("\n");
-  const page = fill(fill(template, MODULES_SLOT, scriptTags(modules)), LEGACY_SLOT, `<script>\n${legacy}</script>`);
-  return page;
-}
+const tag = src => `<script src="./${src}"></script>\n`;
 
 function writeFile(rel, data) {
   const p = path.join(DIST, rel);
@@ -46,25 +47,35 @@ function writeFile(rel, data) {
 
 function buildDist() {
   fs.rmSync(DIST, { recursive: true, force: true });
-  const page = buildPage();
-  const version = crypto.createHash("md5").update(page).digest("hex").slice(0, 10);
+  const app = order.map(f => read(`src/${f}`)).join("\n") + "\n";
+  const appFile = `app.${md5(app)}.js`;
+  const moduleSources = modules.map(m => read(m));
+  const jsVersion = md5(moduleSources.join("\n") + app);
+  const moduleUrl = m => `${m}?v=${jsVersion}`;
+  const page = fill(fill(template, MODULES_SLOT, modules.map(m => tag(moduleUrl(m))).join("")), LEGACY_SLOT, tag(appFile).trimEnd());
+  const version = md5(page);
   writeFile("index.html", page);
   writeFile("riftbound-entrainement.html", page);
-  for (const m of modules) writeFile(m, read(m));
-  const icons = fs.readdirSync(path.join(ROOT, "pwa/icons"));
-  for (const f of icons) writeFile(`icons/${f}`, fs.readFileSync(path.join(ROOT, "pwa/icons", f)));
+  writeFile(appFile, app);
+  modules.forEach((m, i) => writeFile(m, moduleSources[i]));
+  for (const f of fs.readdirSync(path.join(ROOT, "pwa/icons"))) writeFile(`icons/${f}`, fs.readFileSync(path.join(ROOT, "pwa/icons", f)));
   writeFile("manifest.webmanifest", read("pwa/manifest.webmanifest"));
-  const precache = ["./", "./index.html", ...modules.map(m => `./${m}`), "./manifest.webmanifest",
+  const precache = ["./", "./index.html", ...modules.map(m => `./${moduleUrl(m)}`), `./${appFile}`, "./manifest.webmanifest",
     ...["icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png", "favicon-64.png"].map(f => `./icons/${f}`)];
   writeFile("sw.js", read("pwa/sw.template.js").replace("__VERSION__", version).replace("__PRECACHE__", JSON.stringify(precache)));
-  writeFile("_headers", "/sw.js\n  Cache-Control: no-cache\n/manifest.webmanifest\n  Content-Type: application/manifest+json\n/index.html\n  Cache-Control: no-cache\n");
-  console.log(`dist/ prêt — version ${version}, page ${(page.length / 1024).toFixed(0)} Ko, ${order.length} scripts historiques, ${modules.length} modules`);
+  writeFile("_headers", [
+    "/sw.js", "  Cache-Control: no-cache",
+    "/manifest.webmanifest", "  Content-Type: application/manifest+json",
+    "/index.html", "  Cache-Control: no-cache",
+    "/riftbound-entrainement.html", "  Cache-Control: no-cache",
+    "/app.*", "  Cache-Control: public, max-age=31536000, immutable", ""].join("\n"));
+  const ko = n => `${(n / 1024).toFixed(0)} Ko`;
+  console.log(`dist/ prêt — version ${version} : page ${ko(page.length)}, ${appFile} ${ko(app.length)} (${order.length} fichiers), ${modules.length} modules`);
   return version;
 }
 
 function buildDev() {
-  const legacyTags = order.map(n => `<script src="./src/legacy/${n}"></script>\n`).join("");
-  const page = fill(fill(template, MODULES_SLOT, scriptTags(modules)), LEGACY_SLOT + "\n", legacyTags);
+  const page = fill(fill(template, MODULES_SLOT, modules.map(tag).join("")), LEGACY_SLOT + "\n", order.map(f => tag(`src/${f}`)).join(""));
   fs.writeFileSync(path.join(ROOT, "dev.html"), page);
   console.log("dev.html prêt (servir la racine : node tools/serve.mjs)");
 }

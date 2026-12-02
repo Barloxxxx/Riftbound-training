@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { readPage, readWorker } = require("./_page");
 const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "../..");
@@ -83,7 +84,7 @@ test("les valeurs UI et réseau gardent leur valeur historique", () => {
 });
 
 test("les modules sont référencés avant le script de jeu", () => {
-  const html = fs.readFileSync(path.join(root, "dist", "index.html"), "utf8");
+  const html = readPage("index.html");
   let previous = -1;
   for (const [file] of modules.concat([["src/managers/StorageManager.js"], ["src/managers/DeckManager.js"], ["src/core/EventBus.js"], ["src/state/GameState.js"], ["src/engine/PaymentEngine.js"], ["src/engine/DrawEngine.js"], ["src/managers/HistoryManager.js"], ["src/engine/CombatEngine.js"], ["src/engine/CardEngine.js"], ["src/engine/EffectEngine.js"]])) {
     const position = html.indexOf(`<script src="./${file}"></script>`);
@@ -103,7 +104,7 @@ test("les modules sont référencés avant le script de jeu", () => {
 });
 
 test("le service worker précharge les constantes et renouvelle son cache", () => {
-  const worker = fs.readFileSync(path.join(root, "dist", "sw.js"), "utf8");
+  const worker = readWorker();
   assert.match(worker, /const V="[0-9a-f]{10}"/);
   for (const [file] of modules.concat([["src/managers/StorageManager.js"], ["src/managers/DeckManager.js"], ["src/core/EventBus.js"], ["src/state/GameState.js"], ["src/engine/PaymentEngine.js"], ["src/engine/DrawEngine.js"], ["src/managers/HistoryManager.js"], ["src/engine/CombatEngine.js"], ["src/engine/CardEngine.js"], ["src/engine/EffectEngine.js"]])) {
     assert.ok(worker.includes(`"./${file}"`), `${file} doit être préchargé`);

@@ -5,11 +5,12 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { readPage, readWorker } = require("./_page");
 const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "../..");
-const main = fs.readFileSync(path.join(root, "dist", "index.html"), "utf8");
-const training = fs.readFileSync(path.join(root, "dist", "riftbound-entrainement.html"), "utf8");
+const main = readPage("index.html");
+const training = readPage("riftbound-entrainement.html");
 
 test("garde les deux pages synchronisées pendant la migration des services", () => {
   assert.equal(training, main);

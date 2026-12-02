@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { readPage, readWorker } = require("./_page");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "../../src/state/GameState.js"), "utf8");
@@ -142,13 +143,13 @@ test("ne complète pas silencieusement un état incomplet", () => {
 });
 
 test("les pages publiées restent strictement identiques", () => {
-  const main = fs.readFileSync(path.join(root, "dist", "index.html"));
-  const training = fs.readFileSync(path.join(root, "dist", "riftbound-entrainement.html"));
+  const main = readPage("index.html");
+  const training = readPage("riftbound-entrainement.html");
   assert.deepEqual(training, main);
 });
 
 test("le module est chargé avant le moteur historique", () => {
-  const html = fs.readFileSync(path.join(root, "dist", "index.html"), "utf8");
+  const html = readPage("index.html");
   const moduleScript = html.indexOf('<script src="./src/state/GameState.js"></script>');
   const gameScript = html.indexOf("<script>", moduleScript);
   assert.notEqual(moduleScript, -1);
@@ -158,7 +159,7 @@ test("le module est chargé avant le moteur historique", () => {
 });
 
 test("le service worker précharge le module et utilise un nouveau cache", () => {
-  const worker = fs.readFileSync(path.join(root, "dist", "sw.js"), "utf8");
+  const worker = readWorker();
   assert.match(worker, /const V="[0-9a-f]{10}"/);
   assert.match(worker, /"\.\/src\/state\/GameState\.js"/);
 });

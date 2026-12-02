@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { readPage, readWorker } = require("./_page");
 const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "../..");
@@ -142,13 +143,13 @@ test("formate exactement une fois chaque unité visible", () => {
 });
 
 test("les deux pages utilisent la vue et le worker la met en cache", () => {
-  const main = fs.readFileSync(path.join(root, "dist", "index.html"), "utf8");
-  const training = fs.readFileSync(path.join(root, "dist", "riftbound-entrainement.html"), "utf8");
+  const main = readPage("index.html");
+  const training = readPage("riftbound-entrainement.html");
   assert.equal(training, main);
   assert.match(main, /RiftboundBaseZoneRenderer\.create\(/);
   assert.match(main, /baseZones:APP_RUNTIME\.ui\.baseZones/);
   assert.doesNotMatch(main, /\$\("obase"\)\.innerHTML=O\.base\.map/);
-  const worker = fs.readFileSync(path.join(root, "dist", "sw.js"), "utf8");
+  const worker = readWorker();
   assert.match(worker, /const V="[0-9a-f]{10}"/);
   assert.ok(worker.includes('"./src/ui/BaseZoneRenderer.js"'));
 });

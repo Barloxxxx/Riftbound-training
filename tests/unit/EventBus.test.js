@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { readPage, readWorker } = require("./_page");
 const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "../..");
@@ -125,18 +126,18 @@ test("les erreurs de callback ne remontent pas depuis le bus singleton", () => {
 });
 
 test("le journal historique publie une copie de lecture seule", () => {
-  const html = fs.readFileSync(path.join(root, "dist", "index.html"), "utf8");
+  const html = readPage("index.html");
   assert.match(html, /APP_RUNTIME\.events\.emit\("game:log",Object\.freeze\(\{\.\.\.e\}\)\)/);
   assert.match(html, /,state:\{ids:window\.RiftboundIdSequence\.create\(\),game:window\.RiftboundGameSession\.create\(\)\}/);
 });
 
 test("les deux pages chargent le bus et le service worker le précharge", () => {
-  const main = fs.readFileSync(path.join(root, "dist", "index.html"));
-  const training = fs.readFileSync(path.join(root, "dist", "riftbound-entrainement.html"));
+  const main = readPage("index.html");
+  const training = readPage("riftbound-entrainement.html");
   const html = main.toString("utf8");
   assert.deepEqual(training, main);
   assert.equal((html.match(/<script src="\.\/src\/core\/EventBus\.js"><\/script>/g) || []).length, 1);
-  const worker = fs.readFileSync(path.join(root, "dist", "sw.js"), "utf8");
+  const worker = readWorker();
   assert.match(worker, /const V="[0-9a-f]{10}"/);
   assert.ok(worker.includes('"./src/core/EventBus.js"'));
 });

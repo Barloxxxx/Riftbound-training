@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { readPage, readWorker } = require("./_page");
 const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "../..");
@@ -230,14 +231,14 @@ test("respecte une modale déjà ouverte lors de la fin de partie", () => {
 });
 
 test("les pages délèguent toute la composition au GameRenderer", () => {
-  const main = fs.readFileSync(path.join(root, "dist", "index.html"), "utf8");
-  const training = fs.readFileSync(path.join(root, "dist", "riftbound-entrainement.html"), "utf8");
+  const main = readPage("index.html");
+  const training = readPage("riftbound-entrainement.html");
   assert.equal(training, main);
   assert.match(main, /RiftboundGameRenderer\.create\(/);
   assert.match(main, /function render\(\)\{return APP_RUNTIME\.ui\.game\.render\(G\);\}/);
   assert.doesNotMatch(main, /document\.querySelectorAll\("\[data-u\]"\)/);
   assert.doesNotMatch(main, /if\(G\.over&&!\$\("modal"\)/);
-  const worker = fs.readFileSync(path.join(root, "dist", "sw.js"), "utf8");
+  const worker = readWorker();
   assert.match(worker, /const V="[0-9a-f]{10}"/);
   assert.ok(worker.includes('"./src/ui/GameRenderer.js"'));
 });

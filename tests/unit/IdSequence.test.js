@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { readPage, readWorker } = require("./_page");
 const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "../..");
@@ -87,7 +88,7 @@ test("signale l'épuisement au-delà des entiers sûrs", () => {
 });
 
 test("intègre le compteur dans le registre runtime sans alias global", () => {
-  const main = fs.readFileSync(path.join(root, "dist", "index.html"), "utf8");
+  const main = readPage("index.html");
   assert.match(main, /state:\{ids:window\.RiftboundIdSequence\.create\(\),game:window\.RiftboundGameSession\.create\(\)\}/);
   assert.doesNotMatch(main, /\blet uidc\s*=/);
   assert.match(main, /uid:APP_RUNTIME\.state\.ids\.next\(\)/);
@@ -97,7 +98,7 @@ test("intègre le compteur dans le registre runtime sans alias global", () => {
 });
 
 test("charge une seule fois chaque script UI et state non réentrant", () => {
-  const main = fs.readFileSync(path.join(root, "dist", "index.html"), "utf8");
+  const main = readPage("index.html");
   for (const file of ["./src/ui/GameRenderer.js", "./src/state/IdSequence.js"]) {
     const escaped = file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const matches = main.match(new RegExp(`<script src="${escaped}"></script>`, "g")) || [];
@@ -106,7 +107,7 @@ test("charge une seule fois chaque script UI et state non réentrant", () => {
 });
 
 test("précharge le module dans le service worker", () => {
-  const worker = fs.readFileSync(path.join(root, "dist", "sw.js"), "utf8");
+  const worker = readWorker();
   assert.match(worker, /const V="[0-9a-f]{10}"/);
   assert.ok(worker.includes('"./src/state/IdSequence.js"'));
 });

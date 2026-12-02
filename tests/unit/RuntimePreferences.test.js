@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { readPage, readWorker } = require("./_page");
 const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "../..");
@@ -132,7 +133,7 @@ test("expose une API protégée sans état directement modifiable", () => {
 });
 
 test("retire les variables globales tout en gardant les clés de sauvegarde", () => {
-  const main = fs.readFileSync(path.join(root, "dist", "index.html"), "utf8");
+  const main = readPage("index.html");
   assert.doesNotMatch(main, /\blet (?:lastP|lastO|AI_SPEED)\b/);
   assert.match(main, /preferences\.snapshotDecks\(\)/);
   assert.match(main, /preferences\.restoreDecks\(saved\)/);
@@ -140,17 +141,17 @@ test("retire les variables globales tout en gardant les clés de sauvegarde", ()
 });
 
 test("met les réglages UI à jour via le gestionnaire", () => {
-  const main = fs.readFileSync(path.join(root, "dist", "index.html"), "utf8");
+  const main = readPage("index.html");
   assert.match(main, /preferences\.setBotSpeed\(v\)/);
   assert.equal((main.match(/preferences\.botSpeed\(\)/g) || []).length, 4);
 });
 
 test("charge RuntimePreferences une fois et le précharge hors ligne", () => {
-  const main = fs.readFileSync(path.join(root, "dist", "index.html"), "utf8");
-  const training = fs.readFileSync(path.join(root, "dist", "riftbound-entrainement.html"), "utf8");
+  const main = readPage("index.html");
+  const training = readPage("riftbound-entrainement.html");
   assert.equal(training, main);
   assert.equal((main.match(/<script src="\.\/src\/managers\/RuntimePreferences\.js"><\/script>/g) || []).length, 1);
-  const worker = fs.readFileSync(path.join(root, "dist", "sw.js"), "utf8");
+  const worker = readWorker();
   assert.match(worker, /const V="[0-9a-f]{10}"/);
   assert.ok(worker.includes('"./src/managers/RuntimePreferences.js"'));
 });

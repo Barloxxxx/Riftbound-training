@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { readPage, readWorker } = require("./_page");
 const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "../..");
@@ -170,14 +171,14 @@ test("ne modifie pas l'état de jeu pendant les deux rendus", () => {
 });
 
 test("les pages délèguent les zones et le worker précharge le module", () => {
-  const main = fs.readFileSync(path.join(root, "dist", "index.html"), "utf8");
-  const training = fs.readFileSync(path.join(root, "dist", "riftbound-entrainement.html"), "utf8");
+  const main = readPage("index.html");
+  const training = readPage("riftbound-entrainement.html");
   assert.equal(training, main);
   assert.match(main, /RiftboundPlayerZoneRenderer\.create\(/);
   assert.match(main, /opponent:\{render:game=>APP_RUNTIME\.ui\.playerZones\.renderOpponent\(game\)\}/);
   assert.match(main, /player:\{render:game=>APP_RUNTIME\.ui\.playerZones\.renderPlayer\(game\)\}/);
   assert.doesNotMatch(main, /\$\("hand"\)\.innerHTML=P\.hand\.map/);
-  const worker = fs.readFileSync(path.join(root, "dist", "sw.js"), "utf8");
+  const worker = readWorker();
   assert.match(worker, /const V="[0-9a-f]{10}"/);
   assert.ok(worker.includes('"./src/ui/PlayerZoneRenderer.js"'));
 });
