@@ -48,7 +48,16 @@ Mesures de performance :
 node tools/measure-startup.mjs                 # démarrage : PC et téléphone simulé, 3 visites (cache réaliste)
 node tools/measure-startup.mjs archive/legacy-builds/index.html   # même mesure sur la v13
 node tools/profile-startup.mjs                 # temps CPU par fichier au chargement (après --dev)
+node tools/profile-game.mjs                    # partie sur téléphone simulé : coût de render(), image affichée,
+                                               # recalculs de mise en page forcés (détail : profile-game.txt)
+node tools/trace-game.mjs                      # répartition script / styles / mise en page / peinture
 ```
+
+## Publier sur Cloudflare Pages
+
+`node tools/build.mjs --zip`, puis dans Cloudflare : Workers & Pages → le projet → Create deployment →
+glisser **tout le contenu de `dist/`** (ou le zip de `releases/`). Toujours envoyer le dossier entier.
+Le service worker et `_headers` sont prévus pour les adresses Cloudflare (`/` et `/riftbound-entrainement`).
 
 Variables des tests e2e : `RB_PAGE=dev` (teste dev.html), `RB_PAGE=archive/legacy-builds/index.html`
 (compare avec la v13), `RB_SIM_PER=3` (adversaires par deck), `CHROME_PATH` (autre navigateur).
@@ -68,4 +77,7 @@ Les scripts de `src/legacy/` partagent une seule portée globale et s'enveloppen
 - une fonction que les extensions remplacent doit rester une **déclaration `function`** (pas une `const`) ;
 - un moteur extrait doit recevoir ces fonctions en **liaison tardive** `(...a) => f(...a)`, sinon il garde
   la version d'avant les correctifs ;
-- un objet que le script historique modifie (ex. `DOMLABEL`, traduit par `fr_texts.js`) ne doit pas être gelé.
+- un objet que le script historique modifie (ex. `DOMLABEL`, traduit par `fr_texts.js`) ne doit pas être gelé ;
+- une couche de `render()` qui **mesure** la page (getBoundingClientRect, offsetWidth, clientHeight,
+  innerWidth...) passe par `rbAfterFrame(clé, fn)` (src/legacy/frame.js) et lit `rbViewport.w/h` plutôt
+  que `innerWidth` : mesurer juste après avoir modifié la page force un recalcul complet (≈ 25 ms sur téléphone).

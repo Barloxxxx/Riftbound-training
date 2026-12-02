@@ -48,35 +48,46 @@ function setAnim(v){ANIM=v;try{APP_RUNTIME.storage.setItem("rb_anim",v);}catch(e
   window.fxBanner=banner;
 
   // --- Instantané avant chaque rendu, animations après
-  let prevScore=null, prevCtrl=null, prevCombat=null, prevActive=null;
+  let prevScore=null, prevCtrl=null, prevCombat=null, prevActive=null, flipSnap=null;
   const zk=el=>{const b=el.closest("#pbase,#obase");if(b)return b.id;const f=el.closest("#bfs .bf");if(f){const l=el.closest(".lane");return "bf"+[...f.parentNode.children].indexOf(f)+(l?l.className:"");}const z=el.closest(".lane,.zone,[id]");return z?(z.id||z.className):"";};
   const _renderFX=render;
   render=function(){
     if(off()||!G){const r=_renderFX.apply(this,arguments);try{if(G){prevScore=[G.P.score,G.O.score];prevCtrl=G.bfs.map(b=>b.ctrl);prevCombat=G.combat&&G.combat.b;prevActive=G.active;}}catch(e){}return r;}
-    const snap=new Map();
-    document.querySelectorAll(".unit[data-u]").forEach(el=>{
-      const r=el.getBoundingClientRect(); if(!r.width) return;
-      const u=typeof locate==="function"&&locate(+el.dataset.u);
-      snap.set(el.dataset.u,{r,lane:zk(el),html:el.outerHTML,dmg:u?u.u.dmg||0:null,m:u?might(u.u):null});
-    });
+    // Instantané pris au 1er render de l'image (plusieurs render() avant l'affichage = une seule animation)
+    if(!flipSnap){
+      flipSnap=new Map();
+      document.querySelectorAll(".unit[data-u]").forEach(el=>{
+        const r=el.getBoundingClientRect(); if(!r.width) return;
+        const u=typeof locate==="function"&&locate(+el.dataset.u);
+        flipSnap.set(el.dataset.u,{r,lane:zk(el),html:el.outerHTML,dmg:u?u.u.dmg||0:null,m:u?might(u.u):null});
+      });
+    }
     // unités disparues : on garde aussi leur dernier état connu (avant que le DOM change)
     const r=_renderFX.apply(this,arguments);
+    // Comparaison et animations après dessin (frame.js) : une seule lecture de la mise en page
+    rbAfterFrame("anims",()=>{const snap=flipSnap||new Map();flipSnap=null;if(off()||!G)return;
     try{
       const seen=new Set();
-      document.querySelectorAll(".unit[data-u]").forEach(el=>{
+      // 1) toutes les mesures d'abord (un seul calcul de mise en page)...
+      const items=[...document.querySelectorAll(".unit[data-u]")].map(el=>{
         const id=el.dataset.u; seen.add(id);
-        const o=snap.get(id); const nr=el.getBoundingClientRect();
-        const L=typeof locate==="function"&&locate(+id); const u=L&&L.u;
-        if(!o){ if(snap.size||prevScore) {el.classList.remove("fxin");void el.offsetWidth;el.classList.add("fxin");} return; }
+        const L=typeof locate==="function"&&locate(+id);
+        return {el,o:snap.get(id),nr:el.getBoundingClientRect(),u:L&&L.u,lane:zk(el)};
+      });
+      // 2) ...puis toutes les modifications (une modification suivie d'une mesure forçait un recalcul par unité)
+      const fresh=items.filter(x=>!x.o);
+      if(fresh.length&&(snap.size||prevScore)){fresh.forEach(x=>x.el.classList.remove("fxin"));void document.body.offsetWidth;fresh.forEach(x=>x.el.classList.add("fxin"));}
+      for(const {el,o,nr,u,lane} of items){
+        if(!o) continue;
         const dx=o.r.left-nr.left, dy=o.r.top-nr.top;
-        if(full()&&o.lane!==zk(el)&&(Math.abs(dx)>3||Math.abs(dy)>3)&&nr.width){
+        if(full()&&o.lane!==lane&&(Math.abs(dx)>3||Math.abs(dy)>3)&&nr.width){
           el.animate([{transform:`translate(${dx}px,${dy}px)`,zIndex:5},{transform:"translate(0,0)"}],{duration:Math.min(700,320+Math.hypot(dx,dy)*.6),easing:"cubic-bezier(.3,.8,.3,1)"});
         }
         if(u){
           const dd=(u.dmg||0)-(o.dmg||0); if(dd>0) float(nr.left+nr.width/2,nr.top+6,"-"+dd,"bad");
           const dm=might(u)-(o.m==null?might(u):o.m); if(dm&&!dd) float(nr.left+nr.width/2,nr.top+nr.height-26,(dm>0?"+":"")+dm+" Might",dm>0?"good":"bad");
         }
-      });
+      }
       // unités qui ont quitté le plateau : fantôme qui s'efface
       snap.forEach((o,id)=>{
         if(seen.has(id)) return;
@@ -102,7 +113,7 @@ function setAnim(v){ANIM=v;try{APP_RUNTIME.storage.setItem("rb_anim",v);}catch(e
       prevCombat=cb;
       if(prevActive&&G.active!==prevActive&&!G.over&&G.phase!=="mulligan") banner(G.active==="P"?"À toi de jouer":"Tour de l'adversaire","turn");
       prevActive=G.active;
-    }catch(e){}
+    }catch(e){}});
     return r;
   };
 

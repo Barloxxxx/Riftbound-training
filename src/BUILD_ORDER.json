@@ -1,4 +1,5 @@
 [
+  "legacy/frame.js",
   "legacy/engine2.js",
   "legacy/net.js",
   "legacy/images.js",

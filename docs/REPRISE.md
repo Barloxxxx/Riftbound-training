@@ -32,6 +32,17 @@
   ces fichiers enveloppent des fonctions globales).
   Constat pour la phase 5 : en partie, chaque `render()` coûte ~95 ms (médiane), 150 ms (9e décile),
   370 ms (max) sur téléphone simulé → c'est là que se perd la fluidité.
+- Hébergement : Cloudflare Pages (plus Netlify). Service worker et `_headers` adaptés (redirections
+  /index.html → /), test e2e `offline.test.mjs`.
+- Phase 5 (03/12/2026) : `render()` est enveloppée ~40 fois ; les couches arena.js, mobile_arena.js,
+  anims.js, mobile_combat.js mesuraient la page après l'avoir modifiée (recalcul forcé à chaque fois).
+  Mesures déplacées dans une étape « après dessin » (`src/legacy/frame.js` : rbAfterFrame, rbViewport),
+  lectures avant écritures (anims), calculs sautés quand le plateau ne change pas (arena, main en
+  éventail, barre mobile via ResizeObserver). Téléphone simulé : render() médian 81 → 25 ms, action →
+  image affichée médiane 117 → ~100 ms, 9e décile 665 → ~220-270 ms. Grand écran : render() 83 → 23 ms.
+  Minuteurs et observateurs : coût négligeable mesuré, laissés tels quels. Reste un coût fixe par image
+  (~10 ms de styles + ~9 ms de mise en page, CPU ÷4) dû aux 2 081 règles CSS empilées : à traiter avec
+  le nettoyage des phases 3-4.
 
 ## Installation dans une nouvelle session (ancien fonctionnement)
 - Dézipper, puis `ln -s "$PWD/riftbound" /home/claude/riftbound` (mknetlify.py et les tests utilisent le chemin absolu /home/claude/riftbound).

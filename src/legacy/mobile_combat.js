@@ -150,7 +150,7 @@ body.mcbon #sndbtn{display:none!important}
     const outHTML=outs.length?`<div class="mcout"><div class="mcoutt">Ou choisis une unité hors de ce combat :</div><div class="mcoutl">${outs.map(u=>`<div class="mcow">${unitBox(u,false,{deaths:new Set()})}<span>${E_(where(u))}</span></div>`).join("")}</div></div>`:"";
     const ch=G.choose?`<div class="mcchoose">${E_(G.choose.prompt||"Choisis une cible")}${G.choose.optional?`<button data-mcx="cancel">Annuler</button>`:""}</div>${outHTML}`:"";
     const hand=[...document.querySelectorAll("#hand [data-h]")];const n=hand.length;
-    const fan=n?hand.map((el,i)=>{const k=G.P.hand[+el.dataset.h];const img=k&&cardImg(k);const mid=(n-1)/2,o=i-mid,sp=Math.min(52,(innerWidth-140)/Math.max(1,n-1));
+    const fan=n?hand.map((el,i)=>{const k=G.P.hand[+el.dataset.h];const img=k&&cardImg(k);const mid=(n-1)/2,o=i-mid,sp=Math.min(52,(rbViewport.w-140)/Math.max(1,n-1));
       return `<div class="mch2 ${el.classList.contains("ok")?"ok":"no"}" data-mch="${el.dataset.h}" style="transform:translateX(-50%) translateX(${(o*sp).toFixed(0)}px) translateY(${(Math.min(16,Math.abs(o)*Math.abs(o)*2)).toFixed(0)}px) rotate(${(o*Math.min(6,30/Math.max(1,n))).toFixed(1)}deg);z-index:${i+1}">${img?`<img src="${E_(img)}" alt="${E_(nm(k))}" draggable="false">`:`<div style="padding:6px;font-size:10px">${E_(nm(k))}</div>`}</div>`;}).join(""):`<div class="empty">Main vide</div>`;
     const rb=$("resolve");
     let hidHTML="";try{const hs=G.bfs.map((bf,i)=>bf.hidden&&bf.hidden.owner==="P"?i:-1).filter(i=>i>=0);

@@ -29,10 +29,13 @@ function build(){
   const ar=$("arena");if(ar){let bn=$("arbn");if(!bn){bn=document.createElement("div");bn.id="arbn";ar.appendChild(bn);}["gearfree","trashplay"].forEach(id=>{const e=$(id);if(e&&e.parentElement!==bn)bn.appendChild(e);});}
   document.body.classList.add("arena");
 }
+// Largeur de la main gardée en mémoire : la relire à chaque dessin forçait un recalcul de mise en page.
+let fanW=0,fanKey="";
 function fan(){
   const h=$("hand");if(!h||!document.body.classList.contains("arena"))return;
   const cs=[...h.querySelectorAll(":scope>.hcard")];const n=cs.length;if(!n)return;
-  const W=h.clientWidth,mobA=document.body.classList.contains("marena"),w=mobA?Math.round(Math.max(68,Math.min(92,W/4.3,92-Math.max(0,n-5)*5))):Math.round(Math.max(96,Math.min(140,W/4.2,140-Math.max(0,n-5)*8)));h.style.height=Math.round(w*1.396+30+Math.min(30,((n-1)/2)**2*Math.max(1,10/n)))+"px";h.style.setProperty("--rot",Math.max(1.2,4-n*0.25)+"deg");h.style.setProperty("--arc",Math.max(1,10/n)+"px");const sp=n>1?Math.min(w*0.9,(W-w-90)/(n-1)):0;
+  const wk=[rbViewport.w,rbViewport.h,document.body.className].join("|");if(wk!==fanKey||!fanW){fanKey=wk;fanW=h.clientWidth;}
+  const W=fanW,mobA=document.body.classList.contains("marena"),w=mobA?Math.round(Math.max(68,Math.min(92,W/4.3,92-Math.max(0,n-5)*5))):Math.round(Math.max(96,Math.min(140,W/4.2,140-Math.max(0,n-5)*8)));h.style.height=Math.round(w*1.396+30+Math.min(30,((n-1)/2)**2*Math.max(1,10/n)))+"px";h.style.setProperty("--rot",Math.max(1.2,4-n*0.25)+"deg");h.style.setProperty("--arc",Math.max(1,10/n)+"px");const sp=n>1?Math.min(w*0.9,(W-w-90)/(n-1)):0;
   cs.forEach((c,i)=>{const k=i-(n-1)/2;c.style.setProperty("--k",k);c.style.setProperty("--x",(W/2-w/2+k*sp)+"px");c.style.setProperty("--cw",w+"px");c.style.zIndex=10+i;});
 }
 function counts(){
@@ -51,12 +54,27 @@ function counts(){
     const im=u?Object.assign(document.createElement("img"),{className:"gimg",src:u,alt:name,draggable:false}):Object.assign(document.createElement("div"),{className:"gimg",textContent:name});
     const nm_=Object.assign(document.createElement("span"),{className:"gname",textContent:name.replace(/\s*\(épuisé\)/,"")});c.title=name;
     c.prepend(im,nm_);if(btn)c.appendChild(btn);});
-  {const A=$("arena"),H=$("hand");if(A&&H){A.style.setProperty("--handtop",(H.getBoundingClientRect().top-A.getBoundingClientRect().top)+"px");}}
   {const lc=document.querySelector(".arow.op .az.base");if(lc&&G&&G.O){let h=lc.querySelector(".ohand");if(!h){h=document.createElement("div");h.className="ohand";if(typeof RB_BACK!=="undefined")h.style.setProperty("--back",`url("${RB_BACK}")`);lc.appendChild(h);}
     const n=G.O.hand.length;if(h.dataset.n!==String(n)){h.dataset.n=n;const v=Math.min(n,7),mid=(v-1)/2;
       h.innerHTML=Array.from({length:v},(_,i)=>{const o=i-mid;return `<i style="transform:translateX(${(o*7).toFixed(1)}px) translateY(${(Math.abs(o)*1.2).toFixed(1)}px) rotate(${(o*7).toFixed(1)}deg)"></i>`;}).join("")+`<b>${n}</b>`;
       h.title=`L'adversaire a ${n} carte${n>1?"s":""} en main`;}}}
   {const bn=$("arbn");if(bn)document.querySelectorAll("body.arena .az.base .bgear:not(#bgearP):not(#bgearO),body.arena .az.base #gearfree").forEach(e=>bn.appendChild(e));}
+  const m=$("arena");if(m){m.classList.toggle("myturn",G.active==="P"&&!G.over);m.classList.toggle("opturn",G.active==="O"&&!G.over);}
+}
+// Tailles et positions (lectures de mise en page) : exécutées après dessin via rbAfterFrame (frame.js)
+// Empreinte de ce qui change la taille des zones : sans changement, les mesures précédentes restent justes.
+let lastLayoutKey="";
+function layoutKey(){
+  const side=s=>{const S=G[s];return [S.base.length,(S.runes||[]).length,(S.gearFree||[]).length,(S.hand||[]).length,
+    S.base.reduce((n,u)=>n+(u.gear?u.gear.length:0),0)].join(",");};
+  const gear=["bgearP","bgearO"].map(id=>{const e=$(id);return e?e.children.length:-1;}).join(",");
+  return [rbViewport.w,rbViewport.h,document.body.className,!!G.combat,!!G.choose,side("P"),side("O"),gear,
+    G.bfs.map(b=>b.units.length+(b.hidden?"h":"")).join("/")].join("|");
+}
+function layout(){
+  if(!G)return;
+  const key=layoutKey(); if(key===lastLayoutKey) return; lastLayoutKey=key;
+  {const A=$("arena"),H=$("hand");if(A&&H){A.style.setProperty("--handtop",(H.getBoundingClientRect().top-A.getBoundingClientRect().top)+"px");}}
   document.querySelectorAll("body.arena .az.base").forEach(cell=>{const g=cell.querySelector("#bgearP,#bgearO");const w=g&&g.children.length?Math.min(g.offsetWidth,cell.clientWidth*.5)+10:0;cell.style.setProperty("--gw",Math.round(w)+"px");});
   for(const s of ["P","O"]){const R=$(s==="P"?"prunes":"orunes");if(!R)continue;const cell=R.closest(".az");if(!cell)continue;const n=R.querySelectorAll(".rune").length;if(!n)continue;
     const W=cell.clientWidth-18,H=cell.clientHeight-18-30-6;let best=20;for(let w=46;w>=18;w-=2){const per=Math.max(1,Math.floor((W+4)/(w+4)));const rows=Math.ceil(n/per);if(rows*(w*1.4+4)<=H){best=w;break;}}
@@ -65,11 +83,8 @@ function counts(){
     const H=(L.closest(".azb")||L).clientHeight-4||110;let z=1;
     for(;z>.45;z-=.04){const per=Math.max(1,Math.floor(W/(80*z+4)));if(Math.ceil(n/per)*(104*z+4)<=H)break;}
     L.style.setProperty("--bz",z.toFixed(2));}
-  // champs de bataille : les unités se redimensionnent pour tenir dans leur moitié
-
-  const m=$("arena");if(m){m.classList.toggle("myturn",G.active==="P"&&!G.over);m.classList.toggle("opturn",G.active==="O"&&!G.over);}
 }
-const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(G){build();counts();fan();}}catch(e){console.warn("arena",e);}return r;};
+const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(G){build();counts();rbAfterFrame("arena",()=>{layout();fan();});}}catch(e){console.warn("arena",e);}return r;};
 window.addEventListener("resize",()=>{try{fan();}catch(e){}});
 const css=mk("style");css.textContent=`
 body.arena .board{grid-template-columns:minmax(0,1fr) 300px!important;align-items:start}

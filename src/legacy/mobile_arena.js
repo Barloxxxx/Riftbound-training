@@ -156,7 +156,16 @@ body.arena.marena .az.leg .legend .lcard.used>*{display:none!important}
 `;document.head.appendChild(css);
   const on=()=>document.body.classList.contains("marena");
   let sheet=null;
+  // Mesures relancées seulement quand la barre d'actions ou le haut de page changent vraiment de taille
+  // (ResizeObserver : appelé après la mise en page, sans la forcer), ou quand le mode change.
+  let lastKey="",ro=null;const watched=new Set();
+  function watch(el){if(!el||watched.has(el)||typeof ResizeObserver==="undefined")return;
+    if(watched.size>8&&ro){ro.disconnect();watched.clear();} // éléments recréés : on ne garde pas les anciens
+    if(!ro)ro=new ResizeObserver(()=>{lastKey="";if(on())measure();});ro.observe(el);watched.add(el);}
   function measure(){const t=document.querySelector(".top"),b=document.querySelector(".panel.mactbar");const r=document.documentElement.style;
+    watch(t);watch(b);
+    const key=[rbViewport.w,rbViewport.h,document.body.className,!!$("arena"),!!b].join("|");
+    if(key===lastKey)return;lastKey=key;
     if(b)r.setProperty("--mbar",b.offsetHeight+"px");
     const a=$("arena");if(a){const top=a.getBoundingClientRect().top+scrollY;r.setProperty("--mtop",Math.max(0,top)+"px");}}
   function items(){
@@ -207,7 +216,7 @@ body.arena.marena .az.leg .legend .lcard.used>*{display:none!important}
   render=function(){const r=_r.apply(this,arguments);try{
     if(on()){const acts=$("endturn")&&$("endturn").closest(".actions");
       if(acts&&!$("mmenu")){const b=document.createElement("button");b.className="btn";b.id="mmenu";b.textContent="☰";b.title="Menu";b.onclick=open;acts.appendChild(b);}
-      measure();}
+      rbAfterFrame("mobile_arena",measure);} // mesures après dessin (frame.js)
   }catch(e){}return r;};
   addEventListener("resize",()=>{try{if(on())measure();}catch(e){}});
 })();
