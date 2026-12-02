@@ -1,0 +1,9 @@
+dist/
+releases/
+dev.html
+node_modules/
+graphify-out/cache/
+_import/
+*.zip
+graphify-out/.graphify_*
+

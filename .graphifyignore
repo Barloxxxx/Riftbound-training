@@ -1,0 +1,8 @@
+# graphify : on cartographie la source vivante, pas les copies ni les sorties
+archive/
+dist/
+releases/
+_import/
+dev.html
+tests/e2e/
+pwa/icons/

@@ -1,0 +1,291 @@
+
+// =====================================================================
+// Écran d'accueil : onglets Jouer / Mes decks / Profil / Amis / Options
+// Profil et historique gardés dans le navigateur ; amis via code ami + relais
+// =====================================================================
+const LS=APP_RUNTIME.storage.json;
+function newId(){const a="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c;}
+function profile(){let p=LS.get("rb_profile",null);if(!p){p={id:newId(),name:"Joueur "+Math.floor(Math.random()*900+100),avatar:"kaisa",created:Date.now(),history:[],recorded:[],friends:[]};LS.set("rb_profile",p);}
+  p.history=p.history||[];p.recorded=p.recorded||[];p.friends=p.friends||[];return p;}
+function saveProfile(p){LS.set("rb_profile",p);}
+const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const avatarURL=k=>LEGEND_IMG[k]?imgURL(LEGEND_IMG[k]):null;
+
+// ---------- Enregistrement des parties ----------
+(function(){
+  const _ng=newGame;
+  newGame=function(pk,ok){const r=_ng(pk,ok);G.gid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);G.mode=NET.on?"online":"ia";hideHome();return r;};
+  const _r=render;
+  render=function(){_r();if(G&&G.over&&G.gid)recordGame();};
+})();
+function recordGame(){
+  const p=profile(); if(p.recorded.includes(G.gid)||G.replayed) return; // une partie rejouée ne compte pas dans les statistiques
+  const me=G.P,op=G.O,D=DECKS[me.deckKey]||{},E=DECKS[op.deckKey]||{};
+  p.recorded.push(G.gid); if(p.recorded.length>300) p.recorded=p.recorded.slice(-300);
+  p.history.unshift({d:Date.now(),mode:NET.on?"online":"ia",win:G.winner==="P",score:`${me.score}-${op.score}`,turns:Math.ceil(G.turnNo/2),
+    me:D.title||me.deckKey,meLeg:D.legend||"",meKey:me.deckKey,opp:E.title||op.deckKey,oppLeg:E.legend||"",oppKey:op.deckKey,oppName:NET.on?(NET.peerName||"Ami"):"Bot",lvl:NET.on?0:(typeof AI_LEVEL!=="undefined"?AI_LEVEL:2),first:G.first==="P"});
+  if(p.history.length>200) p.history.length=200;
+  saveProfile(p);
+}
+
+// ---------- Interface ----------
+const HICO={
+  ia:'<path d="M12 3v3M8 8h8a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3zM9.5 13h.01M14.5 13h.01"/>',
+  net:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-3.3 3.1-6 7-6s7 2.7 7 6M17 11a3 3 0 1 0 0-6M22 21c0-2.6-1.8-4.8-4.3-5.6"/>',
+  deck:'<path d="M8 3h10a2 2 0 0 1 2 2v12M4 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/>',
+  friends:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-3.3 3.1-6 7-6s7 2.7 7 6M19 8v6M16 11h6"/>',
+  pz:'<path d="M4 7h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4h-4a2 2 0 1 0-4 0H4v-4a2 2 0 1 0 0-4z"/>',
+  share:'<path d="M3 5h18v14H3zM10 9l5 3-5 3z"/>',
+  ladder:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+  tuto:'<path d="M2 8l10-4 10 4-10 4zM6 10v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>',
+  play:'<path d="M7 4l12 8-12 8z"/>'
+};
+function hico(k){return `<i class="hico hico-${k}" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${HICO[k]||""}</svg></i>`;}
+function hpips(n,cls){return `<span class="hpips ${cls}" aria-hidden="true">${Array.from({length:8},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;}
+function hdname(k){const d=DECKS[k]||{};return d.legendName||d.title||"";}
+let HOME_TAB="play";
+const HDOMFR={F:"Furie",M:"Esprit",Ca:"Calme",Ch:"Chaos",Or:"Ordre",B:"Corps"};
+function hideHome(){const h=$("home");if(h)h.classList.remove("show");document.body.classList.remove("athome");}
+function showHome(tab){
+  if(tab) HOME_TAB=tab;
+  let h=$("home"); if(!h){h=document.createElement("div");h.id="home";document.body.appendChild(h);}
+  h.classList.add("show"); document.body.classList.add("athome"); drawHome();
+}
+function drawHome(){
+  const h=$("home"), p=profile(), inGame=G&&!G.over&&G.gid;
+  const tabs=[["play","Jouer"],["decks","Mes decks"],["profile","Profil"],["friends","Amis"],["options","Options"]];
+  h.innerHTML=`<div class="hwrap">
+   <header class="hhead"><div class="hlogo">Riftbound <span>Entraînement</span></div>
+    <nav class="htabs">${tabs.map(([k,l])=>`<button class="htab ${k===HOME_TAB?"on":""}" data-htab="${k}">${l}</button>`).join("")}</nav>
+    <span class="hrelay ${SOCIAL.ok?"on":SOCIAL.tried?"ko":""}"><i></i>${SOCIAL.ok?"Relais connecté":SOCIAL.tried?"Relais hors ligne":"Connexion au relais…"}</span><button class="hme" data-htab="profile">${avatarURL(p.avatar)?`<img src="${avatarURL(p.avatar)}" alt="" onerror="this.remove()">`:""}<span>${esc(p.name)}</span></button></header>
+   <main class="hbody">${homeTab(HOME_TAB,p,inGame)}</main></div>`;
+  h.querySelectorAll("[data-htab]").forEach(el=>el.onclick=()=>{HOME_TAB=el.dataset.htab;drawHome();});
+  bindHome(HOME_TAB,p);
+}
+function stats(p){
+  const H=p.history, w=H.filter(x=>x.win).length;
+  const by={};H.forEach(x=>{const k=x.me;by[k]=by[k]||{n:0,w:0,leg:x.meLeg};by[k].n++;if(x.win)by[k].w++;});
+  return {n:H.length,w,rate:H.length?Math.round(100*w/H.length):0,by};
+}
+function histRows(H,max){
+  return H.slice(0,max).map(x=>`<tr class="${x.win?"w":"l"}"><td>${new Date(x.d).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})} ${new Date(x.d).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</td><td><b>${x.win?"Victoire":"Défaite"}</b> ${esc(x.score)}</td><td>${esc(x.me)}</td><td>${x.mode==="online"?"En ligne · "+esc(x.oppName):"Bot"} · ${esc(x.opp)}</td><td>${x.turns} tours</td></tr>`).join("");
+}
+function homeTab(t,p,inGame){
+  if(t==="play"){
+    const st=stats(p);
+    const ttl=k=>esc((DECKS[k]||{}).title||hdname(k));
+    const domsOf=k=>{const D=DECKS[k]||{};const L=LEGS[D.legend];return L?L.doms:[];};
+    const dots=ds=>ds.map(x=>`<i class="hdot d-${x}"></i>`).join("");
+    const sv=(f,d)=>{try{return f();}catch(e){return d;}};
+    const tutN=sv(()=>LESSONS.length,3), tutD=sv(()=>LESSONS.filter(l=>TU.les&&TU.les[l.id]).length,0);
+    const hero=inGame?`<section class="hhero hresumehero"><div class="hrmain"><span class="hkicker">Partie en cours · Tour ${Math.max(1,Math.ceil(G.turnNo/2))}</span><h2>${ttl(G.P.deckKey)} contre ${ttl(G.O.deckKey)}</h2><p class="sum">${NET.on?"En ligne":"Contre le bot"} · deck ${esc(hdname(G.P.deckKey))}${domsOf(G.P.deckKey).length?" ("+domsOf(G.P.deckKey).map(x=>HDOMFR[x]).join(" / ")+")":""}.<br>${G.active==="P"?"C'est à toi de jouer.":"Tour de l'adversaire."}</p><div class="hrow"><button class="btn primary hbig" id="hresume">${hico("play")}Reprendre la partie</button>${NET.on?"":`<button class="btn hbig hghost" id="habandon">Abandonner</button>`}</div></div><div class="hscorebox"><div class="hsl"><span>Toi</span><b class="me">${G.P.score}<small> / 8</small></b></div>${hpips(G.P.score,"me")}<div class="hsl"><span>Adversaire</span><b class="op">${G.O.score}<small> / 8</small></b></div>${hpips(G.O.score,"op")}</div></section>`
+      :`<section class="hhero"><div class="hrmain"><span class="hkicker">Riftbound Entraînement</span><h2>Bienvenue, ${esc(p.name)} !</h2><p class="sum">Entraîne-toi contre le bot, défie un ami ou prépare ton prochain deck.</p><div class="hrow"><button class="btn primary hbig" id="hquick">${hico("play")}Jouer contre le bot</button></div></div><div class="hheroimgs">${["kaisa","jinx","ahri","yasuo","leona","viktor"].filter(k=>LEGEND_IMG[k]).map(k=>`<img src="${avatarURL(k)}" alt="" onerror="this.remove()">`).join("")}</div></section>`;
+    const tuto=`<button class="hcardx htutocard" id="htuto">${hico("tuto")}<b>Apprendre à jouer</b><span>Les règles en animation et des leçons guidées, du premier tour au combat.</span><span class="hprog"><span><span>Progression</span><b>${tutD} / ${tutN} leçons</b></span><i><em style="width:${Math.round(100*tutD/Math.max(1,tutN))}%"></em></i></span></button>`;
+    const card=(id,ic,ti,tx)=>`<button class="hcardx hnew" id="${id}">${hico(ic)}<span class="harrow" aria-hidden="true">→</span><b>${ti}</b><span>${tx}</span></button>`;
+    const pzN=sv(()=>PUZZLES.length,0), pzS=sv(()=>{const S=pzSolved();return PUZZLES.filter(q=>S[q.id]).length;},0);
+    const myDecks=loadDecks();
+    const deckRows=myDecks.slice(0,4).map(d=>{const err=validateDeck(d).length;const L=LEGS[d.legend];return `<button class="hmyd" data-hdedit2="${d.id}"><span class="hmydimg">${avatarURL(d.legend)?`<img src="${avatarURL(d.legend)}" alt="" onerror="this.remove()">`:""}</span><span class="hmydt"><b>${esc(d.name)}</b><span>${L?dots(L.doms)+L.doms.map(x=>HDOMFR[x]).join(" / "):""}</span></span><span class="hbadge ${err?"ko":"ok"}">${err?"Incomplet":"Prêt"}</span></button>`;}).join("");
+    const pres=(typeof SOCIAL!=="undefined"&&SOCIAL.presence)||{};
+    const onl=p.friends.filter(f=>{const x=pres[f.id];return x&&Date.now()-(x.t||0)<180000;});
+    const frRows=(onl.length?onl:p.friends).slice(0,3).map(f=>{const x=pres[f.id]||{};const on=onl.includes(f);return `<div class="hfrow"><span class="hfav ${on?"on":""}">${x.avatar&&avatarURL(x.avatar)?`<img src="${avatarURL(x.avatar)}" alt="" onerror="this.remove()">`:""}</span><span class="hmydt"><b>${esc(f.nick||x.name||f.id)}</b><span class="${on?"hon":""}">${on?"En ligne":"Hors ligne"}</span></span></div>`;}).join("");
+    return `<div class="htoprow">${hero}${tuto}</div>
+    <h2 class="hlabel">Nouvelle partie</h2>
+    <section class="hgrid hgrid4">
+      ${card("hia","ia","Contre le bot","Choisis ton deck et celui de l'adversaire : préconstruit, perso ou aléatoire.")}
+      ${card("hnet","net","Avec un ami","Crée une partie et envoie le lien, ou rejoins celle d'un ami avec son code.")}
+      ${card("hpz","pz","Puzzles",`Un tour pour gagner : trouve la bonne séquence. ${pzS}/${pzN} résolus.`)}
+      ${card("hshare","share","Rejeux","Ouvre un rejeu qu'on t'a envoyé, ou partage celui de ta dernière partie.")}
+    </section>
+    <div class="hcols">
+      <section class="hpanel hhist"><div class="hphead"><h3>Dernières parties</h3><a href="#" id="hallhist">Tout l'historique</a></div>
+        ${p.history.length?`<div class="hstatrow"><div><b>${st.n}</b><span>parties</span></div><div><b class="g">${st.w}</b><span>victoires</span></div><div><b class="o">${st.rate} %</b><span>de victoires</span></div></div>
+        <table class="htable hhtable"><thead><tr><th>Résultat</th><th>Mon deck</th><th>Adversaire</th><th>Durée</th><th>Date</th></tr></thead><tbody>${p.history.slice(0,5).map(x=>`<tr class="${x.win?"w":"l"}"><td><span class="hres">${x.win?"Victoire":"Défaite"}</span> <b>${esc(x.score||"")}</b></td><td>${esc(x.me||"")}</td><td>${x.mode==="online"?"En ligne · "+esc(x.oppName||""):"Bot"}${x.opp?" · "+esc(x.opp):""}</td><td>${x.turns||"?"} tours</td><td>${new Date(x.d).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})}</td></tr>`).join("")}</tbody></table>`
+        :`<p class="sum">Aucune partie jouée pour l'instant. Tes résultats s'enregistreront ici automatiquement.</p>`}
+      </section>
+      <div class="hside">
+        <section class="hpanel"><div class="hphead"><h3>Mes decks</h3><a href="#" id="hdeck">+ Nouveau</a></div>
+          ${deckRows||`<p class="sum">Aucun deck perso pour l'instant.</p><button class="btn small" id="hdeck2">Construire mon premier deck</button>`}</section>
+        <section class="hpanel"><div class="hphead"><h3>${onl.length?"Amis en ligne":"Mes amis"}</h3><a href="#" id="hladder">Classement</a></div>
+          ${frRows||`<p class="sum">Ajoute des amis avec leur code pour jouer et vous comparer.</p>`}
+          <button class="btn primary hinv" id="hfriends">Inviter</button></section>
+      </div>
+    </div>
+    <footer class="hfoot">Simulateur d'entraînement non officiel, fait par un fan. Riftbound et ses visuels appartiennent à Riot Games.</footer>`;
+  }
+  if(t==="decks"){
+    const decks=loadDecks();
+    return `<section class="hpanel"><div class="hrow"><h3>Mes decks</h3><span class="grow"></span><button class="btn primary" id="hdnew">+ Nouveau deck</button><button class="btn" id="hdman">Ouvrir le constructeur</button></div>
+      <div class="hdecks">${decks.map(d=>{const err=validateDeck(d).length;return `<div class="hdeck">${avatarURL(d.legend)?`<img src="${avatarURL(d.legend)}" alt="" onerror="this.remove()">`:""}<div><b>${esc(d.name)}</b><span class="sum">${LEGS[d.legend]?LEGS[d.legend].name:""} · ${err?"incomplet":"✓ prêt à jouer"}</span><div class="hrow"><button class="btn small" data-hdedit="${d.id}">Modifier</button>${err?"":`<button class="btn small" data-hdplay="${d.id}">Jouer contre le bot</button>`}</div></div></div>`;}).join("")||'<p class="sum">Aucun deck perso. Crée-en un, ou importe la liste d\'un deck de tournoi.</p>'}</div></section>
+      <section class="hpanel"><h3>Decks des Légendes (${Object.values(DECKS).filter(d=>d.meta).length})</h3><p class="sum">La meilleure liste de tournoi de chaque Légende, sans cartes bannies. Clique sur un deck pour voir ses cartes, son style de jeu, ses forces, ses faiblesses et ses matchups.</p><div class="hdecks">${Object.entries(DECKS).filter(([,d])=>d.meta).sort((x,y)=>x[1].name.localeCompare(y[1].name)).map(([k,d])=>`<button class="hdeck hdeckbtn" data-hdview="${k}">${avatarURL(d.legend)?`<img src="${avatarURL(d.legend)}" alt="" onerror="this.remove()">`:""}<div><b>${esc(d.name)}</b><span class="sum">${esc(d.arch||"")}</span></div></button>`).join("")}</div></section>`;
+  }
+  if(t==="profile"){
+    const st=stats(p);
+    return `<section class="hpanel"><h3>Mon profil</h3>
+      <div class="hrow"><label>Pseudo <input id="hpname" value="${esc(p.name)}" maxlength="20"></label><span class="sum">Code ami : <b class="code">${p.id}</b></span></div>
+      <p class="sum">Avatar :</p><div class="havatars">${Object.keys(LEGS).filter(k=>LEGEND_IMG[k]).map(k=>`<button class="hav ${k===p.avatar?"on":""}" data-hav="${k}" title="${esc(LEGS[k].name)}"><img src="${avatarURL(k)}" alt="" onerror="this.parentElement.remove()"></button>`).join("")}</div>
+      <p class="sum">Ton profil et ton historique sont enregistrés dans ce navigateur. Pour les retrouver sur un autre appareil, utilise l'export puis l'import.</p>
+      <div class="hrow"><button class="btn" id="hpexp">Exporter mon profil</button><button class="btn" id="hpimp">Importer un profil</button><button class="btn" id="hpclear">Effacer l'historique</button></div></section>
+     <section class="hpanel"><h3>Statistiques</h3>
+      <div class="hstats"><div><b>${st.n}</b><span>parties</span></div><div><b>${st.w}</b><span>victoires</span></div><div><b>${st.rate} %</b><span>de victoires</span></div><div><b>${p.history.filter(x=>x.mode==="online").length}</b><span>en ligne</span></div></div>
+      ${Object.keys(st.by).length?`<table class="htable"><tr><th>Deck</th><th>Parties</th><th>Victoires</th><th>%</th></tr>${Object.entries(st.by).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${v.w}</td><td>${Math.round(100*v.w/v.n)} %</td></tr>`).join("")}</table>`:""}</section>
+     <section class="hpanel"><h3>Historique</h3>${p.history.length?`<table class="htable">${histRows(p.history,100)}</table>`:'<p class="sum">Aucune partie pour l\'instant.</p>'}</section>`;
+  }
+  if(t==="friends"){
+    const now=Date.now();
+    return `<section class="hpanel"><h3>Mon code ami</h3><div class="hrow"><b class="code big">${p.id}</b><button class="btn" id="hfcopy">Copier</button><span class="sum">Donne ce code à tes amis pour qu'ils t'ajoutent.</span></div>
+      <div class="hrow"><input id="hfcode" placeholder="Code ami (6 caractères)" maxlength="6"><input id="hfname" placeholder="Surnom (facultatif)" maxlength="20"><button class="btn primary" id="hfadd">Ajouter</button></div>
+      <p class="sum" id="hfmsg">${SOCIAL.ok?"Connecté au relais : statut en ligne et invitations actifs.":SOCIAL.tried?"Relais injoignable : tu peux ajouter des amis, mais pas voir leur statut ni les inviter d'ici. Le bouton « Avec un ami » marche toujours avec un lien.":"Connexion au relais…"}</p></section>
+     <section class="hpanel"><h3>Mes amis (${p.friends.length})</h3>
+      ${p.friends.length?p.friends.map(f=>{const pr=SOCIAL.presence[f.id];const on=pr&&pr.status!=="offline"&&now-pr.t<180000;const name=f.nick||(pr&&pr.name)||f.id;
+        return `<div class="hfriend">${pr&&pr.avatar&&avatarURL(pr.avatar)?`<img src="${avatarURL(pr.avatar)}" alt="" onerror="this.remove()">`:'<span class="hnoav"></span>'}<div class="grow"><b>${esc(name)}</b><span class="sum">${on?(pr.status==="ingame"?"En partie":"En ligne"):"Hors ligne"} · code ${f.id}</span></div>
+        <button class="btn small primary" data-hfinv="${f.id}" ${on&&SOCIAL.ok?"":"disabled"}>Inviter</button><button class="btn small" data-hfdel="${f.id}">Retirer</button></div>`;}).join(""):'<p class="sum">Ta liste est vide. Ajoute un ami avec son code.</p>'}</section>`;
+  }
+  if(t==="options"){
+    return `<section class="hpanel"><h3>Options</h3>
+      <div class="hrow"><button class="btn" id="hoclear">Effacer toutes mes données (profil, decks, amis)</button></div>
+      <p class="sum">Simulateur d'entraînement non officiel, fait par un fan. Riftbound et ses visuels appartiennent à Riot Games.</p></section>`;
+  }
+  return "";
+}
+function bindHome(t,p){
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
+  if(t==="play"){
+    on("hresume",()=>hideHome());
+    on("hia",()=>{if(G&&G.gid&&!G.over&&G.active==="O"&&!NET.on){toast("Attends la fin du tour adverse.");return;}showDeckPicker();});
+    on("hnet",()=>{if(NET.on){toast("Tu es déjà dans une partie en ligne.");return;}showNetLobby("menu");});
+    const go=(id,fn)=>{const el=$(id);if(el)el.onclick=e=>{e.preventDefault();fn();};};
+    go("hdeck",()=>{showDeckManager();const n=$("dnew");if(n)n.click();});
+    go("hdeck2",()=>{showDeckManager();const n=$("dnew");if(n)n.click();});
+    go("hallhist",()=>{HOME_TAB="profile";drawHome();});
+    go("hladder",()=>{HOME_TAB="friends";drawHome();});
+    go("hquick",()=>showDeckPicker());
+    go("habandon",()=>{if(!confirm("Abandonner la partie en cours ?"))return;G.over=true;G.winner="O";G.shownEnd=true;try{recordGame();}catch(e){}setGameState(null);drawHome();});
+    go("hpz",()=>{if(typeof showPuzzles==="function"){hideHome();showPuzzles();}});
+    go("hshare",()=>typeof showShareHub==="function"&&showShareHub());
+    go("htuto",()=>typeof showTutoHub==="function"&&showTutoHub());
+    document.querySelectorAll("[data-hdedit2]").forEach(el=>el.onclick=()=>{const d=loadDecks().find(x=>x.id===el.dataset.hdedit2);if(d)editDeck(JSON.parse(JSON.stringify(d)));});
+    on("hfriends",()=>{HOME_TAB="friends";drawHome();});
+  }
+  if(t==="decks"){
+    on("hdnew",()=>{showDeckManager();$("dnew").click();});
+    on("hdman",()=>showDeckManager());
+    document.querySelectorAll("[data-hdedit]").forEach(el=>el.onclick=()=>{const d=loadDecks().find(x=>x.id===el.dataset.hdedit);if(d)editDeck(JSON.parse(JSON.stringify(d)));});
+    document.querySelectorAll("[data-hdplay]").forEach(el=>el.onclick=()=>{APP_RUNTIME.preferences.setDeck("P","u_"+el.dataset.hdplay);showDeckPicker();});
+    document.querySelectorAll("[data-hdview]").forEach(el=>el.onclick=()=>{const k=el.dataset.hdview;showDecklist(k,false);const c=$("dlclose");if(c&&c.parentElement){c.insertAdjacentHTML("beforebegin",'<button class="btn" id="dlplay" style="margin-top:10px;margin-right:8px">Jouer ce deck</button>');$("dlplay").onclick=()=>{closeModal();APP_RUNTIME.preferences.setDeck("P",k);showDeckPicker();};}});
+  }
+  if(t==="profile"){
+    $("hpname").onchange=e=>{const q=profile();q.name=(e.target.value||"").trim().slice(0,20)||q.name;saveProfile(q);socialPresence();drawHome();};
+    document.querySelectorAll("[data-hav]").forEach(el=>el.onclick=()=>{const q=profile();q.avatar=el.dataset.hav;saveProfile(q);socialPresence();drawHome();});
+    on("hpexp",()=>{const data=JSON.stringify({profile:profile(),decks:loadDecks()});openModal(`<h2>Exporter mon profil</h2><p class="sum">Copie ce texte et colle-le dans « Importer un profil » sur ton autre appareil.</p><textarea style="width:100%;min-height:160px;font:inherit" readonly>${esc(data)}</textarea><div class="hrow"><button class="btn primary" id="hxcopy">Copier</button><button class="btn" id="hxclose">Fermer</button></div>`);
+      $("hxclose").onclick=closeModal;$("hxcopy").onclick=()=>{const ta=$("mbox").querySelector("textarea");ta.select();try{navigator.clipboard.writeText(ta.value);}catch(e){document.execCommand("copy");}toast("Copié !");};});
+    on("hpimp",()=>{openModal(`<h2>Importer un profil</h2><p class="sum">Colle le texte exporté depuis ton autre appareil. Cela remplace le profil et les decks de ce navigateur.</p><textarea id="hxin" style="width:100%;min-height:160px;font:inherit"></textarea><div class="hrow"><button class="btn primary" id="hxok">Importer</button><button class="btn" id="hxclose">Annuler</button></div>`);
+      $("hxclose").onclick=closeModal;$("hxok").onclick=()=>{try{const o=JSON.parse($("hxin").value);if(!o.profile||!o.profile.id)throw 0;saveProfile(o.profile);if(Array.isArray(o.decks))saveDecks(o.decks);registerDecks();closeModal();toast("Profil importé !");socialConnect(true);drawHome();}catch(e){toast("Texte invalide.");}};});
+    on("hpclear",()=>{if(!confirm("Effacer tout l'historique des parties ?"))return;const q=profile();q.history=[];saveProfile(q);drawHome();});
+  }
+  if(t==="friends"){
+    on("hfcopy",()=>{try{navigator.clipboard.writeText(p.id);}catch(e){}toast("Code copié : "+p.id);});
+    on("hfadd",()=>{const code=($("hfcode").value||"").trim().toLowerCase(),nick=($("hfname").value||"").trim().slice(0,20);
+      if(!/^[a-z0-9]{6}$/.test(code)){toast("Le code ami fait 6 caractères.");return;}if(code===p.id){toast("C'est ton propre code !");return;}
+      const q=profile();if(q.friends.some(f=>f.id===code)){toast("Déjà dans ta liste.");return;}q.friends.push({id:code,nick});saveProfile(q);socialWatch(code);socialSend(code,{type:"friendadd"});toast("Ami ajouté !");drawHome();});
+    document.querySelectorAll("[data-hfdel]").forEach(el=>el.onclick=()=>{const q=profile();q.friends=q.friends.filter(f=>f.id!==el.dataset.hfdel);saveProfile(q);drawHome();});
+    document.querySelectorAll("[data-hfinv]").forEach(el=>el.onclick=()=>inviteFriend(el.dataset.hfinv));
+  }
+  if(t==="options"){
+    on("hoclear",()=>{if(!confirm("Effacer ton profil, ton historique, tes decks et tes amis de ce navigateur ?"))return;["rb_profile","rb_decks","rb_rune_skin"].forEach(k=>{try{APP_RUNTIME.storage.removeItem(k);}catch(e){}});registerDecks();toast("Données effacées.");drawHome();});
+  }
+}
+
+// ---------- Amis : présence et invitations via le relais ----------
+const SOCIAL={client:null,ok:false,tried:false,presence:{},watching:new Set()};
+const TOP=s=>"rbtrain-tf/"+s;
+async function socialConnect(force){
+  if(SOCIAL.client&&!force) return;
+  if(MOCK) return;
+  try{await loadMqtt();}catch(e){SOCIAL.tried=true;return;}
+  const p=profile();
+  for(const url of RELAY_URLS){
+    const ok=await new Promise(res=>{
+      let c;try{c=mqtt.connect(url,{clientId:"rbs_"+p.id+"_"+Math.random().toString(36).slice(2,6),clean:true,connectTimeout:6000,reconnectPeriod:5000,
+        will:{topic:TOP("p/"+p.id),payload:JSON.stringify({status:"offline",t:Date.now(),name:p.name}),retain:true,qos:1}});}catch(e){return res(false);}
+      const to=setTimeout(()=>{try{c.end(true);}catch(e){}res(false);},7000);
+      c.once("connect",()=>{clearTimeout(to);SOCIAL.client=c;res(true);});
+    });
+    if(ok) break;
+  }
+  SOCIAL.tried=true; if(!SOCIAL.client){if($("home")&&HOME_TAB==="friends")drawHome();return;}
+  const c=SOCIAL.client; SOCIAL.ok=true;
+  c.on("message",(topic,payload)=>{let m;try{m=JSON.parse(payload.toString());}catch(e){return;}
+    if(topic===TOP("u/"+profile().id)) return onSocialMsg(m);
+    if(topic.startsWith(TOP("mm/"))||topic.startsWith(TOP("rk/")))return;
+    if(topic.startsWith(TOP("s/"))){SOCIAL.stats=SOCIAL.stats||{};const k=topic.split("/").pop();const same=JSON.stringify(SOCIAL.stats[k])===JSON.stringify(m);SOCIAL.stats[k]=m;if(!same)socialRedraw();return;}
+    const id=topic.split("/").pop();const old=SOCIAL.presence[id];SOCIAL.presence[id]=m;if(!old||old.status!==m.status||old.name!==m.name||old.avatar!==m.avatar)socialRedraw();});
+  c.on("connect",()=>{SOCIAL.ok=true;c.subscribe(TOP("u/"+profile().id),{qos:1});SOCIAL.watching.forEach(id=>{c.subscribe(TOP("p/"+id),{qos:1});c.subscribe(TOP("s/"+id),{qos:1});});socialPresence();});
+  c.on("close",()=>{SOCIAL.ok=false;});
+  c.subscribe(TOP("u/"+p.id),{qos:1}); p.friends.forEach(f=>socialWatch(f.id));
+  socialPresence(); setInterval(socialPresence,60000);
+  if($("home")&&HOME_TAB==="friends") drawHome();
+}
+// redessin de l'onglet Amis : au plus une fois toutes les 2 s, jamais pendant une saisie
+let _srT=null;
+function socialRedraw(){if(_srT)return;_srT=setTimeout(()=>{_srT=null;const h=$("home");if(!h||!h.classList.contains("show")||HOME_TAB!=="friends")return;
+  const a=document.activeElement;if(a&&h.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){socialRedraw();return;}
+  if($("modal").classList.contains("show"))return;drawHome();},2000);}
+function socialWatch(id){SOCIAL.watching.add(id);if(SOCIAL.client){SOCIAL.client.subscribe(TOP("p/"+id),{qos:1});SOCIAL.client.subscribe(TOP("s/"+id),{qos:1});}}
+function socialPresence(){if(!SOCIAL.client)return;const p=profile();SOCIAL.client.publish(TOP("p/"+p.id),JSON.stringify({status:G&&G.gid&&!G.over?"ingame":"online",t:Date.now(),name:p.name,avatar:p.avatar}),{retain:true,qos:1});}
+function socialSend(id,m){if(!SOCIAL.client)return;const p=profile();SOCIAL.client.publish(TOP("u/"+id),JSON.stringify({...m,from:p.id,name:p.name,t:Date.now()}),{qos:1});}
+function onSocialMsg(m){
+  if(!m||!m.from||Date.now()-(m.t||0)>10*60000) return;
+  const p=profile(); const known=p.friends.find(f=>f.id===m.from); const name=esc((known&&known.nick)||m.name||m.from);
+  if(m.type==="friendadd"&&!known){
+    toast(`${name} t'a ajouté en ami.`);
+    const q=profile();q.pending=(q.pending||[]).filter(x=>x.id!==m.from);q.pending.push({id:m.from,name:m.name});saveProfile(q);
+    if(!G||!G.gid||G.over) openModal(`<h2>Nouvel ami</h2><p><b>${name}</b> (code ${esc(m.from)}) t'a ajouté en ami. L'ajouter aussi ?</p><div class="hrow"><button class="btn primary" id="hfy">Ajouter</button><button class="btn" id="hfn">Plus tard</button></div>`);
+    if($("hfy")){$("hfy").onclick=()=>{const r=profile();if(!r.friends.some(f=>f.id===m.from)){r.friends.push({id:m.from,nick:""});saveProfile(r);socialWatch(m.from);}closeModal();drawHome();};$("hfn").onclick=closeModal;}
+    return;
+  }
+  if(m.type==="invite"&&/^[a-z0-9]{5}$/.test(m.code||"")){
+    if(NET.on){toast(`${name} t'invite à jouer, mais tu es déjà en partie en ligne.`);return;}
+    openModal(`<h2>Invitation</h2><p><b>${name}</b> t'invite à une partie en ligne.</p><div class="hrow"><button class="btn primary" id="hiy">Rejoindre</button><button class="btn" id="hin">Refuser</button></div>`);
+    $("hiy").onclick=()=>{closeModal();showNetLobby("join",m.code);};
+    $("hin").onclick=()=>{socialSend(m.from,{type:"decline"});closeModal();};
+    return;
+  }
+  if(m.type==="decline") toast(`${name} a refusé l'invitation.`);
+}
+function inviteFriend(id){
+  if(NET.on){toast("Tu es déjà dans une partie en ligne.");return;}
+  NET.pendingInvite=id; showNetLobby("menu"); $("ncreate").click();
+}
+// Quand la partie est créée, on envoie l'invitation automatiquement ; les pseudos sont échangés
+(function(){
+  const _sw=showWaiting;
+  showWaiting=function(){_sw();if(NET.pendingInvite){const f=NET.pendingInvite;NET.pendingInvite=null;socialSend(f,{type:"invite",code:NET.code});const s=$("mbox").querySelector(".sum:last-child");toast("Invitation envoyée ! Ton ami n'a plus qu'à accepter.");}};
+  const _send=netSend;
+  netSend=function(o){if(o&&(o.t==="hello"||o.t==="deck"))o={...o,pname:profile().name};return _send(o);};
+  const _msg=netOnMessage;
+  netOnMessage=function(m){
+    if(m&&m.pname) NET.peerName=String(m.pname).slice(0,20);
+    if(m&&m.t==="pname"){NET.peerName=String(m.name||"").slice(0,20);return;}
+    if(m&&m.t==="hello"&&NET.role==="host") setTimeout(()=>_send({t:"pname",name:profile().name}),50);
+    return _msg(m);
+  };
+  const _apply=guestApply;
+  guestApply=function(t){const r=_apply(t);hideHome();return r;};
+})();
+
+// Retour à l'accueil depuis le choix des decks ; l'accueil se met à jour quand une fenêtre se ferme
+(function(){
+  const _dp=showDeckPicker;
+  showDeckPicker=function(){_dp();const h=$("home");if(h&&h.classList.contains("show")){const b=document.createElement("button");b.className="btn";b.textContent="← Accueil";b.onclick=closeModal;const st=$("startgame");if(st)st.after(b);}};
+  const _cm=closeModal;
+  closeModal=function(){_cm();const h=$("home");if(h&&h.classList.contains("show")&&!(G&&G.gid&&!G.over&&!h.classList.contains("show")))setTimeout(()=>{if(!$("modal").classList.contains("show"))drawHome();},0);};
+})();
+// ---------- Démarrage ----------
+(function(){
+  const q=new URLSearchParams(location.search);
+  if(!MOCK&&!q.get("partie")){closeModal();showHome("play");}
+  const ng=$("newgame"); if(ng){ng.textContent="Accueil";const old=ng.onclick;ng.onclick=()=>{if(NET.on&&G&&!G.over){showHome("play");return;}showHome("play");};}
+  setTimeout(()=>socialConnect(),300);
+})();
+
+

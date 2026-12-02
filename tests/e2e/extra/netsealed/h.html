@@ -1,0 +1,2 @@
+<html><body><iframe id="h" src="file:///home/claude/riftbound/index.html?mock=host" width=900 height=700></iframe><iframe id="g" src="file:///home/claude/riftbound/index.html?mock=guest" width=900 height=700></iframe>
+<script>addEventListener("message",e=>{if(!e.data||!e.data.mock)return;const to=e.data.from==="host"?"guest":"host";document.getElementById(to==="host"?"h":"g").contentWindow.postMessage({mock:1,to,t:e.data.t},"*");});</script></body></html>
