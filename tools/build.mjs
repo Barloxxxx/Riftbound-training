@@ -1,6 +1,6 @@
 // Build Riftbound Entraînement.
 //   node tools/build.mjs          -> dist/ (pages publiées, app.<hash>.js, sw.js, manifest, icônes, modules src/)
-//   node tools/build.mjs --zip    -> + releases/riftbound-netlify-JJ-MM-<version>.zip
+//   node tools/build.mjs --zip    -> + releases/riftbound-site-JJ-MM-<version>.zip (à envoyer sur Cloudflare Pages)
 //   node tools/build.mjs --dev    -> dev.html à la racine : chaque fichier chargé séparément, sans build
 //
 // Sources de vérité :
@@ -127,7 +127,7 @@ else {
   if (args.has("--zip")) {
     const d = new Date();
     const stamp = `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    const out = path.join(ROOT, "releases", `riftbound-netlify-${stamp}-${version}.zip`);
+    const out = path.join(ROOT, "releases", `riftbound-site-${stamp}-${version}.zip`);
     console.log(`zip : ${path.relative(ROOT, out)} (${(zipDir(DIST, out) / 1024).toFixed(0)} Ko)`);
   }
 }
