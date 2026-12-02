@@ -90,7 +90,7 @@ const ODEF2={
   "008":{f:{speed:"action"},x:{tg:[{who:"any",at:"bf",prompt:"Get Excited! : choisis une unité sur un champ de bataille."}],run:async(s,T)=>{const H=G[s].hand;if(!H.length)return;const i=await chooseOpt(s,{title:"Get Excited!",body:"Défausse 1 carte : ses dégâts = son coût en énergie.",options:H.map((k,j)=>({label:`${nm(k)} (${C[k].e} énergie)`,value:j})),ai:o=>o.sort((a,b)=>C[H[b.value]].e-C[H[a.value]].e)[0].value});const k=H[i];await discardCard(s,i,"Get Excited!");spellDamage(T[0],C[k].e);},aiMain:s=>{const m=Math.max(0,...G[s].hand.filter(k=>k!=="o008").map(k=>C[k].e));return bestKill(s,m);}}},
   "014":{f:{speed:"action"},x:SP.dmg(5)},
   "017":{f:{entersExhausted:true},x:{gact:{label:"Épuiser : 2 dégâts à une unité sur un champ",can:g=>g.ready&&allUnits().some(atBF),run:async(g,s)=>{const t=await chooseUnit(s,{prompt:"Iron Ballista : 2 dégâts à une unité sur un champ de bataille.",filter:atBF,ai:c=>bestKill(s,2,c.filter(x=>x.owner!==s))?.[0]||c.find(x=>x.owner!==s)||c[0]});if(t)spellDamage(t,2);},ai:(g,s)=>!!bestKill(s,2)}}},
-  "021":{f:{},x:{gact:{label:"Épuiser (Legion) : ta prochaine unité arrive prête",can:(g,s)=>g.ready&&G[s].played>=1,run:async(g,s)=>{G[s].nextReady=true;log("Sun Disc : ta prochaine unité ce tour-ci arrive prête.",s);},ai:(g,s)=>G[s].hand.some(k=>C[k].type==="unit"&&canPay(s,costOf(k,s),false))}}},
+  "021":{f:{},x:{gact:{label:"Épuiser (Legion) : ta prochaine unité arrive prête",can:(g,s)=>g.ready&&(G[s].played-(g.old?0:1))>=1/* Legion : une AUTRE carte jouée ce tour-ci (règle 812.1.c) ; g.old posé par XH.endTurn (regles.js) */,run:async(g,s)=>{G[s].nextReady=true;log("Sun Disc : ta prochaine unité ce tour-ci arrive prête.",s);},ai:(g,s)=>G[s].hand.some(k=>C[k].type==="unit"&&canPay(s,costOf(k,s),false))}}},
   "022":{f:{speed:"action"},x:{run:async(s)=>{allGearRefs().forEach(r=>killGearRef(r,"Thermo Beam"));},aiMain:s=>allGearRefs().filter(r=>r.s!==s).length>=2+allGearRefs().filter(r=>r.s===s).length?[]:null}},
   "023":{f:{},x:{gact:{label:"Défausser 1, épuiser : protéger une unité alliée",can:(g,s)=>g.ready&&G[s].hand.length>0&&unitsOf(s).length>0,run:async(g,s)=>{await discardN(s,1,"Unlicensed Armory");const t=await chooseUnit(s,{prompt:"Unlicensed Armory : quelle unité alliée protéger ce tour-ci ?",filter:x=>x.owner===s,ai:c=>strongestOf(c)});if(t){t.tmp.armory=true;log(`${nm(t.k)} : si elle doit mourir ce tour-ci, tu pourras payer 1 Furie pour la sauver.`,s);}},ai:()=>false}}},
   "025":{f:{speed:"action"},x:{run:async(s)=>{const e=ENEMY(s),D=G[e].deck;if(!D.length)return;const k=D.shift();log(`Blind Fury : l'adversaire révèle ${nm(k)}.`,s);await playStolen(s,k);},aiMain:s=>[]}},
@@ -149,7 +149,28 @@ const ODEF2={
   "228":{f:{}},
   "231":{f:{deflect:true,ganking:true,altCosts:s=>{const n=Math.min(4,unitsOf(s).length);return [...Array(n).keys()].map(i=>({label:`Tuer ${i+1} unité(s) alliée(s) : −${i+1} Ordre`,alt:{pw:["Or",i+1],kills:i+1}}));}}},
   "235":{f:{vision:true}},
-  "244":{f:{},x:{run:async(s)=>{for(const p of [s,ENEMY(s)]) await divineKeep(p);},aiMain:s=>allUnits().filter(u=>u.owner!==s).length>=4&&unitsOf(s).length<=2?[]:null}},
+  "244":{f:{},x:{run:(()=>{
+// Divine Judgment (ruling RiftJudge 5977) : chaque joueur, dans l'ordre du tour, choisit 2 unités, 2 équipements, 2 runes parmi TOUT ce qui est en jeu
+// (il doit prendre chez l'adversaire s'il n'en a pas assez) et 2 cartes de sa main ; tout le reste est recyclé (jetons compris). Les cartes cachées ne sont pas concernées.
+const ownerOf=u=>u.possFrom||u.stolenFrom||u.owner;
+  const key=r=>r.g||("free:"+r.s+":"+r.i);
+return async s=>{const KU=new Set(),KG=new Set(),KR=new Set(),KH={P:[],O:[]};
+    const runeRefs=()=>["P","O"].flatMap(p=>G[p].runes.map(r=>({p,r})));
+    for(const p of [s,ENEMY(s)]){
+      for(let i=0;i<2;i++){const own=unitsOf(p).filter(u=>!KU.has(u));const pool=own.length?own:allUnits().filter(u=>!KU.has(u));if(!pool.length)break;
+        const u=await chooseUnit(p,{prompt:`Divine Judgment : unité à garder (${i+1}/2)${own.length?"":" — tu n'en as plus : choisis chez l'adversaire"}.`,filter:x=>pool.includes(x),noChoose:true,ai:c=>c.some(x=>x.owner===p)?strongestOf(c.filter(x=>x.owner===p)):weakestOf(c)});if(!u)break;KU.add(u);}
+      for(let i=0;i<2;i++){const all=allGearRefs().filter(r=>!KG.has(key(r)));const own=all.filter(r=>r.s===p);const pool=own.length?own:all;if(!pool.length)break;
+        const r=await chooseGear(p,x=>pool.some(y=>key(y)===key(x)),`Divine Judgment : équipement à garder (${i+1}/2)${own.length?"":" — chez l'adversaire"}`,false);if(!r)break;KG.add(key(r));}
+      for(let i=0;i<2;i++){const all=runeRefs().filter(x=>!KR.has(x.r));const own=all.filter(x=>x.p===p);const pool=own.length?own:all;if(!pool.length)break;
+        const j=await chooseOpt(p,{title:"Divine Judgment",body:`Rune à garder (${i+1}/2)${own.length?"":" — chez l'adversaire"}.`,options:pool.map((x,j)=>({label:`${x.r.dom} (${x.p===p?"à toi":"adverse"}, ${x.r.ready?"prête":"épuisée"})`,value:j})),ai:o=>o[0].value});KR.add(pool[j==null?0:j].r);}
+      const H=G[p].hand;for(let i=0;i<2&&KH[p].length<H.length;i++){const opts=H.map((k,j)=>({label:nm(k),value:j})).filter(o=>!KH[p].includes(o.value));
+        const j=await chooseOpt(p,{title:"Divine Judgment",body:`Carte de ta main à garder (${i+1}/2).`,options:opts,ai:o=>o.slice().sort((a,b)=>C[H[b.value]].e-C[H[a.value]].e)[0].value});KH[p].push(j==null?opts[0].value:j);}
+    }
+    for(const r of allGearRefs().filter(r=>!KG.has(key(r))).reverse()){killGearRef(r);const t=G[r.s].trash,i=t.lastIndexOf(r.k);if(i>=0){const k=t.splice(i,1)[0];if(!C[k].token)G[r.s].deck.push(k);}}
+    for(const u of allUnits().filter(u=>!KU.has(u))){const o=ownerOf(u);removeUnit(u);if(!C[u.k].token)G[o].deck.push(u.k);}
+    for(const p of ["P","O"]){const S=G[p];S.runes.filter(r=>!KR.has(r)).forEach(r=>S.runeDeck.push(r.dom));S.runes=S.runes.filter(r=>KR.has(r));
+      const keep=KH[p].map(j=>S.hand[j]);const rest=S.hand.filter((k,j)=>!KH[p].includes(j));S.deck.push(...rest);S.hand=keep;}
+    log("Divine Judgment : chaque joueur a gardé 2 unités, 2 équipements, 2 runes et 2 cartes en main ; le reste est recyclé.",s);normCtrl();};})(),aiMain:s=>allUnits().filter(u=>u.owner!==s).length>=4&&unitsOf(s).length<=2?[]:null}},
   "264":{f:{},x:{run:async(s)=>{const S=G[s];for(let n=0;n<2;n++){const L=S.trash.map((k,i)=>[k,i]).filter(([k])=>C[k].hidden);if(!L.length)break;const i=await chooseOpt(s,{title:"Guerilla Warfare",body:`Reprendre une carte Hidden de ta défausse (${n+1}/2) ?`,options:L.map(([k,i])=>({label:nm(k),value:i})).concat([{label:"Stop",value:-1}]),ai:o=>o[0].value});if(i==null||i<0)break;S.hand.push(S.trash.splice(i,1)[0]);}S.freeHide=true;log("Guerilla Warfare : tu peux cacher des cartes gratuitement ce tour-ci.",s);},aiMain:s=>G[s].trash.some(k=>C[k].hidden)?[]:null}},
   "270":{f:{},x:{run:async(s)=>{const u=await chooseUnit(s,{prompt:"Showstopper : choisis une unité alliée dans ta base.",filter:x=>x.owner===s&&bfOf(x)<0,ai:c=>strongestOf(c)});if(!u)return;buffUnit(u,"Showstopper");const b=await chooseBF(s,{prompt:"Showstopper : vers quel champ de bataille ?",filter:()=>true,ai:c=>c.find(i=>G.bfs[i].ctrl!==s)??c[0]});if(b==null)return;removeUnit(u);G.bfs[b].units.push(u);u.moves++;log(`${nm(u.k)} entre en scène sur ${G.bfs[b].name}.`,s);if(!G.combat)await maybeCombat(b,s);},aiMain:s=>G[s].base.length?[]:null}},
 };
@@ -189,15 +210,7 @@ async function playStolen(s,k,ownCard){ // joue une carte (la sienne ou volée) 
   else if(c.type==="spell"){await castFree(s,k,{payPower:ownCard});G[s].trash.push(k);}
   else {if(c.equip)G[s].gearFree.push(k);else gearOf(s).push({gid:APP_RUNTIME.state.ids.next(),k,ready:!c.entersExhausted});log(`${nm(k)} arrive en jeu pour ${SAY(s,"toi","l'adversaire")}.`,s);}
 }
-async function divineKeep(p){
-  const S=G[p];
-  const keepUnits=[];for(let i=0;i<2;i++){const u=await chooseUnit(p,{prompt:`Divine Judgment : choisis une unité à garder (${i+1}/2).`,filter:x=>x.owner===p&&!keepUnits.includes(x),optional:true,ai:c=>strongestOf(c)});if(!u)break;keepUnits.push(u);}
-  unitsOf(p).filter(u=>!keepUnits.includes(u)).forEach(u=>{removeUnit(u);if(!C[u.k].token)S.deck.push(u.k);});
-  const gr=allGearRefs().filter(r=>r.s===p).slice(2); gr.forEach(r=>{killGearRef(r);const i=S.trash.lastIndexOf(r.k);if(i>=0)S.deck.push(S.trash.splice(i,1)[0]);});
-  const runesKeep=S.runes.slice(0,2); S.runes.slice(2).forEach(r=>S.runeDeck.push(r.dom)); S.runes=runesKeep;
-  const H=S.hand.slice(0,2); S.deck.push(...S.hand.slice(2)); S.hand=H;
-  log(`Divine Judgment : ${SAY(p,"tu gardes","l'adversaire garde")} 2 unités, 2 équipements, 2 runes et 2 cartes ; le reste est recyclé.`,p);normCtrl();
-}
+// (divineKeep, ancienne version de Divine Judgment, supprimée : voir la définition de o244)
 
 // ---------- Hooks supplémentaires ----------
 Object.assign(XH,{

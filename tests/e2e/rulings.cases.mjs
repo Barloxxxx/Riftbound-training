@@ -72,4 +72,8 @@ export default [
     js: "G.O.gear=[{gid:1,k:'o021',ready:true},{gid:2,k:'o023',ready:true}];const r=await chooseGear('O',x=>x.s==='O','Divine Judgment : équipement à garder (1/2)',false);return [r&&r.k,C.o021.e>=C.o023.e?'o021':'o023'];" },
   { card: "Crumbling Sands", rule: "un sort contré compte (FAQ #11661/#11957)",
     js: "G.P.spellsFin=0;await counterWindow('P','o085',[]).catch(()=>{});return [G.P.spellsFin>=1,true];" },
+  // Texte imprimé « [Repeat] 1 énergie + 1 Esprit » : la correction du 27/11 (tricky.js) remplaçait l'effet après la
+  // mise en place de Repeat et le supprimait ; corrigé en phase 3 (correction ramenée dans la définition de la carte).
+  { card: "Bellows Breath", rule: "garde son Repeat imprimé après la correction FAQ 168",
+    js: "G.P.runes=Array.from({length:6},()=>({dom:'M',ready:true}));const e=mkUnit('o210','O',true);G.bfs[0].units.push(e);let asked=null;chooseUnit=async(s,o)=>allUnits().filter(o.filter)[0]||null;chooseOpt=async(s,o)=>{asked=o.title;return false;};await FX.s080.run('P',[],{});return [[e.dmg,/Repeat/.test(asked||'')],[1,true]];" },
 ];

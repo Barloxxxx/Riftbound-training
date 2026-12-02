@@ -76,8 +76,6 @@ function noMoveLog(u){log(`${nm(u.k)} ne peut pas bouger ce tour-ci.`,u.owner);}
 (function(){const _co=costOf;costOf=function(k,s,o={}){const r=_co.apply(this,arguments);
   try{if(o&&o.free&&C[k]&&C[k].type==="spell"&&G&&G[ENEMY(s)]){for(const g of gearOf(ENEMY(s)))if(g.k==="v045"){r.e+=1;if(g.pw)r.p={...r.p,A:(r.p.A||0)+1};}}}catch(e){}
   return r;};})();
-// Loyal Poro : « si je ne suis pas mort seul » se vérifie au moment de la mort (morts simultanées comprises)
-(function(){if(typeof FX!=="undefined"&&FX.u156&&FX.u156.dk){const _dk=FX.u156.dk;FX.u156.dk=(u,s,lb)=>{if(u.tmp&&u.tmp.hadPeer){drawN(s,1,"Loyal Poro");return;}return _dk(u,s,lb);};}})();
 // Une unité déjà étourdie ne peut pas l'être de nouveau : pas d'effet « quand tu étourdis » (Eclipse Herald, Légende Leona, Vex Mocking…)
 (function(){const _st=stunBy;stunBy=function(s,u){if(u&&u.stun){log(`${nm(u.k)} est déjà étourdie : rien ne se passe.`,"S");return;}return _st.apply(this,arguments);};})();
 
@@ -106,77 +104,24 @@ function noMoveLog(u){log(`${nm(u.k)} ne peut pas bouger ce tour-ci.`,u.owner);}
   const _b=bounce;bounce=function(u){fix(u);return _b.apply(this,arguments);};})();
 
 // Vitesse des capacités activées : sans [Action]/[Reaction], uniquement pendant ta phase principale (hors combat)
-(function(){const set=(k,sp,gear)=>{const f=FX[k];if(!f)return;if(gear){if(f.gact)f.gact.speed=sp;return;}if(Array.isArray(f.acts))f.acts.forEach(a=>{if(!a.speed)a.speed=sp;});};
-  ["s082","s050","u194","v112","r021","o113"].forEach(k=>set(k,"action"));set("u093","reaction");
-  set("s117","reaction",true);set("s083","reaction",true);})();
 (function(){const _ua=unitAct;unitAct=async function(s,uid,i){const u=allUnits().find(x=>x.uid===uid);const a=u&&window.__actsOf?window.__actsOf(u,s)[i]:null;
   if(a&&s==="P"&&!(a.speed==="action"||a.speed==="reaction")&&!mainOK(s)){toast&&toast("Cette capacité n'a ni [Action] ni [Reaction] : seulement pendant ta phase principale, hors combat.");return false;}
   return _ua.apply(this,arguments);};})();
 // ===== Audit RiftJudge Origins (fin) + Spiritforged =====
 // Sorts dont une partie « choisir » exige une cible supplémentaire (ex. Zenith Blade : il faut une unité alliée, même si le déplacement est facultatif)
 (function(){const _ht=hasTargets;hasTargets=function(k,s,ctx){const f=FX[k];if(f&&f.need&&!f.need(s,ctx))return false;return _ht.apply(this,arguments);};
-  if(FX.o262)FX.o262.need=s=>unitsOf(s).length>0;
-  // Last Stand : on ajoute la Might actuelle à la résolution ; une Might négative ajoute 0
-  if(FX.o069){FX.o069.run=async(s,T)=>{const u=T[0];if(!locate(u.uid))return;u.mods.push(Math.max(0,might(u)));u.lastStand=true;log(`${nm(u.k)} voit sa Might doublée ce tour-ci (Temporary).`,s);};}
   // Minotaur Reckoner : bloque aussi les déplacements vers la base par effet (les rappels, qui ne sont pas des déplacements, fonctionnent)
   const _mf=moveFx;moveFx=async function(s,u,dest,label,o){if(dest===-1&&allUnits().some(x=>x.k==="s014")){log(`${label?label+" : ":""}${nm(u.k)} ne peut pas aller à la base (Minotaur Reckoner).`,s);return;}return _mf.apply(this,arguments);};
-  // Beast Below : sans autre unité alliée, le déclencheur n'est pas mis sur la chaîne (rien ne se passe)
-  if(FX.s132){const _op=FX.s132.onPlay;FX.s132.onPlay=async(u,s,ctx)=>{if(!unitsOf(s).some(x=>x!==u)){log("Beast Below : aucune autre unité alliée, le déclencheur ne fait rien.",s);return;}return _op(u,s,ctx);};}
-  // Legion Quartermaster : un jeton Gold est un équipement allié valide pour le coût (il retourne en main puis cesse d'exister)
-  if(C.s044&&C.s044.preCost){C.s044.preCost=async(s,check)=>{const refs=allGearRefs().filter(r=>r.s===s);if(check)return refs.length>0;const r=await chooseGear(s,x=>x.s===s,"Legion Quartermaster : reprends un de tes équipements en main",false);if(!r)return false;if(r.kind==="board")gearOf(s).splice(gearOf(s).indexOf(r.g),1);else detachRef(r);if(!C[r.k].token)G[s].hand.push(r.k);log(`${nm(r.k)} ${C[r.k].token?"retourne en main et cesse d'exister":"revient en main"}.`,s);normCtrl&&normCtrl();return true;};}
 })();
 // Sun Disc : Legion exige une AUTRE carte jouée ce tour-ci (règle 812.1.c) ; un Sun Disc joué ce tour-ci ne se compte pas
-(function(){const _et=XH.endTurn;XH.endTurn=s=>{_et(s);["P","O"].forEach(x=>gearOf(x).forEach(g=>g.old=true));};
-  if(FX.o021&&FX.o021.gact){FX.o021.gact.can=(g,s)=>g.ready&&(G[s].played-(g.old?0:1))>=1;}})();
-// Meditation : épuiser une unité alliée prête est un coût additionnel facultatif, choisi en jouant le sort (pas à la résolution)
-(function(){if(!C.o048||!FX.o048)return;
-  C.o048.preCost=async(s,check)=>{if(check)return true;G[s].medit=false;if(!unitsOf(s).some(u=>u.ready))return true;
-    const t=await chooseUnit(s,{prompt:"Meditation (coût additionnel facultatif) : épuiser une unité alliée prête pour piocher 2 ? (Annuler = piocher 1)",filter:u=>u.owner===s&&u.ready,optional:true,noChoose:true,ai:cc=>G.active!==s?weakestOf(cc):null});
-    if(t){t.ready=false;G[s].medit=true;log(`Meditation : ${nm(t.k)} est épuisée (coût additionnel).`,s);}return true;};
-  FX.o048.run=async s=>{const n=G[s].medit?2:1;G[s].medit=false;drawN(s,n,"Meditation");};})();
-// Divine Judgment (ruling RiftJudge 5977) : chaque joueur, dans l'ordre du tour, choisit 2 unités, 2 équipements, 2 runes parmi TOUT ce qui est en jeu
-// (il doit prendre chez l'adversaire s'il n'en a pas assez) et 2 cartes de sa main ; tout le reste est recyclé (jetons compris). Les cartes cachées ne sont pas concernées.
-(function(){if(!FX.o244)return;
-  const ownerOf=u=>u.possFrom||u.stolenFrom||u.owner;
-  const key=r=>r.g||("free:"+r.s+":"+r.i);
-  FX.o244.run=async s=>{const KU=new Set(),KG=new Set(),KR=new Set(),KH={P:[],O:[]};
-    const runeRefs=()=>["P","O"].flatMap(p=>G[p].runes.map(r=>({p,r})));
-    for(const p of [s,ENEMY(s)]){
-      for(let i=0;i<2;i++){const own=unitsOf(p).filter(u=>!KU.has(u));const pool=own.length?own:allUnits().filter(u=>!KU.has(u));if(!pool.length)break;
-        const u=await chooseUnit(p,{prompt:`Divine Judgment : unité à garder (${i+1}/2)${own.length?"":" — tu n'en as plus : choisis chez l'adversaire"}.`,filter:x=>pool.includes(x),noChoose:true,ai:c=>c.some(x=>x.owner===p)?strongestOf(c.filter(x=>x.owner===p)):weakestOf(c)});if(!u)break;KU.add(u);}
-      for(let i=0;i<2;i++){const all=allGearRefs().filter(r=>!KG.has(key(r)));const own=all.filter(r=>r.s===p);const pool=own.length?own:all;if(!pool.length)break;
-        const r=await chooseGear(p,x=>pool.some(y=>key(y)===key(x)),`Divine Judgment : équipement à garder (${i+1}/2)${own.length?"":" — chez l'adversaire"}`,false);if(!r)break;KG.add(key(r));}
-      for(let i=0;i<2;i++){const all=runeRefs().filter(x=>!KR.has(x.r));const own=all.filter(x=>x.p===p);const pool=own.length?own:all;if(!pool.length)break;
-        const j=await chooseOpt(p,{title:"Divine Judgment",body:`Rune à garder (${i+1}/2)${own.length?"":" — chez l'adversaire"}.`,options:pool.map((x,j)=>({label:`${x.r.dom} (${x.p===p?"à toi":"adverse"}, ${x.r.ready?"prête":"épuisée"})`,value:j})),ai:o=>o[0].value});KR.add(pool[j==null?0:j].r);}
-      const H=G[p].hand;for(let i=0;i<2&&KH[p].length<H.length;i++){const opts=H.map((k,j)=>({label:nm(k),value:j})).filter(o=>!KH[p].includes(o.value));
-        const j=await chooseOpt(p,{title:"Divine Judgment",body:`Carte de ta main à garder (${i+1}/2).`,options:opts,ai:o=>o.slice().sort((a,b)=>C[H[b.value]].e-C[H[a.value]].e)[0].value});KH[p].push(j==null?opts[0].value:j);}
-    }
-    for(const r of allGearRefs().filter(r=>!KG.has(key(r))).reverse()){killGearRef(r);const t=G[r.s].trash,i=t.lastIndexOf(r.k);if(i>=0){const k=t.splice(i,1)[0];if(!C[k].token)G[r.s].deck.push(k);}}
-    for(const u of allUnits().filter(u=>!KU.has(u))){const o=ownerOf(u);removeUnit(u);if(!C[u.k].token)G[o].deck.push(u.k);}
-    for(const p of ["P","O"]){const S=G[p];S.runes.filter(r=>!KR.has(r)).forEach(r=>S.runeDeck.push(r.dom));S.runes=S.runes.filter(r=>KR.has(r));
-      const keep=KH[p].map(j=>S.hand[j]);const rest=S.hand.filter((k,j)=>!KH[p].includes(j));S.deck.push(...rest);S.hand=keep;}
-    log("Divine Judgment : chaque joueur a gardé 2 unités, 2 équipements, 2 runes et 2 cartes en main ; le reste est recyclé.",s);normCtrl();};})();
+(function(){const _et=XH.endTurn;XH.endTurn=s=>{_et(s);["P","O"].forEach(x=>gearOf(x).forEach(g=>g.old=true));};})();
 // Emplacement des cibles au moment où le sort est joué (avant les réactions) : sert aux sorts qui se résolvent « à ce champ de bataille »
 (function(){const _cw=counterWindow;counterWindow=async function(caster,k,T){if(Array.isArray(T))T.castBf=T.map(u=>u?bfOf(u):null);return _cw.apply(this,arguments);};
-  // Crescent Strike (q/11113) : si la cible a quitté le champ choisi, elle ne subit rien, mais les autres ennemis de ce champ subissent quand même 1
-  if(FX.u072)FX.u072.run=async(s,T)=>{const u=T[0];const b=T.castBf&&T.castBf[0]!=null?T.castBf[0]:bfOf(u);if(b==null||b<0||!G.bfs[b])return;
-    const here=locate(u.uid)&&bfOf(u)===b;if(here)spellDamage(u,4);G.bfs[b].units.filter(x=>x.owner!==s&&x!==u).forEach(x=>spellDamage(x,1));};
-  // Death from Below (q/10865) : si la cible n'est plus sur un champ de bataille à la résolution, rien ne se passe (et pas de rejeu depuis la défausse)
-  if(FX.u186){const _r=FX.u186.run;FX.u186.run=async(s,T,ctx)=>{const u=T[0];if(!u||!locate(u.uid)||!atBF(u)){log("Death from Below : la cible n'est plus sur un champ de bataille, sans effet.",s);return;}return _r(s,T,ctx);};}
 })();
-// Stare Down (q/10370) : on choisit n'importe quel champ de bataille (même sans ennemi) ; c'est un vrai déplacement vers la base ; le gain d'XP a toujours lieu
-(function(){if(!FX.u107)return;FX.u107.run=async s=>{const u=await chooseUnit(s,{prompt:"Stare Down : choisis une unité alliée.",filter:x=>x.owner===s,ai:c=>strongestOf(c)});
-  if(u){const b=await chooseBF(s,{prompt:"Stare Down : quel champ de bataille ?",filter:()=>true,ai:c=>c.slice().sort((a,b2)=>G.bfs[b2].units.filter(x=>x.owner!==s&&might(x)<might(u)).length-G.bfs[a].units.filter(x=>x.owner!==s&&might(x)<might(u)).length)[0]});
-    if(b!=null){const m=might(u);for(const x of G.bfs[b].units.filter(x=>x.owner!==s&&might(x)<m))await moveFx(s,x,-1,"Stare Down",{combat:false});}}
-  gainXP(s,1,"Stare Down");};})();
 // ===== Audit RiftJudge Vendetta =====
 (function(){
   // Restrictions de ciblage qui dépendent d'une cible déjà choisie (filterP(u,picks))
   const _tg=tgFilter;tgFilter=function(spec,s,picks,ctx){const f=_tg(spec,s,picks,ctx);return u=>f(u)&&(!spec.filterP||spec.filterP(u,picks||[]));};
-  // Public Execution (q/12199) : l'ennemi doit déjà avoir moins de Might que l'allié choisi pour que le sort soit jouable
-  if(FX.v154&&FX.v154.tg&&FX.v154.tg[1])FX.v154.tg[1].filterP=(u,p)=>!!p[0]&&might(u)<might(p[0]);
-  // Renekton, Brute (q/11768, q/12423) : il faut PASSER de moins de 10 à 10 ou plus ; rester au-dessus ne déclenche rien
-  if(FX.v092&&FX.v092.acts&&FX.v092.acts[0]){FX.v092.acts[0].run=async(u,s)=>{if(!(await pay(s,{e:1,p:{}},false,"Renekton")))return;const before=might(u);u.mods.push(1);log("Renekton +1 Might.",s);if(before<10&&might(u)>=10&&!isEmpU(u))await empowerUnit(u,s,"Renekton");};}
   // Twilight Shroud (q/11926) : jouée en réponse, le sort ennemi qui ciblait l'unité la rate à la résolution
   for(const [k,f] of Object.entries(FX)){if(!f||!f.tg||f.tg.length!==1||typeof f.run!=="function"||C[k]&&C[k].type!=="spell")continue;const _r=f.run;
     f.run=async function(s,T,ctx){const u=T&&T[0];if(u&&u.owner!==s&&u.tmp&&u.tmp.shroud){log(`${nm(k)} : ${nm(u.k)} ne peut plus être choisie (Twilight Shroud), le sort la rate.`,s);return;}return _r.apply(this,arguments);};}
@@ -207,7 +152,7 @@ reduceMight=function(s,t,n,label){if(!t||!locate(t.uid)||n<=0)return;const befor
     targets.forEach(t=>{const p=pre.get(t);if(!t.tmp||!t.tmp.double||!(p.ki>0)||t.tmp.kiFirst===false)return;const kiUsed=p.ki-(t.tmp.ki||0);const doubled=(t.dmg-p.d)+kiUsed;if(doubled<=0)return;const raw=Math.ceil(doubled/2);const a=Math.min(p.ki,raw);t.dmg=p.d+(raw-a)*2;t.tmp.ki=p.ki-a;});return r;};
 })();
 // Shadowblade Lurker (q/11999) : jouée depuis la défausse, elle ne se compte pas elle-même
-(function(){if(C.v096){C.v096.costFn=(k,s,e)=>Math.max(0,e-2*Math.max(0,G[s].trash.filter(x=>x==="v096").length-(G.__fromTrash?1:0)));}
+(function(){
   const _lr=lastRites;lastRites=async function(){G.__fromTrash=true;try{return await _lr.apply(this,arguments);}finally{G.__fromTrash=false;}};})();
 // ===== Showdowns hors combat =====
 // Règles : quand des unités arrivent sur un champ de bataille que leur joueur ne contrôle pas et où il n'y a pas d'ennemi,
@@ -279,12 +224,6 @@ const RULING_REFS=[
 })();
 // ===== bot : meilleurs choix sur les cartes récentes =====
 (function(){
-  // Meditation : sur son propre tour, le bot épuise de préférence une unité déjà sur un champ de bataille et sans Ganking
-  // (elle ne pouvait plus se déplacer et une unité épuisée défend quand même) ; sinon une unité faible pendant le tour adverse.
-  if(C.o048&&C.o048.preCost){C.o048.preCost=async(s,check)=>{if(check)return true;G[s].medit=false;if(!unitsOf(s).some(u=>u.ready))return true;
-    const t=await chooseUnit(s,{prompt:"Meditation (coût additionnel facultatif) : épuiser une unité alliée prête pour piocher 2 ? (Annuler = piocher 1)",filter:u=>u.owner===s&&u.ready,optional:true,noChoose:true,
-      ai:cc=>{const idle=cc.filter(u=>bfOf(u)>=0&&!hasGank(u));if(idle.length)return weakestOf(idle);return G.active!==s?weakestOf(cc):null;}});
-    if(t){t.ready=false;G[s].medit=true;log(`Meditation : ${nm(t.k)} est épuisée (coût additionnel).`,s);}return true;};}
   // Dockside Lock-Up : le bot place l'unité sur le champ qu'il contrôle le plus menacé (unités adverses prêtes qui peuvent y aller), sinon dans sa base
   const _pf=playFree;playFree=async function(s,k,label,opt={}){if(label==="Dockside Lock-Up"&&s==="O"&&C[k]&&C[k].type==="unit"&&(opt.where==null||opt.where===-1)){
       const ctl=G.bfs.map((b,i)=>i).filter(i=>G.bfs[i].ctrl===s);const threat=unitsOf("P").filter(u=>u.ready&&bfOf(u)<0).reduce((n,u)=>n+might(u),0);
@@ -384,17 +323,3 @@ function exportAllDecks(){
   G.bfs.forEach((bf,i)=>{if(bf.ctrl===s&&bf.units.some(u=>u.owner===s)&&!bf.units.some(u=>u.owner!==s)&&!opts.some(o=>o.label.includes("sur "+bf.name)))
     opts.push({label:`Jouer sur ${bf.name} (champ contrôlé) (${costLabel(b)})`,go:()=>playCard(s,k,{...src,at:i})});});
 }catch(e){console.warn(e);}};})();
-// Blitzcrank : l'unité attirée conteste le champ, son contrôleur devient l'attaquant (FAQ 8267, 8117, 5394)
-(function(){const f=FX.blitz;if(!f)return;f.onPlay=async(u,s)=>{
-  const b=bfOf(u);if(b<0)return;
-  const t=await chooseUnit(s,{prompt:"Blitzcrank : tu peux attirer une unité ennemie ici.",optional:true,filter:x=>x.owner!==s&&bfOf(x)!==b,
-    ai:c=>{const my=G.bfs[b].units.filter(x=>x.owner===s).reduce((a,x)=>a+might(x),0);const ok=c.filter(x=>might(x)<my);return ok.length?strongestOf(ok):null;}});
-  if(!t||!locate(u.uid)||bfOf(u)!==b)return;
-  await moveFx(s,t,b,"Blitzcrank attire");};})();
-// Bellows Breath : jusqu'à trois unités DIFFÉRENTES au même endroit (FAQ 168, ruling 8879) — une même unité ne peut pas être choisie deux fois dans une exécution
-(function(){const f=FX.s080;if(!f)return;f.run=async(s,T,ctx)=>{const got=[];
-  for(let i=0;i<3;i++){const t=await chooseUnit(s,{prompt:`Bellows Breath : 1 dégât (${i+1}/3, unités différentes au même endroit).`,optional:i>0,
-    filter:x=>!got.includes(x)&&(!got.length||(locate(x.uid)&&bfOf(x)===bfOf(got[0]))),
-    ai:c=>{const e=c.filter(x=>x.owner!==s);const k=e.filter(x=>need(x)<=1);return k[0]||(i===0?e[0]:null)||null;}});
-    if(!t)break;got.push(t);}
-  for(const t of got)if(locate(t.uid))spellDamage(t,1);};})();

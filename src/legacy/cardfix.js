@@ -1,22 +1,3 @@
-// ===== Corrections d'effets (audit cartes) =====
-(function(){
-  try{
-    const TXT="Tank. Quand tu me joues sur un champ de bataille, tu peux y déplacer une unité ennemie. Quand je tiens un champ, je retourne dans la main de mon propriétaire.";
-    if(C.blitz){C.blitz.text=TXT;delete C.blitz.approx;}
-    if(typeof FR_TXT!=="undefined") FR_TXT.blitz=TXT;
-    FX.blitz=Object.assign({},FX.blitz||{},{
-      onPlay:async(u,s)=>{
-        const b=bfOf(u); if(b<0) return;
-        const t=await chooseUnit(s,{prompt:"Blitzcrank : tu peux attirer une unité ennemie ici.",optional:true,
-          filter:x=>x.owner!==s&&bfOf(x)!==b,
-          ai:c=>{const my=G.bfs[b].units.filter(x=>x.owner===s).reduce((a,x)=>a+might(x),0);
-            const ok=c.filter(x=>might(x)<my);return ok.length?strongestOf(ok):null;}});
-        if(t){const mv=t.moves;moveTo(t,b);t.moves=mv;log(`Blitzcrank attire ${nm(t.k)} sur ${G.bfs[b].name}.`,s);}
-      },
-      onHold:async(u,s)=>{ if(locate(u.uid)){ bounce(u); } }
-    });
-  }catch(e){console.warn("cardfix",e);}
-})();
 // ===== Illustrations des jetons (galerie officielle)
 (function(){try{
   Object.assign(IMG,{usprite:"1a90578f055e01515ebfb069dc3dbdba08d24da0-744x1039.png",bird:"949a2e43263a9fe0d957595325c7e2ebe06bf85f-744x1039.png",

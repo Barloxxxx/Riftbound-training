@@ -152,7 +152,8 @@ const UDEF={
   "069":{x:{run:async(s)=>{sprites(s,2,-1,"Sprite Burst");},aiMain:s=>[]}},
   "070":{x:{run:async(s)=>{const r=await chooseGear(s,x=>!C[x.k].token,"Turn to Dust : donner Temporary à un équipement");if(!r)return;if(r.g)r.g.temp=true;else if(r.kind==="free")(G[r.s].tempFree=G[r.s].tempFree||[]).push(r.k);log(`Turn to Dust : ${nm(r.k)} devient Temporary.`,s);},aiMain:s=>allGearRefs().some(r=>r.s!==s&&!C[r.k].token&&C[r.k].e>=3)?[]:null}},
   "071":{f:{shield:0},x:{onPlay:async(u,s)=>{hereUnits(u).filter(x=>x.owner===s&&x!==u).forEach(x=>x.tmp.shield=(x.tmp.shield||0)+1);log("Chakram Dancer : tes autres unités ici gagnent Shield ce tour-ci.",s);}}},
-  "072":{x:{tg:[{who:"enemy",at:"bf",prompt:"Crescent Strike : choisis une unité ennemie (4 dégâts, 1 aux autres ennemis là-bas)."}],run:async(s,T)=>{const b=bfOf(T[0]);spellDamage(T[0],4);G.bfs[b].units.filter(x=>x.owner!==s&&x!==T[0]).forEach(x=>spellDamage(x,1));},hyp:(s,T)=>killHypM(T[0],4),aiMain:s=>bestKill(s,4)}},
+  "072":{x:{tg:[{who:"enemy",at:"bf",prompt:"Crescent Strike : choisis une unité ennemie (4 dégâts, 1 aux autres ennemis là-bas)."}],run:async(s,T)=>{const u=T[0];const b=T.castBf&&T.castBf[0]!=null?T.castBf[0]:bfOf(u);if(b==null||b<0||!G.bfs[b])return;
+    const here=locate(u.uid)&&bfOf(u)===b;if(here)spellDamage(u,4);G.bfs[b].units.filter(x=>x.owner!==s&&x!==u).forEach(x=>spellDamage(x,1));}/* q/11113 : champ mémorisé au lancement (T.castBf) */,hyp:(s,T)=>killHypM(T[0],4),aiMain:s=>bestKill(s,4)}},
   "073":{x:{tg:[{who:"enemy",prompt:"Deadly Flourish : 3 dégâts à une unité ennemie."}],run:async(s,T)=>{T[0].tmp.flourish=s;spellDamage(T[0],3);},hyp:(s,T)=>killHypM(T[0],3),aiMain:s=>bestKill(s,3,unitsOf(ENEMY(s)))}},
   "074":{},
   "075":{f:{hunt:2,mightFn:u=>lvl(u.owner,3)?1:0}},
@@ -176,7 +177,7 @@ const UDEF={
   // ===== BODY =====
   "091":{f:{costFn:(k,s,e)=>Math.max(0,e-(lvl(s,11)?4:lvl(s,6)?2:0))},x:SP.draw(2,{label:"Concentrate"})},
   "092":{x:{onPlay:async(u,s)=>{gainXP(s,1,"Demacian Diplomat");}}},
-  "093":{x:{acts:[{label:"Épuiser : +1 énergie",can:u=>u.ready,run:async(u,s)=>{u.ready=false;G[s].pool.e+=1;log("Dragonsoul Sage : +1 énergie.",s);},ai:()=>false}]}},
+  "093":{x:{acts:[{label:"Épuiser : +1 énergie",speed:"reaction",can:u=>u.ready,run:async(u,s)=>{u.ready=false;G[s].pool.e+=1;log("Dragonsoul Sage : +1 énergie.",s);},ai:()=>false}]}},
   "094":{f:{hunt:1,mightFn:u=>lvl(u.owner,6)?1:0}},
   "095":{x:{tg:[{who:"friendly",prompt:"Grim Resolve : +3 Might à une unité alliée."}],run:async(s,T)=>{T[0].mods.push(3);T[0].tmp.grim=true;log(`${nm(T[0].k)} +3 Might.`,s);},hyp:(s,T)=>({plus:{[T[0].uid]:3}})}},
   "096":{x:{eq:{onConquer:async(u,s)=>{gainXP(s,1,"Hunter's Machete");},onHold:async(u,s)=>{gainXP(s,1,"Hunter's Machete");}}}},
@@ -193,8 +194,10 @@ const UDEF={
   "105":{x:{onMove:async(u,s,dest)=>{const c=hereUnits(u).filter(x=>x.owner!==s&&might(x)<might(u));if(!c.length)return;const t=await chooseUnit(s,{prompt:"Imposing Challenger : tu peux déplacer une unité ennemie plus faible d'ici vers un autre champ.",filter:x=>c.includes(x),optional:true,ai:cc=>strongestOf(cc)});if(!t)return;
       const b=await chooseBF(s,{prompt:"Vers quel autre champ de bataille ?",filter:i=>i!==bfOf(t),optional:true,ai:cc=>cc[0]});if(b!=null)await moveFx(s,t,b,"Imposing Challenger");}}},
   "106":{f:{speed:"counter"}},
-  "107":{x:{run:async(s)=>{const u=await chooseUnit(s,{prompt:"Stare Down : choisis une unité alliée.",filter:x=>x.owner===s,ai:c=>strongestOf(c)});if(!u)return;const b=await chooseBF(s,{prompt:"Stare Down : quel champ de bataille ?",filter:i=>G.bfs[i].units.some(x=>x.owner!==s),ai:c=>c[0]});
-      if(b!=null)for(const x of G.bfs[b].units.filter(x=>x.owner!==s&&might(x)<might(u)))recallU(x,"Stare Down");gainXP(s,1,"Stare Down");},aiMain:s=>{const m=strongestOf(unitsOf(s));return m&&enemyAtBF(s).some(x=>might(x)<might(m))?[]:null;}}},
+  "107":{x:{run:/* q/10370 : n'importe quel champ ; vrai déplacement vers la base ; l'XP est toujours gagnée */async s=>{const u=await chooseUnit(s,{prompt:"Stare Down : choisis une unité alliée.",filter:x=>x.owner===s,ai:c=>strongestOf(c)});
+  if(u){const b=await chooseBF(s,{prompt:"Stare Down : quel champ de bataille ?",filter:()=>true,ai:c=>c.slice().sort((a,b2)=>G.bfs[b2].units.filter(x=>x.owner!==s&&might(x)<might(u)).length-G.bfs[a].units.filter(x=>x.owner!==s&&might(x)<might(u)).length)[0]});
+    if(b!=null){const m=might(u);for(const x of G.bfs[b].units.filter(x=>x.owner!==s&&might(x)<m))await moveFx(s,x,-1,"Stare Down",{combat:false});}}
+  gainXP(s,1,"Stare Down");},aiMain:s=>{const m=strongestOf(unitsOf(s));return m&&enemyAtBF(s).some(x=>might(x)<might(m))?[]:null;}}},
   "108":{f:{mightFn:u=>G[u.owner].xpTurn?1:0}},
   "109":{x:{gact:{label:"Dépenser 3 XP, épuiser : redresser une unité",can:(g,s)=>g.ready&&xpOf(s)>=3,run:async(g,s)=>{const t=await chooseUnit(s,{prompt:"Blood Rose : redresse une unité.",filter:x=>!x.ready,ai:c=>strongestOf(c.filter(x=>x.owner===s))});if(t&&spendXP(s,3))readyU(t,s);},ai:(g,s)=>unitsOf(s).some(u=>!u.ready&&might(u)>=4)}}},
   "110":{x:{tg:[{who:"any",prompt:"Clash of Giants : 1ʳᵉ unité."},{who:"any",notSame:true,prompt:"Clash of Giants : 2ᵉ unité."}],run:async(s,T)=>{fight(T[0],T[1],"Clash of Giants");},aiMain:s=>{const m=strongestOf(unitsOf(s));const t=m&&noDeflect(unitsOf(ENEMY(s)),s).filter(x=>need(x)<=might(m)&&might(x)<need(m)).sort((a,b)=>might(b)-might(a))[0];return t?[m,t]:null;}}},
@@ -251,7 +254,7 @@ const UDEF={
   "153":{x:{dk:(u,s)=>{birds(s,1,-1,"Carrion Dredger");}}},
   "154":{},
   "155":{x:{tg:[{who:"friendly",prompt:"Heroic Charge : une unité alliée +1 Might."},{who:"enemy",at:"same",prompt:"Heroic Charge : étourdis une unité ennemie au même endroit."}],run:async(s,T)=>{T[0].mods.push(1);stunBy(s,T[1]);log(`${nm(T[0].k)} +1, ${nm(T[1].k)} étourdie.`,s);},hyp:(s,T)=>({plus:{[T[0].uid]:1},stun:new Set([T[1].uid])})}},
-  "156":{x:{dk:(u,s,lb)=>{const L=lb>=0?G.bfs[lb].units:G[s].base;if(L.some(x=>x.owner===s))drawN(s,1,"Loyal Poro");}}},
+  "156":{x:{dk:(u,s,lb)=>{if(u.tmp&&u.tmp.hadPeer){drawN(s,1,"Loyal Poro");return;}/* « si je ne suis pas mort seul » : vérifié au moment de la mort, morts simultanées comprises */const L=lb>=0?G.bfs[lb].units:G[s].base;if(L.some(x=>x.owner===s))drawN(s,1,"Loyal Poro");}}},
   "157":{x:{onPlay:async(u,s)=>{gainXP(s,unitsOf(s).length,"Scrutinizing Sergeant");}}},
   "158":{x:{onPlayGear:async(g,s)=>{gainXP(s,1,"Shepherd's Heirloom");}}},
   "159":{x:{tg:[{who:"any",at:"bf",prompt:"Soul Harvest : tue une unité sur un champ avec 3 Might ou moins.",filter:u=>might(u)<=3}],run:async(s,T)=>{kill(T[0]);},hyp:(s,T)=>({remove:new Set([T[0].uid])}),aiMain:s=>{const t=strongestOf(noDeflect(enemyAtBF(s),s).filter(u=>might(u)<=3));return t?[t]:null;}}},
@@ -291,7 +294,7 @@ const UDEF={
   "192":{x:{tg:[{who:"friendly",prompt:"Alpha Strike : choisis une unité alliée."}],run:async(s,T)=>{let left=might(T[0]);let kills=0;while(left>0){const t=await chooseUnit(s,{prompt:`Alpha Strike : répartis les dégâts (${left} restants) sur des unités ennemies sur des champs (Deflect : 1 Puissance par unité qui l'a).`,filter:x=>x.owner!==s&&atBF(x)&&(!deflectN(x)||canPay(s,{e:0,p:{A:deflectN(x)}},false)),optional:true,ai:c=>c.filter(x=>need(x)<=left).sort((a,b)=>might(b)-might(a))[0]||strongestOf(c)});if(!t)break;if(deflectN(t)){if(!(await pay(s,{e:0,p:{A:deflectN(t)}},false,`Deflect (${nm(t.k)})`)))break;log(`Deflect : ${deflectN(t)} Puissance payée pour choisir ${nm(t.k)}.`,s);}
       const n=s==="O"||isRemote(s)?Math.min(left,need(t)):await chooseOpt(s,{title:"Alpha Strike",body:`Combien de dégâts sur ${nm(t.k)} ?`,options:[...Array(left).keys()].map(i=>({label:String(i+1),value:i+1})),ai:o=>o[0].value});left-=n;spellDamage(t,n);if(lethal(t)){kill(t);if(!locate(t.uid))kills++;}}checkDeaths();if(kills)gainXP(s,kills,"Alpha Strike");},
       aiMain:s=>{const m=strongestOf(unitsOf(s));return m&&enemyAtBF(s).some(u=>need(u)<=might(m))?[m]:null;}}},
-  "194":{f:{entersReady:()=>false,playedReady:true},x:{acts:[{label:"1 énergie + 1 Puissance, épuiser : étourdir un attaquant ici",can:(u,s)=>u.ready&&atBF(u)&&G.combat&&G.combat.b===bfOf(u)&&G.combat.att!==s&&canPay(s,{e:1,p:{A:1}},false),run:async(u,s)=>{const t=await chooseUnit(s,{prompt:"Shadow : étourdis un attaquant ici.",filter:x=>x.owner!==s&&isAttacking(x)&&bfOf(x)===bfOf(u),ai:c=>strongestOf(c)});if(!t||!(await pay(s,{e:1,p:{A:1}},false,"Shadow")))return;u.ready=false;stunBy(s,t);log(`Shadow étourdit ${nm(t.k)}.`,s);},ai:()=>false}]}},
+  "194":{f:{entersReady:()=>false,playedReady:true},x:{acts:[{label:"1 énergie + 1 Puissance, épuiser : étourdir un attaquant ici",speed:"action",can:(u,s)=>u.ready&&atBF(u)&&G.combat&&G.combat.b===bfOf(u)&&G.combat.att!==s&&canPay(s,{e:1,p:{A:1}},false),run:async(u,s)=>{const t=await chooseUnit(s,{prompt:"Shadow : étourdis un attaquant ici.",filter:x=>x.owner!==s&&isAttacking(x)&&bfOf(x)===bfOf(u),ai:c=>strongestOf(c)});if(!t||!(await pay(s,{e:1,p:{A:1}},false,"Shadow")))return;u.ready=false;stunBy(s,t);log(`Shadow étourdit ${nm(t.k)}.`,s);},ai:()=>false}]}},
   "196":{f:{entersReady:()=>true,costFn:(k,s,e)=>Math.max(0,e-petTags(s).length)},x:{onAttack:async(u,s,b)=>{if(petTags(s).length<4)return;const t=await tgtEnemyHere(u,s,"Daisy!");if(t){stunBy(s,t);log(`${nm(t.k)} est étourdie.`,s);}}}},
   "198":{x:{run:async(s)=>{const b=await chooseBF(s,{prompt:"Moonfall : choisis un champ où tu as des unités.",filter:i=>G.bfs[i].units.some(x=>x.owner===s),ai:c=>c[0]});if(b==null)return;const t=await chooseUnit(s,{prompt:"Moonfall : tu peux déplacer une unité ennemie sur ce champ.",filter:x=>x.owner!==s&&bfOf(x)!==b,optional:true,ai:c=>weakestOf(c)||null});
       if(t)await moveFx(s,t,b,"Moonfall",{combat:false});G.bfs[b].units.filter(x=>x.owner!==s).forEach(x=>x.mods.push(-2));log(`Moonfall : les ennemis sur ${G.bfs[b].name} ont −2 Might.`,s);if(!G.combat)await maybeCombat(b,s);},hyp:s=>{const p={};if(G.combat)G.bfs[G.combat.b].units.filter(x=>x.owner!==s).forEach(x=>p[x.uid]=-2);return {plus:p};}}},
@@ -653,6 +656,9 @@ async function gxAct(s,uid,i){const u=allUnits().find(x=>x.uid===uid);if(!u||u.o
   if(C.thrill) C.thrill.p={A:1};
   fixSquareUp();
   for(const k of Object.keys(FX)) if(C[k]&&C[k].type==="spell"&&FX[k].run&&C[k].set==="unl") withRepeat(k);
+  // Death from Below (q/10865) : si la cible n'est plus sur un champ de bataille à la résolution, rien ne se passe
+  // (ni effet, ni Repeat, ni rejeu depuis la défausse) : vérifié AVANT la mécanique Repeat, d'où sa place ici.
+  if(FX.u186){const _r=FX.u186.run;FX.u186.run=async(s,T,ctx)=>{const u=T[0];if(!u||!locate(u.uid)||!atBF(u)){log("Death from Below : la cible n'est plus sur un champ de bataille, sans effet.",s);return;}return _r(s,T,ctx);};}
   for(const k of ["lillia","pyke","leblanc","ivern","poppy","vi","diana","jhin","khazix","yi"]){const L=LEGS[k],d=UDATA[L.id.slice(4)];if(d){LEGEND_IMG[k]=d.img;if(L.sig&&C[L.sig])C[L.sig].sigOf=k;}}
   if(C.u194) C.u194.sigOf="vex"; if(C.thrill) C.thrill.sigOf="rengar";
   for(const k of ["vex","rengar"]){const id=k==="vex"?"193":"183";if(UDATA[id]&&!LEGEND_IMG[k])LEGEND_IMG[k]=UDATA[id].img;}

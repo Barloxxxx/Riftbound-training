@@ -154,7 +154,7 @@ const RDEF={
       const i=G[e].banished.lastIndexOf(k);G[e].banished.splice(i,1);await playFree(s,k,"Drakehound Packmaster");}}},
   "019":{f:{entersReady:()=>true},x:{onPlay:async(u,s)=>{unitsOf(ENEMY(s)).forEach(x=>{x.ready=true;});log("Firebrand Raider : toutes les unités ennemies se redressent.",s);}}},
   "020":{},
-  "021":{f:{entersReady:()=>true},x:{acts:[{label:"Défausser 1, 1 énergie + 1 Furie : se rejouer dans ta base",rad:true,can:(u,s)=>(mainOK(s)||(G.combat&&reactOK(s)))&&G[s].hand.length>0&&canPay(s,{e:1,p:{F:1}},false),
+  "021":{f:{entersReady:()=>true},x:{acts:[{label:"Défausser 1, 1 énergie + 1 Furie : se rejouer dans ta base",speed:"action",rad:true,can:(u,s)=>(mainOK(s)||(G.combat&&reactOK(s)))&&G[s].hand.length>0&&canPay(s,{e:1,p:{F:1}},false),
       run:async(u,s)=>{if(!(await pay(s,{e:1,p:{F:1}},false,"Ekko, Revolutionary")))return;await discardN(s,1,"Ekko, Revolutionary");if(!locate(u.uid))return;removeUnit(u);log("Ekko, Revolutionary est banni puis rejoué dans la base.",s);await putUnit(s,u.k,{where:-1});afterPlayed(s,u.k);},ai:()=>false}]}},
   "022":{x:{gacts:[
       {label:"Épuiser : jeton Gold épuisé",can:g=>g.ready,run:async(g,s)=>{addGold(s,1,"Whirling Twirligig");},ai:(g,s)=>true},

@@ -237,13 +237,12 @@ const SDEF={
   "040":{rep:{e:2},x:{tg:[{who:"any",prompt:"Thwonk! : étourdis une unité qui attaque.",filter:u=>isAttacking(u)}],run:async(s,T)=>{stunBy(s,T[0]);log(`${nm(T[0].k)} est étourdie.`,s);},hyp:(s,T)=>({stun:new Set([T[0].uid])})}},
   "041":{x:{onMove:async(u,s)=>{const S=G[s];if(!S.deck.length)return;const k=(await revealTop(s,1))[0];if(!k)return;if(C[k].type==="gear"){S.hand.push(k);log(`Apprentice Smith révèle ${nm(k)} et la pioche.`,s);}else{S.deck.push(k);log(`Apprentice Smith révèle ${nm(k)} (recyclée).`,s);}}}},
   "043":{x:{run:async(s,T,ctx)=>{const b=ctx&&ctx.bf!=null?ctx.bf:await chooseBF(s,{prompt:"Emperor's Divide : quel champ de bataille ?",filter:i=>G.bfs[i].units.some(x=>x.owner===s),ai:c=>c[0]});if(b==null)return;const L=G.bfs[b].units.filter(x=>x.owner===s);for(const u of L){if(G.bfs[b].key==="vilemaw"){log(`${nm(u.k)} ne peut pas quitter Vilemaw's Lair vers la base.`,s);continue;}await moveFx(s,u,-1,"Emperor's Divide",{combat:false});}/* déplacement (pas un rappel) : les unités gardent leur état */},hyp:s=>{const r=new Set();if(G.combat)G.bfs[G.combat.b].units.filter(x=>x.owner===s).forEach(u=>r.add(u.uid));return {remove:r};}}},
-  "044":{f:{preCost:async(s,check)=>{const refs=allGearRefs().filter(r=>r.s===s&&!C[r.k].token);if(check)return refs.length>0;const r=await chooseGear(s,x=>x.s===s&&!C[x.k].token,"Legion Quartermaster : reprends un de tes équipements en main",false);if(!r)return false;
-      if(r.kind==="board")gearOf(s).splice(gearOf(s).indexOf(r.g),1);else detachRef(r);G[s].hand.push(r.k);log(`${nm(r.k)} revient en main.`,s);return true;}}},
+  "044":{f:{preCost:/* un jeton Gold est un équipement allié valide : il retourne en main puis cesse d'exister */async(s,check)=>{const refs=allGearRefs().filter(r=>r.s===s);if(check)return refs.length>0;const r=await chooseGear(s,x=>x.s===s,"Legion Quartermaster : reprends un de tes équipements en main",false);if(!r)return false;if(r.kind==="board")gearOf(s).splice(gearOf(s).indexOf(r.g),1);else detachRef(r);if(!C[r.k].token)G[s].hand.push(r.k);log(`${nm(r.k)} ${C[r.k].token?"retourne en main et cesse d'exister":"revient en main"}.`,s);normCtrl&&normCtrl();return true;}}},
   "045":{f:{speed:"counter"}},
   "046":{x:{onPlayGear:async(g,s)=>{drawN(s,1,"Poro Snax");},gact:{label:"1 énergie + 1 Calme, épuiser, détruire : piocher 1",tap:false,cost:{e:1,p:{Ca:1}},can:g=>g.ready,run:async(g,s)=>{killGearRef({s,k:g.k,kind:"board",g},"Poro Snax");drawN(s,1,"Poro Snax");},ai:(g,s)=>G[s].hand.length<=1&&readyE(s)>=3}}},
   "047":{},
   "049":{},
-  "050":{x:{acts:[{label:"1 Calme : échanger de place avec une de tes unités",can:(u,s)=>!u.tmp.azirA&&unitsOf(s).some(x=>x!==u)&&canPay(s,{e:0,p:{Ca:1}},false),run:async(u,s)=>{
+  "050":{x:{acts:[{label:"1 Calme : échanger de place avec une de tes unités",speed:"action",can:(u,s)=>!u.tmp.azirA&&unitsOf(s).some(x=>x!==u)&&canPay(s,{e:0,p:{Ca:1}},false),run:async(u,s)=>{
       const t=await chooseUnit(s,{prompt:"Azir, Ascendant : choisis une de tes unités (au même endroit : échange sans déplacement).",filter:x=>x.owner===s&&x!==u,optional:true,ai:c=>strongestOf(c.filter(atBF))});if(!t)return;if(!(await pay(s,{e:0,p:{Ca:1}},false,"Azir, Ascendant")))return;u.tmp.azirA=true;
       const a=bfOf(u),b=bfOf(t);if(a!==b){moveTo(u,b);moveTo(t,a);}log(`Azir, Ascendant échange de place avec ${nm(t.k)}${a===b?" (même endroit : aucun déplacement)":""}.`,s);
       if(t.gear.length){const i=await chooseOpt(s,{title:"Azir, Ascendant",body:"Prendre un des équipements de cette unité ?",options:t.gear.map((g,i)=>({label:nm(g.k),value:i})).concat([{label:"Non",value:-1}]),ai:o=>o[0].value});if(i!=null&&i>=0){const g=t.gear.splice(i,1)[0];await attachGear(u,g.k,s,"Azir");}}
@@ -282,12 +281,17 @@ const SDEF={
       else{const r=await gearTarget(s,"Rocket Barrage : détruire un équipement");if(r)killGearRef(r,"Rocket Barrage");}},aiMain:s=>unitsOf(ENEMY(s)).some(u=>!atBF(u)&&need(u)<=4)||allGearRefs().some(r=>r.s!==s&&!C[r.k].token)?[]:null}},
   "078":{f:{type:"gear",equip:false},x:{gact:{label:"1 Puissance, épuiser : ton prochain sort ce tour-ci a Repeat (égal à son coût)",cost:{e:0,p:{A:1}},can:g=>g.ready,run:async(g,s)=>{G[s].portal=true;log("Temporal Portal : ton prochain sort pourra être répété.",s);},ai:()=>false}}},
   "079":{f:{bardExtra:true}},
-  "080":{rep:{e:1,p:{M:1}},x:{run:async(s,T,ctx)=>{let first=null;for(let i=0;i<3;i++){const t=await chooseUnit(s,{prompt:`Bellows Breath : 1 dégât (${i+1}/3, même endroit).`,filter:x=>!first||locate(x.uid)&&bfOf(x)===bfOf(first)&&x.owner===x.owner,optional:i>0,ai:c=>{const e=c.filter(x=>x.owner!==s&&need(x)<=1);return e[0]||(i===0?c.find(x=>x.owner!==s):null);}});if(!t)break;if(!first)first=t;spellDamage(t,1);}},
+  "080":{rep:{e:1,p:{M:1}},x:{run:/* FAQ 168, ruling 8879 : trois unités DIFFÉRENTES au même endroit */async(s,T,ctx)=>{const got=[];
+  for(let i=0;i<3;i++){const t=await chooseUnit(s,{prompt:`Bellows Breath : 1 dégât (${i+1}/3, unités différentes au même endroit).`,optional:i>0,
+    filter:x=>!got.includes(x)&&(!got.length||(locate(x.uid)&&bfOf(x)===bfOf(got[0]))),
+    ai:c=>{const e=c.filter(x=>x.owner!==s);const k=e.filter(x=>need(x)<=1);return k[0]||(i===0?e[0]:null)||null;}});
+    if(!t)break;got.push(t);}
+  for(const t of got)if(locate(t.uid))spellDamage(t,1);},
       aiMain:s=>unitsOf(ENEMY(s)).filter(u=>need(u)<=1).length>=2?[]:null}},
   "081":{x:{onPlay:async(u,s)=>{addGold(s,1,"Card Sharp");const e=ENEMY(s);const y=await yesNo(e,"Card Sharp","Prendre toi aussi un jeton Gold (l'adversaire en recevra un de plus) ?",false);if(y){addGold(e,1,"Card Sharp");addGold(s,1,"Card Sharp");}}}},
   "082":{f:{noCombatDmg:true},x:{onAttack:async(u,s,b)=>{await eqDmg(u,s,b,might(u,true),"Ezreal, Dashing");},onDefend:async(u,s,b)=>{await eqDmg(u,s,b,might(u),"Ezreal, Dashing");},
-      acts:[{label:"1 Esprit : retourner à la base",can:(u,s)=>atBF(u)&&!G.combat&&canPay(s,{e:0,p:{M:1}},false),run:async(u,s)=>{if(await pay(s,{e:0,p:{M:1}},false,"Ezreal"))recallU(u,"Ezreal, Dashing");},ai:()=>false}]}},
-  "083":{x:{gact:{label:"Épuiser : convertir des runes en énergie",can:g=>g.ready,run:async(g,s)=>{let max=0;while(max<12&&canPay(s,{e:0,p:{A:max+1}},false))max++;if(!max)return;
+      acts:[{label:"1 Esprit : retourner à la base",speed:"action",can:(u,s)=>atBF(u)&&!G.combat&&canPay(s,{e:0,p:{M:1}},false),run:async(u,s)=>{if(await pay(s,{e:0,p:{M:1}},false,"Ezreal"))recallU(u,"Ezreal, Dashing");},ai:()=>false}]}},
+  "083":{x:{gact:{label:"Épuiser : convertir des runes en énergie",speed:"reaction",can:g=>g.ready,run:async(g,s)=>{let max=0;while(max<12&&canPay(s,{e:0,p:{A:max+1}},false))max++;if(!max)return;
       const n=await chooseOpt(s,{title:"Hextech Anomaly",body:"Combien de Puissance payer (autant d'énergie ajoutée) ?",options:[...Array(max).keys()].map(i=>({label:String(i+1),value:i+1})),ai:o=>o[0].value});
       if(await pay(s,{e:0,p:{A:n}},false,"Hextech Anomaly")){G[s].pool.e+=n;log(`Hextech Anomaly : +${n} énergie.`,s);}},ai:()=>false}}},
   "084":{x:{onPlay:async(u,s)=>{const r=await chooseGear(s,x=>x.s===s,"Jayce : détruire un de tes équipements ? (tu pourras jouer un équipement à 7 énergie max sans payer l'énergie ce tour-ci)");if(!r)return;killGearRef(r,"Jayce");G[s].jayceFree=true;log("Jayce : ton prochain équipement (7 énergie max) ce tour-ci ignore son coût en énergie.",s);}}},
@@ -331,7 +335,7 @@ const SDEF={
       aiMain:s=>{const m=strongestOf(unitsOf(s));if(!m)return null;const t=noDeflect(enemyAtBF(s),s).filter(x=>need(x)<=might(m)&&might(x)<need(m)).sort((a,b)=>might(b)-might(a))[0];return t?[m,t]:null;}}},
   "115":{x:{eq:{onHold:async(u,s)=>{if(G.over)return;G[s].score++;log(`Trinity Force : ${SAY(s,"tu marques","l'adversaire marque")} 1 point de plus !`,s);checkWin();}}}},
   "116":{x:{onConquer:async(u,s,b)=>{if(G.prevCtrl&&G.prevCtrl[b])return;const t=await chooseUnit(s,{prompt:"Yone : inflige sa Might à une unité ennemie dans une base.",filter:x=>x.owner!==s&&!atBF(x),ai:c=>bestKill(s,might(u),c)?.[0]||strongestOf(c)});if(t){spellDamage(t,might(u));checkDeaths();}}}},
-  "117":{x:{gact:{label:"Épuiser : convertir de l'énergie en Puissance",can:g=>g.ready,run:async(g,s)=>{const max=readyE(s)+G[s].pool.e;if(!max)return;
+  "117":{x:{gact:{label:"Épuiser : convertir de l'énergie en Puissance",speed:"reaction",can:g=>g.ready,run:async(g,s)=>{const max=readyE(s)+G[s].pool.e;if(!max)return;
       const n=await chooseOpt(s,{title:"Ancient Henge",body:"Combien d'énergie payer (autant de Puissance de n'importe quelle couleur ajoutée) ?",options:[...Array(Math.min(max,12)).keys()].map(i=>({label:String(i+1),value:i+1})),ai:o=>o[0].value});
       if(await pay(s,{e:n,p:{}},false,"Ancient Henge")){G[s].pool.X=(G[s].pool.X||0)+n;log(`Ancient Henge : +${n} Puissance.`,s);}},ai:()=>false}}},
   "118":{x:{eq:{onConquer:async(u,s)=>{channelN(s,1,"Boneshiver");}}}},
@@ -351,7 +355,7 @@ const SDEF={
       if(b==null){if(here>=0)recallU(u,"Temptation");return;}moveTo(u,b);log(`Temptation : ${nm(u.k)} est déplacée vers ${G.bfs[b].name}.`,s);},aiMain:s=>{const t=strongestOf(noDeflect(enemyAtBF(s),s));return t&&might(t)>=4?[t]:null;}}},
   "130":{x:{onMove:async(u,s)=>{addGold(s,1,"Treasure Hunter");}}},
   "131":{},
-  "132":{x:{onPlay:async(u,s)=>{const a=await chooseUnit(s,{prompt:"Beast Below : renvoie une autre unité alliée dans ta main.",filter:x=>x.owner===s&&x!==u,ai:c=>weakestOf(c)});if(a)bounce(a);const t=await chooseUnit(s,{prompt:"Beast Below : renvoie une unité ennemie dans la main de son propriétaire.",filter:x=>x.owner!==s,ai:c=>strongestOf(c)});if(t)bounce(t);}}},
+  "132":{x:{onPlay:async(u,s)=>{if(!unitsOf(s).some(x=>x!==u)){log("Beast Below : aucune autre unité alliée, le déclencheur ne fait rien.",s);return;}/* q/9889 */const a=await chooseUnit(s,{prompt:"Beast Below : renvoie une autre unité alliée dans ta main.",filter:x=>x.owner===s&&x!==u,ai:c=>weakestOf(c)});if(a)bounce(a);const t=await chooseUnit(s,{prompt:"Beast Below : renvoie une unité ennemie dans la main de son propriétaire.",filter:x=>x.owner!==s,ai:c=>strongestOf(c)});if(t)bounce(t);}}},
   "134":{x:{eq:{onConquer:async(u,s)=>{addGold(s,1,"Cull");}}}},
   "135":{x:{run:async(s)=>{const r=await gearTarget(s,"Factory Recall : renvoyer un équipement en main");if(!r)return;if(r.kind==="board")gearOf(r.s).splice(gearOf(r.s).indexOf(r.g),1);else detachRef(r);if(!C[r.k].token)G[r.s].hand.push(r.k);log(`Factory Recall : ${nm(r.k)} retourne dans la main de son propriétaire.`,s);},
       aiMain:s=>allGearRefs().some(r=>r.s!==s&&r.kind==="att"&&C[r.k].e>=3)?[]:null}},

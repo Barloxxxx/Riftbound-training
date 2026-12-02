@@ -44,7 +44,7 @@ const C = {
   crab:{name:"Scuttle Crab",type:"unit",dom:"Ca",e:2,p:{},might:0,text:"0 Might (peut quand même conquérir et tenir). Quand tu le joues, pioche 1. Deathknell : l'adversaire révèle sa main."},
   tide:{name:"Tideturner",type:"unit",dom:"Ch",e:2,p:{},might:2,hidden:true,text:"Hidden. Quand tu la joues, tu peux choisir une unité alliée : Tideturner va à son emplacement et cette unité va à l'emplacement d'origine de Tideturner."},
   tornado:{name:"Tornado Warrior",type:"unit",dom:"Ch",e:3,p:{},might:3,hidden:true,text:"Hidden. Révélé depuis la face cachée : un de tes Steel Paws sur ce champ est Empowered (+7) jusqu'à la fin du tour."},
-  blitz:{name:"Blitzcrank, Impassive",type:"unit",dom:"Ca",e:5,p:{Ca:1},might:5,tank:true,text:"Tank. (Quand il est joué sur un champ de bataille, il peut y attirer une unité ennemie ; quand il tient un champ, il retourne en main — ces deux effets ne sont pas simulés.)"},
+  blitz:{name:"Blitzcrank, Impassive",type:"unit",dom:"Ca",e:5,p:{Ca:1},might:5,tank:true,text:"Tank. Quand tu me joues sur un champ de bataille, tu peux y déplacer une unité ennemie. Quand je tiens un champ, je retourne dans la main de mon propriétaire."},
   irelia:{name:"Irelia, Fervent",type:"unit",dom:"Ca",e:5,p:{},might:4,deflect:true,text:"Deflect. Quand elle se redresse, +1 Might ce tour-ci."},
   heron:{name:"Astral Heron",type:"unit",dom:"Ca",e:7,p:{},might:7,text:"Quand tu joues ta 1re carte du tour, si je suis sur un champ de bataille, la prochaine carte que tu joues ce tour-ci coûte 2 de moins."},
   boots:{name:"Boots of Swiftness",type:"gear",dom:"Ch",e:3,p:{},bonus:2,gankGear:true,text:"Équipement : +2 Might et Ganking (l\'unité peut aller d\'un champ de bataille à un autre). Équiper : 1 Puissance Chaos."},
