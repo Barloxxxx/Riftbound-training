@@ -24,6 +24,14 @@
   (Public Execution, unités inciblables, protections) → `targetFilter` passé en liaison tardive.
   Cas « champ contrôlé » rendu stable (échouait aussi en v13 quand le champ tiré était Rockfall Path).
 - Dépôt git initialisé (branche main) : un commit par étape validée.
+- Phase 2 (03/12/2026) : données pures dans `src/data/` (5 extensions, FR_TXT séparé de son code, codes
+  officiels, combos) ; code sorti de la page (`dist/app.<hash>.js`, modules en `?v=<hash>`, page 52 Ko).
+  Mesures (téléphone simulé : CPU ÷4, 4G) : démarrage inchangé (~0,65-0,7 s en visite suivante, v13 comme
+  nouvelle version : Netlify revalide déjà la page sans la retélécharger). Exécution du code du jeu au
+  démarrage ~0,25 s ; chargement à la demande des modes secondaires écarté (gain < 0,1 s, risque élevé car
+  ces fichiers enveloppent des fonctions globales).
+  Constat pour la phase 5 : en partie, chaque `render()` coûte ~95 ms (médiane), 150 ms (9e décile),
+  370 ms (max) sur téléphone simulé → c'est là que se perd la fluidité.
 
 ## Installation dans une nouvelle session (ancien fonctionnement)
 - Dézipper, puis `ln -s "$PWD/riftbound" /home/claude/riftbound` (mknetlify.py et les tests utilisent le chemin absolu /home/claude/riftbound).

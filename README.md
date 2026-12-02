@@ -8,9 +8,11 @@ Simulateur d'entraînement Riftbound (site statique + PWA), en français.
 src/
   index.template.html   page (CSS + HTML) ; marqueurs <!--@MODULES--> et /*@LEGACY@*/
   MODULES.json          modules extraits, chargés en <script src> (ordre = ordre de chargement)
-  core/ state/ engine/ managers/ ui/ ai/ data/ utils/   modules extraits (refonte)
-  legacy/               scripts historiques (68 fichiers), concaténés dans le <script> en ligne
-    BUILD_ORDER.json    ordre de concaténation (l'ordre compte : les extensions enveloppent les fonctions)
+  BUILD_ORDER.json      scripts historiques + données, dans l'ordre d'exécution (l'ordre compte :
+                        les extensions enveloppent les fonctions) ; concaténés dans dist/app.<hash>.js
+  core/ state/ engine/ managers/ ui/ ai/ utils/   modules extraits (refonte)
+  data/                 données pures : cartes des 5 extensions, textes FR, codes officiels, combos
+  legacy/               scripts historiques (code)
 pwa/                    manifest, icônes, sw.template.js (__VERSION__, __PRECACHE__)
 tools/
   build.mjs             build (dist/, zip Netlify, dev.html)
@@ -38,6 +40,14 @@ node tools/serve.mjs            # http://localhost:8765/dev.html (développement
 node --test "tests/unit/*.test.js"
 node tools/check-legacy.mjs
 node --test "tests/e2e/*.test.mjs"     # après build ; ~2 min ; utilise le Chrome installé
+```
+
+Mesures de performance :
+
+```powershell
+node tools/measure-startup.mjs                 # démarrage : PC et téléphone simulé, 3 visites (cache réaliste)
+node tools/measure-startup.mjs archive/legacy-builds/index.html   # même mesure sur la v13
+node tools/profile-startup.mjs                 # temps CPU par fichier au chargement (après --dev)
 ```
 
 Variables des tests e2e : `RB_PAGE=dev` (teste dev.html), `RB_PAGE=archive/legacy-builds/index.html`

@@ -6,5 +6,5 @@ import { startStaticServer } from "./static-server.mjs";
 
 const PROJECT = path.resolve(import.meta.dirname, "..");
 const root = path.resolve(PROJECT, process.argv[2] || ".");
-const { url } = await startStaticServer({ root, fallback: path.join(PROJECT, "pwa"), port: Number(process.env.PORT || 8765) });
+const { url } = await startStaticServer({ root, fallback: path.join(PROJECT, "pwa"), port: Number(process.env.PORT || 8765), host: "localhost" });
 console.log(`${url}  (${root})`);

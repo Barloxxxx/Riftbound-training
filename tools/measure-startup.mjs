@@ -15,29 +15,29 @@ const PROFILES = [
   { name: "téléphone", cpu: 4, net: { latency: 60, downloadThroughput: 9e6 / 8, uploadThroughput: 3e6 / 8 } },
 ];
 
-const server = await startStaticServer({ root: path.dirname(target), fallback: path.join(ROOT, "pwa") });
+const server = await startStaticServer({ root: path.dirname(target), fallback: path.join(ROOT, "pwa"), cache: "netlify", host: "localhost" });
 const url = server.url + path.basename(target);
+const SW = process.env.SW !== "0"; // SW=0 : visite suivante avec le seul cache HTTP (service worker non attendu)
 
 async function visit(page) {
+  const b0 = server.stats.bytes;
   const t0 = Date.now();
   await page.goto(url, { settle: 0 });
   // « prêt » = le script du jeu a fini de s'exécuter (dernière ligne de tricky.js : exportAllDecks défini)
   for (let i = 0; i < 400; i++) {
-    if (await page.eval("typeof exportAllDecks==='function'&&typeof DECKS==='object'")) break;
+    try { if (await page.eval("typeof exportAllDecks==='function'&&typeof DECKS==='object'")) break; } catch {}
     await page.sleep(25);
   }
   const wall = Date.now() - t0;
   const nav = await page.eval(`(()=>{const n=performance.getEntriesByType('navigation')[0];
-    const res=performance.getEntriesByType('resource');
-    return {dcl:Math.round(n.domContentLoadedEventEnd),load:Math.round(n.loadEventEnd),
-      html:Math.round(n.transferSize/1024),js:Math.round(res.filter(r=>/\\.js/.test(r.name)).reduce((a,r)=>a+r.transferSize,0)/1024)};})()`);
+    return {dcl:Math.round(n.domContentLoadedEventEnd)};})()`);
   const m = Object.fromEntries((await page.send("Performance.getMetrics")).metrics.map(x => [x.name, x.value]));
-  return { wall, ...nav, scriptMs: Math.round(m.ScriptDuration * 1000), heapMB: Math.round(m.JSHeapUsedSize / 1048576) };
+  return { wall, ...nav, downloadKo: Math.round((server.stats.bytes - b0) / 1024), scriptMs: Math.round(m.ScriptDuration * 1000) };
 }
 
 const median = a => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 for (const p of PROFILES) {
-  const first = [], repeat = [];
+  const first = [], repeat = [], third = [];
   for (let r = 0; r < RUNS; r++) {
     const b = await launch({ blockNetwork: true });
     await b.page.send("Performance.enable");
@@ -45,14 +45,24 @@ for (const p of PROFILES) {
     if (p.cpu > 1) await b.page.send("Emulation.setCPUThrottlingRate", { rate: p.cpu });
     if (p.net) await b.page.send("Network.emulateNetworkConditions", { offline: false, ...p.net });
     first.push(await visit(b.page));
-    await b.page.sleep(1500); // laisse le service worker s'installer
-    repeat.push(await visit(b.page));
+    // attend que le service worker contrôle la page (le jeu recharge la page à sa 1re activation)
+    let controlled = false;
+    for (let i = 0; SW && i < 200 && !controlled; i++) {
+      await b.page.sleep(100);
+      try { controlled = await b.page.eval("!!(navigator.serviceWorker&&navigator.serviceWorker.controller)&&typeof exportAllDecks==='function'"); } catch {}
+    }
+    if (SW && !controlled) console.warn("  (service worker non actif)");
+    await b.page.sleep(500);
+    repeat.push({ ...(await visit(b.page)), sw: controlled ? 1 : 0 });
+    await b.page.sleep(500);
+    third.push(await visit(b.page)); // Chrome réutilise alors le code compilé (scripts externes seulement)
     await b.close();
   }
   const summary = runs => Object.fromEntries(Object.keys(runs[0]).map(k => [k, median(runs.map(x => x[k]))]));
   console.log(`\n${p.name} — 1re visite :`, summary(first));
   console.log(`${p.name} — visite suivante :`, summary(repeat));
+  console.log(`${p.name} — 3e visite :`, summary(third));
 }
-console.log("\nwall = jusqu'au jeu prêt (ms) ; dcl/load = événements de la page (ms) ; html/js = Ko transférés ;");
-console.log("scriptMs = temps d'exécution JS cumulé (ms) ; heapMB = mémoire JS utilisée.");
+console.log("\nwall = jusqu'au jeu prêt (ms) ; dcl = page analysée (ms) ; downloadKo = Ko téléchargés depuis le serveur ;");
+console.log("scriptMs = temps d'exécution JS (ms) ; sw = 1 si le service worker contrôlait la visite suivante.");
 await server.close();

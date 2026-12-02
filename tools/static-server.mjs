@@ -7,9 +7,19 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
   ".json": "application/json", ".webmanifest": "application/manifest+json", ".css": "text/css", ".png": "image/png",
   ".svg": "image/svg+xml", ".ico": "image/x-icon", ".md": "text/plain; charset=utf-8" };
 
-/** Sert `root` ; les fichiers absents sont cherchés dans `fallback` (ex. pwa/ en dev). */
-export function startStaticServer({ root, fallback = null, port = 0 } = {}) {
+// En-têtes comme Netlify (dist/_headers + revalidation par ETag) pour mesurer un vrai cache navigateur.
+function netlifyHeaders(rel) {
+  if (/^\/app\.[0-9a-f]{10}\.js$/.test(rel)) return "public, max-age=31536000, immutable";
+  return "public, max-age=0, must-revalidate";
+}
+
+/**
+ * Sert `root` ; les fichiers absents sont cherchés dans `fallback` (ex. pwa/ en dev).
+ * cache:"none" (défaut, développement et tests) ou "netlify" (mesures de performance).
+ */
+export function startStaticServer({ root, fallback = null, port = 0, cache = "none", host = "127.0.0.1" } = {}) {
   root = path.resolve(root);
+  const stats = { bytes: 0, requests: 0 }; // octets réellement envoyés (hors réponses 304)
   const server = http.createServer((req, res) => {
     let rel = decodeURIComponent(new URL(req.url, "http://x").pathname);
     if (rel.endsWith("/")) rel += fs.existsSync(path.join(root, rel, "index.html")) ? "index.html" : "dev.html";
@@ -19,14 +29,25 @@ export function startStaticServer({ root, fallback = null, port = 0 } = {}) {
       const alt = path.join(path.resolve(fallback), rel);
       if (alt.startsWith(path.resolve(fallback))) file = alt;
     }
-    fs.readFile(file, (err, data) => {
-      if (err) { res.writeHead(404).end("404"); return; }
-      res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-store" });
-      res.end(data);
+    fs.stat(file, (err, st) => {
+      if (err || !st.isFile()) { res.writeHead(404).end("404"); return; }
+      const headers = { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" };
+      if (cache === "netlify") {
+        const etag = `"${st.size.toString(36)}-${st.mtimeMs.toString(36)}"`;
+        headers["Cache-Control"] = netlifyHeaders(rel); headers.ETag = etag;
+        if (req.headers["if-none-match"] === etag) { res.writeHead(304, headers).end(); return; }
+      } else headers["Cache-Control"] = "no-store";
+      fs.readFile(file, (e, data) => {
+        if (e) { res.writeHead(404).end("404"); return; }
+        stats.bytes += data.length; stats.requests++;
+        res.writeHead(200, headers); res.end(data);
+      });
     });
   });
   return new Promise(resolve => server.listen(port, "127.0.0.1", () => {
     const { port: p } = server.address();
-    resolve({ server, port: p, url: `http://127.0.0.1:${p}/`, close: () => new Promise(r => server.close(r)) });
+    // host "localhost" active le service worker du jeu (il ne s'enregistre que sur https ou localhost) ;
+    // les tests gardent 127.0.0.1 : sinon la page se recharge toute seule à l'installation du worker.
+    resolve({ server, stats, port: p, url: `http://${host}:${p}/`, close: () => new Promise(r => { server.closeAllConnections?.(); server.close(r); }) });
   }));
 }
