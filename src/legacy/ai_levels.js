@@ -4,9 +4,11 @@
 let AI_LEVEL=(()=>{try{return +APP_RUNTIME.storage.getItem("rb_ai_level")||2;}catch(e){return 2;}})();
 const AI_LEVELS={1:{name:"Facile",desc:"Garde de l'énergie en réserve, réagit rarement en combat, attaque prudemment et cache peu de cartes. Idéal pour apprendre."},
   2:{name:"Normal",desc:"Le bot habituel : il joue ses cartes dès qu'il peut, attaque quand il pense gagner (parfois en prenant des risques) et joue une réaction en combat quand ça le fait gagner."},
-  3:{name:"Difficile",desc:"Garde sa meilleure main de départ, choisit ses attaques pour conquérir sans perdre d'unités, contre tes sorts beaucoup plus souvent et réagit en combat comme le niveau Normal. Aucune triche : mêmes cartes et mêmes règles que toi."}};
+  3:{name:"Difficile",desc:"Garde sa meilleure main de départ et contre tes sorts plus souvent. Avant d'attaquer, il essaie quelques plans sur des copies de la partie et garde le meilleur. Il utilise aussi ses Légendes, défend ses champs et limite ses pertes quand un combat est perdu. Aucune triche : mêmes cartes et mêmes règles que toi."}};
 function setAILevel(n){AI_LEVEL=n;try{APP_RUNTIME.storage.setItem("rb_ai_level",String(n));}catch(e){}}
 const aiOn=()=>!(typeof NET!=="undefined"&&NET.on);
+// ajouts du niveau Difficile, désactivables un par un pour les mesures (window.L3F = {counter:false}…)
+const L3F=f=>!(window.L3F&&window.L3F[f]===false);
 const rnd=()=>Math.random();
 
 // --- Réserve d'énergie (Facile : joue moins de cartes par tour)
@@ -25,7 +27,7 @@ RULES.layer("aiCombatResponse",{id:"ai_levels:18",order:10,file:"legacy/ai_level
 RULES.layer("aiWantsCounter",{id:"ai_levels:25",order:10,file:"legacy/ai_levels.js",note:""},_aiWantsCounterL=>function(caster,k,T){
   if(!aiOn()) return _aiWantsCounterL(caster,k,T);
   if(AI_LEVEL===1) return rnd()<0.3&&_aiWantsCounterL(caster,k,T);
-  if(AI_LEVEL===3){const c=C[k];return _aiWantsCounterL(caster,k,T)||c.type==="spell"&&(c.e>=2||T.some(u=>u.owner==="O"))||["arise","sabotage","guards"].includes(k);}
+  if(AI_LEVEL===3&&L3F("counter")){const c=C[k];return _aiWantsCounterL(caster,k,T)||c.type==="spell"&&(c.e>=2||T.some(u=>u.owner==="O"))||["arise","sabotage","guards"].includes(k);}
   return _aiWantsCounterL(caster,k,T);
 });
 
@@ -52,7 +54,7 @@ moveUnits=async function(s,units,dest){
 
 RULES.layer("XH.aiTurn",{id:"ai_levels:53",order:90,file:"legacy/ai_levels.js",note:""},_aiTurnL=>async()=>{
   await _aiTurnL();
-  if(!aiOn()||AI_LEVEL!==3||G.over) return;
+  if(!aiOn()||AI_LEVEL!==3||G.over||!L3F("plan")) return;
   const O=G.O;
   const order=[...G.bfs.keys()].sort((a,b)=>{const v=x=>G.bfs[x].ctrl==="P"?2:G.bfs[x].ctrl?0:1;return v(b)-v(a);});
   for(const b of order){
@@ -80,7 +82,7 @@ RULES.layer("XH.aiTurn",{id:"ai_levels:53",order:90,file:"legacy/ai_levels.js",n
 VIEW.layer("newGame",{id:"ai_levels:80",order:30,file:"legacy/ai_levels.js",note:""},_newGameL=>function(pk,ok){
   const r=_newGameL(pk,ok);
   try{
-    if(aiOn()&&AI_LEVEL===3&&G&&G.O){
+    if(aiOn()&&AI_LEVEL===3&&L3F("mull")&&G&&G.O){
       const O=G.O;let n=0;
       for(let i=O.hand.length-1;i>=0&&n<2;i--){const k=O.hand[i];if(C[k]&&C[k].e>=5&&O.deck.length){O.deck.push(O.hand.splice(i,1)[0]);O.hand.push(O.deck.shift());n++;}}
     }

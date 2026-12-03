@@ -19,6 +19,10 @@ src/
                         (node tools/bot-index.mjs). Niveaux de difficulté : ai_levels.js, expert.js.
                         bot-avance.js : Légendes et cartes que le bot n'utilisait pas (voir docs/BOT-AUDIT.md,
                         node tools/bot-audit.mjs ; comparer deux versions : node tools/bot-winrate.mjs)
+                        Mesurer une nouveauté : node tools/bot-ab.mjs (nouveau bot contre ancien, mêmes tirages ;
+                        RB_AB_FEAT=moves|defend|lessloss pour une seule) ; deux niveaux : RB_AUDIT_LVL=3 RB_AB_LVLB=2.
+                        Niveaux : Facile et Normal = bot d'origine ; Difficile = nouveautés + recherche de plans
+                        allégée (expert.js) ; Expert = recherche complète.
                         regles.js : règles générales (et effets de cartes qui passent par une règle :
                         Possession, Fortified Position, Lotus Trap + Ki Barrier…), journal-rulings.js,
                         rejouer-tour.js, bot-cartes.js, import-listes.js, interface.js, regle-champ-controle.js

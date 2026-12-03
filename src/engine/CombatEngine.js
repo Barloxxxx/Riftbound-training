@@ -133,12 +133,15 @@
       const attacking = entities.filter(entity => entity.owner === attacker);
       const defending = entities.filter(entity => entity.owner !== attacker);
       const totalMight = side => side.reduce((sum, entity) => sum + (entity.stun ? 0 : entity.m), 0);
+      // Imperial Decree (actif, ou envisagé par le bot) : l'unité qui reçoit le reste des dégâts meurt aussi.
+      // Les dégâts létaux restent égaux à la Might (Core Rules 142.4.b, 467.2.c.3-4).
+      const decree = !!(hypothesis.decree || game.decree);
       const kills = (damage, side) => {
         let count = 0;
         [...side].sort((a, b) => (b.tank ? 1 : 0) - (a.tank ? 1 : 0) || (a.back ? 1 : 0) - (b.back ? 1 : 0) || (a.m - a.dmg) - (b.m - b.dmg))
           .forEach(entity => {
             const needed = Math.max(1, entity.m) - entity.dmg;
-            if (damage >= needed) { damage -= needed; count++; } else damage = 0;
+            if (damage >= needed) { damage -= needed; count++; } else { if (decree && damage > 0) count++; damage = 0; }
           });
         return count;
       };

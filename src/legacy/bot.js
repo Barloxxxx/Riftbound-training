@@ -10,7 +10,10 @@ let AIPICK=null;
 // ---------- Essai A/B : nouveau bot contre ancien bot ----------
 // En simulation avec SIM.abtest (tools/bot-ab.mjs), seul le deck A (camp actif quand SIM.flip est vrai) utilise
 // les nouveautés du bot ; le deck B joue comme avant. Partout ailleurs (vraie partie), toujours vrai.
-function botOn(){return !(typeof SIM!=="undefined"&&SIM&&SIM.abtest)||!!SIM.flip;}
+// botOn("nom") : avec SIM.abfeat = "nom", seule cette nouveauté est réservée au deck A (les autres : les deux camps).
+// Niveaux : Facile et Normal jouent comme le bot d'origine ; Difficile et Expert ont toutes les nouveautés.
+function botOn(f){if(typeof AI_LEVEL!=="undefined"&&AI_LEVEL<3&&!(typeof NET!=="undefined"&&NET.on))return false;
+  if(!(typeof SIM!=="undefined"&&SIM&&SIM.abtest))return true;if(SIM.abfeat&&f!==SIM.abfeat)return true;return !!SIM.flip;}
 // ---------- Cartes que le bot préfère cacher (ordre = priorité) ----------
 const HIDE_PRIO=window.RiftboundAIConstants.HIDE_PRIO;
 
@@ -148,7 +151,9 @@ async function runAI(){
   const paws=unitsOf("O").find(u=>u.k==="paws"&&!u.emp);
   if(paws&&canPay("O",{e:7,p:{}},false)&&readyE("O")>=7){aiPay({e:7,p:{}},false,"Empower");paws.emp=7;log("Steel Paws est Empowered : +7 Might.","O");await step();}
   await XH.aiTurn();
-  // Déplacements et attaques
+  // Déplacements et attaques (nouveau plan : aiMovesV2 dans bot-avance.js ; l'ancien reste pour les essais A/B)
+  if(botOn("moves")&&typeof aiMovesV2==="function") await aiMovesV2("O");
+  else{
   const prio=[...G.bfs.keys()].sort((a,b)=>(G.bfs[b].ctrl==="P"?2:G.bfs[b].ctrl?0:1)-(G.bfs[a].ctrl==="P"?2:G.bfs[a].ctrl?0:1));
   for(const b of prio){
     if(G.over) break;
@@ -166,6 +171,7 @@ async function runAI(){
     const team=[];let sum=0;
     for(const u of [...avail].sort((x,y)=>might(y,true)-might(x,true))){if(sum>=nd&&sum>defSum)break;team.push(u);sum+=might(u,true)+camp;}
     if(sum+trick>=nd&&sum+trick>0){await moveUnits("O",team,b);await wait(300);}
+  }
   }
   if(XH.aiEnd&&!G.over) await XH.aiEnd();
   // Cacher des cartes en fin de tour

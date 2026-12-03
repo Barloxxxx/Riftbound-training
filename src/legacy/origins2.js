@@ -106,7 +106,7 @@ const ODEF2={
   "070":{f:{}},
   "072":{f:{}},
   "080":{f:{speed:"counter"}},
-  "090":{f:{},x:{gact:{label:"Épuiser : −1 Might à une unité",can:g=>g.ready&&allUnits().length>0,run:async(g,s)=>{const t=await chooseUnit(s,{prompt:"Orb of Regret : −1 Might à une unité ce tour-ci.",filter:()=>true,ai:c=>strongestOf(c.filter(x=>x.owner!==s))});if(t){minus1(t,1);log(`${nm(t.k)} −1 Might (minimum 1).`,s);}},ai:()=>false}}},
+  "090":{f:{},x:{gact:{label:"Épuiser : −1 Might à une unité",can:g=>g.ready&&allUnits().length>0,run:async(g,s)=>{const t=await chooseUnit(s,{prompt:"Orb of Regret : −1 Might à une unité ce tour-ci.",filter:()=>true,ai:c=>AIPICK&&c.includes(AIPICK.u)?AIPICK.u:strongestOf(c.filter(x=>x.owner!==s))});if(t){minus1(t,1);log(`${nm(t.k)} −1 Might (minimum 1).`,s);}},ai:()=>false}}},
   "099":{f:{},x:{gact:{label:"Recycler 3 de la défausse, 1 énergie, épuiser : piocher 1",cost:{e:1,p:{}},can:(g,s)=>g.ready&&G[s].trash.length>=3,run:async(g,s)=>{const S=G[s];S.deck.push(...S.trash.splice(0,3));recycled(s);drawN(s,1,"Garbage Grabber");},ai:(g,s)=>readyE(s)>=3&&G[s].trash.length>=3}}},
   "101":{f:{}},
   "107":{f:{},x:{onAttack:async(u,s,b)=>{const H=G[s].hand.map((k,i)=>[k,i]).filter(([k])=>C[k].hidden);if(!H.length||!canPay(s,{e:0,p:{M:1}},false))return;

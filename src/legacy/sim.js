@@ -52,7 +52,7 @@ function simOneGame(dA,dB){
       if(typeof AI_LEVEL!=="undefined"&&SIM.lvB) AI_LEVEL=SIM.lvB;
       newGame(dA,dB); G.gid=null; G.shownEnd=true; if(typeof REPLAY!=="undefined")REPLAY=null;
       SIM.firstA=G.first==="P";
-      const lvA=SIM.lvA||AI_LEVEL; if(lvA===4&&typeof expMulligan==="function") expMulligan(G.P); else if(lvA===3){const S=G.P;let m=0;for(let i=S.hand.length-1;i>=0&&m<2;i--){const k=S.hand[i];if(C[k]&&C[k].e>=5&&S.deck.length){S.deck.push(S.hand.splice(i,1)[0]);S.hand.push(S.deck.shift());m++;}}} // même main de départ « Difficile » pour les deux camps
+      const lvA=SIM.lvA||AI_LEVEL; if(lvA===4&&typeof expMulligan==="function") expMulligan(G.P); else if(lvA===3&&L3F("mull")){const S=G.P;let m=0;for(let i=S.hand.length-1;i>=0&&m<2;i--){const k=S.hand[i];if(C[k]&&C[k].e>=5&&S.deck.length){S.deck.push(S.hand.splice(i,1)[0]);S.hand.push(S.deck.shift());m++;}}} // même main de départ « Difficile » pour les deux camps
       let guard;const gfn=()=>done("délai dépassé: act="+G.active+" ph="+G.phase+" combat="+!!G.combat+" busy="+G.busy+" choose="+!!G.choose+" pay="+!!G.pay+" prio="+G.prio+" log="+G.log.slice(0,3).map(l=>l.t).join(" / "));const gw=()=>{if(SIM_PAUSE||(typeof EXP_DEPTH!=="undefined"&&EXP_DEPTH)){guard=_stSIM(gw,500);return;}gfn();};guard=_stSIM(gw,SIM.timeout);
       const poll=()=>{if(finished)return;if(typeof SIM_PAUSE!=="undefined"&&SIM_PAUSE){_stSIM(poll,20);return;}if(G.over){clearTimeout(guard);done();return;}
         if(G.choose&&G.choose.res){const r=G.choose.res;G.choose=null;r(null);}
@@ -76,7 +76,7 @@ async function runSimulation(dA,dB,n,level,onProgress,levelB){
   const saved={G,...APP_RUNTIME.preferences.snapshotDecks(),REPLAY:typeof REPLAY!=="undefined"?REPLAY:null,lvl:typeof AI_LEVEL!=="undefined"?AI_LEVEL:2,modalHTML:null};
   const out=[];
   const origST=window.setTimeout;
-  SIM={flip:false,maxTurns:80,timeout:(level===4||levelB===4)?90000:15000,cancel:false,lvA:level,lvB:levelB||level,persA:window.SIM_PERSA,persB:window.SIM_PERSB,abtest:!!window.SIM_ABTEST};
+  SIM={flip:false,maxTurns:80,timeout:(level>=3||levelB>=3)?90000:15000,cancel:false,lvA:level,lvB:levelB||level,persA:window.SIM_PERSA,persB:window.SIM_PERSB,abtest:!!window.SIM_ABTEST,abfeat:window.SIM_ABFEAT||null};
   if(typeof AI_LEVEL!=="undefined")AI_LEVEL=level;
   window.setTimeout=(f,ms,...a)=>origST(f,0,...a);
   try{

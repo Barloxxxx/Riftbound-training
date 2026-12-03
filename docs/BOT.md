@@ -6,17 +6,17 @@ Généré par `node tools/bot-index.mjs`. Le bot choisit parmi les actions léga
 
 | Fonction | Ligne |
 |---|---|
-| `botOn` | [13](../src/legacy/bot.js#L13) |
-| `HIDE_PRIO` | [15](../src/legacy/bot.js#L15) |
-| `aiFailed` | [18](../src/legacy/bot.js#L18) |
-| `aiWantsCounter` | [21](../src/legacy/bot.js#L21) |
-| `aiEquip` | [28](../src/legacy/bot.js#L28) |
-| `aiCombatCandidates` | [41](../src/legacy/bot.js#L41) |
-| `aiCombatResponse` | [80](../src/legacy/bot.js#L80) |
-| `REACT_KEYS` | [90](../src/legacy/bot.js#L90) |
-| `aiReserve` | [91](../src/legacy/bot.js#L91) |
-| `readyE` | [92](../src/legacy/bot.js#L92) |
-| `runAI` | [93](../src/legacy/bot.js#L93) |
+| `botOn` | [15](../src/legacy/bot.js#L15) |
+| `HIDE_PRIO` | [18](../src/legacy/bot.js#L18) |
+| `aiFailed` | [21](../src/legacy/bot.js#L21) |
+| `aiWantsCounter` | [24](../src/legacy/bot.js#L24) |
+| `aiEquip` | [31](../src/legacy/bot.js#L31) |
+| `aiCombatCandidates` | [44](../src/legacy/bot.js#L44) |
+| `aiCombatResponse` | [83](../src/legacy/bot.js#L83) |
+| `REACT_KEYS` | [93](../src/legacy/bot.js#L93) |
+| `aiReserve` | [94](../src/legacy/bot.js#L94) |
+| `readyE` | [95](../src/legacy/bot.js#L95) |
+| `runAI` | [96](../src/legacy/bot.js#L96) |
 
 ## Couches ajoutées par d'autres fichiers (registre RULES)
 
@@ -34,20 +34,20 @@ Niveaux de difficulté, mode expert, extensions. `order` plus haut = s'exécute 
 | `XH.aiTurn` | radiance:613 | 60 | [legacy/radiance.js](../src/legacy/radiance.js#L613) |
 | `XH.aiTurn` | radiance:684 | 70 | [legacy/radiance.js](../src/legacy/radiance.js#L684) |
 | `XH.aiTurn` | radiance:732 | 80 | [legacy/radiance.js](../src/legacy/radiance.js#L732) |
-| `aiReserve` | ai_levels:14 | 10 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L14) |
-| `aiCombatResponse` | ai_levels:18 | 10 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L18) |
-| `aiWantsCounter` | ai_levels:25 | 10 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L25) |
-| `XH.aiTurn` | ai_levels:53 | 90 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L53) |
-| `aiReserve` | ai_levels:124 | 20 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L124) |
-| `XH.aiTurn` | ai_levels:153 | 100 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L153) |
-| `XH.aiEnd` | ai_levels:158 | 10 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L158) |
-| `aiWantsCounter` | ai_levels:203 | 20 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L203) |
-| `XH.aiTurn` | expert:204 | 110 | [legacy/expert.js](../src/legacy/expert.js#L204) |
-| `XH.aiEnd` | expert:224 | 20 | [legacy/expert.js](../src/legacy/expert.js#L224) |
+| `aiReserve` | ai_levels:14 | 10 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L16) |
+| `aiCombatResponse` | ai_levels:18 | 10 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L20) |
+| `aiWantsCounter` | ai_levels:25 | 10 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L27) |
+| `XH.aiTurn` | ai_levels:53 | 90 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L55) |
+| `aiReserve` | ai_levels:124 | 20 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L126) |
+| `XH.aiTurn` | ai_levels:153 | 100 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L155) |
+| `XH.aiEnd` | ai_levels:158 | 10 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L160) |
+| `aiWantsCounter` | ai_levels:203 | 20 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L205) |
+| `XH.aiTurn` | expert:204 | 110 | [legacy/expert.js](../src/legacy/expert.js#L205) |
+| `XH.aiEnd` | expert:224 | 20 | [legacy/expert.js](../src/legacy/expert.js#L225) |
 | `XH.aiTurn` | bot-avance:35 | 200 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L41) |
 | `XH.aiEnd` | bot-avance:37 | 200 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L43) |
-| `aiCombatResponse` | bot-avance:80 | 200 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L95) |
-| `aiCombatCandidates` | bot-avance:42 | 10 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L99) |
+| `aiCombatResponse` | bot-avance:80 | 200 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L103) |
+| `aiCombatCandidates` | bot-avance:42 | 10 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L186) |
 
 ## Remplacements directs (hors registre)
 

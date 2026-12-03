@@ -236,7 +236,7 @@ const ODEF={
   "218":{f:{},x:{onPlay:async(u,s)=>{if(G[s].played>=1)recruits(s,2,bfOf(u),"Vanguard Captain");}}},
   "219":{f:{}},
   "220":{f:{speed:"action",hidden:true},x:{tg:[{who:"friendly",at:"bf",prompt:"Facebreaker : choisis une unité alliée sur un champ."},{who:"enemy",at:"same",prompt:"Facebreaker : choisis une unité ennemie au même endroit."}],run:async(s,T)=>{stunBy(s,T[0]);stunBy(s,T[1]);log(`Facebreaker : ${nm(T[0].k)} et ${nm(T[1].k)} sont étourdies.`,s);},hyp:(s,T)=>({stun:new Set([T[0].uid,T[1].uid])})}},
-  "221":{f:{speed:"action"},x:{run:async(s)=>{G.decree=true;log("Imperial Decree : toute unité qui subit des dégâts ce tour-ci meurt.",s);}}},
+  "221":{f:{speed:"action"},x:{run:async(s)=>{G.decree=true;log("Imperial Decree : toute unité qui subit des dégâts ce tour-ci meurt.",s);},hyp:()=>({decree:true})}}, /* bot : évalué en combat par simulateH */
   "222":{f:{}},
   "223":{f:{},x:{onPlay:async(u,s)=>{buffUnit(u,"Peak Guardian");if(atBF(u))hereUnits(u).filter(x=>x.owner===s&&x!==u).forEach(x=>buffUnit(x,"Peak Guardian"));}}},
   "225":{f:{},x:{onPlay:async(u,s)=>{const t=await chooseUnit(s,{prompt:"Solari Chief : choisis une unité ennemie (tuée si étourdie, sinon étourdie).",filter:x=>x.owner!==s,ai:c=>c.find(x=>x.stun)||strongestOf(c)});if(!t)return;if(t.stun){log(`Solari Chief exécute ${nm(t.k)}.`,s);kill(t);}else{stunBy(s,t);log(`${nm(t.k)} est étourdie.`,s);}}}},
@@ -290,7 +290,7 @@ const LEGS={
   viktor:{id:"ogn-265",name:"Viktor, Herald of the Arcane",champ:"Viktor",sig:"o266",doms:["M","Or"],text:"1 énergie, épuiser : un jeton Recruit 1 Might dans ta base.",
     act:{label:"Légende (1 énergie) : jeton Recruit",cost:{e:1,p:{}},can:()=>true,run:s=>{recruits(s,1,-1,"Légende Viktor");},ai:s=>readyE(s)>=1}},
   mf:{id:"ogn-267",name:"Miss Fortune, Bounty Hunter",champ:"Miss Fortune",sig:"o268",doms:["B","Ch"],text:"Épuiser : donne Ganking à une unité ce tour-ci.",
-    act:{label:"Légende : donner Ganking",cost:{e:0,p:{}},can:s=>unitsOf(s).length>0,run:async s=>{const t=await chooseUnit(s,{prompt:"Légende Miss Fortune : quelle unité gagne Ganking ce tour-ci ?",filter:x=>x.owner===s,ai:c=>c[0]});if(t){t.tmp.gank=true;log(`${nm(t.k)} gagne Ganking ce tour-ci.`,s);}},ai:s=>false}},
+    act:{label:"Légende : donner Ganking",cost:{e:0,p:{}},can:s=>unitsOf(s).length>0,run:async s=>{const t=await chooseUnit(s,{prompt:"Légende Miss Fortune : quelle unité gagne Ganking ce tour-ci ?",filter:x=>x.owner===s,ai:c=>AIPICK&&c.includes(AIPICK.u)?AIPICK.u:c[0]});if(t){t.tmp.gank=true;log(`${nm(t.k)} gagne Ganking ce tour-ci.`,s);}},ai:s=>false}},
   volibear:{id:"ogn-249",name:"Volibear, Relentless Storm",champ:"Volibear",sig:"o250",doms:["F","B"],text:"Quand tu joues une unité Mighty (5+ Might), tu peux épuiser ta Légende pour canaliser 1 rune épuisée."},
 };
 // Champions de chaque légende (cartes « Champion » d'Origins + déjà existantes)
