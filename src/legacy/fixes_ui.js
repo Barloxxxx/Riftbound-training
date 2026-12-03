@@ -117,6 +117,8 @@ const css=`
 .aispd .btn{min-width:42px;padding:4px 8px;background:transparent;border:1px solid #2a2c3a;color:#b7b3c2}
 .aispd .btn.on{background:var(--gold);color:#1a1300;border-color:var(--gold)}
 .dmore{margin-top:8px}
+.oppcard.rb-off,.dmore.rb-off{display:none!important}
+.rb-decksearch{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:8px 10px;border-radius:8px;border:1px solid #3a3550;background:#15131f;color:inherit;font:inherit}
 @media (max-width:760px){.panel.mactbar .aispd{display:none!important}}
 .trbtn{font:inherit;color:var(--gold);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .trbtn:hover{color:#ffe1a0}

@@ -178,13 +178,24 @@ function deckGridHTML(attr,sel,more){
   if(!more&&sel&&all.includes(sel)&&!shown.includes(sel)) shown=[...shown,sel];
   const thumb=k=>{const D=DECKS[k];let u="";try{u=D&&D.legend&&LEGEND_IMG[D.legend]?imgURL(LEGEND_IMG[D.legend]):"";}catch(e){}return `<span class="mthumb${u?"":" noimg"}">${u?`<img src="${u}" alt="" loading="lazy" onerror="this.parentElement.classList.add('noimg');this.remove()">`:""}</span>`;};
   const btn=k=>{const d=DECKS[k];const r=deckRank(k);const sub=d.meta?(d.arch||d.style):k.startsWith("u_")?`Mon deck · ${(d.legendName||"").split(",")[0]}`:d.style;
-    return `<button class="oppcard ${k===sel?"on":""}" data-${attr}="${k}" title="${esc(d.style||"")}${r<500?` · ${r<12?"top "+Math.round(r)+" à Sacramento":"vainqueur de Regional"}`:""}">${thumb(k)}<span class="mtxt"><b>${d.title}</b><span>${esc(sub||"")}</span></span></button>`;};
-  return `<div class="oppgrid metagrid">
-    <button class="oppcard ${sel==="random"?"on":""}" data-${attr}="random"><span class="mthumb noimg"><span class="dice">?</span></span><span class="mtxt"><b>Aléatoire</b><span>Tiré au sort au lancement.</span></span></button>
+    const off=!shown.includes(k)&&!mine.includes(k)?" rb-dextra rb-off":"";
+    return `<button class="oppcard ${k===sel?"on":""}${off}" data-${attr}="${k}" data-find="${esc(deckFindText(d.title+" "+(d.legendName||"")+" "+(d.arch||"")))}" title="${esc(d.style||"")}${r<500?` · ${r<12?"top "+Math.round(r)+" à Sacramento":"vainqueur de Regional"}`:""}">${thumb(k)}<span class="mtxt"><b>${d.title}</b><span>${esc(sub||"")}</span></span></button>`;};
+  const order=more?all:[...shown,...all.filter(k=>!shown.includes(k))];
+  return `<input class="rb-decksearch" type="search" placeholder="Chercher un deck (ex. Rek'Sai, Ziggs…)" aria-label="Chercher un deck">
+  <div class="oppgrid metagrid">
+    <button class="oppcard ${sel==="random"?"on":""}" data-${attr}="random" data-find="aleatoire"><span class="mthumb noimg"><span class="dice">?</span></span><span class="mtxt"><b>Aléatoire</b><span>Tiré au sort au lancement.</span></span></button>
     ${mine.map(k=>btn(k)).join("")}
-    ${shown.map(k=>btn(k)).join("")}
+    ${order.map(k=>btn(k)).join("")}
   </div>${all.length>N?`<button class="btn small dmore" data-more="${attr}">${more?"Voir moins de decks":`Voir plus de decks (${all.length-N})`}</button>`:""}`;
 }
+// Recherche dans les listes de decks : « reksai », « rek sai » ou « Rek'Sai » trouvent le même deck
+function deckFindText(t){return String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"");}
+document.addEventListener("input",e=>{
+  const i=e.target&&e.target.classList&&e.target.classList.contains("rb-decksearch")?e.target:null; if(!i) return;
+  const grid=i.nextElementSibling; if(!grid) return; const q=deckFindText(i.value);
+  grid.querySelectorAll(".oppcard").forEach(b=>b.classList.toggle("rb-off",q?!(b.dataset.find||"").includes(q):b.classList.contains("rb-dextra")));
+  const m=grid.nextElementSibling; if(m&&m.classList.contains("dmore")) m.classList.toggle("rb-off",!!q);
+});
 function showDeckPicker(){
   const pick={P:APP_RUNTIME.preferences.deck("P"),O:APP_RUNTIME.preferences.deck("O")};
   const draw_=()=>{

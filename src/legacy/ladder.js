@@ -1,7 +1,7 @@
 // =====================================================================
-// Classement entre amis : victoires en ligne, points contre le bot,
+// Compteurs du joueur : victoires en ligne, points contre le bot,
 // puzzles résolus, matchs BO3. Chaque joueur publie sa fiche (retenue)
-// sur le relais ; ses amis la lisent pour construire le classement.
+// sur le relais. (Le classement entre amis n'est plus affiché.)
 // =====================================================================
 const AI_PTS={1:1,2:2,3:4,4:6};
 let LADDER_TAB="online";
@@ -56,48 +56,6 @@ VIEW.layer("netOnMessage",{id:"ladder:49",order:30,file:"legacy/ladder.js",note:
 setInterval(publishStats,60000);
 (function wait(){if(typeof SOCIAL!=="undefined"&&SOCIAL.client&&SOCIAL.ok){publishStats();return;}setTimeout(wait,3000);})();
 
-// --- Affichage dans l'onglet Amis
-function ladderHTML(){
-  const p=profile(), me=myCard(), S=(typeof SOCIAL!=="undefined"&&SOCIAL.stats)||{}, L=ladderOf(p);
-  const rows=[{id:p.id,me:true,name:p.name,c:me}];
-  const missing=[];
-  for(const f of p.friends){const c=S[f.id];const pr=SOCIAL.presence&&SOCIAL.presence[f.id];const name=f.nick||(c&&c.name)||(pr&&pr.name)||f.id;if(c)rows.push({id:f.id,name,c});else missing.push(name);}
-  const TABS={online:["En ligne","Victoires en ligne contre tes amis.",r=>r.c.on.w*100-r.c.on.l,r=>`${r.c.on.w}`,r=>`${r.c.on.w}V – ${r.c.on.l}D`],
-    ai:["Contre le bot","Points par victoire : Facile 1 · Normal 2 · Difficile 4 · Expert 6.",r=>r.c.ai.pts,r=>`${r.c.ai.pts} pts`,r=>`${r.c.ai.w}/${r.c.ai.n} victoires${r.c.ai.best?" · meilleur niveau battu : "+["","Facile","Normal","Difficile","Expert"][r.c.ai.best]:""}`],
-    pz:["Puzzles","Nombre de puzzles résolus.",r=>r.c.pz,r=>`${r.c.pz}/${typeof PUZZLES!=="undefined"?PUZZLES.length:6}`,r=>""],
-    bo3:["BO3","Matchs BO3 gagnés contre le bot.",r=>r.c.bo3.w*100-r.c.bo3.l,r=>`${r.c.bo3.w}`,r=>`${r.c.bo3.w}V – ${r.c.bo3.l}D`]};
-  const T=TABS[LADDER_TAB]||TABS.online;
-  rows.sort((a,b)=>T[2](b)-T[2](a)||(a.me?-1:1));
-  let rank=0,prev=null;
-  const body=rows.map((r,i)=>{const v=T[2](r);if(v!==prev){rank=i+1;prev=v;}
-    const h=!r.me&&L.h2h[r.id];const av=r.c.avatar&&avatarURL(r.c.avatar);
-    return `<tr class="${r.me?"ldme":""}"><td class="ldrk">${rank===1?"1er":rank===2?"2e":rank===3?"3e":rank}</td><td><div class="ldwho">${av?`<img src="${av}" alt="" onerror="this.remove()">`:'<span class="hnoav"></span>'}<b>${esc(r.me?r.name+" (toi)":r.name)}</b></div></td><td class="ldv">${T[3](r)}</td><td class="sum">${T[4](r)}${LADDER_TAB==="online"&&h?` · ton bilan contre lui : ${h.w}V – ${h.l}D`:""}</td></tr>`;}).join("");
-  return `<section class="hpanel" id="ladder"><h3>Classement entre amis</h3>
-    <div class="hrow ldtabs">${Object.entries(TABS).map(([k,v])=>`<button class="btn small ${k===LADDER_TAB?"primary":""}" data-ldtab="${k}">${v[0]}</button>`).join("")}</div>
-    <p class="sum">${T[1]}</p>
-    <table class="htable ldtable">${body}</table>
-    ${missing.length?`<p class="sum">Pas encore de fiche reçue pour : ${missing.map(esc).join(", ")} (il faut qu'ils ouvrent le simulateur à jour, connectés au relais).</p>`:""}
-    ${!p.friends.length?`<p class="sum">Ajoute des amis avec leur code pour vous comparer.</p>`:""}
-    ${SOCIAL.ok?"":`<p class="sum">Relais non connecté : le classement de tes amis s'affichera dès que la connexion passera.</p>`}</section>`;
-}
-
-VIEW.layer("homeTab",{id:"ladder:84",order:20,file:"legacy/ladder.js",note:""},_homeTabLD=>function(t,p,inGame){
-  let h=_homeTabLD.apply(this,arguments);
-  if(t==="friends") h=ladderHTML()+h;
-  return h;
-});
-
-VIEW.layer("bindHome",{id:"ladder:90",order:20,file:"legacy/ladder.js",note:""},_bindHomeLD=>function(t,p){
-  const r=_bindHomeLD.apply(this,arguments);
-  if(t==="friends"){document.querySelectorAll("[data-ldtab]").forEach(b=>b.onclick=()=>{LADDER_TAB=b.dataset.ldtab;drawHome();});if(!window._ldPub||Date.now()-window._ldPub>60000){window._ldPub=Date.now();publishStats();}}
-  return r;
-});
-// raccourci depuis l'accueil
-if(typeof drawHome==="function"){VIEW.layer("drawHome",{id:"ladder:96",order:40,file:"legacy/ladder.js",note:"raccourci depuis l'accueil"},_dhLD=>function(){const r=_dhLD.apply(this,arguments);try{
-  const grid=document.querySelector("#home .hgrid");
-  if(grid&&!$("hladder")){const L=ladderOf();const b=document.createElement("button");b.className="hcardx";b.id="hladder";b.innerHTML=`${hico("ladder")}<b>Classement entre amis</b><span>${L.on.w} victoires en ligne · ${L.ai.pts} pts contre le bot.</span>`;b.onclick=()=>{HOME_TAB="friends";drawHome();};const ref=$("hfriends");ref?ref.before(b):grid.appendChild(b);}
-}catch(e){}return r;});}
-(function(){const s=document.createElement("style");s.textContent=`.ldtable td{vertical-align:middle}.ldrk{width:34px;text-align:center;font-weight:700;font-size:16px}
-.ldwho{display:flex;align-items:center;gap:8px}.ldwho img,.ldwho .hnoav{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 auto;display:inline-grid;place-items:center}
-.ldv{font-family:var(--display);font-weight:700;font-size:16px;color:var(--gold);white-space:nowrap}.ldme td{background:rgba(216,178,90,.08)}.ldtabs{flex-wrap:wrap}`;document.head.appendChild(s);})();
+// L'affichage du classement entre amis a été retiré (03/12/2026, demande de Timo) : les compteurs ci-dessus restent
+// tenus à jour (fiche publiée sur le relais, utilisée par le mode classé).
 try{const h=$("home");if(h&&getComputedStyle(h).display!=="none")drawHome();}catch(e){}

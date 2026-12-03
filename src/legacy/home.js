@@ -6,7 +6,7 @@
 const LS=APP_RUNTIME.storage.json;
 function newId(){const a="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c;}
 function profile(){let p=LS.get("rb_profile",null);if(!p){p={id:newId(),name:"Joueur "+Math.floor(Math.random()*900+100),avatar:"kaisa",created:Date.now(),history:[],recorded:[],friends:[]};LS.set("rb_profile",p);}
-  p.history=p.history||[];p.recorded=p.recorded||[];p.friends=p.friends||[];return p;}
+  p.history=p.history||[];p.recorded=p.recorded||[];p.friends=p.friends||[];p.pending=p.pending||[];p.sent=p.sent||[];return p;}
 function saveProfile(p){LS.set("rb_profile",p);}
 const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const avatarURL=k=>LEGEND_IMG[k]?imgURL(LEGEND_IMG[k]):null;
@@ -55,7 +55,7 @@ function showHome(tab){
 }
 function drawHome(){
   const h=$("home"), p=profile(), inGame=G&&!G.over&&G.gid;
-  const tabs=[["play","Jouer"],["decks","Mes decks"],["profile","Profil"],["friends","Amis"],["options","Options"]];
+  const tabs=[["play","Jouer"],["decks","Mes decks"],["profile","Profil"],["friends",p.pending.length?`Amis <span class="hfbadge">${p.pending.length}</span>`:"Amis"],["options","Options"]];
   h.innerHTML=`<div class="hwrap">
    <header class="hhead"><div class="hlogo">Riftbound <span>Entraînement</span></div>
     <nav class="htabs">${tabs.map(([k,l])=>`<button class="htab ${k===HOME_TAB?"on":""}" data-htab="${k}">${l}</button>`).join("")}</nav>
@@ -107,8 +107,9 @@ function homeTab(t,p,inGame){
       <div class="hside">
         <section class="hpanel"><div class="hphead"><h3>Mes decks</h3><a href="#" id="hdeck">+ Nouveau</a></div>
           ${deckRows||`<p class="sum">Aucun deck perso pour l'instant.</p><button class="btn small" id="hdeck2">Construire mon premier deck</button>`}</section>
-        <section class="hpanel"><div class="hphead"><h3>${onl.length?"Amis en ligne":"Mes amis"}</h3><a href="#" id="hladder">Classement</a></div>
-          ${frRows||`<p class="sum">Ajoute des amis avec leur code pour jouer et vous comparer.</p>`}
+        <section class="hpanel"><div class="hphead"><h3>${onl.length?"Amis en ligne":"Mes amis"}</h3><a href="#" id="hladder">${p.pending.length?`${p.pending.length} demande${p.pending.length>1?"s":""} reçue${p.pending.length>1?"s":""}`:"Tous mes amis"}</a></div>
+          ${SOCIAL.ok?`<p class="hfonline"><i></i><span class="rb-online-n">${onlineLabel()}</span></p>`:""}
+          ${frRows||`<p class="sum">Ajoute des amis avec leur code pour jouer ensemble.</p>`}
           <button class="btn primary hinv" id="hfriends">Inviter</button></section>
       </div>
     </div>
@@ -133,14 +134,24 @@ function homeTab(t,p,inGame){
      <section class="hpanel"><h3>Historique</h3>${p.history.length?`<table class="htable">${histRows(p.history,100)}</table>`:'<p class="sum">Aucune partie pour l\'instant.</p>'}</section>`;
   }
   if(t==="friends"){
-    const now=Date.now();
-    return `<section class="hpanel"><h3>Mon code ami</h3><div class="hrow"><b class="code big">${p.id}</b><button class="btn" id="hfcopy">Copier</button><span class="sum">Donne ce code à tes amis pour qu'ils t'ajoutent.</span></div>
-      <div class="hrow"><input id="hfcode" placeholder="Code ami (6 caractères)" maxlength="6"><input id="hfname" placeholder="Surnom (facultatif)" maxlength="20"><button class="btn primary" id="hfadd">Ajouter</button></div>
-      <p class="sum" id="hfmsg">${SOCIAL.ok?"Connecté au relais : statut en ligne et invitations actifs.":SOCIAL.tried?"Relais injoignable : tu peux ajouter des amis, mais pas voir leur statut ni les inviter d'ici. Le bouton « Avec un ami » marche toujours avec un lien.":"Connexion au relais…"}</p></section>
-     <section class="hpanel"><h3>Mes amis (${p.friends.length})</h3>
-      ${p.friends.length?p.friends.map(f=>{const pr=SOCIAL.presence[f.id];const on=pr&&pr.status!=="offline"&&now-pr.t<180000;const name=f.nick||(pr&&pr.name)||f.id;
-        return `<div class="hfriend">${pr&&pr.avatar&&avatarURL(pr.avatar)?`<img src="${avatarURL(pr.avatar)}" alt="" onerror="this.remove()">`:'<span class="hnoav"></span>'}<div class="grow"><b>${esc(name)}</b><span class="sum">${on?(pr.status==="ingame"?"En partie":"En ligne"):"Hors ligne"} · code ${f.id}</span></div>
-        <button class="btn small primary" data-hfinv="${f.id}" ${on&&SOCIAL.ok?"":"disabled"}>Inviter</button><button class="btn small" data-hfdel="${f.id}">Retirer</button></div>`;}).join(""):'<p class="sum">Ta liste est vide. Ajoute un ami avec son code.</p>'}</section>`;
+    const now=Date.now(), rec=p.pending, sent=p.sent, all=SOCIAL.all||{};
+    const av=pr=>pr&&pr.avatar&&avatarURL(pr.avatar)?`<img src="${avatarURL(pr.avatar)}" alt="" onerror="this.remove()">`:'<span class="hnoav"></span>';
+    const day=t=>t?" · "+new Date(t).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"}):"";
+    const head=`<section class="hpanel"><h3>Mon code ami</h3><div class="hrow"><b class="code big">${p.id}</b><button class="btn" id="hfcopy">Copier</button><span class="sum">Donne ce code à tes amis pour qu'ils t'envoient une demande.</span></div>
+      <div class="hrow"><input id="hfcode" placeholder="Code ami (6 caractères)" maxlength="6"><input id="hfname" placeholder="Surnom (facultatif)" maxlength="20"><button class="btn primary" id="hfadd">Envoyer une demande</button></div>
+      <p class="sum" id="hfmsg">${SOCIAL.ok?"Connecté au relais : demandes, statut en ligne et invitations actifs.":SOCIAL.tried?"Relais injoignable : les demandes d'ami partiront dès que la connexion reviendra. Le bouton « Avec un ami » marche toujours avec un lien.":"Connexion au relais…"}</p>
+      ${SOCIAL.ok?`<p class="hfonline"><i></i><span class="rb-online-n">${onlineLabel()}</span></p>`:""}</section>`;
+    const subs=[["list",`Mes amis (${p.friends.length})`],["in",`Demandes reçues (${rec.length})`],["out",`Demandes envoyées (${sent.length})`]];
+    const nav=`<nav class="hrow hfsub">${subs.map(([k,l])=>`<button class="btn small ${k===FRIENDS_SUB?"primary":""}" data-hfsub="${k}">${l}</button>`).join("")}</nav>`;
+    let body;
+    if(FRIENDS_SUB==="in") body=rec.length?rec.map(r=>`<div class="hfriend">${av(all[r.id])}<div class="grow"><b>${esc(r.name||r.id)}</b><span class="sum">code ${esc(r.id)}${day(r.t)}</span></div>
+        <button class="btn small primary" data-hfacc="${esc(r.id)}">Accepter</button><button class="btn small" data-hfref="${esc(r.id)}">Refuser</button></div>`).join(""):'<p class="sum">Aucune demande reçue pour l\'instant.</p>';
+    else if(FRIENDS_SUB==="out") body=sent.length?sent.map(r=>`<div class="hfriend">${av(all[r.id])}<div class="grow"><b>${esc(r.nick||(all[r.id]&&all[r.id].name)||r.id)}</b><span class="sum">En attente de réponse · code ${esc(r.id)}${day(r.t)}</span></div>
+        <button class="btn small" data-hfcancel="${esc(r.id)}">Annuler</button></div>`).join(""):'<p class="sum">Aucune demande en attente. Envoie une demande avec le code d\'un ami.</p>';
+    else body=p.friends.length?p.friends.map(f=>{const pr=SOCIAL.presence[f.id];const on=pr&&pr.status!=="offline"&&now-pr.t<180000;const name=f.nick||(pr&&pr.name)||f.id;
+        return `<div class="hfriend">${av(pr)}<div class="grow"><b>${esc(name)}</b><span class="sum">${on?(pr.status==="ingame"?"En partie":"En ligne"):"Hors ligne"} · code ${f.id}</span></div>
+        <button class="btn small primary" data-hfinv="${f.id}" ${on&&SOCIAL.ok?"":"disabled"}>Inviter</button><button class="btn small" data-hfdel="${f.id}">Retirer</button></div>`;}).join(""):'<p class="sum">Ta liste est vide. Envoie une demande avec le code d\'un ami.</p>';
+    return head+`<section class="hpanel">${nav}${body}</section>`;
   }
   if(t==="options"){
     return `<section class="hpanel"><h3>Options</h3>
@@ -159,7 +170,7 @@ function bindHome(t,p){
     go("hdeck",()=>{showDeckManager();const n=$("dnew");if(n)n.click();});
     go("hdeck2",()=>{showDeckManager();const n=$("dnew");if(n)n.click();});
     go("hallhist",()=>{HOME_TAB="profile";drawHome();});
-    go("hladder",()=>{HOME_TAB="friends";drawHome();});
+    go("hladder",()=>{HOME_TAB="friends";FRIENDS_SUB=profile().pending.length?"in":"list";drawHome();});
     go("hquick",()=>showDeckPicker());
     go("habandon",()=>{if(!confirm("Abandonner la partie en cours ?"))return;G.over=true;G.winner="O";G.shownEnd=true;try{recordGame();}catch(e){}setGameState(null);drawHome();});
     go("hpz",()=>{if(typeof showPuzzles==="function"){hideHome();showPuzzles();}});
@@ -188,7 +199,15 @@ function bindHome(t,p){
     on("hfcopy",()=>{try{navigator.clipboard.writeText(p.id);}catch(e){}toast("Code copié : "+p.id);});
     on("hfadd",()=>{const code=($("hfcode").value||"").trim().toLowerCase(),nick=($("hfname").value||"").trim().slice(0,20);
       if(!/^[a-z0-9]{6}$/.test(code)){toast("Le code ami fait 6 caractères.");return;}if(code===p.id){toast("C'est ton propre code !");return;}
-      const q=profile();if(q.friends.some(f=>f.id===code)){toast("Déjà dans ta liste.");return;}q.friends.push({id:code,nick});saveProfile(q);socialWatch(code);socialSend(code,{type:"friendadd"});toast("Ami ajouté !");drawHome();});
+      const q=profile();if(q.friends.some(f=>f.id===code)){toast("Déjà dans ta liste.");return;}
+      if(q.pending.some(r=>r.id===code)){friendAccept(code);FRIENDS_SUB="list";drawHome();return;} // il t'avait déjà envoyé une demande
+      if(q.sent.some(r=>r.id===code)){toast("Demande déjà envoyée.");return;}
+      q.sent.push({id:code,nick,t:Date.now()});saveProfile(q);friendRequest(code);
+      toast(SOCIAL.ok?"Demande envoyée !":"Demande enregistrée : elle partira dès que le relais sera connecté.");FRIENDS_SUB="out";drawHome();});
+    document.querySelectorAll("[data-hfsub]").forEach(el=>el.onclick=()=>{FRIENDS_SUB=el.dataset.hfsub;drawHome();});
+    document.querySelectorAll("[data-hfacc]").forEach(el=>el.onclick=()=>{friendAccept(el.dataset.hfacc);drawHome();});
+    document.querySelectorAll("[data-hfref]").forEach(el=>el.onclick=()=>{friendRefuse(el.dataset.hfref);drawHome();});
+    document.querySelectorAll("[data-hfcancel]").forEach(el=>el.onclick=()=>{friendCancel(el.dataset.hfcancel);drawHome();});
     document.querySelectorAll("[data-hfdel]").forEach(el=>el.onclick=()=>{const q=profile();q.friends=q.friends.filter(f=>f.id!==el.dataset.hfdel);saveProfile(q);drawHome();});
     document.querySelectorAll("[data-hfinv]").forEach(el=>el.onclick=()=>inviteFriend(el.dataset.hfinv));
   }
@@ -198,7 +217,8 @@ function bindHome(t,p){
 }
 
 // ---------- Amis : présence et invitations via le relais ----------
-const SOCIAL={client:null,ok:false,tried:false,presence:{},watching:new Set()};
+const SOCIAL={client:null,ok:false,tried:false,presence:{},watching:new Set(),all:{}};
+let FRIENDS_SUB="list";
 const TOP=s=>"rbtrain-tf/"+s;
 async function socialConnect(force){
   if(SOCIAL.client&&!force) return;
@@ -218,33 +238,31 @@ async function socialConnect(force){
   const c=SOCIAL.client; SOCIAL.ok=true;
   c.on("message",(topic,payload)=>{let m;try{m=JSON.parse(payload.toString());}catch(e){return;}
     if(topic===TOP("u/"+profile().id)) return onSocialMsg(m);
+    if(topic.startsWith(TOP("rq/"))||topic.startsWith(TOP("rs/"))) return onFriendTopic(topic,m);
     if(topic.startsWith(TOP("mm/"))||topic.startsWith(TOP("rk/")))return;
     if(topic.startsWith(TOP("s/"))){SOCIAL.stats=SOCIAL.stats||{};const k=topic.split("/").pop();const same=JSON.stringify(SOCIAL.stats[k])===JSON.stringify(m);SOCIAL.stats[k]=m;if(!same)socialRedraw();return;}
-    const id=topic.split("/").pop();const old=SOCIAL.presence[id];SOCIAL.presence[id]=m;if(!old||old.status!==m.status||old.name!==m.name||old.avatar!==m.avatar)socialRedraw();});
-  c.on("connect",()=>{SOCIAL.ok=true;c.subscribe(TOP("u/"+profile().id),{qos:1});SOCIAL.watching.forEach(id=>{c.subscribe(TOP("p/"+id),{qos:1});c.subscribe(TOP("s/"+id),{qos:1});});socialPresence();});
+    const id=topic.split("/").pop();if(topic.startsWith(TOP("p/"))){SOCIAL.all[id]=m;onlineRefresh();if(!SOCIAL.watching.has(id))return;}
+    const old=SOCIAL.presence[id];SOCIAL.presence[id]=m;if(!old||old.status!==m.status||old.name!==m.name||old.avatar!==m.avatar)socialRedraw();});
+  c.on("connect",()=>{SOCIAL.ok=true;socialSubscribeMine(c);SOCIAL.watching.forEach(id=>{c.subscribe(TOP("p/"+id),{qos:1});});socialPresence();});
   c.on("close",()=>{SOCIAL.ok=false;});
-  c.subscribe(TOP("u/"+p.id),{qos:1}); p.friends.forEach(f=>socialWatch(f.id));
+  socialSubscribeMine(c); p.friends.forEach(f=>socialWatch(f.id)); friendResendPending();
   socialPresence(); setInterval(socialPresence,60000);
   if($("home")&&HOME_TAB==="friends") drawHome();
 }
 // redessin de l'onglet Amis : au plus une fois toutes les 2 s, jamais pendant une saisie
 let _srT=null;
-function socialRedraw(){if(_srT)return;_srT=setTimeout(()=>{_srT=null;const h=$("home");if(!h||!h.classList.contains("show")||HOME_TAB!=="friends")return;
-  const a=document.activeElement;if(a&&h.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){socialRedraw();return;}
+let _srAny=false;function socialRedraw(any){if(any)_srAny=true;if(_srT)return;_srT=setTimeout(()=>{_srT=null;const all=_srAny;_srAny=false;const h=$("home");if(!h||!h.classList.contains("show")||(HOME_TAB!=="friends"&&!all))return;
+  const a=document.activeElement;if(a&&h.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){socialRedraw(all);return;}
   if($("modal").classList.contains("show"))return;drawHome();},2000);}
-function socialWatch(id){SOCIAL.watching.add(id);if(SOCIAL.client){SOCIAL.client.subscribe(TOP("p/"+id),{qos:1});SOCIAL.client.subscribe(TOP("s/"+id),{qos:1});}}
+function socialWatch(id){SOCIAL.watching.add(id);if(SOCIAL.client){SOCIAL.client.subscribe(TOP("p/"+id),{qos:1});}} // (fiches s/ du classement : plus lues)
 function socialPresence(){if(!SOCIAL.client)return;const p=profile();SOCIAL.client.publish(TOP("p/"+p.id),JSON.stringify({status:G&&G.gid&&!G.over?"ingame":"online",t:Date.now(),name:p.name,avatar:p.avatar}),{retain:true,qos:1});}
 function socialSend(id,m){if(!SOCIAL.client)return;const p=profile();SOCIAL.client.publish(TOP("u/"+id),JSON.stringify({...m,from:p.id,name:p.name,t:Date.now()}),{qos:1});}
 function onSocialMsg(m){
   if(!m||!m.from||Date.now()-(m.t||0)>10*60000) return;
   const p=profile(); const known=p.friends.find(f=>f.id===m.from); const name=esc((known&&known.nick)||m.name||m.from);
-  if(m.type==="friendadd"&&!known){
-    toast(`${name} t'a ajouté en ami.`);
-    const q=profile();q.pending=(q.pending||[]).filter(x=>x.id!==m.from);q.pending.push({id:m.from,name:m.name});saveProfile(q);
-    if(!G||!G.gid||G.over) openModal(`<h2>Nouvel ami</h2><p><b>${name}</b> (code ${esc(m.from)}) t'a ajouté en ami. L'ajouter aussi ?</p><div class="hrow"><button class="btn primary" id="hfy">Ajouter</button><button class="btn" id="hfn">Plus tard</button></div>`);
-    if($("hfy")){$("hfy").onclick=()=>{const r=profile();if(!r.friends.some(f=>f.id===m.from)){r.friends.push({id:m.from,nick:""});saveProfile(r);socialWatch(m.from);}closeModal();drawHome();};$("hfn").onclick=closeModal;}
-    return;
-  }
+  if(m.type==="friendadd"||m.type==="friendreq"){onFriendRequest(m.from,m.name,m.t);return;} // « friendadd » : ancien nom, compris aussi
+  if(m.type==="friendok"){onFriendAnswer(m.from,true,m.name);return;}
+  if(m.type==="frienddeny"){onFriendAnswer(m.from,false,m.name);return;}
   if(m.type==="invite"&&/^[a-z0-9]{5}$/.test(m.code||"")){
     if(NET.on){toast(`${name} t'invite à jouer, mais tu es déjà en partie en ligne.`);return;}
     openModal(`<h2>Invitation</h2><p><b>${name}</b> t'invite à une partie en ligne.</p><div class="hrow"><button class="btn primary" id="hiy">Rejoindre</button><button class="btn" id="hin">Refuser</button></div>`);
@@ -254,6 +272,53 @@ function onSocialMsg(m){
   }
   if(m.type==="decline") toast(`${name} a refusé l'invitation.`);
 }
+// ---------- Demandes d'ami ----------
+// Une demande est gardée par le relais (message retenu rq/<destinataire>/<expéditeur>) : le destinataire la reçoit
+// même s'il était hors ligne au moment de l'envoi. La réponse est gardée de la même façon (rs/<expéditeur>/<destinataire>).
+const RQ=(to,from)=>TOP(`rq/${to}/${from}`), RS=(to,from)=>TOP(`rs/${to}/${from}`);
+function socialSubscribeMine(c){const me=profile().id;c.subscribe(TOP("u/"+me),{qos:1});c.subscribe(TOP(`rq/${me}/+`),{qos:1});c.subscribe(TOP(`rs/${me}/+`),{qos:1});c.subscribe(TOP("p/+"),{qos:0});}
+function socialKeep(topic,obj){if(SOCIAL.client)SOCIAL.client.publish(topic,obj==null?"":JSON.stringify(obj),{retain:true,qos:1});}
+function friendRequest(id){const p=profile();socialKeep(RQ(id,p.id),{name:p.name,t:Date.now()});socialSend(id,{type:"friendreq"});}
+function friendResendPending(){(profile().sent||[]).forEach(r=>{const p=profile();socialKeep(RQ(r.id,p.id),{name:p.name,t:r.t||Date.now()});});}
+function friendAdd(q,id,nick){if(!q.friends.some(f=>f.id===id))q.friends.push({id,nick:nick||""});socialWatch(id);}
+function friendAccept(id){
+  const q=profile(),r=q.pending.find(x=>x.id===id);
+  q.pending=q.pending.filter(x=>x.id!==id);q.sent=q.sent.filter(x=>x.id!==id);friendAdd(q,id,"");saveProfile(q);
+  socialKeep(RQ(q.id,id),null);socialKeep(RS(id,q.id),{ok:true,name:q.name,t:Date.now()});socialSend(id,{type:"friendok"});
+  toast(`${(r&&r.name)||id} fait maintenant partie de tes amis.`);
+}
+function friendRefuse(id){const q=profile();q.pending=q.pending.filter(x=>x.id!==id);saveProfile(q);
+  socialKeep(RQ(q.id,id),null);socialKeep(RS(id,q.id),{ok:false,name:q.name,t:Date.now()});socialSend(id,{type:"frienddeny"});}
+function friendCancel(id){const q=profile();q.sent=q.sent.filter(x=>x.id!==id);saveProfile(q);socialKeep(RQ(id,q.id),null);}
+function onFriendRequest(from,name,t){
+  if(!/^[a-z0-9]{6}$/.test(from||"")) return; const q=profile(); if(from===q.id) return;
+  if(t&&Date.now()-t>60*86400000) return; // demande de plus de 60 jours : ignorée
+  if(q.friends.some(f=>f.id===from)){socialKeep(RQ(q.id,from),null);socialKeep(RS(from,q.id),{ok:true,name:q.name,t:Date.now()});return;} // déjà amis
+  if(q.sent.some(x=>x.id===from)){friendAccept0(q,from,name);return;} // chacun a envoyé une demande à l'autre
+  if(q.pending.some(x=>x.id===from)) return;
+  q.pending.push({id:from,name:String(name||"").slice(0,20),t:t||Date.now()});saveProfile(q);
+  const who=esc(name||from);toast(`${who} t'a envoyé une demande d'ami.`);
+  if((!G||!G.gid||G.over)&&!$("modal").classList.contains("show")){
+    openModal(`<h2>Demande d'ami</h2><p><b>${who}</b> (code ${esc(from)}) veut t'ajouter en ami.</p><div class="hrow"><button class="btn primary" id="hfy">Accepter</button><button class="btn" id="hfr">Refuser</button><button class="btn" id="hfn">Plus tard</button></div>`);
+    $("hfy").onclick=()=>{friendAccept(from);closeModal();drawHomeIfShown();};$("hfr").onclick=()=>{friendRefuse(from);closeModal();drawHomeIfShown();};$("hfn").onclick=closeModal;
+  }
+  drawHomeIfShown();
+}
+function friendAccept0(q,id,name){const s=q.sent.find(x=>x.id===id);q.sent=q.sent.filter(x=>x.id!==id);q.pending=q.pending.filter(x=>x.id!==id);friendAdd(q,id,s&&s.nick);saveProfile(q);
+  socialKeep(RQ(q.id,id),null);socialKeep(RS(id,q.id),{ok:true,name:q.name,t:Date.now()});toast(`${esc((s&&s.nick)||name||id)} et toi êtes maintenant amis.`);drawHomeIfShown();}
+function onFriendAnswer(from,ok,name){
+  const q=profile(),s=q.sent.find(x=>x.id===from); socialKeep(RS(q.id,from),null); if(!s) return;
+  q.sent=q.sent.filter(x=>x.id!==from); if(ok) friendAdd(q,from,s.nick); saveProfile(q);
+  toast(ok?`${esc(s.nick||name||from)} a accepté ta demande d'ami.`:`${esc(s.nick||name||from)} a refusé ta demande d'ami.`); drawHomeIfShown();
+}
+function onFriendTopic(topic,m){const parts=topic.split("/"),from=parts.pop(),kind=parts[parts.length-2];
+  if(kind==="rq") onFriendRequest(from,m.name,m.t); else if(kind==="rs") onFriendAnswer(from,!!m.ok,m.name);}
+function drawHomeIfShown(){const h=$("home");if(h&&h.classList.contains("show"))socialRedraw(true);}
+// Joueurs en ligne : toutes les présences publiées sur le relais (mises à jour chaque minute)
+function onlineCount(){const A=SOCIAL.all||{},now=Date.now();let n=0;for(const id in A){const x=A[id];if(x&&x.status!=="offline"&&now-(x.t||0)<180000)n++;}return n;}
+function onlineLabel(){const n=Math.max(1,onlineCount());return n===1?"1 joueur en ligne (toi)":`${n} joueurs en ligne maintenant`;}
+let _onT=null;function onlineRefresh(){if(_onT)return;_onT=setTimeout(()=>{_onT=null;document.querySelectorAll(".rb-online-n").forEach(e=>{e.textContent=onlineLabel();});},1000);}
+setInterval(onlineRefresh,30000);
 function inviteFriend(id){
   if(NET.on){toast("Tu es déjà dans une partie en ligne.");return;}
   NET.pendingInvite=id; showNetLobby("menu"); $("ncreate").click();
