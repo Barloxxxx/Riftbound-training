@@ -1,0 +1,9 @@
+// Déploiement Cloudflare (Worker « test », https://test.riftboundtraining.workers.dev) :
+// le site statique est construit dans dist/ par « npm run build », puis envoyé par « npx wrangler deploy ».
+{
+  "name": "test",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./dist"
+  }
+}
