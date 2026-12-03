@@ -72,14 +72,22 @@
     function renderGameOver(game) {
       if (!game.over || game.shownEnd) return;
       const modal = deps.getElement("modal");
-      if (modal.classList.contains("show")) return;
+      if (modal.classList.contains("show")) {
+        // Une fenêtre de la partie terminée (qui commence, main de départ, choix, paiement) n'a plus d'objet :
+        // on la ferme pour afficher la fin de partie, sinon l'écran de fin ne s'ouvre jamais.
+        const stale = modal.querySelector(".tossbox,#tossme,#mok,[data-opt],#payOk,#payAuto");
+        if (!stale) return;
+        deps.closeModal();
+      }
       game.shownEnd = true;
       if (deps.isOnline()) {
         deps.showNetworkEnd();
         return;
       }
       const player = game.P, opponent = game.O;
-      deps.openModal(`<h2>${game.winner === "P" ? "Victoire !" : "Défaite"}</h2><p>Score final : toi ${player.score} – ${opponent.score} ${deps.decks[opponent.deckKey].title}.</p>${deps.reviewHTML()}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="again">Rejouer le même matchup</button><button class="btn" id="pick">Changer de decks</button></div>`);
+      deps.openModal(`<h2>${game.winner === "P" ? "Victoire !" : "Défaite"}</h2><p>Score final : toi ${player.score} – ${opponent.score} ${deps.decks[opponent.deckKey].title}.</p>${deps.reviewHTML()}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="again">Rejouer le même matchup</button><button class="btn" id="pick">Changer de decks</button><button class="btn" id="endhome">Retour à l'accueil</button></div>`);
+      const home = deps.getElement("endhome");
+      if (home) home.onclick = () => { deps.closeModal(); if (deps.showHome) deps.showHome("play"); };
       deps.getElement("again").onclick = () => {
         deps.closeModal();
         deps.newGame(player.deckKey, opponent.deckKey);

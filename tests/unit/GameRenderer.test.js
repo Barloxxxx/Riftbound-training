@@ -20,7 +20,8 @@ function setup(options = {}) {
   const elements = new Map();
   const rendered = [];
   const history = { count: 2, lastLabel: "Carte jouée" };
-  const gameOverModal = { classList: { contains: name => name === "show" && !!options.modalShown } };
+  const gameOverModal = { classList: { contains: name => name === "show" && !!options.modalShown },
+    querySelector: () => options.staleModal ? {} : null };
   for (const id of ["endturn", "undo", "azirAct", "modal", "again", "pick"]) {
     elements.set(id, id === "azirAct" && options.noLegendAction ? null : id === "modal" ? gameOverModal : { style: {}, dataset: {} });
   }
@@ -228,6 +229,14 @@ test("respecte une modale déjà ouverte lors de la fin de partie", () => {
   renderer.render(state);
   assert.equal(state.shownEnd, false);
   assert.equal(calls.includes("open:modal"), false);
+});
+
+test("ferme une fenêtre de la partie restée ouverte (qui commence, choix…) pour afficher la fin", () => {
+  const { renderer, calls } = setup({ modalShown: true, staleModal: true });
+  const state = game({ over: true });
+  renderer.render(state);
+  assert.equal(state.shownEnd, true);
+  assert.equal(calls.includes("close:modal"), true);
 });
 
 test("les pages délèguent toute la composition au GameRenderer", () => {

@@ -278,15 +278,43 @@ function netBanner(){
 function netEndModal(){
   const P=G.P,O=G.O,win=G.winner==="P";
   openModal(`<h2>${win?"Victoire !":"Défaite"}</h2><p>Score final : toi ${P.score} – ${O.score} ton ami (${DECKS[O.deckKey].title}).</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">${NET.role==="host"?`<button class="btn primary" id="rematch">Revanche (mêmes decks)</button><button class="btn" id="rematch2">Revanche avec d'autres decks</button>`:`<p class="sum">L'hôte peut lancer une revanche : elle s'affichera ici.</p>`}<button class="btn" id="netclose">Fermer</button></div>`);
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${NET.role==="host"?`<button class="btn primary" id="rematch">Revanche (mêmes decks)</button><button class="btn" id="rematch2">Revanche avec d'autres decks</button>`:`<p class="sum">L'hôte peut lancer une revanche : elle s'affichera ici.</p>`}<button class="btn" id="netclose">Retour à l'accueil</button></div>`);
   if($("rematch")) $("rematch").onclick=()=>{closeModal();hostStart(P.deckKey,O.deckKey);};
   if($("rematch2")) $("rematch2").onclick=()=>{closeModal();netSend({t:"pickdeck"});showNetLobby("rematch");};
-  $("netclose").onclick=closeModal;
+  $("netclose").onclick=netQuitHome;if(NET.peerLeft)netPeerLeftNote();
+}
+
+// ---------- Quitter la partie en ligne (retour à l'accueil) ----------
+// Fermer la fin de partie ou une attente de revanche = quitter : on prévient l'autre joueur, on coupe la connexion
+// et on libère le mode en ligne (sinon « Avec un ami » restait bloqué : « Tu es déjà dans une partie en ligne »).
+const NET_HOME_BTN=`<div class="hrow" style="margin-top:10px"><button class="btn" data-nethome>Retour à l'accueil</button></div>`;
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-nethome]"))netQuitHome();});
+function netLeave(){
+  try{netSend({t:"left"});}catch(e){}
+  const c=NET.conn,p=NET.peer,r=NET.relay;
+  Object.assign(NET,{on:false,conn:null,peer:null,relay:null,role:null,code:null,awaitingGuest:false,awaitingRematch:false,mm:null,match:null,matchG:null,peerLeft:false,rmDeck:null,pendingInvite:null});
+  try{if(window.netResetPending)netResetPending();}catch(e){}
+  setTimeout(()=>{try{if(c&&c.close)c.close();}catch(e){}try{if(p)p.destroy();}catch(e){}try{if(r&&r!==c)r.close();}catch(e){}},300); // le message « left » part d'abord
+  try{netBanner();}catch(e){} // NET.on est faux : le bandeau « Partie en ligne » disparaît
+}
+function netQuitHome(){netLeave();try{closeModal();}catch(e){}if(typeof showHome==="function")showHome("play");}
+function netPeerLeftNote(){
+  const box=$("mbox");if(!box||!$("modal").classList.contains("show"))return;
+  ["rematch","rematch2","nbo3next","ngo"].forEach(id=>{const b=$(id);if(b)b.remove();});
+  box.querySelectorAll(".rb-decksearch,.metagrid,.dmore,#nfmt").forEach(x=>x.remove());
+  if(!box.querySelector(".netleftnote")){const p=document.createElement("p");p.className="sum netleftnote";p.textContent=NET.mm?"Ton adversaire a quitté la partie.":"Ton ami est retourné à l'accueil : pas de revanche cette fois.";const h=box.querySelector("h2");if(h)h.after(p);else box.prepend(p);}
+  if(!box.querySelector("#netclose,[data-nethome]"))box.insertAdjacentHTML("beforeend",NET_HOME_BTN);
+}
+function netOnPeerLeft(){
+  NET.peerLeft=true;NET.conn=null;NET.awaitingRematch=false; // la fermeture de connexion qui suit n'affichera pas « déconnecté »
+  if(G&&!G.over){toast(NET.mm?"Ton adversaire a quitté la partie.":"Ton ami a quitté la partie.");return;}
+  if(!$("modal").classList.contains("show")) openModal(`<h2>Partie terminée</h2>`);
+  netPeerLeftNote();
 }
 
 // ---------- Messages ----------
 function netOnMessage(m){
-  if(!m||typeof m!=="object") return;
+  if(!m||typeof m!=="object") return;if(m.t==="left"){netOnPeerLeft();return;}
   if(NET.role==="host"){
     if(m.t==="hello"){
       NET.guestDeck=m.deck;
@@ -324,11 +352,11 @@ function showNetLobby(mode,codeIn){
   let deck=NET.hostDeck||APP_RUNTIME.preferences.deck("P")||"kaisa";
   const draw_=()=>{
     if(mode==="guestRematch"){
-      $("mbox").innerHTML=`<h2>Revanche</h2><p>Ton ami propose une revanche. Choisis ton deck :</p>${deckGridHTML("nd",deck,NET.moreDecks)}<div style="margin-top:10px"><button class="btn primary" id="ngo">Valider</button></div>`;
-      $("ngo").onclick=()=>{netSend({t:"deck",deck});$("mbox").innerHTML=`<h2>Revanche</h2><p>En attente du lancement par ton ami…</p>`;};
+      $("mbox").innerHTML=`<h2>Revanche</h2><p>Ton ami propose une revanche. Choisis ton deck :</p>${deckGridHTML("nd",deck,NET.moreDecks)}<div style="margin-top:10px"><button class="btn primary" id="ngo">Valider</button></div>${NET_HOME_BTN}`;
+      $("ngo").onclick=()=>{netSend({t:"deck",deck});$("mbox").innerHTML=`<h2>Revanche</h2><p>En attente du lancement par ton ami…</p>${NET_HOME_BTN}`;};
     } else if(mode==="rematch"){
-      $("mbox").innerHTML=`<h2>Revanche</h2><p>Choisis ton deck. Ton ami choisit le sien de son côté, la partie démarre dès qu'il a validé.</p>${deckGridHTML("nd",deck,NET.moreDecks)}<div style="margin-top:10px"><button class="btn primary" id="ngo">Valider</button></div>`;
-      $("ngo").onclick=()=>{NET.hostDeck=deck;NET.awaitingRematch=true;$("mbox").innerHTML=`<h2>Revanche</h2><p>En attente du choix de ton ami…</p>`;};
+      $("mbox").innerHTML=`<h2>Revanche</h2><p>Choisis ton deck. Ton ami choisit le sien de son côté, la partie démarre dès qu'il a validé.</p>${deckGridHTML("nd",deck,NET.moreDecks)}<div style="margin-top:10px"><button class="btn primary" id="ngo">Valider</button></div>${NET_HOME_BTN}`;
+      $("ngo").onclick=()=>{NET.hostDeck=deck;NET.awaitingRematch=true;$("mbox").innerHTML=`<h2>Revanche</h2><p>En attente du choix de ton ami…</p>${NET_HOME_BTN}`;};
     } else if(mode==="join"){
       $("mbox").innerHTML=`<h2>Rejoindre la partie de ton ami</h2>
        <p>Code de la partie : <input id="ncode" value="${codeIn||""}" maxlength="5" style="font:inherit;width:7em;text-transform:lowercase"></p>
