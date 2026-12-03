@@ -3,6 +3,10 @@
 // Couches posées ailleurs (niveaux de difficulté, mode expert…) : voir docs/BOT.md (node tools/bot-index.mjs).
 // Règle : le bot ne réimplémente pas les règles ; il choisit parmi les actions légales.
 
+// ---------- Choix imposé par le bot à une capacité qu'il déclenche ----------
+// {u: unité, b: champ} : les choix « ai » de certaines cartes (Légendes Yasuo, Shen, Mel ; Ride the Wind) le
+// respectent, pour que la capacité vise ce que le bot a évalué (voir bot-avance.js).
+let AIPICK=null;
 // ---------- Cartes que le bot préfère cacher (ordre = priorité) ----------
 const HIDE_PRIO=window.RiftboundAIConstants.HIDE_PRIO;
 

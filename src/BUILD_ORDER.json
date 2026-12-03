@@ -82,5 +82,6 @@
   "legacy/regle-champ-controle.js",
   "legacy/equipements-unites.js",
   "legacy/regle-attaquant-tardif.js",
+  "legacy/bot-avance.js",
   "legacy/rules-verify.js"
 ]

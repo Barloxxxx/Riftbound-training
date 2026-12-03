@@ -17,6 +17,8 @@ src/
                         radiance.js ; cartes de base dans engine2.js (+ cartes-base.js).
                         bot.js : décisions du bot (phase 4d) ; carte de tout le code du bot : docs/BOT.md
                         (node tools/bot-index.mjs). Niveaux de difficulté : ai_levels.js, expert.js.
+                        bot-avance.js : Légendes et cartes que le bot n'utilisait pas (voir docs/BOT-AUDIT.md,
+                        node tools/bot-audit.mjs ; comparer deux versions : node tools/bot-winrate.mjs)
                         regles.js : règles générales (et effets de cartes qui passent par une règle :
                         Possession, Fortified Position, Lotus Trap + Ki Barrier…), journal-rulings.js,
                         rejouer-tour.js, bot-cartes.js, import-listes.js, interface.js, regle-champ-controle.js

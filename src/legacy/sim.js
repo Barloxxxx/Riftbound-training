@@ -29,6 +29,15 @@ RULES.layer("startTurn",{id:"sim:27",order:30,file:"legacy/sim.js",note:""},_sta
   return _startTurnSIM.apply(this,arguments);
 });
 
+// Fenêtre de contre (Defy, Wind Wall…) : le camp « P » (inactif) ne pouvait jamais payer, donc ne contrait jamais.
+// On échange les camps le temps de la fenêtre pour qu'il décide et paie comme le bot (aiWantsCounter, aiPay).
+RULES.layer("counterWindow",{id:"sim:30",order:1000,file:"legacy/sim.js",note:"Simulation : le camp inactif peut contrer comme le bot"},_cwSIM=>async function(caster,k,T){
+  if(!SIM||caster!=="O") return _cwSIM.apply(this,arguments);
+  SIM.inResp=true;simSwap();SIM.inResp=false;
+  try{return await _cwSIM.call(this,"P",k,T);}
+  finally{SIM.inResp=true;simSwap();SIM.inResp=false;}
+});
+
 RULES.layer("startCombat",{id:"sim:32",order:10,file:"legacy/sim.js",note:""},_startCombatSIM=>async function(b,att){return _startCombatSIM.apply(this,arguments);});
 // une partie : renvoie {win:"A"|"B"|null, turns, first:"A"|"B", score:[a,b]}
 function simOneGame(dA,dB){

@@ -119,7 +119,7 @@
           return {
             uid: unit.uid, owner: unit.owner, m: power,
             dmg: unit.dmg + ((hypothesis.dmg && hypothesis.dmg[unit.uid]) || 0),
-            tank: deps.hasTank(unit), back: !!deps.cards[unit.k].backline,
+            tank: deps.hasTank(unit) || !!(hypothesis.tank && hypothesis.tank.has(unit.uid)), back: !!deps.cards[unit.k].backline,
             stun: unit.stun || (hypothesis.stun && hypothesis.stun.has(unit.uid))
           };
         });

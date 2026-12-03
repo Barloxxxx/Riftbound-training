@@ -1,0 +1,6969 @@
+{
+ "A": {
+  "seen": {
+   "s069": 141,
+   "smoke": 93,
+   "star": 172,
+   "sentry": 43,
+   "r150": 34,
+   "disc": 611,
+   "stranger": 45,
+   "defy": 537,
+   "r003": 133,
+   "hopeful": 227,
+   "kaisa": 221,
+   "blitz": 36,
+   "tide": 117,
+   "r114": 32,
+   "watcher": 148,
+   "yordle": 65,
+   "switch": 110,
+   "stupefy": 460,
+   "v066": 168,
+   "r105": 89,
+   "r101": 93,
+   "heron": 17,
+   "crab": 151,
+   "v095": 47,
+   "o185": 162,
+   "punch": 304,
+   "star2": 286,
+   "v083": 197,
+   "s113": 160,
+   "faefolk": 134,
+   "u143": 56,
+   "v040": 78,
+   "v101": 34,
+   "o169": 236,
+   "u202": 39,
+   "o173": 141,
+   "v100": 32,
+   "u147": 10,
+   "s022": 128,
+   "o036": 24,
+   "u025": 36,
+   "o037": 17,
+   "pyke": 43,
+   "rebuke": 59,
+   "blade": 107,
+   "deathgrip": 94,
+   "u188": 36,
+   "o040": 29,
+   "v012": 48,
+   "o186": 70,
+   "prep": 175,
+   "s045": 126,
+   "vexA": 235,
+   "u138": 31,
+   "s149": 125,
+   "s140": 138,
+   "r041": 31,
+   "o105": 68,
+   "u073": 78,
+   "s070": 97,
+   "s080": 294,
+   "u121": 44,
+   "v058": 47,
+   "o043": 273,
+   "o098": 37,
+   "r042": 16,
+   "r044": 12,
+   "s064": 40,
+   "o123": 41,
+   "v028": 94,
+   "r029": 31,
+   "u169": 12,
+   "o207": 104,
+   "backoff": 160,
+   "o079": 24,
+   "vi": 120,
+   "u052": 13,
+   "s043": 143,
+   "v140": 45,
+   "brutal": 102,
+   "guards": 24,
+   "v037": 23,
+   "v021": 26,
+   "azirS": 44,
+   "arise": 11,
+   "hammer": 21,
+   "v015": 54,
+   "captain": 126,
+   "eye": 20,
+   "bfsword": 107,
+   "s021": 75,
+   "kennen": 55,
+   "u063": 66,
+   "u079": 26,
+   "raven": 128,
+   "u153": 116,
+   "o226": 27,
+   "r144": 18,
+   "o221": 77,
+   "o218": 70,
+   "o132": 169,
+   "v019": 8,
+   "u019": 35,
+   "inferna": 69,
+   "tornado": 43,
+   "u145": 155,
+   "cleave": 70,
+   "r013": 27,
+   "o134": 30,
+   "u173": 167,
+   "u116": 32,
+   "u179": 42,
+   "s168": 21,
+   "v038": 31,
+   "u180": 8,
+   "r137": 9,
+   "r087": 58,
+   "o138": 58,
+   "u003": 6,
+   "o212": 27,
+   "r116": 64,
+   "u165": 74,
+   "r001": 57,
+   "o246": 37,
+   "s005": 18,
+   "o181": 75,
+   "r112": 24,
+   "o179": 90,
+   "o224": 22,
+   "u069": 53,
+   "o209": 76,
+   "v059": 19,
+   "v152": 31,
+   "v055": 13,
+   "v049": 77,
+   "v110": 33,
+   "u078": 209,
+   "sabotage": 120,
+   "v126": 49,
+   "u175": 31,
+   "v074": 16,
+   "s162": 50,
+   "r085": 8,
+   "s155": 117,
+   "v084": 34,
+   "s003": 55,
+   "s029": 43,
+   "r005": 17,
+   "s175": 6,
+   "r119": 53,
+   "o211": 42,
+   "o133": 165,
+   "challenge": 88,
+   "seeker": 44,
+   "o014": 31,
+   "o041": 23,
+   "s007": 64,
+   "s115": 60,
+   "u022": 29,
+   "s030": 33,
+   "u036": 46,
+   "u106": 67,
+   "v156": 10,
+   "o204": 8,
+   "v131": 42,
+   "v113": 31,
+   "r031": 16,
+   "r045": 42,
+   "s150": 87,
+   "edge": 52,
+   "r078": 6,
+   "r148": 24,
+   "u131": 22,
+   "v102": 7,
+   "r027": 23,
+   "o052": 52,
+   "u051": 23,
+   "r034": 32,
+   "u196": 4,
+   "u033": 22,
+   "u160": 12,
+   "s159": 24,
+   "o046": 98,
+   "s136": 33,
+   "irelia": 57,
+   "boots": 75,
+   "s065": 60,
+   "s026": 42,
+   "s062": 33,
+   "u171": 17,
+   "s176": 35,
+   "s167": 41,
+   "darius": 36,
+   "s054": 29,
+   "rengarTH": 157,
+   "s051": 93,
+   "thrill": 25,
+   "r012": 20,
+   "nidalee": 78,
+   "grim": 18,
+   "rookie": 104,
+   "v112": 24,
+   "s128": 67,
+   "r021": 40,
+   "r073": 62,
+   "o240": 38,
+   "o270": 15,
+   "kinkou": 70,
+   "eve": 68,
+   "s186": 33,
+   "o028": 25,
+   "r081": 6,
+   "s036": 89,
+   "o151": 35,
+   "s143": 38,
+   "v134": 36,
+   "o232": 43,
+   "hextech": 33,
+   "s206": 29,
+   "u158": 72,
+   "s109": 25,
+   "o122": 29,
+   "u118": 33,
+   "o234": 25,
+   "o114": 41,
+   "u123": 16,
+   "o006": 22,
+   "o197": 30,
+   "o030": 34,
+   "v003": 39,
+   "o003": 26,
+   "u125": 39,
+   "o129": 89,
+   "o162": 17,
+   "o201": 38,
+   "u142": 34,
+   "o192": 1,
+   "o057": 12,
+   "o236": 30,
+   "u152": 23,
+   "u172": 43,
+   "v061": 20,
+   "u200": 22,
+   "s165": 22,
+   "o047": 16,
+   "v063": 28,
+   "r060": 28,
+   "o119": 25,
+   "s031": 19,
+   "u089": 75,
+   "u067": 16,
+   "o091": 33,
+   "s202": 25,
+   "s088": 24,
+   "o216": 20,
+   "u162": 13,
+   "r028": 37,
+   "r109": 10,
+   "u094": 24,
+   "u095": 37,
+   "u113": 36,
+   "u117": 1,
+   "u192": 20,
+   "r091": 34,
+   "r103": 19,
+   "v104": 59,
+   "r070": 27,
+   "r086": 11,
+   "v045": 14,
+   "v081": 45,
+   "r066": 16,
+   "u049": 26,
+   "r024": 13,
+   "doran": 21,
+   "u198": 32,
+   "s025": 32,
+   "o060": 64,
+   "u082": 22,
+   "o083": 86,
+   "u182": 17,
+   "s077": 35,
+   "v017": 4,
+   "s023": 20,
+   "u061": 18,
+   "o090": 3,
+   "v128": 40,
+   "s066": 8,
+   "o008": 36,
+   "o038": 15,
+   "o044": 30,
+   "s046": 21,
+   "s058": 17,
+   "s056": 35,
+   "o081": 17,
+   "r088": 3,
+   "r071": 24,
+   "r098": 35,
+   "retreat": 27,
+   "o099": 18,
+   "v056": 28,
+   "v068": 20,
+   "v075": 47,
+   "r014": 41,
+   "s095": 67,
+   "o241": 33,
+   "u156": 16,
+   "s180": 7,
+   "o145": 38,
+   "o268": 22,
+   "u139": 40,
+   "u040": 19,
+   "o094": 12,
+   "o121": 49,
+   "u034": 16,
+   "o176": 10,
+   "u044": 38,
+   "o073": 16,
+   "u059": 4,
+   "u091": 9,
+   "o205": 24,
+   "u083": 35,
+   "sprite": 4,
+   "s032": 12,
+   "o220": 13,
+   "u080": 17,
+   "s074": 9,
+   "o035": 11,
+   "u134": 29,
+   "s061": 8,
+   "r134": 12,
+   "s196": 42,
+   "r065": 27,
+   "r075": 8,
+   "r156": 43,
+   "o124": 18,
+   "s105": 19,
+   "u055": 6,
+   "r123": 15,
+   "r022": 12,
+   "s138": 28,
+   "o264": 12,
+   "s184": 43,
+   "v064": 4,
+   "s194": 38,
+   "o245": 26,
+   "r152": 15,
+   "o056": 10,
+   "r146": 23,
+   "r068": 7,
+   "u088": 10,
+   "o075": 8,
+   "u136": 18,
+   "v085": 3,
+   "r079": 7,
+   "v114": 5,
+   "o250": 15,
+   "o139": 8,
+   "u104": 6,
+   "u029": 5
+  },
+  "played": {
+   "s069": 76,
+   "stranger": 28,
+   "star": 107,
+   "hopeful": 137,
+   "tide": 79,
+   "sentry": 16,
+   "blitz": 20,
+   "defy": 98,
+   "watcher": 68,
+   "r114": 12,
+   "kaisa": 92,
+   "switch": 34,
+   "r105": 54,
+   "yordle": 27,
+   "heron": 8,
+   "v095": 19,
+   "crab": 92,
+   "v083": 71,
+   "s113": 68,
+   "punch": 92,
+   "u143": 19,
+   "o185": 67,
+   "faefolk": 67,
+   "v101": 18,
+   "v100": 45,
+   "o036": 11,
+   "u025": 25,
+   "s022": 31,
+   "o169": 22,
+   "r101": 9,
+   "disc": 68,
+   "r041": 4,
+   "o037": 6,
+   "pyke": 21,
+   "o040": 25,
+   "rebuke": 20,
+   "blade": 52,
+   "vexA": 114,
+   "s140": 70,
+   "s149": 48,
+   "prep": 12,
+   "r150": 10,
+   "u121": 27,
+   "o186": 21,
+   "r042": 13,
+   "v058": 34,
+   "r044": 2,
+   "o098": 9,
+   "s064": 21,
+   "o043": 47,
+   "v028": 51,
+   "r029": 14,
+   "o079": 12,
+   "u169": 3,
+   "s045": 14,
+   "vi": 46,
+   "backoff": 48,
+   "brutal": 43,
+   "azirS": 15,
+   "captain": 66,
+   "hammer": 10,
+   "v037": 9,
+   "arise": 3,
+   "v140": 23,
+   "v021": 12,
+   "eye": 13,
+   "guards": 5,
+   "bfsword": 24,
+   "s021": 41,
+   "kennen": 26,
+   "u079": 12,
+   "o173": 12,
+   "raven": 73,
+   "r144": 10,
+   "o226": 14,
+   "o218": 33,
+   "u153": 54,
+   "r003": 60,
+   "v019": 4,
+   "v040": 2,
+   "o132": 78,
+   "u019": 2,
+   "tornado": 26,
+   "inferna": 41,
+   "u145": 38,
+   "o134": 28,
+   "u179": 22,
+   "r137": 9,
+   "v038": 16,
+   "u116": 13,
+   "s168": 4,
+   "r087": 13,
+   "u003": 4,
+   "o212": 15,
+   "u165": 19,
+   "r112": 12,
+   "s070": 27,
+   "r116": 21,
+   "o179": 11,
+   "r001": 27,
+   "o246": 12,
+   "s080": 7,
+   "o181": 23,
+   "o224": 21,
+   "s005": 3,
+   "u138": 10,
+   "u069": 51,
+   "o209": 38,
+   "r021": 27,
+   "v059": 8,
+   "v055": 7,
+   "u078": 75,
+   "v110": 11,
+   "sabotage": 103,
+   "v074": 9,
+   "s155": 49,
+   "r085": 3,
+   "s162": 6,
+   "s003": 11,
+   "s029": 11,
+   "r005": 7,
+   "s175": 8,
+   "r119": 26,
+   "o211": 19,
+   "o138": 48,
+   "o014": 7,
+   "o041": 7,
+   "s007": 34,
+   "s115": 8,
+   "u022": 13,
+   "s030": 8,
+   "v156": 22,
+   "r031": 8,
+   "o204": 9,
+   "r045": 11,
+   "r148": 7,
+   "v113": 12,
+   "o052": 27,
+   "v102": 5,
+   "r027": 12,
+   "u051": 12,
+   "s150": 15,
+   "u160": 11,
+   "u036": 23,
+   "u196": 2,
+   "s159": 12,
+   "u033": 8,
+   "edge": 16,
+   "irelia": 27,
+   "boots": 24,
+   "o046": 16,
+   "s065": 26,
+   "u073": 37,
+   "o105": 31,
+   "s026": 18,
+   "s062": 14,
+   "u171": 9,
+   "s176": 19,
+   "s167": 24,
+   "rengarTH": 69,
+   "s136": 4,
+   "s054": 11,
+   "s051": 27,
+   "rookie": 47,
+   "thrill": 8,
+   "nidalee": 36,
+   "v112": 12,
+   "r012": 11,
+   "grim": 3,
+   "s128": 35,
+   "o240": 16,
+   "o270": 9,
+   "o124": 3,
+   "eve": 28,
+   "o028": 12,
+   "r081": 4,
+   "s036": 55,
+   "o151": 10,
+   "kinkou": 23,
+   "s143": 10,
+   "v134": 19,
+   "o232": 26,
+   "r013": 11,
+   "s206": 4,
+   "s109": 17,
+   "u158": 24,
+   "o122": 26,
+   "stupefy": 20,
+   "o234": 15,
+   "hextech": 10,
+   "u123": 13,
+   "o006": 13,
+   "o030": 10,
+   "o003": 7,
+   "smoke": 18,
+   "o162": 12,
+   "o129": 8,
+   "o192": 1,
+   "o236": 12,
+   "u152": 13,
+   "u172": 8,
+   "s165": 12,
+   "o047": 16,
+   "r060": 11,
+   "v063": 13,
+   "o119": 12,
+   "s031": 18,
+   "u089": 23,
+   "u067": 8,
+   "s088": 12,
+   "o091": 23,
+   "s202": 5,
+   "u162": 10,
+   "u200": 4,
+   "o216": 6,
+   "r109": 6,
+   "u094": 15,
+   "u113": 14,
+   "u117": 1,
+   "u192": 7,
+   "u095": 4,
+   "r091": 12,
+   "r073": 22,
+   "o207": 11,
+   "v104": 32,
+   "r103": 8,
+   "u147": 5,
+   "r086": 9,
+   "r070": 3,
+   "u188": 3,
+   "v045": 4,
+   "r024": 5,
+   "r028": 4,
+   "doran": 16,
+   "u082": 14,
+   "o060": 20,
+   "u182": 13,
+   "s077": 22,
+   "v017": 4,
+   "o083": 21,
+   "s023": 3,
+   "v152": 3,
+   "v128": 22,
+   "o090": 2,
+   "s066": 1,
+   "v084": 10,
+   "o008": 5,
+   "seeker": 2,
+   "o038": 6,
+   "o044": 19,
+   "s058": 11,
+   "s046": 14,
+   "o081": 18,
+   "r088": 2,
+   "r071": 10,
+   "r098": 6,
+   "v049": 24,
+   "v068": 10,
+   "o099": 7,
+   "r014": 21,
+   "o123": 5,
+   "s095": 21,
+   "challenge": 19,
+   "u156": 10,
+   "o241": 15,
+   "s180": 6,
+   "o197": 17,
+   "u131": 2,
+   "u118": 15,
+   "o094": 10,
+   "u040": 12,
+   "u034": 10,
+   "o176": 7,
+   "o121": 21,
+   "u044": 6,
+   "o073": 7,
+   "u059": 3,
+   "o205": 12,
+   "sprite": 2,
+   "s032": 7,
+   "v003": 9,
+   "v012": 2,
+   "u198": 4,
+   "u080": 11,
+   "s074": 2,
+   "u061": 3,
+   "o035": 6,
+   "cleave": 5,
+   "u175": 5,
+   "v126": 6,
+   "u134": 2,
+   "s061": 5,
+   "o057": 1,
+   "u063": 6,
+   "r075": 4,
+   "r065": 11,
+   "r156": 9,
+   "v075": 17,
+   "s105": 12,
+   "u052": 7,
+   "u055": 2,
+   "r123": 5,
+   "r022": 2,
+   "s138": 19,
+   "u125": 4,
+   "o264": 7,
+   "s056": 10,
+   "s194": 4,
+   "o245": 25,
+   "r152": 12,
+   "u106": 3,
+   "r078": 3,
+   "s196": 6,
+   "o056": 5,
+   "u049": 8,
+   "r066": 4,
+   "r068": 4,
+   "r146": 4,
+   "u088": 4,
+   "s186": 6,
+   "o075": 3,
+   "u136": 6,
+   "s025": 9,
+   "v085": 3,
+   "r079": 2,
+   "o114": 2,
+   "v056": 1,
+   "darius": 5,
+   "v131": 1,
+   "v064": 1,
+   "v114": 5,
+   "o139": 4,
+   "star2": 2,
+   "o250": 3,
+   "u180": 1,
+   "u104": 2,
+   "u029": 2
+  },
+  "legSeen": {
+   "khazix": 28,
+   "morde": 51,
+   "renekton": 75,
+   "pyke": 26,
+   "poppy": 9,
+   "viktor": 78,
+   "ziggs": 100,
+   "ksante": 58,
+   "kennen": 40,
+   "leesin": 19,
+   "mf": 22,
+   "lillia": 66,
+   "shen": 59,
+   "teemo": 32,
+   "yasuo": 50,
+   "ekko": 60,
+   "mel": 1,
+   "zed": 2,
+   "jax": 2
+  },
+  "legUsed": {
+   "khazix": 16,
+   "renekton": 42,
+   "viktor": 64,
+   "ziggs": 20,
+   "ambessa": 10,
+   "ksante": 29,
+   "darius": 13,
+   "kennen": 3,
+   "zed": 10,
+   "leesin": 51,
+   "lillia": 29,
+   "yasuo": 11,
+   "ezreal": 7,
+   "ekko": 6,
+   "jayce": 10,
+   "morde": 1,
+   "mel": 1,
+   "poppy": 2
+  },
+  "actSeen": {
+   "r114#0": 17,
+   "v021#0": 11,
+   "r112#0": 21,
+   "r027#0": 30,
+   "u160#0": 4,
+   "v134#0": 28,
+   "v104#0": 21,
+   "o036#0": 8,
+   "v128#0": 15,
+   "v084#0": 13,
+   "r021#0": 21,
+   "v110#0": 16,
+   "v112#0": 6,
+   "s088#0": 7,
+   "s088#1": 7,
+   "v055#0": 6,
+   "v114#0": 3,
+   "u162#0": 1
+  },
+  "actUsed": {
+   "v021#0": 8,
+   "v074#0": 9,
+   "r027#0": 30,
+   "u160#0": 4,
+   "v134#0": 12,
+   "v104#0": 13,
+   "v128#0": 19,
+   "v084#0": 2,
+   "r112#0": 3,
+   "s088#0": 1,
+   "s088#1": 6,
+   "v055#0": 2
+  },
+  "gactSeen": {
+   "s168": 5,
+   "o181": 35,
+   "r012": 21,
+   "u138": 12,
+   "o186": 14,
+   "o090": 11,
+   "s046": 37,
+   "o099": 10,
+   "v075": 40,
+   "u088": 5,
+   "u136": 25,
+   "o212": 34
+  },
+  "gactUsed": {
+   "s168": 9,
+   "o186": 11,
+   "o124": 5,
+   "o099": 9,
+   "u088": 3
+  },
+  "turns": 4419
+ },
+ "cards": [
+  {
+   "k": "heron",
+   "name": "Astral Heron",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Riven",
+    "Akali"
+   ],
+   "seen": 17,
+   "played": 8
+  },
+  {
+   "k": "prep",
+   "name": "Battle Preparations",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 11,
+   "decks": [
+    "Riven",
+    "Azir",
+    "Lillia",
+    "Orianna"
+   ],
+   "seen": 175,
+   "played": 12
+  },
+  {
+   "k": "stranger",
+   "name": "Bedeviling Stranger",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 9,
+   "decks": [
+    "Riven",
+    "Vex",
+    "Pyke",
+    "Zed"
+   ],
+   "seen": 45,
+   "played": 28
+  },
+  {
+   "k": "r150",
+   "name": "Blade of the Exile",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Riven"
+   ],
+   "seen": 34,
+   "played": 10
+  },
+  {
+   "k": "blitz",
+   "name": "Blitzcrank, Impassive",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Riven",
+    "Akali",
+    "K'Sante"
+   ],
+   "seen": 36,
+   "played": 20
+  },
+  {
+   "k": "defy",
+   "name": "Defy",
+   "type": "spell",
+   "speed": "counter",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 54,
+   "decks": [
+    "Riven",
+    "Akali",
+    "Vex",
+    "Nasus"
+   ],
+   "seen": 537,
+   "played": 98
+  },
+  {
+   "k": "disc",
+   "name": "Discipline",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 51,
+   "decks": [
+    "Riven",
+    "Akali",
+    "Vex",
+    "Nasus"
+   ],
+   "seen": 611,
+   "played": 68
+  },
+  {
+   "k": "o169",
+   "name": "Gust",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 19,
+   "decks": [
+    "Riven",
+    "Kennen",
+    "Kha'Zix",
+    "Diana"
+   ],
+   "seen": 236,
+   "played": 22
+  },
+  {
+   "k": "s045",
+   "name": "Not So Fast",
+   "type": "spell",
+   "speed": "counter",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 7,
+   "decks": [
+    "Riven",
+    "Akali",
+    "Master Yi",
+    "Irelia"
+   ],
+   "seen": 126,
+   "played": 14
+  },
+  {
+   "k": "rebuke",
+   "name": "Rebuke",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": true,
+   "copies": 7,
+   "decks": [
+    "Riven",
+    "Vex",
+    "Diana",
+    "Zed"
+   ],
+   "seen": 59,
+   "played": 20
+  },
+  {
+   "k": "r105",
+   "name": "Reckless Innovator",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 13,
+   "decks": [
+    "Riven",
+    "Kennen",
+    "Kha'Zix",
+    "Pyke"
+   ],
+   "seen": 89,
+   "played": 54
+  },
+  {
+   "k": "crab",
+   "name": "Scuttle Crab",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 24,
+   "decks": [
+    "Riven",
+    "Nasus",
+    "Master Yi",
+    "Ornn"
+   ],
+   "seen": 151,
+   "played": 92
+  },
+  {
+   "k": "star2",
+   "name": "Star-Crossed",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 21,
+   "decks": [
+    "Riven",
+    "Kennen",
+    "Evelynn",
+    "Vex"
+   ],
+   "seen": 286,
+   "played": 2
+  },
+  {
+   "k": "switch",
+   "name": "Switcheroo",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 21,
+   "decks": [
+    "Riven",
+    "Kennen",
+    "Evelynn",
+    "Vex"
+   ],
+   "seen": 110,
+   "played": 34
+  },
+  {
+   "k": "tide",
+   "name": "Tideturner",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 23,
+   "decks": [
+    "Riven",
+    "Kennen",
+    "Diana",
+    "Pyke"
+   ],
+   "seen": 117,
+   "played": 79
+  },
+  {
+   "k": "r101",
+   "name": "An Offer You Can't Refuse",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 7,
+   "decks": [
+    "Riven",
+    "Kennen",
+    "Diana",
+    "Ezreal"
+   ],
+   "seen": 93,
+   "played": 9
+  },
+  {
+   "k": "u147",
+   "name": "Baron Nashor",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Riven",
+    "Evelynn",
+    "Teemo"
+   ],
+   "seen": 10,
+   "played": 5
+  },
+  {
+   "k": "v040",
+   "name": "Decree of Focus",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 6,
+   "decks": [
+    "Riven",
+    "Akali",
+    "Master Yi",
+    "Leona"
+   ],
+   "seen": 78,
+   "played": 2
+  },
+  {
+   "k": "r041",
+   "name": "Hush",
+   "type": "spell",
+   "speed": "counter",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Riven",
+    "Nasus"
+   ],
+   "seen": 31,
+   "played": 4
+  },
+  {
+   "k": "r114",
+   "name": "Riven, Deserter",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Riven"
+   ],
+   "seen": 32,
+   "played": 12
+  },
+  {
+   "k": "backoff",
+   "name": "Back Off",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 21,
+   "decks": [
+    "Akali",
+    "Vex",
+    "Azir",
+    "Master Yi"
+   ],
+   "seen": 160,
+   "played": 48
+  },
+  {
+   "k": "o057",
+   "name": "Block",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 2,
+   "decks": [
+    "Akali",
+    "K'Sante"
+   ],
+   "seen": 12,
+   "played": 1
+  },
+  {
+   "k": "star",
+   "name": "Falling Star",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 32,
+   "decks": [
+    "Akali",
+    "Kai'Sa",
+    "Jhin",
+    "Vi"
+   ],
+   "seen": 172,
+   "played": 107
+  },
+  {
+   "k": "kaisa",
+   "name": "Kai'Sa, Survivor",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 27,
+   "decks": [
+    "Akali",
+    "Rengar",
+    "Kai'Sa",
+    "Vi"
+   ],
+   "seen": 221,
+   "played": 92
+  },
+  {
+   "k": "s022",
+   "name": "Long Sword",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 13,
+   "decks": [
+    "Akali",
+    "Vi",
+    "Mordekaiser",
+    "Renekton"
+   ],
+   "seen": 128,
+   "played": 31
+  },
+  {
+   "k": "u003",
+   "name": "Mischievous Marai",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Akali"
+   ],
+   "seen": 6,
+   "played": 4
+  },
+  {
+   "k": "v028",
+   "name": "Mournful Witness",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 12,
+   "decks": [
+    "Akali",
+    "Vex",
+    "Leona",
+    "Shen"
+   ],
+   "seen": 94,
+   "played": 51
+  },
+  {
+   "k": "hopeful",
+   "name": "Noxus Hopeful",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 35,
+   "decks": [
+    "Akali",
+    "Rengar",
+    "Kai'Sa",
+    "Jhin"
+   ],
+   "seen": 227,
+   "played": 137
+  },
+  {
+   "k": "v140",
+   "name": "Shuriken Flip",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Akali"
+   ],
+   "seen": 45,
+   "played": 23
+  },
+  {
+   "k": "v037",
+   "name": "Tomb-Raider Barbara",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Akali",
+    "Nasus"
+   ],
+   "seen": 23,
+   "played": 9
+  },
+  {
+   "k": "v038",
+   "name": "Akali, Silent",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 4,
+   "decks": [
+    "Akali",
+    "Leona",
+    "Irelia"
+   ],
+   "seen": 31,
+   "played": 16
+  },
+  {
+   "k": "v015",
+   "name": "Decree of Rage",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": true,
+   "copies": 2,
+   "decks": [
+    "Akali"
+   ],
+   "seen": 54,
+   "played": 0
+  },
+  {
+   "k": "s021",
+   "name": "Ferrous Forerunner",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 15,
+   "decks": [
+    "Akali",
+    "Rengar",
+    "Jhin",
+    "Zed"
+   ],
+   "seen": 75,
+   "played": 41
+  },
+  {
+   "k": "irelia",
+   "name": "Irelia, Fervent",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Akali",
+    "Irelia",
+    "Lee Sin",
+    "Jax"
+   ],
+   "seen": 57,
+   "played": 27
+  },
+  {
+   "k": "v021",
+   "name": "Akali, Deadly Weapon",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Akali"
+   ],
+   "seen": 26,
+   "played": 12
+  },
+  {
+   "k": "bfsword",
+   "name": "B.F. Sword",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 10,
+   "decks": [
+    "Viktor",
+    "Azir",
+    "Shen",
+    "Darius"
+   ],
+   "seen": 107,
+   "played": 24
+  },
+  {
+   "k": "s080",
+   "name": "Bellows Breath",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 20,
+   "decks": [
+    "Viktor",
+    "Kai'Sa",
+    "LeBlanc",
+    "Nasus"
+   ],
+   "seen": 294,
+   "played": 7
+  },
+  {
+   "k": "s162",
+   "name": "Blood Money",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": true,
+   "copies": 4,
+   "decks": [
+    "Viktor",
+    "Poppy"
+   ],
+   "seen": 50,
+   "played": 6
+  },
+  {
+   "k": "u153",
+   "name": "Carrion Dredger",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 12,
+   "decks": [
+    "Viktor",
+    "Kennen",
+    "Mordekaiser",
+    "Seraphine"
+   ],
+   "seen": 116,
+   "played": 54
+  },
+  {
+   "k": "r116",
+   "name": "Concert Poster",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 7,
+   "decks": [
+    "Viktor",
+    "Jarvan IV",
+    "Seraphine"
+   ],
+   "seen": 64,
+   "played": 21
+  },
+  {
+   "k": "o209",
+   "name": "Cull the Weak",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 11,
+   "decks": [
+    "Viktor",
+    "Seraphine",
+    "Rek'Sai",
+    "Poppy"
+   ],
+   "seen": 76,
+   "played": 38
+  },
+  {
+   "k": "o220",
+   "name": "Facebreaker",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 1,
+   "decks": [
+    "Viktor"
+   ],
+   "seen": 13,
+   "played": 0
+  },
+  {
+   "k": "blade",
+   "name": "Hidden Blade",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": true,
+   "copies": 23,
+   "decks": [
+    "Viktor",
+    "LeBlanc",
+    "Azir",
+    "Vi"
+   ],
+   "seen": 107,
+   "played": 52
+  },
+  {
+   "k": "o221",
+   "name": "Imperial Decree",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 13,
+   "decks": [
+    "Viktor",
+    "Kennen",
+    "Mordekaiser",
+    "Seraphine"
+   ],
+   "seen": 77,
+   "played": 0
+  },
+  {
+   "k": "kennen",
+   "name": "Kennen, Keeper of Balance",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 10,
+   "decks": [
+    "Viktor",
+    "Azir",
+    "Vi",
+    "Seraphine"
+   ],
+   "seen": 55,
+   "played": 26
+  },
+  {
+   "k": "o224",
+   "name": "Salvage",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Viktor",
+    "Ambessa",
+    "Leona",
+    "Shen"
+   ],
+   "seen": 22,
+   "played": 21
+  },
+  {
+   "k": "u165",
+   "name": "Shadow's Call",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 7,
+   "decks": [
+    "Viktor",
+    "Seraphine",
+    "Darius"
+   ],
+   "seen": 74,
+   "played": 19
+  },
+  {
+   "k": "u069",
+   "name": "Sprite Burst",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 15,
+   "decks": [
+    "Viktor",
+    "Jhin",
+    "Nasus",
+    "Lillia"
+   ],
+   "seen": 53,
+   "played": 51
+  },
+  {
+   "k": "u078",
+   "name": "Sprite Fountain",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 22,
+   "decks": [
+    "Viktor",
+    "Lillia",
+    "Ekko",
+    "Diana"
+   ],
+   "seen": 209,
+   "played": 75
+  },
+  {
+   "k": "stupefy",
+   "name": "Stupefy",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 36,
+   "decks": [
+    "Viktor",
+    "Kai'Sa",
+    "Jhin",
+    "Nasus"
+   ],
+   "seen": 460,
+   "played": 20
+  },
+  {
+   "k": "watcher",
+   "name": "Thousand-Tailed Watcher",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 31,
+   "decks": [
+    "Viktor",
+    "Kai'Sa",
+    "LeBlanc",
+    "Jhin"
+   ],
+   "seen": 148,
+   "played": 68
+  },
+  {
+   "k": "s070",
+   "name": "Wages of Pain",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": true,
+   "copies": 9,
+   "decks": [
+    "Viktor",
+    "Ezreal",
+    "Jayce"
+   ],
+   "seen": 97,
+   "played": 27
+  },
+  {
+   "k": "o246",
+   "name": "Viktor, Leader",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Viktor"
+   ],
+   "seen": 37,
+   "played": 12
+  },
+  {
+   "k": "edge",
+   "name": "Edge of Night",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 9,
+   "decks": [
+    "Kennen",
+    "Evelynn",
+    "Kha'Zix",
+    "Teemo"
+   ],
+   "seen": 52,
+   "played": 16
+  },
+  {
+   "k": "s140",
+   "name": "Fizz, Trickster",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 19,
+   "decks": [
+    "Kennen",
+    "Evelynn",
+    "Kha'Zix",
+    "Diana"
+   ],
+   "seen": 138,
+   "played": 70
+  },
+  {
+   "k": "s136",
+   "name": "Hard Bargain",
+   "type": "spell",
+   "speed": "counter",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Kennen",
+    "Diana"
+   ],
+   "seen": 33,
+   "played": 4
+  },
+  {
+   "k": "s150",
+   "name": "Last Rites",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Kennen",
+    "Yasuo",
+    "Miss Fortune",
+    "Sivir"
+   ],
+   "seen": 87,
+   "played": 15
+  },
+  {
+   "k": "v156",
+   "name": "Lightning Rush",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Kennen"
+   ],
+   "seen": 10,
+   "played": 22
+  },
+  {
+   "k": "o173",
+   "name": "Ride The Wind",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 14,
+   "decks": [
+    "Kennen",
+    "Kha'Zix",
+    "Diana",
+    "Zed"
+   ],
+   "seen": 141,
+   "played": 12
+  },
+  {
+   "k": "o204",
+   "name": "Seal of Discord",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Kennen"
+   ],
+   "seen": 8,
+   "played": 9
+  },
+  {
+   "k": "v095",
+   "name": "Shadow Order Disciple",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Kennen",
+    "Kha'Zix",
+    "Sivir"
+   ],
+   "seen": 47,
+   "played": 19
+  },
+  {
+   "k": "o185",
+   "name": "Traveling Merchant",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 22,
+   "decks": [
+    "Kennen",
+    "Kha'Zix",
+    "Diana",
+    "Mel"
+   ],
+   "seen": 162,
+   "played": 67
+  },
+  {
+   "k": "captain",
+   "name": "Trifarian Captain",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 18,
+   "decks": [
+    "Kennen",
+    "Azir",
+    "Jarvan IV",
+    "Mordekaiser"
+   ],
+   "seen": 126,
+   "played": 66
+  },
+  {
+   "k": "u131",
+   "name": "Abandon",
+   "type": "spell",
+   "speed": "counter",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Kennen",
+    "Teemo",
+    "Miss Fortune"
+   ],
+   "seen": 22,
+   "played": 2
+  },
+  {
+   "k": "v131",
+   "name": "Decree of Unity",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 4,
+   "decks": [
+    "Kennen",
+    "LeBlanc",
+    "Leona"
+   ],
+   "seen": 42,
+   "played": 1
+  },
+  {
+   "k": "v102",
+   "name": "Ravenbloom Prefect",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Kennen"
+   ],
+   "seen": 7,
+   "played": 5
+  },
+  {
+   "k": "v113",
+   "name": "Kennen, Storm of Shuriken",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Kennen"
+   ],
+   "seen": 31,
+   "played": 12
+  },
+  {
+   "k": "r081",
+   "name": "Elnuk Herd",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Rengar"
+   ],
+   "seen": 6,
+   "played": 4
+  },
+  {
+   "k": "o132",
+   "name": "First Mate",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 21,
+   "decks": [
+    "Rengar",
+    "Jarvan IV",
+    "K'Sante",
+    "Renekton"
+   ],
+   "seen": 169,
+   "played": 78
+  },
+  {
+   "k": "grim",
+   "name": "Grim Apothecary",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Rengar"
+   ],
+   "seen": 18,
+   "played": 3
+  },
+  {
+   "k": "inferna",
+   "name": "Inferna",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 12,
+   "decks": [
+    "Rengar",
+    "Renekton",
+    "Pyke",
+    "Rek'Sai"
+   ],
+   "seen": 69,
+   "played": 41
+  },
+  {
+   "k": "faefolk",
+   "name": "Irresistible Faefolk",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 20,
+   "decks": [
+    "Rengar",
+    "Kha'Zix",
+    "Jarvan IV",
+    "Renekton"
+   ],
+   "seen": 134,
+   "played": 67
+  },
+  {
+   "k": "kinkou",
+   "name": "Kinkou Initiate",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 10,
+   "decks": [
+    "Rengar",
+    "Evelynn",
+    "Renekton",
+    "Fiora"
+   ],
+   "seen": 70,
+   "played": 23
+  },
+  {
+   "k": "nidalee",
+   "name": "Nidalee, Cat Form",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 9,
+   "decks": [
+    "Rengar",
+    "Jarvan IV",
+    "Renekton",
+    "Sett"
+   ],
+   "seen": 78,
+   "played": 36
+  },
+  {
+   "k": "rookie",
+   "name": "Pit Rookie",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 15,
+   "decks": [
+    "Rengar",
+    "Jarvan IV",
+    "Renekton",
+    "Sett"
+   ],
+   "seen": 104,
+   "played": 47
+  },
+  {
+   "k": "punch",
+   "name": "Punch First",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 38,
+   "decks": [
+    "Rengar",
+    "Kha'Zix",
+    "Master Yi",
+    "Jarvan IV"
+   ],
+   "seen": 304,
+   "played": 92
+  },
+  {
+   "k": "pyke",
+   "name": "Pyke, Dockside Butcher",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 7,
+   "decks": [
+    "Rengar",
+    "Vi",
+    "Renekton",
+    "Pyke"
+   ],
+   "seen": 43,
+   "played": 21
+  },
+  {
+   "k": "v083",
+   "name": "Rampage",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 25,
+   "decks": [
+    "Rengar",
+    "Evelynn",
+    "Kha'Zix",
+    "Jarvan IV"
+   ],
+   "seen": 197,
+   "played": 71
+  },
+  {
+   "k": "sabotage",
+   "name": "Sabotage",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 24,
+   "decks": [
+    "Rengar",
+    "Kha'Zix",
+    "Renekton",
+    "Jayce"
+   ],
+   "seen": 120,
+   "played": 103
+  },
+  {
+   "k": "thrill",
+   "name": "Thrill of the Hunt",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Rengar"
+   ],
+   "seen": 25,
+   "played": 8
+  },
+  {
+   "k": "rengarTH",
+   "name": "Rengar, Trophy Hunter",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 29,
+   "decks": [
+    "Rengar",
+    "Evelynn",
+    "Kha'Zix",
+    "Jarvan IV"
+   ],
+   "seen": 157,
+   "played": 69
+  },
+  {
+   "k": "r003",
+   "name": "Bilgewater Tracker",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 13,
+   "decks": [
+    "Kai'Sa",
+    "Ekko",
+    "Ziggs",
+    "Mordekaiser"
+   ],
+   "seen": 133,
+   "played": 60
+  },
+  {
+   "k": "hextech",
+   "name": "Hextech Ray",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": true,
+   "copies": 4,
+   "decks": [
+    "Kai'Sa",
+    "Jinx"
+   ],
+   "seen": 33,
+   "played": 10
+  },
+  {
+   "k": "yordle",
+   "name": "Lecturing Yordle",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Kai'Sa",
+    "Ekko",
+    "Mel"
+   ],
+   "seen": 65,
+   "played": 27
+  },
+  {
+   "k": "r013",
+   "name": "Lost to the Sands",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Kai'Sa",
+    "Pyke"
+   ],
+   "seen": 27,
+   "played": 11
+  },
+  {
+   "k": "s069",
+   "name": "Plundering Poro",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 17,
+   "decks": [
+    "Kai'Sa",
+    "Jhin",
+    "Ekko",
+    "Rumble"
+   ],
+   "seen": 141,
+   "played": 76
+  },
+  {
+   "k": "o114",
+   "name": "Progress Day",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Kai'Sa",
+    "Jhin",
+    "Jayce"
+   ],
+   "seen": 41,
+   "played": 2
+  },
+  {
+   "k": "smoke",
+   "name": "Smoke Screen",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 6,
+   "decks": [
+    "Kai'Sa",
+    "Ekko",
+    "Diana",
+    "Mel"
+   ],
+   "seen": 93,
+   "played": 18
+  },
+  {
+   "k": "v066",
+   "name": "Temporal Breach",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 8,
+   "decks": [
+    "Kai'Sa",
+    "Nasus",
+    "Ekko",
+    "Ornn"
+   ],
+   "seen": 168,
+   "played": 0
+  },
+  {
+   "k": "o122",
+   "name": "Time Warp",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 13,
+   "decks": [
+    "Kai'Sa",
+    "Jhin",
+    "Nasus",
+    "Ekko"
+   ],
+   "seen": 29,
+   "played": 26
+  },
+  {
+   "k": "sentry",
+   "name": "Watchful Sentry",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Kai'Sa",
+    "LeBlanc"
+   ],
+   "seen": 43,
+   "played": 16
+  },
+  {
+   "k": "v003",
+   "name": "Brittle Steel",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Kai'Sa",
+    "Vi"
+   ],
+   "seen": 39,
+   "played": 9
+  },
+  {
+   "k": "u152",
+   "name": "Black Rose Dignitary",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "LeBlanc"
+   ],
+   "seen": 23,
+   "played": 13
+  },
+  {
+   "k": "deathgrip",
+   "name": "Deathgrip",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 7,
+   "decks": [
+    "LeBlanc",
+    "Azir",
+    "Vi",
+    "Renata Glasc"
+   ],
+   "seen": 94,
+   "played": 0
+  },
+  {
+   "k": "s165",
+   "name": "Glasc Mixologist",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "LeBlanc",
+    "Darius"
+   ],
+   "seen": 22,
+   "played": 12
+  },
+  {
+   "k": "o234",
+   "name": "Harnessed Dragon",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 8,
+   "decks": [
+    "LeBlanc",
+    "Fiora",
+    "Darius"
+   ],
+   "seen": 25,
+   "played": 15
+  },
+  {
+   "k": "s155",
+   "name": "Honest Broker",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 14,
+   "decks": [
+    "LeBlanc",
+    "Mordekaiser",
+    "Ambessa",
+    "Shen"
+   ],
+   "seen": 117,
+   "played": 49
+  },
+  {
+   "k": "o236",
+   "name": "Karthus, Eternal",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "LeBlanc"
+   ],
+   "seen": 30,
+   "played": 12
+  },
+  {
+   "k": "u200",
+   "name": "Mirror Image",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "LeBlanc"
+   ],
+   "seen": 22,
+   "played": 4
+  },
+  {
+   "k": "u179",
+   "name": "Rift Herald",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 9,
+   "decks": [
+    "LeBlanc",
+    "Poppy",
+    "Fiora"
+   ],
+   "seen": 42,
+   "played": 22
+  },
+  {
+   "k": "u067",
+   "name": "Ruined Rex",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "LeBlanc"
+   ],
+   "seen": 16,
+   "played": 8
+  },
+  {
+   "k": "u173",
+   "name": "Sacrifice",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 11,
+   "decks": [
+    "LeBlanc",
+    "Ambessa",
+    "Poppy",
+    "Fiora"
+   ],
+   "seen": 167,
+   "played": 0
+  },
+  {
+   "k": "o216",
+   "name": "Soaring Scout",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "LeBlanc"
+   ],
+   "seen": 20,
+   "played": 6
+  },
+  {
+   "k": "vi",
+   "name": "Vi, Peacekeeper",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 20,
+   "decks": [
+    "LeBlanc",
+    "Azir",
+    "Vi",
+    "Mordekaiser"
+   ],
+   "seen": 120,
+   "played": 46
+  },
+  {
+   "k": "v061",
+   "name": "Decree of Insight",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 1,
+   "decks": [
+    "LeBlanc"
+   ],
+   "seen": 20,
+   "played": 0
+  },
+  {
+   "k": "u172",
+   "name": "LeBlanc, Fragmented",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "LeBlanc"
+   ],
+   "seen": 43,
+   "played": 8
+  },
+  {
+   "k": "boots",
+   "name": "Boots of Swiftness",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 8,
+   "decks": [
+    "Evelynn",
+    "Vex",
+    "Kha'Zix",
+    "Irelia"
+   ],
+   "seen": 75,
+   "played": 24
+  },
+  {
+   "k": "s149",
+   "name": "Ezreal, Prodigy",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 10,
+   "decks": [
+    "Evelynn",
+    "Ziggs",
+    "Ezreal",
+    "Pyke"
+   ],
+   "seen": 125,
+   "played": 48
+  },
+  {
+   "k": "r103",
+   "name": "Gutter Guardian",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Evelynn"
+   ],
+   "seen": 19,
+   "played": 8
+  },
+  {
+   "k": "r070",
+   "name": "Hold 'Em",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 2,
+   "decks": [
+    "Evelynn"
+   ],
+   "seen": 27,
+   "played": 3
+  },
+  {
+   "k": "r086",
+   "name": "K'Sante, Courageous",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Evelynn"
+   ],
+   "seen": 11,
+   "played": 9
+  },
+  {
+   "k": "v114",
+   "name": "Kharox",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Evelynn",
+    "Pyke"
+   ],
+   "seen": 5,
+   "played": 5
+  },
+  {
+   "k": "v081",
+   "name": "Onslaught",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 4,
+   "decks": [
+    "Evelynn",
+    "Kha'Zix",
+    "Ambessa"
+   ],
+   "seen": 45,
+   "played": 0
+  },
+  {
+   "k": "u145",
+   "name": "Pyke, Returned",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 10,
+   "decks": [
+    "Evelynn",
+    "Vex",
+    "Pyke",
+    "Draven"
+   ],
+   "seen": 155,
+   "played": 38
+  },
+  {
+   "k": "v104",
+   "name": "Tail-Cloaked Matriarch",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 9,
+   "decks": [
+    "Evelynn",
+    "Pyke",
+    "Sivir"
+   ],
+   "seen": 59,
+   "played": 32
+  },
+  {
+   "k": "tornado",
+   "name": "Tornado Warrior",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 9,
+   "decks": [
+    "Evelynn",
+    "Pyke",
+    "Sivir"
+   ],
+   "seen": 43,
+   "played": 26
+  },
+  {
+   "k": "vexA",
+   "name": "Vex, Apathetic",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 27,
+   "decks": [
+    "Evelynn",
+    "Vex",
+    "Kha'Zix",
+    "Diana"
+   ],
+   "seen": 235,
+   "played": 114
+  },
+  {
+   "k": "eve",
+   "name": "Evelynn, Entrancing",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Evelynn",
+    "Vex",
+    "Teemo",
+    "Draven"
+   ],
+   "seen": 68,
+   "played": 28
+  },
+  {
+   "k": "r024",
+   "name": "Blossoming Dreamroot",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Vex"
+   ],
+   "seen": 13,
+   "played": 5
+  },
+  {
+   "k": "o043",
+   "name": "Charm",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 22,
+   "decks": [
+    "Vex",
+    "Lillia",
+    "Ornn",
+    "Orianna"
+   ],
+   "seen": 273,
+   "played": 47
+  },
+  {
+   "k": "r109",
+   "name": "Evelynn, In Control",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Vex"
+   ],
+   "seen": 10,
+   "played": 6
+  },
+  {
+   "k": "r028",
+   "name": "Ki Burst",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 3,
+   "decks": [
+    "Vex"
+   ],
+   "seen": 37,
+   "played": 4
+  },
+  {
+   "k": "o083",
+   "name": "Consult the Past",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 8,
+   "decks": [
+    "Jhin",
+    "Teemo",
+    "Ahri"
+   ],
+   "seen": 86,
+   "played": 21
+  },
+  {
+   "k": "u182",
+   "name": "Curtain Call",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Jhin"
+   ],
+   "seen": 17,
+   "played": 13
+  },
+  {
+   "k": "u073",
+   "name": "Deadly Flourish",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": true,
+   "copies": 11,
+   "decks": [
+    "Jhin",
+    "Ezreal",
+    "Jayce",
+    "Rumble"
+   ],
+   "seen": 78,
+   "played": 37
+  },
+  {
+   "k": "u061",
+   "name": "Downstage Dramatics",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Jhin"
+   ],
+   "seen": 18,
+   "played": 3
+  },
+  {
+   "k": "s065",
+   "name": "Forecaster",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Jhin",
+    "Rumble"
+   ],
+   "seen": 60,
+   "played": 26
+  },
+  {
+   "k": "s066",
+   "name": "Frigid Touch",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 1,
+   "decks": [
+    "Jhin"
+   ],
+   "seen": 8,
+   "played": 1
+  },
+  {
+   "k": "o090",
+   "name": "Orb of Regret",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Jhin"
+   ],
+   "seen": 3,
+   "played": 2
+  },
+  {
+   "k": "s077",
+   "name": "Rocket Barrage",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 4,
+   "decks": [
+    "Jhin",
+    "Jayce"
+   ],
+   "seen": 35,
+   "played": 22
+  },
+  {
+   "k": "o105",
+   "name": "Singularity",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 11,
+   "decks": [
+    "Jhin",
+    "Ezreal",
+    "Mel",
+    "Orianna"
+   ],
+   "seen": 68,
+   "played": 31
+  },
+  {
+   "k": "o123",
+   "name": "Unchecked Power",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Jhin",
+    "Nasus",
+    "Lillia",
+    "Orianna"
+   ],
+   "seen": 41,
+   "played": 5
+  },
+  {
+   "k": "u089",
+   "name": "Jhin, Meticulous Killer",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 4,
+   "decks": [
+    "Jhin",
+    "Ahri"
+   ],
+   "seen": 75,
+   "played": 23
+  },
+  {
+   "k": "s109",
+   "name": "Akshan, Mischievous",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Kha'Zix",
+    "Sett",
+    "Fiora"
+   ],
+   "seen": 25,
+   "played": 17
+  },
+  {
+   "k": "v101",
+   "name": "Gust Monk",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 4,
+   "decks": [
+    "Kha'Zix",
+    "Zed"
+   ],
+   "seen": 34,
+   "played": 18
+  },
+  {
+   "k": "s113",
+   "name": "Lucian, Merciless",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 15,
+   "decks": [
+    "Kha'Zix",
+    "Jarvan IV",
+    "Sett",
+    "Lucian"
+   ],
+   "seen": 160,
+   "played": 68
+  },
+  {
+   "k": "v100",
+   "name": "Up from the Deep",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 8,
+   "decks": [
+    "Kha'Zix",
+    "Mel",
+    "Draven"
+   ],
+   "seen": 32,
+   "played": 45
+  },
+  {
+   "k": "u202",
+   "name": "Void Assault",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Kha'Zix"
+   ],
+   "seen": 39,
+   "played": 0
+  },
+  {
+   "k": "u143",
+   "name": "Kha'Zix, Mutating Horror",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 4,
+   "decks": [
+    "Kha'Zix",
+    "Pyke",
+    "Draven"
+   ],
+   "seen": 56,
+   "played": 19
+  },
+  {
+   "k": "o047",
+   "name": "Find Your Center",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Nasus"
+   ],
+   "seen": 16,
+   "played": 16
+  },
+  {
+   "k": "r029",
+   "name": "Life from Stone",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 4,
+   "decks": [
+    "Nasus",
+    "Leona"
+   ],
+   "seen": 31,
+   "played": 14
+  },
+  {
+   "k": "s036",
+   "name": "Lonely Poro",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 12,
+   "decks": [
+    "Nasus",
+    "Lillia",
+    "Lee Sin",
+    "Yasuo"
+   ],
+   "seen": 89,
+   "played": 55
+  },
+  {
+   "k": "raven",
+   "name": "Ravenbloom Student",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 15,
+   "decks": [
+    "Nasus",
+    "Lillia",
+    "Diana",
+    "Mel"
+   ],
+   "seen": 128,
+   "played": 73
+  },
+  {
+   "k": "r060",
+   "name": "The Empyrean",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Nasus",
+    "Ekko"
+   ],
+   "seen": 28,
+   "played": 11
+  },
+  {
+   "k": "v063",
+   "name": "Nasus, Guardian of Knowledge",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Nasus"
+   ],
+   "seen": 28,
+   "played": 13
+  },
+  {
+   "k": "arise",
+   "name": "Arise!",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Azir"
+   ],
+   "seen": 11,
+   "played": 3
+  },
+  {
+   "k": "brutal",
+   "name": "Brutalizer",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 11,
+   "decks": [
+    "Azir",
+    "Lillia",
+    "Ornn",
+    "Jax"
+   ],
+   "seen": 102,
+   "played": 43
+  },
+  {
+   "k": "doran",
+   "name": "Doran's Shield",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Azir"
+   ],
+   "seen": 21,
+   "played": 16
+  },
+  {
+   "k": "eye",
+   "name": "Eye of the Herald",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Azir"
+   ],
+   "seen": 20,
+   "played": 13
+  },
+  {
+   "k": "guards",
+   "name": "Guards!",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Azir"
+   ],
+   "seen": 24,
+   "played": 5
+  },
+  {
+   "k": "hammer",
+   "name": "Hand Hammer",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Azir"
+   ],
+   "seen": 21,
+   "played": 10
+  },
+  {
+   "k": "azirS",
+   "name": "Azir, Sovereign",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Azir",
+    "Ivern"
+   ],
+   "seen": 44,
+   "played": 15
+  },
+  {
+   "k": "u192",
+   "name": "Alpha Strike",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Master Yi"
+   ],
+   "seen": 20,
+   "played": 7
+  },
+  {
+   "k": "u117",
+   "name": "Arachnoid Horror",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Master Yi"
+   ],
+   "seen": 1,
+   "played": 1
+  },
+  {
+   "k": "u091",
+   "name": "Concentrate",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Master Yi"
+   ],
+   "seen": 9,
+   "played": 0
+  },
+  {
+   "k": "s043",
+   "name": "Emperor's Divide",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 8,
+   "decks": [
+    "Master Yi",
+    "Leona",
+    "Ivern",
+    "Shen"
+   ],
+   "seen": 143,
+   "played": 0
+  },
+  {
+   "k": "u094",
+   "name": "Gemhand Hunter",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Master Yi"
+   ],
+   "seen": 24,
+   "played": 15
+  },
+  {
+   "k": "u095",
+   "name": "Grim Resolve",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 3,
+   "decks": [
+    "Master Yi",
+    "Sivir"
+   ],
+   "seen": 37,
+   "played": 4
+  },
+  {
+   "k": "u034",
+   "name": "Herald of Spring",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Master Yi"
+   ],
+   "seen": 16,
+   "played": 10
+  },
+  {
+   "k": "u113",
+   "name": "Master Yi, Tempered",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Master Yi"
+   ],
+   "seen": 36,
+   "played": 14
+  },
+  {
+   "k": "u059",
+   "name": "Master Yi, Unstoppable",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Master Yi"
+   ],
+   "seen": 4,
+   "played": 3
+  },
+  {
+   "k": "r087",
+   "name": "Portable Portal",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Master Yi",
+    "Jayce",
+    "Poppy"
+   ],
+   "seen": 58,
+   "played": 13
+  },
+  {
+   "k": "u040",
+   "name": "Wuju Apprentice",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Master Yi"
+   ],
+   "seen": 19,
+   "played": 12
+  },
+  {
+   "k": "s032",
+   "name": "Disarming Rake",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Lillia",
+    "Leona"
+   ],
+   "seen": 12,
+   "played": 7
+  },
+  {
+   "k": "o046",
+   "name": "En Garde",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 9,
+   "decks": [
+    "Lillia",
+    "Irelia",
+    "Yasuo"
+   ],
+   "seen": 98,
+   "played": 16
+  },
+  {
+   "k": "u082",
+   "name": "Lillia, Fae Fawn",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Lillia"
+   ],
+   "seen": 22,
+   "played": 14
+  },
+  {
+   "k": "o060",
+   "name": "Mask of Foresight",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 7,
+   "decks": [
+    "Lillia",
+    "Ornn",
+    "Orianna"
+   ],
+   "seen": 64,
+   "played": 20
+  },
+  {
+   "k": "u083",
+   "name": "Smoke and Mirrors",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Lillia"
+   ],
+   "seen": 35,
+   "played": 0
+  },
+  {
+   "k": "sprite",
+   "name": "Sprite Mother",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Lillia"
+   ],
+   "seen": 4,
+   "played": 2
+  },
+  {
+   "k": "u019",
+   "name": "Blighted Battleaxe",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Vi",
+    "Renekton",
+    "Lucian"
+   ],
+   "seen": 35,
+   "played": 2
+  },
+  {
+   "k": "u188",
+   "name": "Hextech Gauntlets",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Vi"
+   ],
+   "seen": 36,
+   "played": 3
+  },
+  {
+   "k": "o037",
+   "name": "Immortal Phoenix",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Vi"
+   ],
+   "seen": 17,
+   "played": 6
+  },
+  {
+   "k": "u022",
+   "name": "Jhin, Murderous Artist",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 4,
+   "decks": [
+    "Vi",
+    "Lucian"
+   ],
+   "seen": 29,
+   "played": 13
+  },
+  {
+   "k": "v012",
+   "name": "Perfect Execution",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Vi",
+    "Zed"
+   ],
+   "seen": 48,
+   "played": 2
+  },
+  {
+   "k": "o040",
+   "name": "Seal of Rage",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 8,
+   "decks": [
+    "Vi",
+    "Ziggs",
+    "Jinx"
+   ],
+   "seen": 29,
+   "played": 25
+  },
+  {
+   "k": "o014",
+   "name": "Sky Splitter",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": true,
+   "copies": 4,
+   "decks": [
+    "Vi",
+    "Volibear"
+   ],
+   "seen": 31,
+   "played": 7
+  },
+  {
+   "k": "u025",
+   "name": "Undying Legion",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Vi",
+    "Jinx"
+   ],
+   "seen": 36,
+   "played": 25
+  },
+  {
+   "k": "o036",
+   "name": "Vi, Destructive",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Vi"
+   ],
+   "seen": 24,
+   "played": 11
+  },
+  {
+   "k": "r001",
+   "name": "Amateur Demolitionist",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Ekko",
+    "Ziggs"
+   ],
+   "seen": 57,
+   "played": 27
+  },
+  {
+   "k": "cleave",
+   "name": "Cleave",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 8,
+   "decks": [
+    "Ekko",
+    "Pyke",
+    "Zed",
+    "Rek'Sai"
+   ],
+   "seen": 70,
+   "played": 5
+  },
+  {
+   "k": "s074",
+   "name": "Pickpocket",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Ekko"
+   ],
+   "seen": 9,
+   "played": 2
+  },
+  {
+   "k": "r014",
+   "name": "Shimmering Swimmer",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 7,
+   "decks": [
+    "Ekko",
+    "Ziggs",
+    "Zed"
+   ],
+   "seen": 41,
+   "played": 21
+  },
+  {
+   "k": "o035",
+   "name": "Vayne, Hunter",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Ekko"
+   ],
+   "seen": 11,
+   "played": 6
+  },
+  {
+   "k": "r021",
+   "name": "Ekko, Revolutionary",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Ekko",
+    "Ziggs",
+    "Zed"
+   ],
+   "seen": 40,
+   "played": 27
+  },
+  {
+   "k": "o179",
+   "name": "Acceptable Losses",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 9,
+   "decks": [
+    "Diana",
+    "Ziggs",
+    "Zed",
+    "Jinx"
+   ],
+   "seen": 90,
+   "played": 11
+  },
+  {
+   "k": "u063",
+   "name": "Eclipse",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 5,
+   "decks": [
+    "Diana",
+    "Rumble",
+    "Ahri"
+   ],
+   "seen": 66,
+   "played": 6
+  },
+  {
+   "k": "u134",
+   "name": "Existential Dread",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 3,
+   "decks": [
+    "Diana",
+    "Teemo"
+   ],
+   "seen": 29,
+   "played": 2
+  },
+  {
+   "k": "u080",
+   "name": "Hwei, Brooding Painter",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Diana",
+    "Rumble"
+   ],
+   "seen": 17,
+   "played": 11
+  },
+  {
+   "k": "u198",
+   "name": "Moonfall",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 3,
+   "decks": [
+    "Diana"
+   ],
+   "seen": 32,
+   "played": 4
+  },
+  {
+   "k": "u079",
+   "name": "Diana, Lunari",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Diana"
+   ],
+   "seen": 26,
+   "played": 12
+  },
+  {
+   "k": "o207",
+   "name": "Call to Glory",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 9,
+   "decks": [
+    "Jarvan IV",
+    "Leona",
+    "Ivern",
+    "Sett"
+   ],
+   "seen": 104,
+   "played": 11
+  },
+  {
+   "k": "r156",
+   "name": "Demacian Standard",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Jarvan IV"
+   ],
+   "seen": 43,
+   "played": 9
+  },
+  {
+   "k": "r073",
+   "name": "Pillaged Armory",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Jarvan IV",
+    "Sett"
+   ],
+   "seen": 62,
+   "played": 22
+  },
+  {
+   "k": "u106",
+   "name": "Repulse",
+   "type": "spell",
+   "speed": "counter",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Jarvan IV",
+    "K'Sante",
+    "Ambessa",
+    "Sett"
+   ],
+   "seen": 67,
+   "played": 3
+  },
+  {
+   "k": "o240",
+   "name": "Sett, Kingpin",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Jarvan IV",
+    "Sett"
+   ],
+   "seen": 38,
+   "played": 16
+  },
+  {
+   "k": "r075",
+   "name": "Skystrike Squadron",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Jarvan IV"
+   ],
+   "seen": 8,
+   "played": 4
+  },
+  {
+   "k": "r091",
+   "name": "Jarvan IV, Martial Paragon",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Jarvan IV"
+   ],
+   "seen": 34,
+   "played": 12
+  },
+  {
+   "k": "u121",
+   "name": "Bewitching Spirit",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Ziggs",
+    "Ezreal"
+   ],
+   "seen": 44,
+   "played": 27
+  },
+  {
+   "k": "s005",
+   "name": "Detonate",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Ziggs"
+   ],
+   "seen": 18,
+   "played": 3
+  },
+  {
+   "k": "v017",
+   "name": "Morgana, Vindictive",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Ziggs"
+   ],
+   "seen": 4,
+   "played": 4
+  },
+  {
+   "k": "o181",
+   "name": "Pack of Wonders",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Ziggs",
+    "Ezreal"
+   ],
+   "seen": 75,
+   "played": 23
+  },
+  {
+   "k": "s023",
+   "name": "Piercing Light",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": true,
+   "copies": 1,
+   "decks": [
+    "Ziggs"
+   ],
+   "seen": 20,
+   "played": 3
+  },
+  {
+   "k": "u138",
+   "name": "The List",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 4,
+   "decks": [
+    "Ziggs",
+    "Ezreal"
+   ],
+   "seen": 31,
+   "played": 10
+  },
+  {
+   "k": "o186",
+   "name": "Treasure Trove",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Ziggs",
+    "Ezreal"
+   ],
+   "seen": 70,
+   "played": 21
+  },
+  {
+   "k": "r022",
+   "name": "Whirling Twirligig",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Ziggs"
+   ],
+   "seen": 12,
+   "played": 2
+  },
+  {
+   "k": "r112",
+   "name": "Ziggs, Explosive",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Ziggs"
+   ],
+   "seen": 24,
+   "played": 12
+  },
+  {
+   "k": "s061",
+   "name": "Aspiring Engineer",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Ornn"
+   ],
+   "seen": 8,
+   "played": 5
+  },
+  {
+   "k": "o044",
+   "name": "Clockwork Keeper",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Ornn",
+    "Leona"
+   ],
+   "seen": 30,
+   "played": 19
+  },
+  {
+   "k": "s064",
+   "name": "Cloth Armor",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Ornn",
+    "Orianna",
+    "Renata Glasc"
+   ],
+   "seen": 40,
+   "played": 21
+  },
+  {
+   "k": "s051",
+   "name": "Guardian Angel",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 8,
+   "decks": [
+    "Ornn",
+    "Lee Sin",
+    "Yasuo",
+    "Jax"
+   ],
+   "seen": 93,
+   "played": 27
+  },
+  {
+   "k": "v058",
+   "name": "Patched Porobot",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 9,
+   "decks": [
+    "Ornn",
+    "Orianna",
+    "Renata Glasc"
+   ],
+   "seen": 47,
+   "played": 34
+  },
+  {
+   "k": "o091",
+   "name": "Pit Crew",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Ornn",
+    "Renata Glasc"
+   ],
+   "seen": 33,
+   "played": 23
+  },
+  {
+   "k": "v064",
+   "name": "Plaza Guardian",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Ornn"
+   ],
+   "seen": 4,
+   "played": 1
+  },
+  {
+   "k": "s046",
+   "name": "Poro Snax",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Ornn"
+   ],
+   "seen": 21,
+   "played": 14
+  },
+  {
+   "k": "o081",
+   "name": "Seal of Focus",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Ornn"
+   ],
+   "seen": 17,
+   "played": 18
+  },
+  {
+   "k": "s056",
+   "name": "Sterak's Gage",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Ornn"
+   ],
+   "seen": 35,
+   "played": 10
+  },
+  {
+   "k": "s058",
+   "name": "Ornn, Blacksmith",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Ornn"
+   ],
+   "seen": 17,
+   "played": 11
+  },
+  {
+   "k": "r144",
+   "name": "Realm of Death",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Mordekaiser"
+   ],
+   "seen": 18,
+   "played": 10
+  },
+  {
+   "k": "o241",
+   "name": "Shen, Kinkou",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Mordekaiser",
+    "Shen"
+   ],
+   "seen": 33,
+   "played": 15
+  },
+  {
+   "k": "o226",
+   "name": "Spectral Matron",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 4,
+   "decks": [
+    "Mordekaiser",
+    "Darius"
+   ],
+   "seen": 27,
+   "played": 14
+  },
+  {
+   "k": "o218",
+   "name": "Vanguard Captain",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 9,
+   "decks": [
+    "Mordekaiser",
+    "Seraphine",
+    "Darius"
+   ],
+   "seen": 70,
+   "played": 33
+  },
+  {
+   "k": "s176",
+   "name": "Xin Zhao, Vigilant",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Mordekaiser",
+    "Darius"
+   ],
+   "seen": 35,
+   "played": 19
+  },
+  {
+   "k": "r137",
+   "name": "Mordekaiser, Dominating",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 4,
+   "decks": [
+    "Mordekaiser",
+    "Seraphine",
+    "Poppy"
+   ],
+   "seen": 9,
+   "played": 9
+  },
+  {
+   "k": "r152",
+   "name": "Encore",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Seraphine"
+   ],
+   "seen": 15,
+   "played": 12
+  },
+  {
+   "k": "o211",
+   "name": "Faithful Manufactor",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Seraphine",
+    "Rek'Sai"
+   ],
+   "seen": 42,
+   "played": 19
+  },
+  {
+   "k": "o245",
+   "name": "Seal of Unity",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Seraphine",
+    "Darius"
+   ],
+   "seen": 26,
+   "played": 25
+  },
+  {
+   "k": "r065",
+   "name": "Seraphine, Inspiring",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Seraphine"
+   ],
+   "seen": 27,
+   "played": 11
+  },
+  {
+   "k": "v055",
+   "name": "Applied Researchers",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Mel"
+   ],
+   "seen": 13,
+   "played": 7
+  },
+  {
+   "k": "v049",
+   "name": "Dredge Up",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Mel",
+    "Jayce"
+   ],
+   "seen": 77,
+   "played": 24
+  },
+  {
+   "k": "v152",
+   "name": "Rebuttal",
+   "type": "spell",
+   "speed": "counter",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Mel"
+   ],
+   "seen": 31,
+   "played": 3
+  },
+  {
+   "k": "v059",
+   "name": "Shock Blast",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": true,
+   "copies": 3,
+   "decks": [
+    "Mel"
+   ],
+   "seen": 19,
+   "played": 8
+  },
+  {
+   "k": "v110",
+   "name": "Mel, Defiant Soul",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Mel"
+   ],
+   "seen": 33,
+   "played": 11
+  },
+  {
+   "k": "o098",
+   "name": "Energy Conduit",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Orianna"
+   ],
+   "seen": 37,
+   "played": 9
+  },
+  {
+   "k": "v045",
+   "name": "Helm of Suppression",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Orianna"
+   ],
+   "seen": 14,
+   "played": 4
+  },
+  {
+   "k": "u049",
+   "name": "Honeyfruit",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Orianna"
+   ],
+   "seen": 26,
+   "played": 8
+  },
+  {
+   "k": "r044",
+   "name": "Hunting Blind",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Orianna"
+   ],
+   "seen": 12,
+   "played": 2
+  },
+  {
+   "k": "r068",
+   "name": "Orianna, Mechanical Marvel",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Orianna"
+   ],
+   "seen": 7,
+   "played": 4
+  },
+  {
+   "k": "r066",
+   "name": "Spirit of the Forge",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Orianna"
+   ],
+   "seen": 16,
+   "played": 4
+  },
+  {
+   "k": "r146",
+   "name": "The Ball",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Orianna"
+   ],
+   "seen": 23,
+   "played": 4
+  },
+  {
+   "k": "r042",
+   "name": "Orianna, Exquisite",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Orianna"
+   ],
+   "seen": 16,
+   "played": 13
+  },
+  {
+   "k": "r078",
+   "name": "Armored Tusker",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "K'Sante"
+   ],
+   "seen": 6,
+   "played": 3
+  },
+  {
+   "k": "u036",
+   "name": "Mutated Mouser",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "K'Sante",
+    "Ivern"
+   ],
+   "seen": 46,
+   "played": 23
+  },
+  {
+   "k": "r071",
+   "name": "Nazuman Ntofo",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "K'Sante"
+   ],
+   "seen": 24,
+   "played": 10
+  },
+  {
+   "k": "r148",
+   "name": "Ntofo Strikes",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "K'Sante"
+   ],
+   "seen": 24,
+   "played": 7
+  },
+  {
+   "k": "o052",
+   "name": "Stalwart Poro",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "K'Sante",
+    "Ivern"
+   ],
+   "seen": 52,
+   "played": 27
+  },
+  {
+   "k": "r088",
+   "name": "Staunch Survivor",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "K'Sante"
+   ],
+   "seen": 3,
+   "played": 2
+  },
+  {
+   "k": "r031",
+   "name": "Stoic Ferryman",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "K'Sante"
+   ],
+   "seen": 16,
+   "played": 8
+  },
+  {
+   "k": "r045",
+   "name": "K'Sante, Dauntless",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "K'Sante"
+   ],
+   "seen": 42,
+   "played": 11
+  },
+  {
+   "k": "s105",
+   "name": "Ruin Runner",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Renekton",
+    "Lucian",
+    "Lee Sin"
+   ],
+   "seen": 19,
+   "played": 12
+  },
+  {
+   "k": "v019",
+   "name": "Renekton, Rage Fueled",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Renekton"
+   ],
+   "seen": 8,
+   "played": 4
+  },
+  {
+   "k": "o138",
+   "name": "Catalyst of Aeons",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 12,
+   "decks": [
+    "Jayce",
+    "Poppy",
+    "Volibear",
+    "Miss Fortune"
+   ],
+   "seen": 58,
+   "played": 48
+  },
+  {
+   "k": "v056",
+   "name": "Clairvoyance",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Jayce"
+   ],
+   "seen": 28,
+   "played": 1
+  },
+  {
+   "k": "u118",
+   "name": "Elder Dragon",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 15,
+   "decks": [
+    "Jayce",
+    "Poppy",
+    "Volibear",
+    "Fiora"
+   ],
+   "seen": 33,
+   "played": 15
+  },
+  {
+   "k": "o133",
+   "name": "Flurry of Blades",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 9,
+   "decks": [
+    "Jayce",
+    "Poppy",
+    "Volibear",
+    "Miss Fortune"
+   ],
+   "seen": 165,
+   "played": 0
+  },
+  {
+   "k": "o099",
+   "name": "Garbage Grabber",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Jayce"
+   ],
+   "seen": 18,
+   "played": 7
+  },
+  {
+   "k": "u088",
+   "name": "Gutter Palace",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Jayce"
+   ],
+   "seen": 10,
+   "played": 4
+  },
+  {
+   "k": "v075",
+   "name": "Platewyrm Egg",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Jayce"
+   ],
+   "seen": 47,
+   "played": 17
+  },
+  {
+   "k": "r079",
+   "name": "Avalanche",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Jayce"
+   ],
+   "seen": 7,
+   "played": 2
+  },
+  {
+   "k": "v085",
+   "name": "Decree of Strength",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Jayce"
+   ],
+   "seen": 3,
+   "played": 3
+  },
+  {
+   "k": "v068",
+   "name": "Jayce, Brilliant Inventor",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Jayce"
+   ],
+   "seen": 20,
+   "played": 10
+  },
+  {
+   "k": "r085",
+   "name": "Graves, Blasting Through",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Ambessa"
+   ],
+   "seen": 8,
+   "played": 3
+  },
+  {
+   "k": "v134",
+   "name": "Kayle, Justified",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Ambessa",
+    "Fiora"
+   ],
+   "seen": 36,
+   "played": 19
+  },
+  {
+   "k": "v126",
+   "name": "Ki Barrier",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 4,
+   "decks": [
+    "Ambessa",
+    "Renata Glasc"
+   ],
+   "seen": 49,
+   "played": 6
+  },
+  {
+   "k": "v074",
+   "name": "Legion Marauder",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Ambessa"
+   ],
+   "seen": 16,
+   "played": 9
+  },
+  {
+   "k": "v128",
+   "name": "Noxian Emissary",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Ambessa",
+    "Rek'Sai"
+   ],
+   "seen": 40,
+   "played": 22
+  },
+  {
+   "k": "u175",
+   "name": "Tactical Retreat",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 2,
+   "decks": [
+    "Ambessa"
+   ],
+   "seen": 31,
+   "played": 5
+  },
+  {
+   "k": "v084",
+   "name": "Ambessa, The Wolf",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Ambessa"
+   ],
+   "seen": 34,
+   "played": 10
+  },
+  {
+   "k": "u052",
+   "name": "Nami, Headstrong",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Leona"
+   ],
+   "seen": 13,
+   "played": 7
+  },
+  {
+   "k": "u055",
+   "name": "Vex, Mocking",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Leona"
+   ],
+   "seen": 6,
+   "played": 2
+  },
+  {
+   "k": "u169",
+   "name": "Ashe, Focused",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Leona"
+   ],
+   "seen": 12,
+   "played": 3
+  },
+  {
+   "k": "o079",
+   "name": "Leona, Zealot",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Leona"
+   ],
+   "seen": 24,
+   "played": 12
+  },
+  {
+   "k": "u196",
+   "name": "Daisy!",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Ivern"
+   ],
+   "seen": 4,
+   "played": 2
+  },
+  {
+   "k": "u033",
+   "name": "Frisky Hunter",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Ivern"
+   ],
+   "seen": 22,
+   "played": 8
+  },
+  {
+   "k": "r034",
+   "name": "Hunker Down",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Ivern"
+   ],
+   "seen": 32,
+   "played": 0
+  },
+  {
+   "k": "r119",
+   "name": "Hunting Dog",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Ivern",
+    "Rek'Sai"
+   ],
+   "seen": 53,
+   "played": 26
+  },
+  {
+   "k": "r027",
+   "name": "Iridescent Avian",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Ivern"
+   ],
+   "seen": 23,
+   "played": 12
+  },
+  {
+   "k": "r134",
+   "name": "Raucous Anthem",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Ivern"
+   ],
+   "seen": 12,
+   "played": 0
+  },
+  {
+   "k": "s159",
+   "name": "Trusty Ramhound",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 4,
+   "decks": [
+    "Ivern",
+    "Darius"
+   ],
+   "seen": 24,
+   "played": 12
+  },
+  {
+   "k": "u160",
+   "name": "Ultrasoft Poro",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Ivern"
+   ],
+   "seen": 12,
+   "played": 11
+  },
+  {
+   "k": "u051",
+   "name": "Ivern, Nurturer",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Ivern"
+   ],
+   "seen": 23,
+   "played": 12
+  },
+  {
+   "k": "s025",
+   "name": "Rengar, Pouncing",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Pyke",
+    "Draven"
+   ],
+   "seen": 32,
+   "played": 9
+  },
+  {
+   "k": "s128",
+   "name": "Overzealous Fan",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 8,
+   "decks": [
+    "Zed",
+    "Draven",
+    "Jinx"
+   ],
+   "seen": 67,
+   "played": 35
+  },
+  {
+   "k": "r012",
+   "name": "Runeblade Anvil",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Zed"
+   ],
+   "seen": 20,
+   "played": 11
+  },
+  {
+   "k": "v112",
+   "name": "Zed, Without a Sound",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Zed"
+   ],
+   "seen": 24,
+   "played": 12
+  },
+  {
+   "k": "s003",
+   "name": "Blood Rush",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": true,
+   "copies": 5,
+   "decks": [
+    "Rek'Sai",
+    "Rumble",
+    "Draven"
+   ],
+   "seen": 55,
+   "played": 11
+  },
+  {
+   "k": "r005",
+   "name": "Lingering Animus",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Rek'Sai"
+   ],
+   "seen": 17,
+   "played": 7
+  },
+  {
+   "k": "s175",
+   "name": "Undertitan",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Rek'Sai"
+   ],
+   "seen": 6,
+   "played": 8
+  },
+  {
+   "k": "s029",
+   "name": "Rek'Sai, Breacher",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Rek'Sai"
+   ],
+   "seen": 43,
+   "played": 11
+  },
+  {
+   "k": "o232",
+   "name": "Fiora, Victorious",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Shen",
+    "Sett",
+    "Fiora"
+   ],
+   "seen": 43,
+   "played": 26
+  },
+  {
+   "k": "s180",
+   "name": "Fiora, Worthy",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Shen"
+   ],
+   "seen": 7,
+   "played": 6
+  },
+  {
+   "k": "u156",
+   "name": "Loyal Poro",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Shen"
+   ],
+   "seen": 16,
+   "played": 10
+  },
+  {
+   "k": "r123",
+   "name": "Protector's Shield",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Shen"
+   ],
+   "seen": 15,
+   "played": 5
+  },
+  {
+   "k": "o075",
+   "name": "Tasty Faefolk",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Shen"
+   ],
+   "seen": 8,
+   "played": 3
+  },
+  {
+   "k": "s167",
+   "name": "Unsung Hero",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Shen",
+    "Darius"
+   ],
+   "seen": 41,
+   "played": 24
+  },
+  {
+   "k": "s196",
+   "name": "Defiant Dance",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 3,
+   "decks": [
+    "Irelia"
+   ],
+   "seen": 42,
+   "played": 6
+  },
+  {
+   "k": "r098",
+   "name": "Siren's Song",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 2,
+   "decks": [
+    "Irelia"
+   ],
+   "seen": 35,
+   "played": 6
+  },
+  {
+   "k": "o056",
+   "name": "Adaptatron",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Irelia"
+   ],
+   "seen": 10,
+   "played": 5
+  },
+  {
+   "k": "o129",
+   "name": "Confront",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Poppy",
+    "Miss Fortune"
+   ],
+   "seen": 89,
+   "played": 8
+  },
+  {
+   "k": "o212",
+   "name": "Forge of the Future",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Poppy"
+   ],
+   "seen": 27,
+   "played": 15
+  },
+  {
+   "k": "o134",
+   "name": "Mobilize",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 9,
+   "decks": [
+    "Poppy",
+    "Volibear",
+    "Miss Fortune"
+   ],
+   "seen": 30,
+   "played": 28
+  },
+  {
+   "k": "u180",
+   "name": "The Ruination",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Poppy"
+   ],
+   "seen": 8,
+   "played": 1
+  },
+  {
+   "k": "s168",
+   "name": "Vanguard Armory",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Poppy"
+   ],
+   "seen": 21,
+   "played": 4
+  },
+  {
+   "k": "u116",
+   "name": "Poppy, Paragon",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Poppy",
+    "Lucian"
+   ],
+   "seen": 32,
+   "played": 13
+  },
+  {
+   "k": "o124",
+   "name": "Arena Bar",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Sett"
+   ],
+   "seen": 18,
+   "played": 3
+  },
+  {
+   "k": "o139",
+   "name": "Cithria of Cloudfield",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Sett"
+   ],
+   "seen": 8,
+   "played": 4
+  },
+  {
+   "k": "o270",
+   "name": "Showstopper",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Sett"
+   ],
+   "seen": 15,
+   "played": 9
+  },
+  {
+   "k": "o038",
+   "name": "Kadregrin the Infernal",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Volibear"
+   ],
+   "seen": 15,
+   "played": 6
+  },
+  {
+   "k": "u104",
+   "name": "Gentle Gemdragon",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Volibear"
+   ],
+   "seen": 6,
+   "played": 2
+  },
+  {
+   "k": "seeker",
+   "name": "Void Seeker",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": true,
+   "copies": 2,
+   "decks": [
+    "Volibear"
+   ],
+   "seen": 44,
+   "played": 2
+  },
+  {
+   "k": "challenge",
+   "name": "Challenge",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": true,
+   "copies": 5,
+   "decks": [
+    "Volibear",
+    "Lee Sin"
+   ],
+   "seen": 88,
+   "played": 19
+  },
+  {
+   "k": "o008",
+   "name": "Get Excited!",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Volibear"
+   ],
+   "seen": 36,
+   "played": 5
+  },
+  {
+   "k": "o250",
+   "name": "Stormbringer",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Volibear"
+   ],
+   "seen": 15,
+   "played": 3
+  },
+  {
+   "k": "o041",
+   "name": "Volibear, Furious",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Volibear"
+   ],
+   "seen": 23,
+   "played": 7
+  },
+  {
+   "k": "s095",
+   "name": "Doran's Blade",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Fiora",
+    "Lee Sin",
+    "Jax"
+   ],
+   "seen": 67,
+   "played": 21
+  },
+  {
+   "k": "s206",
+   "name": "Riposte",
+   "type": "spell",
+   "speed": "counter",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Fiora"
+   ],
+   "seen": 29,
+   "played": 4
+  },
+  {
+   "k": "u158",
+   "name": "Shepherd's Heirloom",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Fiora",
+    "Renata Glasc"
+   ],
+   "seen": 72,
+   "played": 24
+  },
+  {
+   "k": "s026",
+   "name": "Rumble, Hotheaded",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Rumble"
+   ],
+   "seen": 42,
+   "played": 18
+  },
+  {
+   "k": "s007",
+   "name": "Gem Jammer",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 7,
+   "decks": [
+    "Rumble",
+    "Lucian",
+    "Darius"
+   ],
+   "seen": 64,
+   "played": 34
+  },
+  {
+   "k": "s062",
+   "name": "Bubble Bot",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Rumble"
+   ],
+   "seen": 33,
+   "played": 14
+  },
+  {
+   "k": "retreat",
+   "name": "Retreat",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Rumble"
+   ],
+   "seen": 27,
+   "played": 0
+  },
+  {
+   "k": "u139",
+   "name": "Bone Skewer",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Teemo"
+   ],
+   "seen": 40,
+   "played": 0
+  },
+  {
+   "k": "o264",
+   "name": "Guerilla Warfare",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Teemo"
+   ],
+   "seen": 12,
+   "played": 7
+  },
+  {
+   "k": "o176",
+   "name": "Sneaky Deckhand",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Teemo"
+   ],
+   "seen": 10,
+   "played": 7
+  },
+  {
+   "k": "o094",
+   "name": "Sprite Call",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Teemo"
+   ],
+   "seen": 12,
+   "played": 10
+  },
+  {
+   "k": "o197",
+   "name": "Teemo, Scout",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 5,
+   "decks": [
+    "Teemo",
+    "Jinx"
+   ],
+   "seen": 30,
+   "played": 17
+  },
+  {
+   "k": "o121",
+   "name": "Teemo, Strategist",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Teemo"
+   ],
+   "seen": 49,
+   "played": 21
+  },
+  {
+   "k": "s138",
+   "name": "Windsinger",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 4,
+   "decks": [
+    "Teemo",
+    "Jinx"
+   ],
+   "seen": 28,
+   "played": 19
+  },
+  {
+   "k": "s186",
+   "name": "Spinning Axe",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Draven"
+   ],
+   "seen": 33,
+   "played": 6
+  },
+  {
+   "k": "o028",
+   "name": "Draven, Showboat",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Draven"
+   ],
+   "seen": 25,
+   "played": 12
+  },
+  {
+   "k": "u029",
+   "name": "Red Brambleback",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Lucian"
+   ],
+   "seen": 5,
+   "played": 2
+  },
+  {
+   "k": "s184",
+   "name": "Relentless Pursuit",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Lucian"
+   ],
+   "seen": 43,
+   "played": 0
+  },
+  {
+   "k": "s030",
+   "name": "Skyfall of Areion",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Lucian"
+   ],
+   "seen": 33,
+   "played": 8
+  },
+  {
+   "k": "s115",
+   "name": "Trinity Force",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 6,
+   "decks": [
+    "Lucian",
+    "Lee Sin"
+   ],
+   "seen": 60,
+   "played": 8
+  },
+  {
+   "k": "o003",
+   "name": "Chemtech Enforcer",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Jinx"
+   ],
+   "seen": 26,
+   "played": 7
+  },
+  {
+   "k": "o006",
+   "name": "Flame Chompers",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Jinx"
+   ],
+   "seen": 22,
+   "played": 13
+  },
+  {
+   "k": "u123",
+   "name": "Evershade Stalker",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Jinx"
+   ],
+   "seen": 16,
+   "played": 13
+  },
+  {
+   "k": "o030",
+   "name": "Jinx, Demolitionist",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Jinx"
+   ],
+   "seen": 34,
+   "played": 10
+  },
+  {
+   "k": "u171",
+   "name": "Galio, Indefatigable",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Darius"
+   ],
+   "seen": 17,
+   "played": 9
+  },
+  {
+   "k": "darius",
+   "name": "Darius, Trifarian",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Darius"
+   ],
+   "seen": 36,
+   "played": 5
+  },
+  {
+   "k": "s031",
+   "name": "Desert's Call",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Ahri"
+   ],
+   "seen": 19,
+   "played": 18
+  },
+  {
+   "k": "u044",
+   "name": "Flurry of Feathers",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": true,
+   "hyp": true,
+   "copies": 3,
+   "decks": [
+    "Ahri"
+   ],
+   "seen": 38,
+   "played": 6
+  },
+  {
+   "k": "o073",
+   "name": "Sona, Harmonious",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Ahri"
+   ],
+   "seen": 16,
+   "played": 7
+  },
+  {
+   "k": "o119",
+   "name": "Ahri, Inquisitive",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Ahri"
+   ],
+   "seen": 25,
+   "played": 12
+  },
+  {
+   "k": "o151",
+   "name": "Lee Sin, Centered",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Lee Sin"
+   ],
+   "seen": 35,
+   "played": 10
+  },
+  {
+   "k": "o205",
+   "name": "Yasuo, Windrider",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Yasuo"
+   ],
+   "seen": 24,
+   "played": 12
+  },
+  {
+   "k": "o192",
+   "name": "Mindsplitter",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Miss Fortune"
+   ],
+   "seen": 1,
+   "played": 1
+  },
+  {
+   "k": "u125",
+   "name": "Lunar Boon",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Miss Fortune"
+   ],
+   "seen": 39,
+   "played": 4
+  },
+  {
+   "k": "o201",
+   "name": "Invert Timelines",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Miss Fortune"
+   ],
+   "seen": 38,
+   "played": 0
+  },
+  {
+   "k": "u142",
+   "name": "Heedless Resurrection",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Miss Fortune"
+   ],
+   "seen": 34,
+   "played": 0
+  },
+  {
+   "k": "u136",
+   "name": "Scryer's Bloom",
+   "type": "gear",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Miss Fortune"
+   ],
+   "seen": 18,
+   "played": 6
+  },
+  {
+   "k": "o268",
+   "name": "Bullet Time",
+   "type": "spell",
+   "speed": "action",
+   "aiMain": true,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Miss Fortune"
+   ],
+   "seen": 22,
+   "played": 0
+  },
+  {
+   "k": "o145",
+   "name": "Unyielding Spirit",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 3,
+   "decks": [
+    "Miss Fortune"
+   ],
+   "seen": 38,
+   "played": 0
+  },
+  {
+   "k": "o162",
+   "name": "Miss Fortune, Captain",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Miss Fortune"
+   ],
+   "seen": 17,
+   "played": 12
+  },
+  {
+   "k": "s194",
+   "name": "Counter Strike",
+   "type": "spell",
+   "speed": "reaction",
+   "aiMain": false,
+   "hyp": true,
+   "copies": 3,
+   "decks": [
+    "Jax"
+   ],
+   "seen": 38,
+   "played": 4
+  },
+  {
+   "k": "s054",
+   "name": "Jax, Unmatched",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Jax"
+   ],
+   "seen": 29,
+   "played": 11
+  },
+  {
+   "k": "s079",
+   "name": "Bard, Mercurial",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Renata Glasc"
+   ],
+   "seen": 0,
+   "played": 0
+  },
+  {
+   "k": "u162",
+   "name": "Enthralling Protector",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 2,
+   "decks": [
+    "Renata Glasc"
+   ],
+   "seen": 13,
+   "played": 10
+  },
+  {
+   "k": "s202",
+   "name": "Hostile Takeover",
+   "type": "spell",
+   "speed": "normal",
+   "aiMain": true,
+   "hyp": true,
+   "copies": 2,
+   "decks": [
+    "Renata Glasc"
+   ],
+   "seen": 25,
+   "played": 5
+  },
+  {
+   "k": "s088",
+   "name": "Renata Glasc, Mastermind",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Renata Glasc"
+   ],
+   "seen": 24,
+   "played": 12
+  },
+  {
+   "k": "s143",
+   "name": "Sivir, Mercenary",
+   "type": "unit",
+   "speed": "",
+   "aiMain": false,
+   "hyp": false,
+   "copies": 1,
+   "decks": [
+    "Sivir"
+   ],
+   "seen": 38,
+   "played": 10
+  }
+ ],
+ "legs": [
+  {
+   "k": "kaisa",
+   "name": "Kai'Sa, Daughter of the Void",
+   "decks": [
+    "Kai'Sa"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "jinx",
+   "name": "Jinx, Loose Cannon",
+   "decks": [
+    "Jinx"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "darius",
+   "name": "Darius, Hand of Noxus",
+   "decks": [
+    "Darius"
+   ],
+   "seen": 0,
+   "used": 13,
+   "has": true
+  },
+  {
+   "k": "ahri",
+   "name": "Ahri, Nine-Tailed Fox",
+   "decks": [
+    "Ahri"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "leesin",
+   "name": "Lee Sin, Blind Monk",
+   "decks": [
+    "Lee Sin"
+   ],
+   "seen": 19,
+   "used": 51,
+   "has": true
+  },
+  {
+   "k": "yasuo",
+   "name": "Yasuo, Unforgiven",
+   "decks": [
+    "Yasuo"
+   ],
+   "seen": 50,
+   "used": 11,
+   "has": true
+  },
+  {
+   "k": "leona",
+   "name": "Leona, Radiant Dawn",
+   "decks": [
+    "Leona"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "viktor",
+   "name": "Viktor, Herald of the Arcane",
+   "decks": [
+    "Viktor"
+   ],
+   "seen": 78,
+   "used": 64,
+   "has": true
+  },
+  {
+   "k": "mf",
+   "name": "Miss Fortune, Bounty Hunter",
+   "decks": [
+    "Miss Fortune"
+   ],
+   "seen": 22,
+   "used": 0,
+   "has": true
+  },
+  {
+   "k": "volibear",
+   "name": "Volibear, Relentless Storm",
+   "decks": [
+    "Volibear"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "teemo",
+   "name": "Teemo, Swift Scout",
+   "decks": [
+    "Teemo"
+   ],
+   "seen": 32,
+   "used": 0,
+   "has": true
+  },
+  {
+   "k": "sett",
+   "name": "Sett, The Boss",
+   "decks": [
+    "Sett"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "rumble",
+   "name": "Rumble, Mechanized Menace",
+   "decks": [
+    "Rumble"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "lucian",
+   "name": "Lucian, Purifier",
+   "decks": [
+    "Lucian"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "draven",
+   "name": "Draven, Glorious Executioner",
+   "decks": [
+    "Draven"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "reksai",
+   "name": "Rek'Sai, Void Burrower",
+   "decks": [
+    "Rek'Sai"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "ornn",
+   "name": "Ornn, Fire Below the Mountain",
+   "decks": [
+    "Ornn"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "jax",
+   "name": "Jax, Grandmaster at Arms",
+   "decks": [
+    "Jax"
+   ],
+   "seen": 2,
+   "used": 0,
+   "has": true
+  },
+  {
+   "k": "irelia",
+   "name": "Irelia, Blade Dancer",
+   "decks": [
+    "Irelia"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "ezreal",
+   "name": "Ezreal, Prodigal Explorer",
+   "decks": [
+    "Ezreal"
+   ],
+   "seen": 0,
+   "used": 7,
+   "has": true
+  },
+  {
+   "k": "renata",
+   "name": "Renata Glasc, Chem-Baroness",
+   "decks": [
+    "Renata Glasc"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "sivir",
+   "name": "Sivir, Battle Mistress",
+   "decks": [
+    "Sivir"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "fiora",
+   "name": "Fiora, Grand Duelist",
+   "decks": [
+    "Fiora"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "lillia",
+   "name": "Lillia, Bashful Bloom",
+   "decks": [
+    "Lillia"
+   ],
+   "seen": 66,
+   "used": 29,
+   "has": true
+  },
+  {
+   "k": "pyke",
+   "name": "Pyke, Bloodharbor Ripper",
+   "decks": [
+    "Pyke"
+   ],
+   "seen": 26,
+   "used": 0,
+   "has": true
+  },
+  {
+   "k": "leblanc",
+   "name": "LeBlanc, Deceiver",
+   "decks": [
+    "LeBlanc"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "ivern",
+   "name": "Ivern, Green Father",
+   "decks": [
+    "Ivern"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "poppy",
+   "name": "Poppy, Keeper of the Hammer",
+   "decks": [
+    "Poppy"
+   ],
+   "seen": 9,
+   "used": 2,
+   "has": true
+  },
+  {
+   "k": "vi",
+   "name": "Vi, Piltover Enforcer",
+   "decks": [
+    "Vi"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "diana",
+   "name": "Diana, Scorn of the Moon",
+   "decks": [
+    "Diana"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": true
+  },
+  {
+   "k": "jhin",
+   "name": "Jhin, Virtuoso",
+   "decks": [
+    "Jhin"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "khazix",
+   "name": "Kha'Zix, Voidreaver",
+   "decks": [
+    "Kha'Zix"
+   ],
+   "seen": 28,
+   "used": 16,
+   "has": true
+  },
+  {
+   "k": "yi",
+   "name": "Master Yi, Wuju Master",
+   "decks": [
+    "Master Yi"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "akali",
+   "name": "Akali, Rogue Assassin",
+   "decks": [
+    "Akali"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": true
+  },
+  {
+   "k": "renekton",
+   "name": "Renekton, Butcher of the Sands",
+   "decks": [
+    "Renekton"
+   ],
+   "seen": 75,
+   "used": 42,
+   "has": true
+  },
+  {
+   "k": "zed",
+   "name": "Zed, Master of Shadows",
+   "decks": [
+    "Zed"
+   ],
+   "seen": 2,
+   "used": 10,
+   "has": true
+  },
+  {
+   "k": "nasus",
+   "name": "Nasus, Curator of the Sands",
+   "decks": [
+    "Nasus"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "shen",
+   "name": "Shen, Eye of Twilight",
+   "decks": [
+    "Shen"
+   ],
+   "seen": 59,
+   "used": 0,
+   "has": true
+  },
+  {
+   "k": "jayce",
+   "name": "Jayce, Defender of Tomorrow",
+   "decks": [
+    "Jayce"
+   ],
+   "seen": 0,
+   "used": 10,
+   "has": true
+  },
+  {
+   "k": "mel",
+   "name": "Mel, Soul's Reflection",
+   "decks": [
+    "Mel"
+   ],
+   "seen": 1,
+   "used": 1,
+   "has": true
+  },
+  {
+   "k": "ambessa",
+   "name": "Ambessa, Matriarch of War",
+   "decks": [
+    "Ambessa"
+   ],
+   "seen": 0,
+   "used": 10,
+   "has": true
+  },
+  {
+   "k": "kennen",
+   "name": "Kennen, Heart of the Tempest",
+   "decks": [
+    "Kennen"
+   ],
+   "seen": 40,
+   "used": 3,
+   "has": true
+  },
+  {
+   "k": "ekko",
+   "name": "Ekko, Boy Who Shattered Time",
+   "decks": [
+    "Ekko"
+   ],
+   "seen": 60,
+   "used": 6,
+   "has": true
+  },
+  {
+   "k": "ziggs",
+   "name": "Ziggs, Hexplosives Expert",
+   "decks": [
+    "Ziggs"
+   ],
+   "seen": 100,
+   "used": 20,
+   "has": true
+  },
+  {
+   "k": "morde",
+   "name": "Mordekaiser, Iron Revenant",
+   "decks": [
+    "Mordekaiser"
+   ],
+   "seen": 51,
+   "used": 1,
+   "has": true
+  },
+  {
+   "k": "orianna",
+   "name": "Orianna, Lady of Clockwork",
+   "decks": [
+    "Orianna"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "ksante",
+   "name": "K'Sante, Pride of Nazumah",
+   "decks": [
+    "K'Sante"
+   ],
+   "seen": 58,
+   "used": 29,
+   "has": true
+  },
+  {
+   "k": "riven",
+   "name": "Riven, The Exile",
+   "decks": [
+    "Riven"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "seraphine",
+   "name": "Seraphine, Starry-Eyed Songstress",
+   "decks": [
+    "Seraphine"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "evelynn",
+   "name": "Evelynn, Agony's Embrace",
+   "decks": [
+    "Evelynn"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "jarvan",
+   "name": "Jarvan IV, Exemplar of Demacia",
+   "decks": [
+    "Jarvan IV"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "vex",
+   "name": "Vex, Gloomist",
+   "decks": [
+    "Vex"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "azir",
+   "name": "Azir, Emperor of the Sands",
+   "decks": [
+    "Azir"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  },
+  {
+   "k": "rengar",
+   "name": "Rengar, Pridestalker",
+   "decks": [
+    "Rengar"
+   ],
+   "seen": 0,
+   "used": 0,
+   "has": false
+  }
+ ],
+ "acts": [
+  {
+   "id": "r114#0",
+   "name": "Riven, Deserter (capacité 1)",
+   "label": "Épuiser une unité alliée : redresser une unité (1×/tour)",
+   "seen": 17,
+   "used": 0
+  },
+  {
+   "id": "v021#0",
+   "name": "Akali, Deadly Weapon (capacité 1)",
+   "label": "Empower",
+   "seen": 11,
+   "used": 8
+  },
+  {
+   "id": "r112#0",
+   "name": "Ziggs, Explosive (capacité 1)",
+   "label": "1 énergie, épuiser : jeton Bomb",
+   "seen": 21,
+   "used": 3
+  },
+  {
+   "id": "r027#0",
+   "name": "Iridescent Avian (capacité 1)",
+   "label": "Épuiser : buffer une unité (+2 si déjà buffée)",
+   "seen": 30,
+   "used": 30
+  },
+  {
+   "id": "u160#0",
+   "name": "Ultrasoft Poro (capacité 1)",
+   "label": "Épuiser : 2 jetons Bird",
+   "seen": 4,
+   "used": 4
+  },
+  {
+   "id": "v134#0",
+   "name": "Kayle, Justified (capacité 1)",
+   "label": "Empower",
+   "seen": 28,
+   "used": 12
+  },
+  {
+   "id": "v104#0",
+   "name": "Tail-Cloaked Matriarch (capacité 1)",
+   "label": "Empower",
+   "seen": 21,
+   "used": 13
+  },
+  {
+   "id": "o036#0",
+   "name": "Vi, Destructive (capacité 1)",
+   "label": "Recycler 1 carte de la défausse : +1 Might",
+   "seen": 8,
+   "used": 0
+  },
+  {
+   "id": "v128#0",
+   "name": "Noxian Emissary (capacité 1)",
+   "label": "Empower",
+   "seen": 15,
+   "used": 19
+  },
+  {
+   "id": "v084#0",
+   "name": "Ambessa, The Wolf (capacité 1)",
+   "label": "Empower",
+   "seen": 13,
+   "used": 2
+  },
+  {
+   "id": "r021#0",
+   "name": "Ekko, Revolutionary (capacité 1)",
+   "label": "Défausser 1, 1 énergie + 1 Furie : se rejouer dans ta base",
+   "seen": 21,
+   "used": 0
+  },
+  {
+   "id": "v110#0",
+   "name": "Mel, Defiant Soul (capacité 1)",
+   "label": "Empower",
+   "seen": 16,
+   "used": 0
+  },
+  {
+   "id": "v112#0",
+   "name": "Zed, Without a Sound (capacité 1)",
+   "label": "1 énergie + 1 Chaos : échanger avec un Shadow Clone",
+   "seen": 6,
+   "used": 0
+  },
+  {
+   "id": "s088#0",
+   "name": "Renata Glasc, Mastermind (capacité 1)",
+   "label": "1 énergie + 1 Esprit : piocher 1",
+   "seen": 7,
+   "used": 1
+  },
+  {
+   "id": "s088#1",
+   "name": "Renata Glasc, Mastermind (capacité 2)",
+   "label": "1 énergie + 4 Esprit, épuiser : marquer 1 point",
+   "seen": 7,
+   "used": 6
+  },
+  {
+   "id": "v055#0",
+   "name": "Applied Researchers (capacité 1)",
+   "label": "Empower",
+   "seen": 6,
+   "used": 2
+  },
+  {
+   "id": "v114#0",
+   "name": "Kharox (capacité 1)",
+   "label": "Empower",
+   "seen": 3,
+   "used": 0
+  },
+  {
+   "id": "u162#0",
+   "name": "Enthralling Protector (capacité 1)",
+   "label": "Dépenser 2 XP : se buffer",
+   "seen": 1,
+   "used": 0
+  }
+ ],
+ "gacts": [
+  {
+   "k": "s168",
+   "name": "Vanguard Armory",
+   "seen": 5,
+   "used": 9
+  },
+  {
+   "k": "o181",
+   "name": "Pack of Wonders",
+   "seen": 35,
+   "used": 0
+  },
+  {
+   "k": "r012",
+   "name": "Runeblade Anvil",
+   "seen": 21,
+   "used": 0
+  },
+  {
+   "k": "u138",
+   "name": "The List",
+   "seen": 12,
+   "used": 0
+  },
+  {
+   "k": "o186",
+   "name": "Treasure Trove",
+   "seen": 14,
+   "used": 11
+  },
+  {
+   "k": "o090",
+   "name": "Orb of Regret",
+   "seen": 11,
+   "used": 0
+  },
+  {
+   "k": "s046",
+   "name": "Poro Snax",
+   "seen": 37,
+   "used": 0
+  },
+  {
+   "k": "o099",
+   "name": "Garbage Grabber",
+   "seen": 10,
+   "used": 9
+  },
+  {
+   "k": "v075",
+   "name": "Platewyrm Egg",
+   "seen": 40,
+   "used": 0
+  },
+  {
+   "k": "u088",
+   "name": "Gutter Palace",
+   "seen": 5,
+   "used": 3
+  },
+  {
+   "k": "u136",
+   "name": "Scryer's Bloom",
+   "seen": 25,
+   "used": 0
+  },
+  {
+   "k": "o212",
+   "name": "Forge of the Future",
+   "seen": 34,
+   "used": 0
+  }
+ ]
+}

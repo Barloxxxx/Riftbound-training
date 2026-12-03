@@ -6,16 +6,16 @@ Généré par `node tools/bot-index.mjs`. Le bot choisit parmi les actions léga
 
 | Fonction | Ligne |
 |---|---|
-| `HIDE_PRIO` | [7](../src/legacy/bot.js#L7) |
-| `aiFailed` | [10](../src/legacy/bot.js#L10) |
-| `aiWantsCounter` | [13](../src/legacy/bot.js#L13) |
-| `aiEquip` | [20](../src/legacy/bot.js#L20) |
-| `aiCombatCandidates` | [33](../src/legacy/bot.js#L33) |
-| `aiCombatResponse` | [72](../src/legacy/bot.js#L72) |
-| `REACT_KEYS` | [82](../src/legacy/bot.js#L82) |
-| `aiReserve` | [83](../src/legacy/bot.js#L83) |
-| `readyE` | [84](../src/legacy/bot.js#L84) |
-| `runAI` | [85](../src/legacy/bot.js#L85) |
+| `HIDE_PRIO` | [11](../src/legacy/bot.js#L11) |
+| `aiFailed` | [14](../src/legacy/bot.js#L14) |
+| `aiWantsCounter` | [17](../src/legacy/bot.js#L17) |
+| `aiEquip` | [24](../src/legacy/bot.js#L24) |
+| `aiCombatCandidates` | [37](../src/legacy/bot.js#L37) |
+| `aiCombatResponse` | [76](../src/legacy/bot.js#L76) |
+| `REACT_KEYS` | [86](../src/legacy/bot.js#L86) |
+| `aiReserve` | [87](../src/legacy/bot.js#L87) |
+| `readyE` | [88](../src/legacy/bot.js#L88) |
+| `runAI` | [89](../src/legacy/bot.js#L89) |
 
 ## Couches ajoutées par d'autres fichiers (registre RULES)
 
@@ -43,6 +43,9 @@ Niveaux de difficulté, mode expert, extensions. `order` plus haut = s'exécute 
 | `aiWantsCounter` | ai_levels:203 | 20 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L203) |
 | `XH.aiTurn` | expert:204 | 110 | [legacy/expert.js](../src/legacy/expert.js#L204) |
 | `XH.aiEnd` | expert:224 | 20 | [legacy/expert.js](../src/legacy/expert.js#L224) |
+| `XH.aiTurn` | bot-avance:35 | 200 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L39) |
+| `XH.aiEnd` | bot-avance:37 | 200 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L41) |
+| `aiCombatCandidates` | bot-avance:42 | 10 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L45) |
 
 ## Remplacements directs (hors registre)
 
@@ -65,7 +68,8 @@ Ils restent avec leur carte (voir docs/CARTES.md).
 | legacy/unleashed.js | 133 |
 | legacy/vendetta.js | 106 |
 | legacy/radiance.js | 115 |
-| legacy/ladder.js | 3 |
+| legacy/ladder.js | 2 |
 | legacy/cartes-base.js | 1 |
 | legacy/regles.js | 1 |
 | legacy/bot-cartes.js | 2 |
+| legacy/regle-attaquant-tardif.js | 2 |
