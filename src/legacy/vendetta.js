@@ -569,3 +569,18 @@ async function dominusAct(s,uid){const u=allUnits().find(x=>x.uid===uid);if(!u||
 
 // Légende Nasus : unité, équipement OU capacité activée avec un coût de 7 énergie ou plus
 function nasusTrig(s){if(!hasLeg(s,"nasus")||!G[s].legendReady)return;later(async()=>{if(G[s].legendReady&&await yesNo(s,"Légende Nasus","Épuiser ta Légende pour redresser jusqu'à 2 runes ?",true)){G[s].legendReady=false;let n=0;G[s].runes.forEach(r=>{if(!r.ready&&n<2){r.ready=true;n++;}});log(`Légende Nasus : ${n} rune(s) se redressent.`,s);}});}
+
+// --- Légende Nasus : couche(s) du registre des règles (déplacée(s) depuis regles.js, même position) ---
+// Nasus : capacités activées (unités, équipements, Légende) payées 7 énergie ou plus
+(function(){
+   RULES.layer("pay",{id:"regles:91",order:20,file:"legacy/vendetta.js",note:""},_p=>function(s,cost,isSpell,label){if(G&&G.abPay&&G.abPay.s===s&&!isSpell&&cost&&(cost.e||0)>G.abPay.e)G.abPay.e=cost.e||0;return _p.apply(this,arguments);});
+  const wrap=f=>async function(s,...a){const prev=G.abPay;G.abPay={s,e:0};let r;try{r=await f.call(this,s,...a);}finally{const ab=G.abPay;G.abPay=prev;if(r&&ab.e>=7&&typeof nasusTrig==="function"){nasusTrig(s);await flushLater();render();}}return r;};
+  RULES.layer("unitAct",{id:"regles:93",order:30,file:"legacy/vendetta.js",note:""},__suivante=>wrap(__suivante)); RULES.layer("gearAct",{id:"regles:93",order:50,file:"legacy/vendetta.js",note:""},__suivante=>wrap(__suivante)); RULES.layer("useLegend",{id:"regles:93",order:70,file:"legacy/vendetta.js",note:""},__suivante=>wrap(__suivante));
+})();
+// --- Crumbling Sands (v039) : couche(s) du registre des règles (déplacée(s) depuis regles.js, même position) ---
+// Crumbling Sands (FAQ #11661, #11957, les plus récentes) : « a joué un autre sort » = un sort finalisé sur la chaîne ce tour-ci, même s'il a ensuite été contré
+(function(){RULES.layer("counterWindow",{id:"regles:141",order:70,file:"legacy/vendetta.js",note:"Crumbling Sands (FAQ #11661, #11957, les plus récentes) : « a joué un autre sort » = un sort finalis"},_cw=>async function(caster,k,T){const r=await _cw.apply(this,arguments);if(C[k]&&C[k].type==="spell")G[caster].spellsFin=(G[caster].spellsFin||0)+1;return r;});})();
+// --- Shadowblade Lurker (v096) : couche(s) du registre des règles (déplacée(s) depuis regles.js, même position) ---
+// Shadowblade Lurker (q/11999) : jouée depuis la défausse, elle ne se compte pas elle-même
+(function(){
+  RULES.layer("lastRites",{id:"regles:157",order:10,file:"legacy/vendetta.js",note:""},_lr=>async function(){G.__fromTrash=true;try{return await _lr.apply(this,arguments);}finally{G.__fromTrash=false;}});})();

@@ -772,3 +772,16 @@ if(FX.o258) FX.o258.run=async(s,T)=>{const u=T[0];if(!locate(u.uid))return;const
 (function(){if(!C.u049)return;Object.defineProperty(ADD_GEAR,"u049",{get(){const s=G&&G._srcSide;return s&&typeof lvl==="function"&&lvl(s,6)?{e:1,X:1}:{X:1};},enumerable:true,configurable:true});
   RULES.layer("addSources",{id:"radiance:773",order:10,file:"legacy/radiance.js",note:""},_as=>function(s){if(G)G._srcSide=s;return _as(s);});
   RULES.layer("useSource",{id:"radiance:774",order:30,file:"legacy/radiance.js",note:""},_us=>function(s,g){if(G)G._srcSide=s;return _us(s,g);});})();
+
+// --- Durand Memorial (champ de bataille) : couche(s) du registre des règles (déplacée(s) depuis regles.js, même position) ---
+// Durand Memorial : Tank seulement pour ce combat
+(function(){RULES.layer("resolveCombat",{id:"regles:100",order:80,file:"legacy/radiance.js",note:"Durand Memorial : Tank seulement pour ce combat"},_rc=>async function(){try{return await _rc.apply(this,arguments);}finally{if(G&&G.P)allUnits().forEach(u=>{if(u.tmp&&u.tmp.durTank){u.tmp.tank=false;delete u.tmp.durTank;}});}});})();
+// --- Ahri, Confident (r038) : couche(s) du registre des règles (déplacée(s) depuis regles.js, même position) ---
+// Ahri, Confident (q/12945, q/13112) : +1 pour chaque réduction de Might qui a RÉELLEMENT lieu (une unité déjà à son minimum ne compte pas)
+RULES.layer("reduceMight",{id:"regles:132",order:10,file:"legacy/radiance.js",note:"Ahri, Confident (q/12945, q/13112) : +1 pour chaque réduction de Might qui a RÉELLEMENT lieu (une un"},()=>function(s,t,n,label){if(!t||!locate(t.uid)||n<=0)return;const before=might(t);t.mods.push(-n);log(`${label?label+" : ":""}${nm(t.k)} −${n} Might ce tour-ci.`,s);
+  if(t.owner!==s&&might(t)<before){const b=bfOf(t);for(const a of ctrlUnits(s,"r038"))if(bfOf(a)===b&&b>=0){a.mods.push(1);log("Ahri, Confident +1 Might.",s);}}});
+// --- Dockside Lock-Up (r136) : couche(s) du registre des règles (déplacée(s) depuis regles.js, même position) ---
+// Dockside Lock-Up (q/13016) : la carte bannie se joue dans ta base OU sur un champ de bataille que tu contrôles, au choix
+(function(){RULES.layer("playFree",{id:"regles:135",order:10,file:"legacy/radiance.js",note:"Dockside Lock-Up (q/13016) : la carte bannie se joue dans ta base OU sur un champ de bataille que tu"},_pf=>async function(s,k,label,opt={}){if(label==="Dockside Lock-Up"&&C[k]&&C[k].type==="unit"&&(opt.where==null||opt.where===-1)){
+    const ctl=G.bfs.map((b,i)=>i).filter(i=>G.bfs[i].ctrl===s);if(ctl.length){const w=await chooseOpt(s,{title:"Dockside Lock-Up",body:`Où jouer ${nm(k)} ?`,options:[{label:"Dans ta base",value:-1}].concat(ctl.map(i=>({label:G.bfs[i].name,value:i}))),ai:o=>o[0].value});opt={...opt,where:w==null?-1:w};}}
+  return _pf.call(this,s,k,label,opt);});})();

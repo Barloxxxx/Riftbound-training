@@ -351,3 +351,7 @@ Object.assign(XH,{
   const BF2={tomb:"281",reckoner:"286",candlelit:"291"},FR2={tomb:"Quand tu tiens ce champ : ton champion revient de ta défausse dans ta zone de champion (si elle est vide).",reckoner:"Quand tu tiens ce champ : les effets de conquête de tes unités ici se déclenchent.",candlelit:"Quand tu conquiers ici : regarde les 2 cartes du dessus de ton deck, tu peux en recycler."};
   for(const [k,id] of Object.entries(BF2)){const d=ODATA[id];if(!d)continue;BFS[k]={name:d.n,eff:FR2[k]};BF_IMG[k]=d.img;}
 })();
+
+// --- Sun Disc (o021) : couche(s) du registre des règles (déplacée(s) depuis regles.js, même position) ---
+// Sun Disc : Legion exige une AUTRE carte jouée ce tour-ci (règle 812.1.c) ; un Sun Disc joué ce tour-ci ne se compte pas
+(function(){RULES.layer("XH.endTurn",{id:"regles:118",order:70,file:"legacy/origins2.js",note:"Sun Disc : Legion exige une AUTRE carte jouée ce tour-ci (règle 812.1.c) ; un Sun Disc joué ce tour-"},_et=>s=>{_et(s);["P","O"].forEach(x=>gearOf(x).forEach(g=>g.old=true));});})();

@@ -923,3 +923,10 @@ async function zeroAct(s){
     else if(el) el.remove();};
    RULES.layer("XH.aiTurn",{id:"spiritforged:924",order:30,file:"legacy/spiritforged.js",note:""},_ai=>async()=>{await _ai();if(zeroOK("O")&&canPay("O",ZERO_COST,false))await zeroAct("O");});
 })();
+
+// --- Légende Ezreal (Prodigal Explorer) : couche(s) du registre des règles (déplacée(s) depuis regles.js, même position) ---
+// Ezreal, Prodigal Explorer : seuls les sorts et capacités d'UNITÉS comptent (pas les équipements ni les Légendes)
+(function(){
+  const wrap=f=>async function(s,...a){const b=G[s].chosenEnemy||0;try{return await f.call(this,s,...a);}finally{if(G&&G[s]&&(G[s].chosenEnemy||0)>b)G[s].chosenEnemy=b;}};
+  RULES.layer("gearAct",{id:"regles:86",order:40,file:"legacy/spiritforged.js",note:""},__suivante=>wrap(__suivante)); RULES.layer("useLegend",{id:"regles:86",order:60,file:"legacy/spiritforged.js",note:""},__suivante=>wrap(__suivante));
+})();

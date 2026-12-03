@@ -43,8 +43,26 @@ for (const [n, lines] of files) {
     }
   });
 }
+// Fonctions gérées par le registre des règles (RULES.layer) : aucune affectation directe ailleurs
+// (« kill=function... » effacerait toutes les couches, sans erreur visible).
+const ruled = new Set();
+for (const [, lines] of files) for (const l of lines) for (const m of l.matchAll(/RULES\.layer\("([A-Za-z_$][\w$]*)"/g)) ruled.add(m[1]);
+for (const [n, lines] of files) {
+  lines.forEach((line, i) => {
+    if (line.trim().startsWith("//")) return;
+    for (const name of ruled) {
+      const re = new RegExp(`(^|[;\\s{}(,])${name.replace(/\$/g, "\\$")}\\s*=(?![=>])`);
+      const m = line.match(re); if (!m) continue;
+      const before = line.slice(0, m.index + m[1].length);
+      const inString = ['"', "'", "`"].some(q => (before.split(q).length - 1) % 2 === 1);
+      if (inString) continue;
+      if (/\b(const|let|var)\s+[^;=]*$/.test(before) || /\bfunction\s*$/.test(before)) continue;
+      problems.push(`${n}:${i + 1}  « ${name} » est gérée par le registre des règles : utiliser RULES.layer  ${line.trim().slice(0, 90)}`);
+    }
+  });
+}
 if (problems.length) {
-  console.log(`${problems.length} réassignation(s) suspecte(s) de const :`);
+  console.log(`${problems.length} problème(s) :`);
   for (const p of problems) console.log("  " + p);
   process.exitCode = 1;
-} else console.log("OK : aucune const de niveau supérieur réassignée dans src/legacy.");
+} else console.log("OK : aucune const réassignée, aucune fonction du registre des règles affectée directement.");

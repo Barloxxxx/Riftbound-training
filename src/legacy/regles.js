@@ -19,12 +19,6 @@ function noMoveLog(u){log(`${nm(u.k)} ne peut pas bouger ce tour-ci.`,u.owner);}
   const u=await _cu(s,{...o,filter:x=>f(x)&&(!tax(x)||canPay(s,{e:0,p:{A:tax(x)}},false))});
   if(u&&tax(u)){const n=tax(u);const ok=await pay(s,{e:0,p:{A:n}},false,`Deflect (${nm(u.k)})`);if(!ok)return null;log(`Deflect : ${n} Puissance payée pour choisir ${nm(u.k)}.`,s);}
   return u;});})();
-// Imperial Decree : ne tue que les unités qui subissent des dégâts APRÈS sa résolution (pas les dégâts déjà marqués)
-(function(){
-  const mark=(list,f)=>{const before=new Map(list.map(u=>[u,u.dmg]));const r=f();if(G&&G.decree)list.forEach(u=>{if(u&&u.dmg>before.get(u))(u.tmp=u.tmp||{}).decreeHit=true;});return r;};
-  RULES.layer("spellDamage",{id:"regles:25",order:40,file:"legacy/regles.js",note:""},_sd=>function(u,n){return mark([u],()=>_sd.apply(this,arguments));});
-  RULES.layer("assign",{id:"regles:26",order:40,file:"legacy/regles.js",note:""},_as=>function(dmg,targets,asAtt){return mark(targets,()=>_as.apply(this,arguments));});
-})();
 // Morts simultanées : on mémorise qui était présent au moment des morts (Lonely Poro « mort seule », règle historique)
 (function(){RULES.layer("checkDeaths",{id:"regles:29",order:20,file:"legacy/regles.js",note:"Morts simultanées : on mémorise qui était présent au moment des morts (Lonely Poro « mort seule », r"},_cd=>function(){
   try{allUnits().forEach(u=>{if(u.tmp)u.tmp.hadPeer=false;});const dying=allUnits().filter(u=>locate(u.uid)&&lethal(u));
@@ -80,29 +74,12 @@ function noMoveLog(u){log(`${nm(u.k)} ne peut pas bouger ce tour-ci.`,u.owner);}
 // Une unité déjà étourdie ne peut pas l'être de nouveau : pas d'effet « quand tu étourdis » (Eclipse Herald, Légende Leona, Vex Mocking…)
 (function(){RULES.layer("stunBy",{id:"regles:81",order:30,file:"legacy/regles.js",note:"Une unité déjà étourdie ne peut pas l'être de nouveau : pas d'effet « quand tu étourdis » (Eclipse H"},_st=>function(s,u){if(u&&u.stun){log(`${nm(u.k)} est déjà étourdie : rien ne se passe.`,"S");return;}return _st.apply(this,arguments);});})();
 
-// Ezreal, Prodigal Explorer : seuls les sorts et capacités d'UNITÉS comptent (pas les équipements ni les Légendes)
-(function(){
-  const wrap=f=>async function(s,...a){const b=G[s].chosenEnemy||0;try{return await f.call(this,s,...a);}finally{if(G&&G[s]&&(G[s].chosenEnemy||0)>b)G[s].chosenEnemy=b;}};
-  RULES.layer("gearAct",{id:"regles:86",order:40,file:"legacy/regles.js",note:""},__suivante=>wrap(__suivante)); RULES.layer("useLegend",{id:"regles:86",order:60,file:"legacy/regles.js",note:""},__suivante=>wrap(__suivante));
-})();
 
-// Nasus : capacités activées (unités, équipements, Légende) payées 7 énergie ou plus
-(function(){
-   RULES.layer("pay",{id:"regles:91",order:20,file:"legacy/regles.js",note:""},_p=>function(s,cost,isSpell,label){if(G&&G.abPay&&G.abPay.s===s&&!isSpell&&cost&&(cost.e||0)>G.abPay.e)G.abPay.e=cost.e||0;return _p.apply(this,arguments);});
-  const wrap=f=>async function(s,...a){const prev=G.abPay;G.abPay={s,e:0};let r;try{r=await f.call(this,s,...a);}finally{const ab=G.abPay;G.abPay=prev;if(r&&ab.e>=7&&typeof nasusTrig==="function"){nasusTrig(s);await flushLater();render();}}return r;};
-  RULES.layer("unitAct",{id:"regles:93",order:30,file:"legacy/regles.js",note:""},__suivante=>wrap(__suivante)); RULES.layer("gearAct",{id:"regles:93",order:50,file:"legacy/regles.js",note:""},__suivante=>wrap(__suivante)); RULES.layer("useLegend",{id:"regles:93",order:70,file:"legacy/regles.js",note:""},__suivante=>wrap(__suivante));
-})();
 
 // Fortified Position : le Shield 2 ne dure que ce combat
 (function(){RULES.layer("resolveCombat",{id:"regles:97",order:70,file:"legacy/regles.js",note:"Fortified Position : le Shield 2 ne dure que ce combat"},_rc=>async function(){try{return await _rc.apply(this,arguments);}finally{if(G&&G.P)allUnits().forEach(u=>{if(u.tmp&&u.tmp.fortSh){u.tmp.shield=Math.max(0,(u.tmp.shield||0)-u.tmp.fortSh);delete u.tmp.fortSh;}});}});})();
 
-// Durand Memorial : Tank seulement pour ce combat
-(function(){RULES.layer("resolveCombat",{id:"regles:100",order:80,file:"legacy/regles.js",note:"Durand Memorial : Tank seulement pour ce combat"},_rc=>async function(){try{return await _rc.apply(this,arguments);}finally{if(G&&G.P)allUnits().forEach(u=>{if(u.tmp&&u.tmp.durTank){u.tmp.tank=false;delete u.tmp.durTank;}});}});})();
 
-// Possession : l'unité volée garde son propriétaire d'origine (défausse / main du propriétaire)
-(function(){const fix=u=>{if(u&&u.possFrom){u.owner=u.possFrom;delete u.possFrom;}};
-  RULES.layer("kill",{id:"regles:104",order:50,file:"legacy/regles.js",note:""},_k=>function(u){fix(u);return _k.apply(this,arguments);});
-  RULES.layer("bounce",{id:"regles:105",order:40,file:"legacy/regles.js",note:""},_b=>function(u){fix(u);return _b.apply(this,arguments);});})();
 
 // Vitesse des capacités activées : sans [Action]/[Reaction], uniquement pendant ta phase principale (hors combat)
 (function(){RULES.layer("unitAct",{id:"regles:108",order:40,file:"legacy/regles.js",note:"Vitesse des capacités activées : sans [Action]/[Reaction], uniquement pendant ta phase principale (h"},_ua=>async function(s,uid,i){const u=allUnits().find(x=>x.uid===uid);const a=u&&window.__actsOf?window.__actsOf(u,s)[i]:null;
@@ -112,10 +89,9 @@ function noMoveLog(u){log(`${nm(u.k)} ne peut pas bouger ce tour-ci.`,u.owner);}
 // Sorts dont une partie « choisir » exige une cible supplémentaire (ex. Zenith Blade : il faut une unité alliée, même si le déplacement est facultatif)
 (function(){RULES.layer("hasTargets",{id:"regles:113",order:10,file:"legacy/regles.js",note:"Sorts dont une partie « choisir » exige une cible supplémentaire (ex. Zenith Blade : il faut une uni"},_ht=>function(k,s,ctx){const f=FX[k];if(f&&f.need&&!f.need(s,ctx))return false;return _ht.apply(this,arguments);});
   // Minotaur Reckoner : bloque aussi les déplacements vers la base par effet (les rappels, qui ne sont pas des déplacements, fonctionnent)
+  // (reste dans regles.js : moveFx est déclarée dans unleashed.js, chargé après spiritforged.js)
   RULES.layer("moveFx",{id:"regles:115",order:30,file:"legacy/regles.js",note:"Minotaur Reckoner : bloque aussi les déplacements vers la base par effet (les rappels, qui ne sont p"},_mf=>async function(s,u,dest,label,o){if(dest===-1&&allUnits().some(x=>x.k==="s014")){log(`${label?label+" : ":""}${nm(u.k)} ne peut pas aller à la base (Minotaur Reckoner).`,s);return;}return _mf.apply(this,arguments);});
 })();
-// Sun Disc : Legion exige une AUTRE carte jouée ce tour-ci (règle 812.1.c) ; un Sun Disc joué ce tour-ci ne se compte pas
-(function(){RULES.layer("XH.endTurn",{id:"regles:118",order:70,file:"legacy/regles.js",note:"Sun Disc : Legion exige une AUTRE carte jouée ce tour-ci (règle 812.1.c) ; un Sun Disc joué ce tour-"},_et=>s=>{_et(s);["P","O"].forEach(x=>gearOf(x).forEach(g=>g.old=true));});})();
 // Emplacement des cibles au moment où le sort est joué (avant les réactions) : sert aux sorts qui se résolvent « à ce champ de bataille »
 (function(){RULES.layer("counterWindow",{id:"regles:120",order:60,file:"legacy/regles.js",note:"Emplacement des cibles au moment où le sort est joué (avant les réactions) : sert aux sorts qui se r"},_cw=>async function(caster,k,T){if(Array.isArray(T))T.castBf=T.map(u=>u?bfOf(u):null);return _cw.apply(this,arguments);});
 })();
@@ -128,17 +104,6 @@ function noMoveLog(u){log(`${nm(u.k)} ne peut pas bouger ce tour-ci.`,u.owner);}
     f.run=async function(s,T,ctx){const u=T&&T[0];if(u&&u.owner!==s&&u.tmp&&u.tmp.shroud){log(`${nm(k)} : ${nm(u.k)} ne peut plus être choisie (Twilight Shroud), le sort la rate.`,s);return;}return _r.apply(this,arguments);};}
 })();
 // ===== Audit RiftJudge Radiance =====
-// Ahri, Confident (q/12945, q/13112) : +1 pour chaque réduction de Might qui a RÉELLEMENT lieu (une unité déjà à son minimum ne compte pas)
-RULES.layer("reduceMight",{id:"regles:132",order:10,file:"legacy/regles.js",note:"Ahri, Confident (q/12945, q/13112) : +1 pour chaque réduction de Might qui a RÉELLEMENT lieu (une un"},()=>function(s,t,n,label){if(!t||!locate(t.uid)||n<=0)return;const before=might(t);t.mods.push(-n);log(`${label?label+" : ":""}${nm(t.k)} −${n} Might ce tour-ci.`,s);
-  if(t.owner!==s&&might(t)<before){const b=bfOf(t);for(const a of ctrlUnits(s,"r038"))if(bfOf(a)===b&&b>=0){a.mods.push(1);log("Ahri, Confident +1 Might.",s);}}});
-// Dockside Lock-Up (q/13016) : la carte bannie se joue dans ta base OU sur un champ de bataille que tu contrôles, au choix
-(function(){RULES.layer("playFree",{id:"regles:135",order:10,file:"legacy/regles.js",note:"Dockside Lock-Up (q/13016) : la carte bannie se joue dans ta base OU sur un champ de bataille que tu"},_pf=>async function(s,k,label,opt={}){if(label==="Dockside Lock-Up"&&C[k]&&C[k].type==="unit"&&(opt.where==null||opt.where===-1)){
-    const ctl=G.bfs.map((b,i)=>i).filter(i=>G.bfs[i].ctrl===s);if(ctl.length){const w=await chooseOpt(s,{title:"Dockside Lock-Up",body:`Où jouer ${nm(k)} ?`,options:[{label:"Dans ta base",value:-1}].concat(ctl.map(i=>({label:G.bfs[i].name,value:i}))),ai:o=>o[0].value});opt={...opt,where:w==null?-1:w};}}
-  return _pf.call(this,s,k,label,opt);});})();
-// Determined Sentry (« I can't move to base ») : bloque aussi les déplacements vers la base par effet ; un rappel (recall) n'est pas un déplacement
-(function(){RULES.layer("moveFx",{id:"regles:139",order:40,file:"legacy/regles.js",note:"Determined Sentry (« I can't move to base ») : bloque aussi les déplacements vers la base par effet "},_mf=>async function(s,u,dest,label,o){if(dest===-1&&u&&C[u.k]&&C[u.k].noBase){log(`${label?label+" : ":""}${nm(u.k)} ne peut pas aller à la base.`,s);return;}return _mf.apply(this,arguments);});})();
-// Crumbling Sands (FAQ #11661, #11957, les plus récentes) : « a joué un autre sort » = un sort finalisé sur la chaîne ce tour-ci, même s'il a ensuite été contré
-(function(){RULES.layer("counterWindow",{id:"regles:141",order:70,file:"legacy/regles.js",note:"Crumbling Sands (FAQ #11661, #11957, les plus récentes) : « a joué un autre sort » = un sort finalis"},_cw=>async function(caster,k,T){const r=await _cw.apply(this,arguments);if(C[k]&&C[k].type==="spell")G[caster].spellsFin=(G[caster].spellsFin||0)+1;return r;});})();
 // Lotus Trap + Ki Barrier (q/11748) : le contrôleur de l'unité choisit l'ordre des deux effets de remplacement.
 // Le choix est demandé dès que l'unité a les deux effets ; « Ki d'abord » = la prévention s'applique avant le doublement.
 (function(){
@@ -152,9 +117,6 @@ RULES.layer("reduceMight",{id:"regles:132",order:10,file:"legacy/regles.js",note
   RULES.layer("assign",{id:"regles:152",order:50,file:"legacy/regles.js",note:"Dégâts de combat : le moteur applique Lotus puis Ki ; si Ki d'abord, on recalcule"},_as=>function(dmg,targets,asAtt){const pre=new Map(targets.map(t=>[t,{d:t.dmg,ki:(t.tmp&&t.tmp.ki)||0}]));const r=_as(dmg,targets,asAtt);
     targets.forEach(t=>{const p=pre.get(t);if(!t.tmp||!t.tmp.double||!(p.ki>0)||t.tmp.kiFirst===false)return;const kiUsed=p.ki-(t.tmp.ki||0);const doubled=(t.dmg-p.d)+kiUsed;if(doubled<=0)return;const raw=Math.ceil(doubled/2);const a=Math.min(p.ki,raw);t.dmg=p.d+(raw-a)*2;t.tmp.ki=p.ki-a;});return r;});
 })();
-// Shadowblade Lurker (q/11999) : jouée depuis la défausse, elle ne se compte pas elle-même
-(function(){
-  RULES.layer("lastRites",{id:"regles:157",order:10,file:"legacy/regles.js",note:""},_lr=>async function(){G.__fromTrash=true;try{return await _lr.apply(this,arguments);}finally{G.__fromTrash=false;}});})();
 // ===== Showdowns hors combat =====
 // Règles : quand des unités arrivent sur un champ de bataille que leur joueur ne contrôle pas et où il n'y a pas d'ennemi,
 // un showdown s'ouvre : chacun peut encore jouer des cartes Action/Réaction avant la conquête. Ce n'est pas un combat :

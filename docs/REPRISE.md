@@ -51,7 +51,18 @@
   Restent dans regles.js (effets de cartes implémentés comme règles enveloppant des fonctions globales ; les
   déplacer changerait l'ordre des enveloppes) : Possession, Fortified Position, Durand Memorial, Minotaur
   Reckoner, Determined Sentry, Dockside Lock-Up, Crumbling Sands, Lotus Trap + Ki Barrier, Ahri Confident,
-  Sun Disc (marque g.old), Shadowblade Lurker (G.__fromTrash), Nasus, Ezreal, Helm of Suppression, Imperial Decree. Reste un coût fixe par image
+  Sun Disc (marque g.old), Shadowblade Lurker (G.__fromTrash), Nasus, Ezreal, Helm of Suppression, Imperial Decree.
+- Phase 4a (03/12/2026) : registre des règles (src/engine/RuleRegistry.js, RULES dans legacy/rules.js) :
+  92 fonctions de règle et hooks XH convertis (281 couches, positions explicites, composition identique) ;
+  liste dans docs/REGLES.md. Couches d'effets de cartes ramenées chez leur carte (même position, registre
+  identique) : Imperial Decree, Possession (origins.js), Sun Disc (origins2.js), Légende Ezreal (spiritforged.js),
+  Légende Nasus, Crumbling Sands, Shadowblade Lurker (vendetta.js), Durand Memorial, Ahri Confident, Dockside
+  Lock-Up (radiance.js), Determined Sentry (cartes-base.js, ex-blitz.js). Restent dans regles.js : Minotaur
+  Reckoner (moveFx déclarée plus tard), Lotus Trap + Ki Barrier (après Twilight Shroud), Fortified Position.
+  À vérifier avec Timo : Fortified Position nettoie un marqueur `fortSh` qu'aucun fichier ne pose (code
+  probablement mort : le Shield 2 de ce champ est-il bien limité au combat ?).
+  Non convertis (forme ambiguë, restent en remplacement direct) : planPay, moveUnits, runAI, chooseOpt, costOf.
+  Affichage/réseau (render 40 couches, newGame, netOnMessage...) : phase 4b. Reste un coût fixe par image
   (~10 ms de styles + ~9 ms de mise en page, CPU ÷4) dû aux 2 081 règles CSS empilées : à traiter avec
   le nettoyage des phases 3-4.
 

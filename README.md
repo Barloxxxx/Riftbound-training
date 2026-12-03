@@ -86,6 +86,15 @@ Variables des tests e2e : `RB_PAGE=dev` (teste dev.html), `RB_PAGE=archive/legac
    `node tools/snapshot.mjs compare avant.json` après (empreinte du code final de chaque carte).
 5. `node tools/card-index.mjs` pour mettre l'index à jour.
 
+## Registre des règles (phase 4a)
+
+Les fonctions de règle du moteur (`kill`, `bounce`, `moveFx`, `resolveCombat`, `counterWindow`, `pay`,
+`spellDamage`, `assign`, `playCard`, hooks `XH.*`… : 92 points) ne se remplacent plus : on leur ajoute une
+**couche** avec `RULES.layer(nom, {id, order, file, note}, suivante => function(...){ ... suivante(...) })`.
+`order` fixe la place dans la chaîne (plus haut = s'exécute avant), indépendamment de l'ordre de chargement.
+La liste complète, point par point : [docs/REGLES.md](docs/REGLES.md) (`node tools/rules-doc.mjs`).
+Inventaire de toutes les couches, y compris affichage et réseau (phase 4b) : `node tools/layer-index.mjs`.
+
 ## Règles de compatibilité (script historique)
 
 Les scripts de `src/legacy/` partagent une seule portée globale et s'enveloppent les uns les autres

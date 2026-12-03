@@ -492,3 +492,16 @@ async function unitAct(s,uid,i){
   // Champs de bataille
   for(const [k,id] of Object.entries(OGN_BF)){const d=ODATA[id];if(!d)continue;BFS[k]={name:d.n,eff:OGN_BF_FR[k]};BF_IMG[k]=d.img;}
 })();
+
+// --- Imperial Decree (o221) : couche(s) du registre des règles (déplacée(s) depuis regles.js, même position) ---
+// Imperial Decree : ne tue que les unités qui subissent des dégâts APRÈS sa résolution (pas les dégâts déjà marqués)
+(function(){
+  const mark=(list,f)=>{const before=new Map(list.map(u=>[u,u.dmg]));const r=f();if(G&&G.decree)list.forEach(u=>{if(u&&u.dmg>before.get(u))(u.tmp=u.tmp||{}).decreeHit=true;});return r;};
+  RULES.layer("spellDamage",{id:"regles:25",order:40,file:"legacy/origins.js",note:""},_sd=>function(u,n){return mark([u],()=>_sd.apply(this,arguments));});
+  RULES.layer("assign",{id:"regles:26",order:40,file:"legacy/origins.js",note:""},_as=>function(dmg,targets,asAtt){return mark(targets,()=>_as.apply(this,arguments));});
+})();
+// --- Possession (o203) : couche(s) du registre des règles (déplacée(s) depuis regles.js, même position) ---
+// Possession : l'unité volée garde son propriétaire d'origine (défausse / main du propriétaire)
+(function(){const fix=u=>{if(u&&u.possFrom){u.owner=u.possFrom;delete u.possFrom;}};
+  RULES.layer("kill",{id:"regles:104",order:50,file:"legacy/origins.js",note:""},_k=>function(u){fix(u);return _k.apply(this,arguments);});
+  RULES.layer("bounce",{id:"regles:105",order:40,file:"legacy/origins.js",note:""},_b=>function(u){fix(u);return _b.apply(this,arguments);});})();
