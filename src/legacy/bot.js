@@ -7,6 +7,10 @@
 // {u: unité, b: champ} : les choix « ai » de certaines cartes (Légendes Yasuo, Shen, Mel ; Ride the Wind) le
 // respectent, pour que la capacité vise ce que le bot a évalué (voir bot-avance.js).
 let AIPICK=null;
+// ---------- Essai A/B : nouveau bot contre ancien bot ----------
+// En simulation avec SIM.abtest (tools/bot-ab.mjs), seul le deck A (camp actif quand SIM.flip est vrai) utilise
+// les nouveautés du bot ; le deck B joue comme avant. Partout ailleurs (vraie partie), toujours vrai.
+function botOn(){return !(typeof SIM!=="undefined"&&SIM&&SIM.abtest)||!!SIM.flip;}
 // ---------- Cartes que le bot préfère cacher (ordre = priorité) ----------
 const HIDE_PRIO=window.RiftboundAIConstants.HIDE_PRIO;
 

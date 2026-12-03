@@ -6,16 +6,17 @@ Généré par `node tools/bot-index.mjs`. Le bot choisit parmi les actions léga
 
 | Fonction | Ligne |
 |---|---|
-| `HIDE_PRIO` | [11](../src/legacy/bot.js#L11) |
-| `aiFailed` | [14](../src/legacy/bot.js#L14) |
-| `aiWantsCounter` | [17](../src/legacy/bot.js#L17) |
-| `aiEquip` | [24](../src/legacy/bot.js#L24) |
-| `aiCombatCandidates` | [37](../src/legacy/bot.js#L37) |
-| `aiCombatResponse` | [76](../src/legacy/bot.js#L76) |
-| `REACT_KEYS` | [86](../src/legacy/bot.js#L86) |
-| `aiReserve` | [87](../src/legacy/bot.js#L87) |
-| `readyE` | [88](../src/legacy/bot.js#L88) |
-| `runAI` | [89](../src/legacy/bot.js#L89) |
+| `botOn` | [13](../src/legacy/bot.js#L13) |
+| `HIDE_PRIO` | [15](../src/legacy/bot.js#L15) |
+| `aiFailed` | [18](../src/legacy/bot.js#L18) |
+| `aiWantsCounter` | [21](../src/legacy/bot.js#L21) |
+| `aiEquip` | [28](../src/legacy/bot.js#L28) |
+| `aiCombatCandidates` | [41](../src/legacy/bot.js#L41) |
+| `aiCombatResponse` | [80](../src/legacy/bot.js#L80) |
+| `REACT_KEYS` | [90](../src/legacy/bot.js#L90) |
+| `aiReserve` | [91](../src/legacy/bot.js#L91) |
+| `readyE` | [92](../src/legacy/bot.js#L92) |
+| `runAI` | [93](../src/legacy/bot.js#L93) |
 
 ## Couches ajoutées par d'autres fichiers (registre RULES)
 
@@ -43,9 +44,10 @@ Niveaux de difficulté, mode expert, extensions. `order` plus haut = s'exécute 
 | `aiWantsCounter` | ai_levels:203 | 20 | [legacy/ai_levels.js](../src/legacy/ai_levels.js#L203) |
 | `XH.aiTurn` | expert:204 | 110 | [legacy/expert.js](../src/legacy/expert.js#L204) |
 | `XH.aiEnd` | expert:224 | 20 | [legacy/expert.js](../src/legacy/expert.js#L224) |
-| `XH.aiTurn` | bot-avance:35 | 200 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L39) |
-| `XH.aiEnd` | bot-avance:37 | 200 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L41) |
-| `aiCombatCandidates` | bot-avance:42 | 10 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L45) |
+| `XH.aiTurn` | bot-avance:35 | 200 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L41) |
+| `XH.aiEnd` | bot-avance:37 | 200 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L43) |
+| `aiCombatResponse` | bot-avance:80 | 200 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L95) |
+| `aiCombatCandidates` | bot-avance:42 | 10 | [legacy/bot-avance.js](../src/legacy/bot-avance.js#L99) |
 
 ## Remplacements directs (hors registre)
 

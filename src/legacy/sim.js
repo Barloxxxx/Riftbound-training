@@ -76,7 +76,7 @@ async function runSimulation(dA,dB,n,level,onProgress,levelB){
   const saved={G,...APP_RUNTIME.preferences.snapshotDecks(),REPLAY:typeof REPLAY!=="undefined"?REPLAY:null,lvl:typeof AI_LEVEL!=="undefined"?AI_LEVEL:2,modalHTML:null};
   const out=[];
   const origST=window.setTimeout;
-  SIM={flip:false,maxTurns:80,timeout:(level===4||levelB===4)?90000:15000,cancel:false,lvA:level,lvB:levelB||level,persA:window.SIM_PERSA,persB:window.SIM_PERSB};
+  SIM={flip:false,maxTurns:80,timeout:(level===4||levelB===4)?90000:15000,cancel:false,lvA:level,lvB:levelB||level,persA:window.SIM_PERSA,persB:window.SIM_PERSB,abtest:!!window.SIM_ABTEST};
   if(typeof AI_LEVEL!=="undefined")AI_LEVEL=level;
   window.setTimeout=(f,ms,...a)=>origST(f,0,...a);
   try{
