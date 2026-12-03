@@ -40,7 +40,9 @@ const HICO={
   share:'<path d="M3 5h18v14H3zM10 9l5 3-5 3z"/>',
   ladder:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
   tuto:'<path d="M2 8l10-4 10 4-10 4zM6 10v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>',
-  play:'<path d="M7 4l12 8-12 8z"/>'
+  play:'<path d="M7 4l12 8-12 8z"/>',
+  user:'<path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM4 21c0-3.9 3.6-7 8-7s8 3.1 8 7"/>',
+  gear:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
 };
 function hico(k){return `<i class="hico hico-${k}" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${HICO[k]||""}</svg></i>`;}
 function hpips(n,cls){return `<span class="hpips ${cls}" aria-hidden="true">${Array.from({length:8},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;}
@@ -55,10 +57,10 @@ function showHome(tab){
 }
 function drawHome(){
   const h=$("home"), p=profile(), inGame=G&&!G.over&&G.gid;
-  const tabs=[["play","Jouer"],["decks","Mes decks"],["profile","Profil"],["friends",p.pending.length?`Amis <span class="hfbadge">${p.pending.length}</span>`:"Amis"],["options","Options"]];
+  const tabs=[["play","Jouer","play"],["decks","Mes decks","deck"],["profile","Profil","user"],["friends",p.pending.length?`Amis <span class="hfbadge">${p.pending.length}</span>`:"Amis","friends"],["options","Options","gear"]];
   h.innerHTML=`<div class="hwrap">
    <header class="hhead"><div class="hlogo">Riftbound <span>Entraînement</span></div>
-    <nav class="htabs">${tabs.map(([k,l])=>`<button class="htab ${k===HOME_TAB?"on":""}" data-htab="${k}">${l}</button>`).join("")}</nav>
+    <nav class="htabs">${tabs.map(([k,l,ic])=>`<button class="htab ${k===HOME_TAB?"on":""}" data-htab="${k}"${k===HOME_TAB?" aria-current=\"page\"":""}>${hico(ic)}<span class="htabl">${l}</span></button>`).join("")}</nav>
     <span class="hrelay ${SOCIAL.ok?"on":SOCIAL.tried?"ko":""}"><i></i>${SOCIAL.ok?"Relais connecté":SOCIAL.tried?"Relais hors ligne":"Connexion au relais…"}</span><button class="hme" data-htab="profile">${avatarURL(p.avatar)?`<img src="${avatarURL(p.avatar)}" alt="" onerror="this.remove()">`:""}<span>${esc(p.name)}</span></button></header>
    <main class="hbody">${homeTab(HOME_TAB,p,inGame)}</main></div>`;
   h.querySelectorAll("[data-htab]").forEach(el=>el.onclick=()=>{HOME_TAB=el.dataset.htab;drawHome();});
