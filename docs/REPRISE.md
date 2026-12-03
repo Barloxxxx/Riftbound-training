@@ -82,6 +82,13 @@
   css-audit.mjs, css-dead.mjs, style-compare.mjs. Reste un coût fixe par image
   (~10 ms de styles + ~9 ms de mise en page, CPU ÷4) dû aux 2 081 règles CSS empilées : à traiter avec
   le nettoyage des phases 3-4.
+- Decks méta (03/12/2026) : 31 Légendes mises à jour avec la meilleure liste récente de riftdecks.com (Radiance
+  Metagame, sans carte bannie, top 8 de tournois de 32 joueurs et plus ; meilleure place, puis plus gros tournoi,
+  puis plus récent ; formats spéciaux « Destined Legends » / « Road to King » écartés). Listes relevées dans
+  docs/riftdecks-meta.txt (le site bloque les lectures automatiques : relevé fait dans Chrome, à un rythme lent),
+  appliquées par `node tools/import-meta.mjs` (importeur du jeu ; cartes/champs pas encore programmés remplacés et
+  signalés dans la fiche, « Adaptations »). Les 23 autres Légendes gardent leur liste (pas de résultat récent
+  suffisant). Classement du menu : decks récents d'abord (metaRank), puis les anciens.
 - Phase 4d (03/12/2026) : décisions du bot sorties de engine2.js vers legacy/bot.js (chargé juste après ; code
   inchangé : runAI, aiCombatResponse/Candidates, aiEquip, aiWantsCounter, aiReserve, HIDE_PRIO, aiFailed).
   Empreinte identique (tools/snapshot.mjs). Carte de tout le code du bot (couches des niveaux, mode expert, choix

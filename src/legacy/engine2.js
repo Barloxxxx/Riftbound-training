@@ -162,7 +162,9 @@ const powerCount = p => Object.values(p||{}).reduce((a,b)=>a+b,0);
 
 // ---------- Mise en place ----------
 // Rang d'un deck de tournoi (plus petit = plus fort / plus joué) d'après sa source
-function deckRank(k){const D=DECKS[k];if(!D||!D.meta)return 9999;const s=D.source||"";
+// Decks méta : ceux des tournois récents (metaRank = place, départagée par la taille du tournoi) passent avant les anciens
+function deckRank(k){const D=DECKS[k];if(!D||!D.meta)return 9999;if(D.metaRank!=null)return D.metaRank;return 100+deckRankOld(D);}
+function deckRankOld(D){const s=D.source||"";
   let m=s.match(/Sacramento[^—]*—\s*(\d+)\s*(?:er|e)\b/);if(m)return +m[1];
   m=s.match(/\((\d+)\s*e\)/);if(m)return +m[1];
   m=s.match(/—\s*1er sur (\d+)/);if(m)return 12+Math.max(0,60-+m[1])/10;

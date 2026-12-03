@@ -33,7 +33,7 @@ export default [
   { card: "Divine Judgment", rule: "on prend chez l'adversaire s'il en manque (ruling 5977)",
     js: "G.P.base.push(mkUnit('o210','P',true));['a','b','c'].forEach(()=>G.O.base.push(mkUnit('o210','O',true)));chooseUnit=async(s,o)=>{const c=allUnits().filter(o.filter);return o.ai(c)||c[0];};chooseOpt=async(s,o)=>o.ai?o.ai(o.options):o.options[0].value;await FX.o244.run('P');return [[unitsOf('P').length,unitsOf('O').length],[1,3]];" },
   { card: "Allay, Eager Admirer", rule: "les Deflect s'additionnent (q/10216)",
-    js: "const a1=mkUnit('u041','O',true),a2=mkUnit('u041','O',true),x=mkUnit('o210','O',true);G.bfs[0].units.push(a1,a2,x);return [[XH.deflect(x),XH.deflect(a1)],[2,2]];" },
+    js: "G.bfs.forEach(b=>b.key='test');const a1=mkUnit('u041','O',true),a2=mkUnit('u041','O',true),x=mkUnit('o210','O',true);G.bfs[0].units.push(a1,a2,x);return [[XH.deflect(x),XH.deflect(a1)],[2,2]];" },
   { card: "Crescent Strike", rule: "cible partie : 0 pour elle, 1 aux autres (q/11113)",
     js: "const c=mkUnit('o210','O',true);G.bfs[0].units.push(c);spellDamage(c,1);const base=c.dmg;G.bfs[0].units=[];const t=mkUnit('o210','O',true),o=mkUnit('o210','O',true);G.bfs[0].units.push(t,o);const T=[t];T.castBf=[0];G.bfs[0].units.splice(0,1);G.O.base.push(t);await FX.u072.run('P',T);return [[t.dmg,o.dmg],[0,base]];" },
   { card: "Death from Below", rule: "cible hors champ de bataille : sans effet (q/10865)",

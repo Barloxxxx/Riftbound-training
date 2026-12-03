@@ -236,7 +236,7 @@ const ODEF={
   "218":{f:{},x:{onPlay:async(u,s)=>{if(G[s].played>=1)recruits(s,2,bfOf(u),"Vanguard Captain");}}},
   "219":{f:{}},
   "220":{f:{speed:"action",hidden:true},x:{tg:[{who:"friendly",at:"bf",prompt:"Facebreaker : choisis une unité alliée sur un champ."},{who:"enemy",at:"same",prompt:"Facebreaker : choisis une unité ennemie au même endroit."}],run:async(s,T)=>{stunBy(s,T[0]);stunBy(s,T[1]);log(`Facebreaker : ${nm(T[0].k)} et ${nm(T[1].k)} sont étourdies.`,s);},hyp:(s,T)=>({stun:new Set([T[0].uid,T[1].uid])})}},
-  "221":{f:{speed:"action"},x:{run:async(s)=>{G.decree=true;log("Imperial Decree : toute unité qui subit des dégâts ce tour-ci meurt.",s);},hyp:()=>({decree:true})}}, /* bot : évalué en combat par simulateH */
+  "221":{f:{speed:"action"},x:{run:async(s)=>{G.decree=true;log("Imperial Decree : jusqu'à la fin du tour, toute unité qui subit des dégâts meurt (les dégâts déjà subis ne comptent pas).",s);},hyp:()=>({decree:true})}}, /* bot : évalué en combat par simulateH */
   "222":{f:{}},
   "223":{f:{},x:{onPlay:async(u,s)=>{buffUnit(u,"Peak Guardian");if(atBF(u))hereUnits(u).filter(x=>x.owner===s&&x!==u).forEach(x=>buffUnit(x,"Peak Guardian"));}}},
   "225":{f:{},x:{onPlay:async(u,s)=>{const t=await chooseUnit(s,{prompt:"Solari Chief : choisis une unité ennemie (tuée si étourdie, sinon étourdie).",filter:x=>x.owner!==s,ai:c=>c.find(x=>x.stun)||strongestOf(c)});if(!t)return;if(t.stun){log(`Solari Chief exécute ${nm(t.k)}.`,s);kill(t);}else{stunBy(s,t);log(`${nm(t.k)} est étourdie.`,s);}}}},

@@ -129,8 +129,22 @@
       const push = (section, raw) => {
         const value = raw.trim();
         if (!value) return;
+        // Champs de bataille : « A, B, C » sur une ligne, mais certains noms contiennent une virgule
+        // (« Heisho, Shell of the World ») : on garde le nom entier s'il existe, sinon on coupe aux virgules.
+        const knownBf = part => {
+          const n = normalize(part.trim().replace(/^\d+\s*[x×]?\s+/i, ""));
+          return Object.values(deps.battlefields).some(bf => normalize(bf.name) === n);
+        };
+        const splitBf = text => {
+          const bits = text.split(/\s*,\s*/), out = [];
+          for (let i = 0; i < bits.length; i++) {
+            if (i + 1 < bits.length && !knownBf(bits[i]) && knownBf(bits[i] + ", " + bits[i + 1])) { out.push(bits[i] + ", " + bits[i + 1]); i++; }
+            else out.push(bits[i]);
+          }
+          return out;
+        };
         const parts = section === "neeko" ? value.split("/")
-          : section === "bf" ? value.split(/\s*,\s*/)
+          : section === "bf" ? (knownBf(value) ? [value] : splitBf(value))
             : value.split(/,\s*(?=\d+\s)/);
         for (const part of parts) {
           const match = part.trim().match(/^(\d+)\s*[x×]?\s+(.+)$/i);
