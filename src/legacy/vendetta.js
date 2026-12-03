@@ -82,7 +82,7 @@ const VDEF={
   "009":{x:{onAttack:async(u,s)=>{if(await payMaybe(s,{e:0,p:{F:1}},"Baccai Reaper","Payer 1 Furie pour Assault 2 ?",true)){u.assault+=2;log("Baccai Reaper gagne Assault 2.",s);}}}},
   "010":{x:{tg:[{who:"any",at:"bf",prompt:"Consuming Curse : dégâts à une unité sur un champ."}],run:async(s,T)=>{spellDamage(T[0],2+G[s].trash.filter(k=>k==="v010").length);},hyp:(s,T)=>T[0].owner!==s?killHypM(T[0],2+G[s].trash.filter(k=>k==="v010").length):{},aiMain:s=>bestKill(s,2+G[s].trash.filter(k=>k==="v010").length)}},
   "011":{x:{eq:{onMove:async(u,s,dest)=>{if(dest>=0){u.mods.push(2);log("Pendulum Blade : +2 Might.",s);}}}}},
-  "012":{f:{flow:{e:3,p:{F:1}}},x:{tg:[{who:"any",prompt:"Perfect Execution : redresse une unité (Assault 3 ce tour-ci)."}],run:async(s,T)=>{readyU(T[0],s);T[0].assault+=3;log(`${nm(T[0].k)} se redresse avec Assault 3.`,s);},aiMain:s=>{const t=strongestOf(unitsOf(s).filter(u=>!u.ready));return t?[t]:null;}}},
+  "012":{f:{flow:{e:3,p:{F:1}}},x:{tg:[{who:"any",prompt:"Perfect Execution : redresse une unité (Assault 3 ce tour-ci)."}],run:async(s,T)=>{if(!T[0])return;readyU(T[0],s);T[0].assault+=3;log(`${nm(T[0].k)} se redresse avec Assault 3.`,s);},aiMain:s=>{const t=strongestOf(unitsOf(s).filter(u=>!u.ready));return t?[t]:null;}}},
   "013":{f:{entersReady:s=>G[s].trash.includes("v013")}},
   "014":{f:{emp:{e:2,p:{F:1}}}},
   "015":{f:{noCounter:true},x:{tg:[{who:"enemy",prompt:"Decree of Rage : 4 dégâts à une unité Calme ennemie.",filter:u=>hasDom(u.k,"Ca")}],run:async(s,T)=>{spellDamage(T[0],4);},hyp:(s,T)=>killHypM(T[0],4),aiMain:s=>bestKill(s,4,unitsOf(ENEMY(s)).filter(u=>hasDom(u.k,"Ca")))}},

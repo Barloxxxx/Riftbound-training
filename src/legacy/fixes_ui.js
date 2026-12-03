@@ -68,7 +68,7 @@ function linkModal(){
   });
   const found=[];const add=n=>{if(!n||!n.url)return;const f=found.find(f=>f.url===n.url);if(f){f.cnt=(f.cnt||1)+1;return;}found.push({...n,cnt:1});};
   box.querySelectorAll(":scope>p .lgc[data-zoom]").forEach(sp=>add({url:sp.dataset.zoom,wide:!!sp.dataset.wide,name:sp.textContent}));
-  {const inP=new Set(found.map(f=>f.url));box.querySelectorAll(":scope [data-opt] .lgc[data-zoom]").forEach(sp=>{if(!inP.has(sp.dataset.zoom))add({url:sp.dataset.zoom,wide:!!sp.dataset.wide,name:sp.textContent});});}
+  {const inP=new Set(found.map(f=>f.url));box.querySelectorAll(":scope [data-opt] .lgc[data-zoom]").forEach(sp=>{if(!inP.has(sp.dataset.zoom)&&!sp.closest(".rb-where"))add({url:sp.dataset.zoom,wide:!!sp.dataset.wide,name:sp.textContent});});}
   if(!found.length){box.querySelectorAll(":scope>h2 .lgc[data-zoom]").forEach(sp=>add({url:sp.dataset.zoom,wide:!!sp.dataset.wide,name:sp.textContent}));
   if(!found.length)add(tcard);}
   if(found.length&&!box.querySelector(".mcardprev")){

@@ -80,5 +80,6 @@
   "legacy/import-listes.js",
   "legacy/interface.js",
   "legacy/regle-champ-controle.js",
+  "legacy/equipements-unites.js",
   "legacy/rules-verify.js"
 ]

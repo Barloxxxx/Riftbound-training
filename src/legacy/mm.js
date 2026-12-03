@@ -156,7 +156,7 @@ window.showMM=showMM;
       const p=profile(),L=ladderOf(p),win=G.winner==="P";
       // ladder.js a compté une partie contre le bot : on l'annule
       if(!G.puzzle){L.ai.n=Math.max(0,L.ai.n-1);if(win){const lv=typeof AI_LEVEL!=="undefined"?AI_LEVEL:2;L.ai.w=Math.max(0,L.ai.w-1);L.ai.pts=Math.max(0,L.ai.pts-(AI_PTS[lv]||2));}}
-      const h=p.history[0];if(h){h.mode="online";h.mm=NET.mm.mode;h.opp=NET.peerName||h.opp;}
+      const h=p.history[0];if(h){h.mode="online";h.mm=NET.mm.mode;h.oppName=NET.peerName||"Adversaire";}
       if(NET.mm.mode==="ranked"){const R=rkOf(p);const opp=NET.peerRk||1000,exp=1/(1+Math.pow(10,(opp-R.elo)/400)),K=R.n<5?48:R.n<20?32:24;
         const d=Math.round(K*((win?1:0)-exp));R.elo=Math.max(100,R.elo+d);R.n++;win?R.w++:R.l++;R.best=Math.max(R.best,R.elo);NET.mm.delta=d;if(h)h.elo=d;
         setTimeout(()=>toast(`Classé : ${d>=0?"+":""}${d} → ${rkLabel(R)}`),900);}

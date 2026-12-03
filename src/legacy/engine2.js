@@ -365,8 +365,26 @@ async function chooseBF(s,{prompt,filter,optional=false,ai}){
   if(s==="O") return ai?ai(c):c[0];
   return await pickBFP(prompt,filter,optional);
 }
+// Choix ambigus (ex. deux « Bomb ») : on précise où se trouve chaque carte en jeu
+function optWhereOf(v){
+  if(v==null||typeof v!=="object") return null;
+  const bfName=b=>b!=null&&b>=0&&G.bfs[b]?"sur "+G.bfs[b].name:null;
+  const u=v.uid!=null?v:(v.u&&v.u.uid!=null?v.u:null);
+  if(u&&!v.g&&!v.r) return bfName(bfOf(u))||(locate(u.uid)?"en base":null);
+  const r=v.r||(v.kind&&v.k&&(v.g||v.u)?v:null);
+  if(r&&r.kind==="att"&&r.u) return "équipé sur "+nm(r.u.k);
+  const g=v.gid!=null?v:(v.g&&v.g.gid!=null?v.g:(r&&r.g?r.g:null));
+  if(g) return bfName(g.bf)||"en base";
+  return null;
+}
+function optWhere(options){
+  const n={}; options.forEach(o=>{n[o.label]=(n[o.label]||0)+1;});
+  if(!options.some(o=>n[o.label]>1)) return options;
+  return options.map(o=>{if(n[o.label]<2)return o;const w=optWhereOf(o.value);return w&&!String(o.label).includes(w)?{...o,label:`${o.label} <small class="rb-where">— ${w}</small>`}:o;});
+}
 async function chooseOpt(s,{title,body,options,ai}){
   if(!options||!options.length) return null; // aucun choix possible : on ne bloque pas la partie
+  if(s!=="O"||isRemote(s)) options=optWhere(options);
   if(isRemote(s)){const i=await askRemote({kind:"opt",title,body,options:options.map(o=>o.label)});return options[i>=0&&i<options.length?i:0].value;}
   if(s==="O") return ai?ai(options):options[0].value;
   return await pickOptionP(title,body,options);

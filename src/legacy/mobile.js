@@ -122,7 +122,7 @@
   function cardInfo(el){
     let img=null,txt="";
     if(el.matches("[data-mch]")||el.matches("#hand [data-h]")||el.matches("[data-m]")){const k=G&&G.P.hand[+(el.dataset.mch??el.dataset.h??el.dataset.m)];if(k){img=typeof cardImg==="function"?cardImg(k):null;return {img,txt:descK(k)};}}
-    if(el.matches("[data-mcu]")){const u=allUnits().find(x=>String(x.uid)===el.dataset.mcu);if(u){const t=descK(u.k).replace(/· \d+ Might/,`· ${might(u)} Might`);return {img:cardImg(u.k),txt:t};}}
+    if(el.matches("[data-mcu]")){const u=allUnits().find(x=>String(x.uid)===el.dataset.mcu);if(u){const t=descK(u.k).replace(/· \d+ Might/,`· ${might(u)} Might`)+(window.rbGearText&&u.gear&&u.gear.length?"\n"+rbGearText(u):"");return {img:cardImg(u.k),txt:t};}}
     {const gk=el.closest("[data-gk]");if(gk&&C[gk.dataset.gk])return {img:cardImg(gk.dataset.gk),txt:descK(gk.dataset.gk)};}
     if(el.matches("[data-champ]")){const leg=el.closest("#legend,#oplegend");const s=leg&&leg.id==="oplegend"?"O":"P";const D=G&&G[s]&&DECKS[G[s].deckKey];if(D&&D.champ)return {img:cardImg(D.champ),txt:descK(D.champ)};}
     if(el.matches(".lcard")){const leg=el.closest("#legend,#oplegend");const s=leg&&leg.id==="oplegend"?"O":"P";const D=G&&G[s]&&DECKS[G[s].deckKey];
@@ -132,7 +132,7 @@
     if(zEl) img=zEl.dataset.zoom;
     if(el.matches(".unit")){
       const u=typeof allUnits==="function"&&allUnits().find(x=>String(x.uid)===el.dataset.u);
-      if(u&&C[u.k]){txt=descK(u.k).replace(/· \d+ Might/,`· ${might(u)} Might`);if(!img&&typeof cardImg==="function"){const ci=cardImg(u.k);if(ci&&!(typeof IMG_FAIL!=="undefined"&&IMG_FAIL.has(ci)))img=ci;}}
+      if(u&&C[u.k]){txt=descK(u.k).replace(/· \d+ Might/,`· ${might(u)} Might`)+(window.rbGearText&&u.gear&&u.gear.length?"\n"+rbGearText(u):"");if(!img&&typeof cardImg==="function"){const ci=cardImg(u.k);if(ci&&!(typeof IMG_FAIL!=="undefined"&&IMG_FAIL.has(ci)))img=ci;}}
       else txt=el.title||el.innerText;
     } else if(el.matches(".bf")){
       txt=[...el.querySelectorAll(".bfname,.bfeff")].map(x=>x.innerText).join("\n");

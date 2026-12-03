@@ -18,6 +18,8 @@ const avatarURL=k=>LEGEND_IMG[k]?imgURL(LEGEND_IMG[k]):null;
   
   VIEW.layer("render",{id:"home:19",order:140,file:"legacy/home.js",note:""},_r=>function(){_r();if(G&&G.over&&G.gid)recordGame();});
 })();
+// Adversaire dans l'historique. Anciennes parties en ligne par recherche d'adversaire : le pseudo était rangé dans « opp » et « oppName » valait « Bot ».
+function histOpp(x){const old=x.mode==="online"&&x.mm&&x.oppName==="Bot";const who=x.mode==="online"?"En ligne · "+esc(old?x.opp:(x.oppName||"")):"Bot";return who+(!old&&x.opp?" · "+esc(x.opp):"");}
 function recordGame(){
   const p=profile(); if(p.recorded.includes(G.gid)||G.replayed) return; // une partie rejouée ne compte pas dans les statistiques
   const me=G.P,op=G.O,D=DECKS[me.deckKey]||{},E=DECKS[op.deckKey]||{};
@@ -68,7 +70,7 @@ function stats(p){
   return {n:H.length,w,rate:H.length?Math.round(100*w/H.length):0,by};
 }
 function histRows(H,max){
-  return H.slice(0,max).map(x=>`<tr class="${x.win?"w":"l"}"><td>${new Date(x.d).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})} ${new Date(x.d).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</td><td><b>${x.win?"Victoire":"Défaite"}</b> ${esc(x.score)}</td><td>${esc(x.me)}</td><td>${x.mode==="online"?"En ligne · "+esc(x.oppName):"Bot"} · ${esc(x.opp)}</td><td>${x.turns} tours</td></tr>`).join("");
+  return H.slice(0,max).map(x=>`<tr class="${x.win?"w":"l"}"><td>${new Date(x.d).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})} ${new Date(x.d).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</td><td><b>${x.win?"Victoire":"Défaite"}</b> ${esc(x.score)}</td><td>${esc(x.me)}</td><td>${histOpp(x)}</td><td>${x.turns} tours</td></tr>`).join("");
 }
 function homeTab(t,p,inGame){
   if(t==="play"){
@@ -99,7 +101,7 @@ function homeTab(t,p,inGame){
     <div class="hcols">
       <section class="hpanel hhist"><div class="hphead"><h3>Dernières parties</h3><a href="#" id="hallhist">Tout l'historique</a></div>
         ${p.history.length?`<div class="hstatrow"><div><b>${st.n}</b><span>parties</span></div><div><b class="g">${st.w}</b><span>victoires</span></div><div><b class="o">${st.rate} %</b><span>de victoires</span></div></div>
-        <table class="htable hhtable"><thead><tr><th>Résultat</th><th>Mon deck</th><th>Adversaire</th><th>Durée</th><th>Date</th></tr></thead><tbody>${p.history.slice(0,5).map(x=>`<tr class="${x.win?"w":"l"}"><td><span class="hres">${x.win?"Victoire":"Défaite"}</span> <b>${esc(x.score||"")}</b></td><td>${esc(x.me||"")}</td><td>${x.mode==="online"?"En ligne · "+esc(x.oppName||""):"Bot"}${x.opp?" · "+esc(x.opp):""}</td><td>${x.turns||"?"} tours</td><td>${new Date(x.d).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})}</td></tr>`).join("")}</tbody></table>`
+        <table class="htable hhtable"><thead><tr><th>Résultat</th><th>Mon deck</th><th>Adversaire</th><th>Durée</th><th>Date</th></tr></thead><tbody>${p.history.slice(0,5).map(x=>`<tr class="${x.win?"w":"l"}"><td><span class="hres">${x.win?"Victoire":"Défaite"}</span> <b>${esc(x.score||"")}</b></td><td>${esc(x.me||"")}</td><td>${histOpp(x)}</td><td>${x.turns||"?"} tours</td><td>${new Date(x.d).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})}</td></tr>`).join("")}</tbody></table>`
         :`<p class="sum">Aucune partie jouée pour l'instant. Tes résultats s'enregistreront ici automatiquement.</p>`}
       </section>
       <div class="hside">

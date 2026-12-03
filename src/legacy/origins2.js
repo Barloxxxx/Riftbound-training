@@ -34,7 +34,7 @@ function killGearRef(ref,label){
 async function chooseGear(s,filter,title,optional=true){
   const refs=allGearRefs().filter(filter);
   if(!refs.length) return null;
-  const i=await chooseOpt(s,{title,body:"Choisis un équipement.",options:refs.map((r,i)=>({label:`${nm(r.k)} (${r.s===s?"à toi":"adverse"}${r.kind==="att"?", sur "+nm(r.u.k):""})`,value:i})).concat(optional?[{label:"Aucun",value:-1}]:[]),
+  const i=await chooseOpt(s,{title,body:"Choisis un équipement.",options:refs.map((r,i)=>({label:`${nm(r.k)} (${r.s===s?"à toi":"adverse"}${r.kind==="att"?", sur "+nm(r.u.k):r.g&&r.g.bf!=null&&r.g.bf>=0&&G.bfs[r.g.bf]?", sur "+G.bfs[r.g.bf].name:""})`,value:i})).concat(optional?[{label:"Aucun",value:-1}]:[]),
     ai:o=>{const e=o.filter(x=>x.value>=0&&refs[x.value].s!==s);return e.length?e[0].value:(optional?-1:o[0].value);}});
   return i==null||i<0?null:refs[i];
 }
