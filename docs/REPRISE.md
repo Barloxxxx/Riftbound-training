@@ -59,8 +59,8 @@
   Légende Nasus, Crumbling Sands, Shadowblade Lurker (vendetta.js), Durand Memorial, Ahri Confident, Dockside
   Lock-Up (radiance.js), Determined Sentry (cartes-base.js, ex-blitz.js). Restent dans regles.js : Minotaur
   Reckoner (moveFx déclarée plus tard), Lotus Trap + Ki Barrier (après Twilight Shroud), Fortified Position.
-  À vérifier avec Timo : Fortified Position nettoie un marqueur `fortSh` qu'aucun fichier ne pose (code
-  probablement mort : le Shield 2 de ce champ est-il bien limité au combat ?).
+  Fortified Position (vérifié le 03/12) : l'effet est bien codé, dans src/engine/CombatEngine.js
+  (startCombat pose `fortSh`) ; regles.js retire le Shield 2 après le combat. Cas ajouté dans rulings.cases.mjs.
   Non convertis (forme ambiguë, restent en remplacement direct) : planPay, moveUnits, runAI, chooseOpt, costOf.
   Affichage/réseau (render 40 couches, newGame, netOnMessage...) : phase 4b.
 - Phase 4b (03/12/2026) : registre VIEW (legacy/view.js) pour l'affichage, l'accueil, les fenêtres et le réseau :

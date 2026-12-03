@@ -54,6 +54,8 @@ export default [
     js: "const out=[];for(const kf of [true,false]){G.O.base=[];const u=mkUnit('o142','O',true);G.O.base.push(u);chooseOpt=async()=>kf;await FX.u013.run('P',[u]);await FX.v126.run('O',[u]);spellDamage(u,4);out.push(u.dmg);}return [out,[0,1]];" },
   { card: "Lotus Trap + Ki Barrier (combat)", rule: "même choix en combat (q/11748)",
     js: "const out=[];for(const kf of [true,false]){G.bfs[0].units=[];const u=mkUnit('o142','O',true);G.bfs[0].units.push(u);u.tmp.double=true;u.tmp.ki=7;u.tmp.kiFirst=kf;u.tmp.kiAsked=true;assign(4,[u],true);out.push(u.dmg);}return [out,[0,1]];" },
+  { card: "Fortified Position", rule: "en défense ici, une unité gagne Shield 2 pour ce combat (texte du champ)",
+    js: "G.bfs[0].key='fortified';const a=mkUnit('o210','O',true),d=mkUnit('o210','P',true);G.bfs[0].units.push(a,d);chooseUnit=async(s,q)=>allUnits().filter(q.filter)[0]||null;const m0=might(d,false);await startCombat(0,'O');const m1=might(d,false);await resolveCombat();await new Promise(r=>setTimeout(r,200));return [[m1-m0,!!locate(d.uid),!!locate(a.uid),d.tmp.shield||0,d.tmp.fortSh||0],[2,true,false,0,0]];" },
   { card: "Shadowblade Lurker", rule: "ne se compte pas depuis la défausse (q/11999)",
     js: "G.P.trash=['v096','v096'];const h=costOf('v096','P').e;G.__fromTrash=true;const t=costOf('v096','P').e;G.__fromTrash=false;return [t-h,2];" },
   { card: "Showdown hors combat", rule: "l'adversaire peut réagir avant la conquête (règles du showdown)",
