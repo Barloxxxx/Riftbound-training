@@ -398,8 +398,8 @@ body.athome #netbar{display:none}
 }
 :where(body:not(.th-grim)) .panel{border-radius:14px;padding:14px}
 :where(body:not(.th-grim)) .panel h3{font-size:15px;color:var(--ink);margin-bottom:8px}
-:where(body:not(.th-grim)) .panel:has(#hints){background:#161427;border-color:#332b5a}
-:where(body:not(.th-grim)) .panel:has(#hints) h3{color:#c9b8ff}
+:where(body:not(.th-grim)) .panel#rb-panel-hints{background:#161427;border-color:#332b5a}
+:where(body:not(.th-grim)) .panel#rb-panel-hints h3{color:#c9b8ff}
 :where(body:not(.th-grim)) .hint p{background:#1e1a36;border-left:0;border-radius:8px;padding:9px 12px;line-height:1.45}
 :where(body:not(.th-grim)) .log{gap:0;font-size:12.5px}
 :where(body:not(.th-grim)) .log div{border-bottom:0;border-top:1px solid #1f2230;padding:6px 0 6px 10px;border-left:3px solid #4a4d5e}
@@ -637,8 +637,8 @@ body.th-grim .mbox .dbchip.on{color:#2a1a06}
         <button class="btn" id="newgame">Nouvelle partie</button>
       </div>
     </div>
-    <div class="panel"><h3>Conseils du coach</h3><div class="hint" id="hints"></div></div>
-    <div class="panel"><h3>Journal</h3><div class="log" id="log"></div></div>
+    <div class="panel" id="rb-panel-hints"><h3>Conseils du coach</h3><div class="hint" id="hints"></div></div>
+    <div class="panel" id="rb-panel-log"><h3>Journal</h3><div class="log" id="log"></div></div>
   </aside>
 </div>
 

@@ -70,7 +70,16 @@
   Panneau de combat : reconstruit seulement si son contenu change. Pas plus loin : les 23 couches entre le dessin
   de base et fixes_ui attendent une zone neuve ; ne pas reconstruire les zones inchangées à la source demanderait
   de les revoir une à une (risque visuel) pour quelques ms. Le gros du coût restant est côté navigateur
-  (styles + mise en page ≈ 70 ms par image) : phase 4c. Reste un coût fixe par image
+  (styles + mise en page ≈ 70 ms par image) : phase 4c.
+- Phase 4c (03/12/2026) : les :has() sur <body> et sur les panneaux (body:has(#modal.show), body.arena:has(.tgtbar.show),
+  .panel:has(#hints), .panel.mfold:has(#log)) remplacés par des classes tenues à jour (legacy/css-states.js :
+  rb-modal-open, rb-tgt-open) et des identifiants de panneau (#rb-panel-hints, #rb-panel-log), même spécificité.
+  Supprime 2 743 revérifications de toute la page en 4 tours ; temps de styles −13 % (1 007 → 876 ms, 4 tours,
+  téléphone simulé). Styles calculés identiques sur ~2 500 éléments (tools/style-compare.mjs, téléphone + PC).
+  Pas de grand nettoyage CSS : même en supprimant les 517 règles « larges » (affichage cassé, expérience), le gain
+  plafonne à −27 % (~3 ms par recalcul) ; seules 52 règles semblent mortes et une partie sont des classes construites
+  dynamiquement (« d-"+domaine ») : risque visuel pour un gain non mesurable. Outils : tools/style-trace.mjs,
+  css-audit.mjs, css-dead.mjs, style-compare.mjs. Reste un coût fixe par image
   (~10 ms de styles + ~9 ms de mise en page, CPU ÷4) dû aux 2 081 règles CSS empilées : à traiter avec
   le nettoyage des phases 3-4.
 

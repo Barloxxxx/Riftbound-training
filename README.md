@@ -56,7 +56,13 @@ node tools/profile-startup.mjs                 # temps CPU par fichier au charge
 node tools/profile-game.mjs                    # partie sur téléphone simulé : coût de render(), image affichée,
                                                # recalculs de mise en page forcés (détail : profile-game.txt)
 node tools/trace-game.mjs                      # répartition script / styles / mise en page / peinture
+PROBE=render node tools/profile-game.mjs       # temps propre de chaque couche de render() (registre VIEW)
+node tools/style-trace.mjs                     # recalculs de styles : éléments touchés et causes
+node tools/style-compare.mjs <distA> <distB>   # styles calculés identiques entre deux versions ?
 ```
+
+Styles : éviter `:has()` sur `<body>` ou sur un grand conteneur (le navigateur revérifie toute la page à chaque
+modification) ; préférer une classe tenue à jour (voir `legacy/css-states.js`).
 
 ## Publier sur Cloudflare Pages
 

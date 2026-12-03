@@ -123,7 +123,7 @@
 .prune .nx{font-size:10px;opacity:.7;text-align:center;line-height:1.2;max-width:120px}
 .prune.m1 .st b{color:#f0cf7a}.prune.m2 .st b{color:#ff9a8a}
 /* plus de conseils du coach en partie */
-.app>aside .panel:has(#hints){display:none!important}
+.app>aside .panel#rb-panel-hints{display:none!important}
 /* écran de fin : les deux decks */
 .mu{margin:10px 0 14px;font-size:13px;line-height:1.4}
 .mugrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -142,7 +142,7 @@ body.rbfull .app{max-width:none!important;width:100vw!important;margin:0!importa
 body.rbfull .top{padding:4px 14px!important;min-height:0!important;height:46px}
 body.rbfull #arena{min-height:calc(100vh - 66px)!important}
 body.rbfull .app>aside{gap:8px!important;max-height:calc(100vh - 66px);position:sticky;top:6px}
-body.rbfull .app>aside .panel.mfold:has(#hints){display:none!important}
+body.rbfull .app>aside .panel.mfold#rb-panel-hints{display:none!important}
 body.rbfull .app>aside .actions>*:not(#endturn):not(#qgFull){display:none!important}
 body.rbfull .app>aside .mactbar>h2,body.rbfull .app>aside .mactbar>h3,body.rbfull .app>aside .mactbar>.ph{display:none!important}
 body.rbfull .app>aside .mactbar{padding:10px!important}
@@ -151,7 +151,7 @@ body.rbfull.arena .arow{grid-auto-rows:134px!important}
 body.rbfull.arena .arow .az{height:134px!important}
 body.rbfull #bfs .bf .bfhead,body.rbfull #bfs .bf .rfbfhead{min-height:0!important}
 body.rbfull #qgFull{font-size:12px;padding:6px!important;opacity:.8}
-body.rbfull .app>aside .panel.mfold:has(#log){flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body.rbfull .app>aside .panel.mfold#rb-panel-log{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 body.rbfull .app>aside #log{flex:1 1 auto;overflow:auto;max-height:none!important}
 body.rbfull #sndbtn,body.rbfull .sndbtn{opacity:.6}
 .qgbad{color:#fff!important;background:#9b2c2c!important;border-color:#c0392b!important}

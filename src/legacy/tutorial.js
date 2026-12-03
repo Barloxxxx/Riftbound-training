@@ -571,7 +571,7 @@ setTimeout(()=>{try{
 .tucard b{font:700 16px var(--display)}.tuico{font-size:30px}.tuico:empty{display:none}.tuprog{font-size:12px;color:var(--gold);font-weight:700}
 .tulist{display:flex;flex-direction:column;gap:5px}.tuitem{display:flex;flex-direction:column;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;color:var(--ink);font:inherit;cursor:pointer}.tuitem:hover{border-color:var(--gold)}.tuitem.done{border-color:var(--good)}.tuitem.soon{opacity:.6;cursor:default}
 .tugl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;max-height:60vh;overflow:auto}@media(max-width:700px){.tugl{grid-template-columns:1fr}}.tugl div{display:flex;flex-direction:column;padding:5px 0;border-bottom:1px solid var(--line)}.tugl span{font-size:13px;color:#c9cade}
-body:has(#modal.show) #tububble,#tububble.tutop{top:10px;bottom:auto!important}
+body.rb-modal-open:not(#rb-none) #tububble,#tububble.tutop{top:10px;bottom:auto!important}
 #tububble{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:42;width:min(560px,94vw);background:linear-gradient(160deg,#2b2140,#171b2c);border:2px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:fxcardin .35s}
 #tububble .tuh{display:flex;justify-content:space-between;font-size:12px;color:var(--gold);margin-bottom:4px}#tububble .tut{font-size:15px;line-height:1.4}#tububble .tub{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}#tububble .tub .sum{flex:1;width:auto}
 @media(max-width:700px){#tububble{bottom:74px}#tububble .tut{font-size:14px}}

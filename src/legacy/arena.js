@@ -241,7 +241,7 @@ body.arena #arbn>:is(#gearfree,#trashplay,.bgear){position:static!important;widt
 body.arena #arbn>*>.sum{color:#e8c674!important;margin:0 4px 0 0!important;font-size:11.5px!important}
 body.arena #arbn .gchip{display:inline-flex!important;align-items:center;gap:6px;padding:2px 3px 2px 8px!important;border-radius:9px;background:#ffffff10;border:1px solid #ffffff22}
 body.arena #arbn button{white-space:nowrap}
-body.arena:has(.tgtbar.show) #arbn{display:none!important}
+body.arena.rb-tgt-open:not(.rb-none) #arbn{display:none!important}
 /* --- Équipements : vraies petites cartes à droite de la base --- */
 .gchip .gimg{width:40px;max-width:40px;aspect-ratio:744/1039;object-fit:cover;border-radius:4px;display:block}
 body.arena #bfs .bgear{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 10px!important}
