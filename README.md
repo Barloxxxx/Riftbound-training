@@ -14,7 +14,9 @@ src/
   data/                 données pures : cartes des 5 extensions, textes FR, codes officiels, combos
   legacy/               scripts historiques (code). Les cartes sont définies dans leur extension :
                         origins.js / origins2.js (ODEF, ODEF2), spiritforged.js, unleashed.js, vendetta.js,
-                        radiance.js ; cartes de base dans engine2.js (+ blitz.js).
+                        radiance.js ; cartes de base dans engine2.js (+ cartes-base.js).
+                        bot.js : décisions du bot (phase 4d) ; carte de tout le code du bot : docs/BOT.md
+                        (node tools/bot-index.mjs). Niveaux de difficulté : ai_levels.js, expert.js.
                         regles.js : règles générales (et effets de cartes qui passent par une règle :
                         Possession, Fortified Position, Lotus Trap + Ki Barrier…), journal-rulings.js,
                         rejouer-tour.js, bot-cartes.js, import-listes.js, interface.js, regle-champ-controle.js

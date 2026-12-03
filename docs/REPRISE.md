@@ -82,6 +82,10 @@
   css-audit.mjs, css-dead.mjs, style-compare.mjs. Reste un coût fixe par image
   (~10 ms de styles + ~9 ms de mise en page, CPU ÷4) dû aux 2 081 règles CSS empilées : à traiter avec
   le nettoyage des phases 3-4.
+- Phase 4d (03/12/2026) : décisions du bot sorties de engine2.js vers legacy/bot.js (chargé juste après ; code
+  inchangé : runAI, aiCombatResponse/Candidates, aiEquip, aiWantsCounter, aiReserve, HIDE_PRIO, aiFailed).
+  Empreinte identique (tools/snapshot.mjs). Carte de tout le code du bot (couches des niveaux, mode expert, choix
+  propres aux cartes) : docs/BOT.md, `node tools/bot-index.mjs`. Migration : tools/migrations/phase4d-bot.mjs.
 
 ## Installation dans une nouvelle session (ancien fonctionnement)
 - Dézipper, puis `ln -s "$PWD/riftbound" /home/claude/riftbound` (mknetlify.py et les tests utilisent le chemin absolu /home/claude/riftbound).
