@@ -24,6 +24,7 @@ await p.send("Profiler.enable");
 await p.send("Profiler.setSamplingInterval", { interval: 250 });
 await p.send("Profiler.start");
 const r = await p.eval(`(async()=>{
+  ${process.env.PROBE ? `VIEW.measure(${JSON.stringify(process.env.PROBE.split(","))},()=>performance.now());RULES.measure(${JSON.stringify(process.env.PROBE.split(","))},()=>performance.now());` : ""}
   window.confirm=()=>true; Math.random=(()=>{let s=12345;return()=>((s=Math.imul(s^s>>>15,2246822507)+0x6d2b79f5|0)>>>0)/4294967296;})();
   const T=[],F=[];let burst=null;const _r=render;render=function(){const t=performance.now();
     // latence jusqu'à l'image affichée : du 1er render() d'une série jusqu'après l'affichage suivant
@@ -40,7 +41,8 @@ const r = await p.eval(`(async()=>{
   return {tours:G.turnNo,renders:T.length,medianeMs:q(.5),p90Ms:q(.9),maxMs:+(s[s.length-1]||0).toFixed(1),
     imageMedianeMs:qf(.5),imageP90Ms:qf(.9),imageMaxMs:+(sf[sf.length-1]||0).toFixed(1),
     totalRenderMs:Math.round(T.reduce((a,b)=>a+b,0)),dureeS:Math.round((performance.now()-t0)/1000),longTasks:long,longTasksMs:Math.round(longMs),
-    noeudsDOM:document.getElementsByTagName('*').length};})()`, { timeout: 600000 });
+    noeudsDOM:document.getElementsByTagName('*').length,
+    couches:${process.env.PROBE ? "[...VIEW.measure(null),...RULES.measure(null)].sort((a,b)=>b.ms-a.ms).slice(0,25).map(x=>Math.round(x.ms)+' ms  '+x.calls+'×  '+x.key)" : "null"}};})()`, { timeout: 600000 });
 const { profile } = await p.send("Profiler.stop");
 console.log("Partie :", r, "erreurs de page :", p.errors.slice(0, 3));
 

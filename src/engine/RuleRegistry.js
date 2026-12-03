@@ -19,15 +19,41 @@
     }
     const points = new Map(); // nom -> { base, layers: [{id, order, file, note, factory}], composed, dispatcher }
 
+    // Mesure (outils de profilage seulement) : temps propre de chaque couche des points choisis.
+    let probe = null; // { names:Set, clock, stack:[], self:Map(id -> {ms, calls}) }
+    function timed(point, id, fn) {
+      const key = `${point.name} ${id}`;
+      return function probed() {
+        const p = probe; if (!p) return fn.apply(this, arguments);
+        const frame = { t0: p.clock(), child: 0 }; p.stack.push(frame);
+        try { return fn.apply(this, arguments); }
+        finally {
+          p.stack.pop(); const total = p.clock() - frame.t0;
+          const parent = p.stack[p.stack.length - 1]; if (parent) parent.child += total;
+          const row = p.self.get(key) || { ms: 0, calls: 0 }; row.ms += total - frame.child; row.calls++; p.self.set(key, row);
+        }
+      };
+    }
+
     function compose(point) {
-      let fn = point.base;
+      const probing = probe && probe.names.has(point.name);
+      let fn = probing ? timed(point, "(base)", point.base) : point.base;
       for (const layer of point.layers) {
         const inner = fn;
         fn = layer.factory(inner);
         if (typeof fn !== "function") throw new TypeError(`Couche ${layer.id} de ${point.name} : la fabrique doit renvoyer une fonction.`);
+        if (probing) fn = timed(point, layer.id, fn);
       }
       point.composed = fn;
       return fn;
+    }
+
+    /** Active la mesure par couche sur ces points (null : arrêt) ; renvoie les temps propres accumulés. */
+    function measure(names, clock) {
+      const result = probe ? [...probe.self].map(([key, v]) => ({ key, ms: v.ms, calls: v.calls })).sort((a, b) => b.ms - a.ms) : [];
+      probe = names ? { names: new Set(names), clock: clock || (() => Date.now()), stack: [], self: new Map() } : null;
+      for (const point of points.values()) point.composed = null; // recomposition avec ou sans mesure
+      return result;
     }
 
     function ensurePoint(name) {
@@ -87,7 +113,7 @@
       return problems;
     }
 
-    return Object.freeze({ layer, list, names, describe, verify });
+    return Object.freeze({ layer, list, names, describe, verify, measure });
   }
 
   Object.defineProperty(global, "RiftboundRuleRegistry", {

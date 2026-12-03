@@ -62,7 +62,15 @@
   À vérifier avec Timo : Fortified Position nettoie un marqueur `fortSh` qu'aucun fichier ne pose (code
   probablement mort : le Shield 2 de ce champ est-il bien limité au combat ?).
   Non convertis (forme ambiguë, restent en remplacement direct) : planPay, moveUnits, runAI, chooseOpt, costOf.
-  Affichage/réseau (render 40 couches, newGame, netOnMessage...) : phase 4b. Reste un coût fixe par image
+  Affichage/réseau (render 40 couches, newGame, netOnMessage...) : phase 4b.
+- Phase 4b (03/12/2026) : registre VIEW (legacy/view.js) pour l'affichage, l'accueil, les fenêtres et le réseau :
+  47 fonctions, 169 couches (dont les 40 de render) ; liste dans docs/AFFICHAGE.md. Non convertis : netSend,
+  showMulligan, startPuzzle. Mesure par couche : RULES/VIEW.measure (PROBE=render node tools/profile-game.mjs).
+  Coût JS d'un render() ~20 ms (téléphone simulé) : base 11 ms, panneau de combat mobile 6 ms, fixes_ui 4 ms.
+  Panneau de combat : reconstruit seulement si son contenu change. Pas plus loin : les 23 couches entre le dessin
+  de base et fixes_ui attendent une zone neuve ; ne pas reconstruire les zones inchangées à la source demanderait
+  de les revoir une à une (risque visuel) pour quelques ms. Le gros du coût restant est côté navigateur
+  (styles + mise en page ≈ 70 ms par image) : phase 4c. Reste un coût fixe par image
   (~10 ms de styles + ~9 ms de mise en page, CPU ÷4) dû aux 2 081 règles CSS empilées : à traiter avec
   le nettoyage des phases 3-4.
 

@@ -62,6 +62,18 @@ test("refuse un identifiant ou une position en double, et une fabrique invalide"
   assert.throws(() => rules.layer("f", { id: "c" }, n => n), /order/);
 });
 
+test("measure donne le temps propre de chaque couche (sans compter les couches intérieures)", () => {
+  let now = 0; const clock = () => now;
+  const { env, rules } = setup({ f: () => { now += 5; return "base"; } });
+  rules.layer("f", { id: "in", order: 1 }, next => () => { now += 2; return next(); });
+  rules.layer("f", { id: "out", order: 2 }, next => () => { now += 1; return next(); });
+  rules.measure(["f"], clock);
+  assert.equal(env.f(), "base");
+  const r = Object.fromEntries([...rules.measure(null)].map(x => [x.key, x.ms]));
+  assert.deepEqual({ ...r }, { "f (base)": 5, "f in": 2, "f out": 1 });
+  assert.equal(env.f(), "base"); // mesure arrêtée : composition normale
+});
+
 test("verify signale une fonction globale écrasée hors du registre ; describe donne les sources", () => {
   const { env, rules } = setup({ f: () => 1, g: () => 2 });
   rules.layer("f", { id: "a", order: 1, file: "x.js", note: "test" }, n => n);

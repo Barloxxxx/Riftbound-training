@@ -156,7 +156,7 @@ body.mcbon #sndbtn{display:none!important}
     let hidHTML="";try{const hs=G.bfs.map((bf,i)=>bf.hidden&&bf.hidden.owner==="P"?i:-1).filter(i=>i>=0);
       if(hs.length)hidHTML=`<div class="mchid">${hs.map(i=>{const h=G.bfs[i].hidden,ok=typeof canFlip!=="function"||canFlip(G.bfs[i],"P");const im=cardImg(h.k);
         return `<button class="mchb ${ok?"ok":"no"}" data-mchid="${i}">${im?`<img src="${E_(im)}" alt="">`:""}<span><b>${E_(nm(h.k))}</b><small>Carte cachée · ${E_(G.bfs[i].name)}</small><em>${ok?"Jouer (0 énergie)":"Posée ce tour : pas encore"}</em></span></button>`;}).join("")}</div>`;}catch(e){}
-    host.innerHTML=`
+    const html=`
       <div class="mch"><div class="mcwho">${pA?"Tu attaques":"Tu défends"}</div><div class="mcres" title="Ce que tu peux encore dépenser"><b>${en}</b> énergie<br><b>${pw}</b> puissance</div><div class="mck">COMBAT</div><div class="mct">${E_(bf.name)}</div><div class="mcs">${E_(bf.eff||"")}</div></div>
       ${ch}
       <div class="mcl o">${theirs.map(u=>unitBox(u,u.owner===G.combat.att,pr)).join("")||'<div class="mcs">Aucune unité adverse</div>'}</div>
@@ -168,10 +168,13 @@ body.mcbon #sndbtn{display:none!important}
       ${hidHTML}<div class="mcfan">${fan}</div>
       <div class="mcbar"><button class="gh" data-mcx="min">Plateau</button><button class="go" data-mcx="pass" ${!rb||rb.disabled?"disabled":""}>Passer · résoudre</button></div>
       <div class="mcend"></div>`;
-    host.scrollLeft=0;host.scrollTop=0;
+    // Ne reconstruire le panneau que si son contenu a changé (sinon le navigateur refait tout le panneau
+    // à chaque dessin, et la position de défilement repart en haut).
+    if(html!==host.__html||!host.firstChild){host.innerHTML=html;host.__html=html;host.scrollLeft=0;host.scrollTop=0;}
     lastSnap={pA,att:att.map(u=>u.uid),def:def.map(u=>u.uid),b:G.combat.b,dm:pr.dm};
   }
   function endAnim(){
+    host.__html=null; // l'animation de fin modifie le panneau : le prochain combat le reconstruit
     const s=lastSnap;lastSnap=null;lastKey=null;if(!s){host.classList.remove("on");return;}
     endT=Date.now()+2300;
     const alive=new Set(allUnits().map(u=>u.uid));

@@ -9,15 +9,16 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const server = await startStaticServer({ root: path.join(ROOT, "dist") });
 const b = await launch();
 await b.page.goto(server.url + "index.html");
-const d = await b.page.eval("RULES.describe(false)");
+const all = await b.page.eval("({rules:RULES.describe(false),view:VIEW.describe(false)})");
 await b.close(); await server.close();
 
+for (const [d, file, title, intro] of [[all.rules, "docs/REGLES.md", "Registre des règles", "Chaque fonction de règle du moteur"], [all.view, "docs/AFFICHAGE.md", "Registre de l'affichage", "Chaque fonction d'affichage (dessin du plateau, accueil, fenêtres, réseau)"]]) {
 const names = Object.keys(d).sort((a, b) => d[b].length - d[a].length || a.localeCompare(b));
 const total = names.reduce((a, n) => a + d[n].length, 0);
-const out = ["# Registre des règles", "",
+const out = [`# ${title}`, "",
   "Généré par `node tools/rules-doc.mjs` (après `node tools/build.mjs`) : ne pas modifier à la main.", "",
-  "Chaque fonction de règle du moteur est un **point d'accroche**. Les règles et les cartes y ajoutent des **couches**",
-  "avec `RULES.layer(nom, {id, order, file, note}, suivante => fonction)` (src/engine/RuleRegistry.js).",
+  `${intro} est un **point d'accroche**. Les règles, les cartes et les écrans y ajoutent des **couches**`,
+  `avec \`${file.includes("REGLES") ? "RULES" : "VIEW"}.layer(nom, {id, order, file, note}, suivante => fonction)\` (src/engine/RuleRegistry.js).`,
   "La couche de position (order) la plus basse est la plus proche de la fonction de base ; la plus haute s'exécute",
   "en premier. La position ne dépend pas de l'ordre de chargement des fichiers : une carte peut déclarer sa couche",
   "dans son propre fichier et garder sa place.", "",
@@ -30,5 +31,6 @@ for (const n of names) {
   for (const l of d[n]) out.push(`| ${l.order} | \`${l.id}\` | ${l.file.replace("legacy/", "")} | ${(l.note || "").replace(/\|/g, "/")} |`);
   out.push("");
 }
-fs.writeFileSync(path.join(ROOT, "docs/REGLES.md"), out.join("\n"));
-console.log(`docs/REGLES.md : ${names.length} points, ${total} couches.`);
+fs.writeFileSync(path.join(ROOT, file), out.join("\n"));
+console.log(`${file} : ${names.length} points, ${total} couches.`);
+}
