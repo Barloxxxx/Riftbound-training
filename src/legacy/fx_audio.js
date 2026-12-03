@@ -195,15 +195,15 @@ const SND=(()=>{
   document.addEventListener("click",e=>{if(!menu.hidden&&!menu.contains(e.target)&&e.target!==b)menu.hidden=true;});
   if(SND.S.muted){SND.musicOn(false);SND.sfxOn(false);SND.mute(false);} // ancien « tout couper » : on le traduit en musique + effets coupés
   document.body.appendChild(b);icon();
-  const _ht=homeTab;
-  homeTab=function(t,p,inGame){let h=_ht.apply(this,arguments);
+  
+  VIEW.layer("homeTab",{id:"fx_audio:199",order:30,file:"legacy/fx_audio.js",note:""},_ht=>function(t,p,inGame){let h=_ht.apply(this,arguments);
     if(t==="options"){const row=`<div class="hrow sndrow"><span><b>Musique</b></span><button class="btn ${SND.S.musicOn?"primary":""}" id="hmusicon">${SND.S.musicOn?"Activée":"Coupée"}</button><input type="range" min="0" max="1" step="0.05" value="${SND.S.music}" id="hmusic"><span><b>Effets sonores</b></span><input type="range" min="0" max="1" step="0.05" value="${SND.S.sfx}" id="hsfx"><span class="sum">Tu peux couper la musique et garder les effets sonores. Le bouton de son en bas à droite coupe tout.</span></div>`;
       h=h.replace('<div class="hrow">',row+'<div class="hrow">');}
-    return h;};
-  const _bh=bindHome;
-  bindHome=function(){const r=_bh.apply(this,arguments);const m=$("hmusic"),s=$("hsfx");
+    return h;});
+  
+  VIEW.layer("bindHome",{id:"fx_audio:204",order:30,file:"legacy/fx_audio.js",note:""},_bh=>function(){const r=_bh.apply(this,arguments);const m=$("hmusic"),s=$("hsfx");
     if(m)m.oninput=()=>SND.vol("music",+m.value);if(s){s.oninput=()=>SND.vol("sfx",+s.value);s.onchange=()=>SND.play("point");}
-    const mo=$("hmusicon");if(mo)mo.onclick=()=>{SND.musicOn(!SND.S.musicOn);mo.textContent=SND.S.musicOn?"Activée":"Coupée";mo.classList.toggle("primary",SND.S.musicOn);};return r;};
+    const mo=$("hmusicon");if(mo)mo.onclick=()=>{SND.musicOn(!SND.S.musicOn);mo.textContent=SND.S.musicOn?"Activée":"Coupée";mo.classList.toggle("primary",SND.S.musicOn);};return r;});
 
   // ---------- ambiance selon l'écran, bruitages selon ce qui change
   let prev=null,lastCard=0,lastRune=0;
@@ -214,8 +214,8 @@ const SND=(()=>{
     SND.setCombat(!home&&G&&G.combat);
   }
   setInterval(scene,700);
-  const _r=render;
-  render=function(){const r=_r.apply(this,arguments);
+  
+  VIEW.layer("render",{id:"fx_audio:218",order:250,file:"legacy/fx_audio.js",note:""},_r=>function(){const r=_r.apply(this,arguments);
     try{scene();if(G&&!document.body.classList.contains("athome")){
       const cur={ps:G.P.score,os:G.O.score,ctrl:G.bfs.map(b=>b.ctrl).join(),units:new Set([...G.bfs.flatMap(b=>b.units),...G.P.base,...G.O.base].map(u=>u.uid)),active:G.active,over:G.over,
         hand:G.P.hand.length,runes:G.P.runes.filter(x=>!x.ready).length+G.O.runes.filter(x=>!x.ready).length,pos:[...G.bfs.flatMap((b,i)=>b.units.map(u=>u.uid+"@"+i)),...G.P.base.map(u=>u.uid+"@b"),...G.O.base.map(u=>u.uid+"@b")].join()};
@@ -235,7 +235,7 @@ const SND=(()=>{
         if(q.length)SND.play(q[0]);
       }
       cur.game=G;prev=cur;}}catch(e){}
-    return r;};
+    return r;});
   
   RULES.layer("playCard",{id:"fx_audio:240",order:90,file:"legacy/fx_audio.js",note:""},_pc=>async function(s,k,o){const r=await _pc.apply(this,arguments);if(r!==false&&C[k]){lastCard=Date.now();SND.play(C[k].type==="unit"?"unit":"card");}return r;});
   document.addEventListener("click",e=>{const t=e.target.closest&&e.target;if(!t)return;

@@ -96,8 +96,8 @@ function showGlossary(start){
 }
 (function(){
   // bouton « Guide des termes » dans le panneau Actions en partie
-  const _r=render;
-  render=function(){const r=_r.apply(this,arguments);try{const m=document.querySelector(".rfmore");if(m&&!$("rfguide")){const b=document.createElement("button");b.id="rfguide";b.className="btn small";b.textContent="Guide des termes";b.onclick=()=>showGlossary();m.appendChild(b);}}catch(e){}return r;};
+  
+  VIEW.layer("render",{id:"guide:100",order:260,file:"legacy/guide.js",note:""},_r=>function(){const r=_r.apply(this,arguments);try{const m=document.querySelector(".rfmore");if(m&&!$("rfguide")){const b=document.createElement("button");b.id="rfguide";b.className="btn small";b.textContent="Guide des termes";b.onclick=()=>showGlossary();m.appendChild(b);}}catch(e){}return r;});
   const css=`
 .glbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
 .glbar input{flex:1 1 260px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit}

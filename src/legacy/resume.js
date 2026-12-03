@@ -34,10 +34,10 @@
   }
   function clear(){LS.del(KEY);LS.del(KEYR);}
   window.rbClearSave=clear;
-  const _r=render;
-  render=function(){const r=_r.apply(this,arguments);try{if(!tm)tm=setTimeout(save,500);}catch(e){}return r;};
+  
+  VIEW.layer("render",{id:"resume:38",order:370,file:"legacy/resume.js",note:""},_r=>function(){const r=_r.apply(this,arguments);try{if(!tm)tm=setTimeout(save,500);}catch(e){}return r;});
   // une nouvelle partie remplace l'ancienne sauvegarde
-  const _ng=newGame;newGame=function(){clear();return _ng.apply(this,arguments);};
+  VIEW.layer("newGame",{id:"resume:40",order:130,file:"legacy/resume.js",note:"une nouvelle partie remplace l'ancienne sauvegarde"},_ng=>function(){clear();return _ng.apply(this,arguments);});
   addEventListener("pagehide",()=>{try{save();}catch(e){}});
   document.addEventListener("visibilitychange",()=>{if(document.hidden)try{save();}catch(e){}});
 
@@ -79,8 +79,8 @@
       $("rsok").onclick=closeModal;},300);
   }
   // l'ami revient : on ferme la fenêtre d'attente
-  const _nm=netOnMessage;
-  netOnMessage=function(m){const r=_nm.apply(this,arguments);try{if(m&&m.t==="hello"&&NET.role==="host"&&G&&!G.over&&$("rslink")){closeModal();toast("Ton ami est revenu : la partie reprend !");}}catch(e){}return r;};
+  
+  VIEW.layer("netOnMessage",{id:"resume:83",order:70,file:"legacy/resume.js",note:""},_nm=>function(m){const r=_nm.apply(this,arguments);try{if(m&&m.t==="hello"&&NET.role==="host"&&G&&!G.over&&$("rslink")){closeModal();toast("Ton ami est revenu : la partie reprend !");}}catch(e){}return r;});
 
   // côté ami : on retient la partie en ligne en cours
   setInterval(()=>{try{
@@ -111,10 +111,10 @@
   }
   setTimeout(offer,1500);
   // bouton sur l'accueil
-  if(typeof drawHome==="function"){const _dh=drawHome;drawHome=function(){const r=_dh.apply(this,arguments);try{
+  if(typeof drawHome==="function"){VIEW.layer("drawHome",{id:"resume:114",order:60,file:"legacy/resume.js",note:"bouton sur l'accueil"},_dh=>function(){const r=_dh.apply(this,arguments);try{
     const S=LS.get(KEY);if(!G&&S&&Date.now()-(S.t||0)<3*86400000){const grid=document.querySelector("#home .hgrid");if(grid&&!$("hresume2")){const b=document.createElement("button");b.className="hcardx big";b.id="hresume2";
       b.innerHTML=`<b>Reprendre ta partie</b><span>${E((DECKS[S.p]||{}).title||S.p)} contre ${E((DECKS[S.o]||{}).title||S.o)} · tour ${S.turn} · ${S.score[0]}-${S.score[1]}</span>`;b.onclick=()=>resume(S);grid.prepend(b);}}
-  }catch(e){}return r;};}
+  }catch(e){}return r;});}
 
   // ---------- L'autre joueur ne revient pas ----------
   let lostT=0,asked=false;

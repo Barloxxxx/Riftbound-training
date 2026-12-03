@@ -49,12 +49,12 @@ function showToss(){
   later(1300+6*330+900,finish);
 }
 (function(){
-  const _ng=newGame;
-  newGame=function(pk,ok){const forced=!!(window.NG_FORCE&&window.NG_FORCE.first);
+  
+  VIEW.layer("newGame",{id:"toss:53",order:100,file:"legacy/toss.js",note:""},_ng=>function(pk,ok){const forced=!!(window.NG_FORCE&&window.NG_FORCE.first);
     const _sm=showMulligan; let r;
     showMulligan=function(){showMulligan=_sm;if(G)G.forcedFirst=forced;showToss();};
     try{r=_ng.apply(this,arguments);}finally{if(showMulligan!==_sm&&!G)showMulligan=_sm;}
-    return r;};
+    return r;});
   const css=`
 .tossarea{position:relative;height:230px;margin:14px auto;max-width:560px}
 .tossbf{position:absolute;top:10px;width:250px;height:180px;perspective:900px;transition:left .3s cubic-bezier(.4,0,.2,1),transform .35s}

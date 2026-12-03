@@ -193,7 +193,7 @@ body.arena.marena .az.leg .legend .lcard.used>*{display:none!important}
     sheet.querySelectorAll("[data-mm]").forEach(b=>b.onclick=()=>L[+b.dataset.mm].fn());
     sheet.querySelectorAll("[data-spd2]").forEach(b=>b.onclick=()=>{if(typeof setAISpeed==="function")setAISpeed(+b.dataset.spd2);open();});
     $("mmx").onclick=close;sheet.classList.add("on");}
-  let RX=null,NM=null;
+  let RX=null; let NM=null;
   function buildRX(){NM=new Map();Object.keys(C).forEach(k=>{const n=C[k]&&C[k].name;if(n&&n.length>3&&!NM.has(n))NM.set(n,k);});
     const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");RX=new RegExp("("+[...NM.keys()].sort((a,b)=>b.length-a.length).map(esc).join("|")+")","g");}
   function logHTML(){if(!G||!G.log)return "";if(!RX)buildRX();const E_=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -212,11 +212,11 @@ body.arena.marena .az.leg .legend .lcard.used>*{display:none!important}
   new MutationObserver(()=>{try{if(!matchMedia("(max-width:760px)").matches||!G||!G.P)return;
     document.querySelectorAll("#mbox .hand>[data-m]").forEach(b=>{if(b.querySelector(".mfr"))return;const k=G.P.hand[+b.dataset.m];const c=k&&C[k];if(!c)return;
       const d=document.createElement("span");d.className="mfr";d.innerHTML=`<b></b><span></span>`;d.querySelector("b").textContent=`${nm(k)} · ${c.e!=null?c.e+" énergie":""}${c.might!=null?" · "+c.might+" Might":""}`;d.querySelector("span").textContent=c.text||"";b.appendChild(d);});}catch(e){}}).observe(document.body,{childList:true,subtree:true});
-  const _r=render;
-  render=function(){const r=_r.apply(this,arguments);try{
+  
+  VIEW.layer("render",{id:"mobile_arena:216",order:340,file:"legacy/mobile_arena.js",note:""},_r=>function(){const r=_r.apply(this,arguments);try{
     if(on()){const acts=$("endturn")&&$("endturn").closest(".actions");
       if(acts&&!$("mmenu")){const b=document.createElement("button");b.className="btn";b.id="mmenu";b.textContent="☰";b.title="Menu";b.onclick=open;acts.appendChild(b);}
       rbAfterFrame("mobile_arena",measure);} // mesures après dessin (frame.js)
-  }catch(e){}return r;};
+  }catch(e){}return r;});
   addEventListener("resize",()=>{try{if(on())measure();}catch(e){}});
 })();

@@ -56,11 +56,11 @@ function chronoFinish(){
     $("chronomin").onchange=e=>CHRONO.set(true,+e.target.value);
   }).observe(box,{childList:true,subtree:true});
   // démarrage
-  const _ng=newGame;
-  newGame=function(pk,ok){const r=_ng.apply(this,arguments);
+  
+  VIEW.layer("newGame",{id:"chrono:60",order:110,file:"legacy/chrono.js",note:""},_ng=>function(pk,ok){const r=_ng.apply(this,arguments);
     try{if(G&&CHRONO.on&&!(typeof NET!=="undefined"&&NET.on)&&pk!=="train"&&ok!=="train"&&!(typeof SIM!=="undefined"&&SIM)&&!G.puzzle){
       G.chrono={end:Date.now()+CHRONO.min*60000,min:CHRONO.min,called:false};log(`Partie chronométrée : ${CHRONO.min} minutes.`,"S");render();}}catch(e){}
-    return r;};
+    return r;});
   // les tours supplémentaires
   
   RULES.layer("startTurn",{id:"chrono:66",order:40,file:"legacy/chrono.js",note:""},_st=>async function(s){
@@ -69,15 +69,15 @@ function chronoFinish(){
     if(C0&&C0.called&&!G.over&&G.turnNo>=C0.calledTurn+CH_EXTRA){chronoFinish();return;}
     return _st.apply(this,arguments);});
   // affichage
-  const _r=render;
-  render=function(){const r=_r.apply(this,arguments);
+  
+  VIEW.layer("render",{id:"chrono:73",order:300,file:"legacy/chrono.js",note:""},_r=>function(){const r=_r.apply(this,arguments);
     try{let el=$("chrono");if(!el){const ti=$("turninfo");if(ti){el=document.createElement("div");el.id="chrono";el.className="chrono";ti.after(el);}}
       chronoTick();
       if(G&&G.over&&G.chrono&&G.chrono.result&&$("modal").classList.contains("show")){const h=$("mbox").querySelector("h2");
         if(h&&!h.dataset.ch&&/Victoire|Défaite/.test(h.textContent)){h.dataset.ch=1;h.textContent=G.draw?"Match nul":G.winner==="P"?"Victoire aux points":"Défaite aux points";
           const p=document.createElement("p");p.className="sum";p.textContent=`Temps écoulé après ${G.chrono.min} minutes et ${CH_EXTRA} tours supplémentaires. Il fallait 2 points d'avance pour gagner.`;h.after(p);}}
     }catch(e){}
-    return r;};
+    return r;});
   setInterval(()=>{try{if(typeof SIM!=="undefined"&&SIM)return;chronoTick();}catch(e){}},1000);
   const css=`
 .chrono{display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:#0f1018;min-width:86px}

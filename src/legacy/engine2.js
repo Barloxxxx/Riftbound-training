@@ -918,7 +918,7 @@ async function runAI(){
       const from=O.hand.includes(k)?"hand":"champ";
       const base=costOf(k,"O");
       if(base.e>en-reserve||!canPay("O",base,false)) continue;
-      let acc=false, extraF=false;
+      let acc=false; let extraF=false;
       if(C[k].acc&&canPay("O",costOf(k,"O",{acc:true}),false)&&costOf(k,"O",{acc:true}).e<=en-reserve) acc=true;
       if(k==="pyke"&&canPay("O",costOf(k,"O",{extraF:true}),false)) extraF=true;
       await playCard("O",k,{from,acc,extraF}); placed=true; await step(); break;

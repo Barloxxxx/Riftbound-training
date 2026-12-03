@@ -30,15 +30,15 @@ function skinRunes(root){
 function runeCounts(S){const r=S.runes.filter(x=>x.ready).length;return `<span class="rcount"><b class="ok">${r} prête${r>1?"s":""}</b> · <span class="exn">${S.runes.length-r} épuisée${S.runes.length-r>1?"s":""}</span></span>`;}
 
 (function(){
-  const _render2=render;
-  render=function(){
+  
+  VIEW.layer("render",{id:"runes:34",order:30,file:"legacy/runes.js",note:""},_render2=>function(){
     _render2(); if(!G) return;
     skinRunes();
     [["prunes","P"],["orunes","O"]].forEach(([id,s])=>{const el=$(id);if(el&&G[s].runes.length&&!el.parentElement.querySelector(`.rcount[data-for="${id}"]`)){el.insertAdjacentHTML("beforebegin",runeCounts(G[s]).replace('class="rcount"',`class="rcount" data-for="${id}"`));}});
     document.querySelectorAll(".rcount").forEach(el=>{const s=el.dataset.for==="prunes"?"P":"O";el.outerHTML=runeCounts(G[s]).replace('class="rcount"',`class="rcount" data-for="${el.dataset.for}"`);});
-  };
-  const _renderPay=renderPay;
-  renderPay=function(){_renderPay();skinRunes($("mbox"));};
+  });
+  
+  VIEW.layer("renderPay",{id:"runes:41",order:10,file:"legacy/runes.js",note:""},_renderPay=>function(){_renderPay();skinRunes($("mbox"));});
   // Bouton de choix du skin
   const host=$("netplay")||$("newgame");
   if(false&&host&&!$("skinbtn")){const b=document.createElement("button");b.className="btn";b.id="skinbtn";b.textContent="Skin des runes";host.after(b);b.onclick=showSkinPicker;}

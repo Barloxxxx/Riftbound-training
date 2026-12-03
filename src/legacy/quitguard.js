@@ -4,7 +4,7 @@
 (function(){
   // Garde finale : pendant que le bot Expert simule des parties sur une copie (SIM), aucun module ne doit
   // redessiner l'écran — sinon les compteurs (deck, défausse, points) affichent les parties imaginées.
-  const _r0=render;render=function(){if(typeof SIM!=="undefined"&&SIM)return;return _r0.apply(this,arguments);};
+  VIEW.layer("render",{id:"quitguard:7",order:310,file:"legacy/quitguard.js",note:"redessiner l'écran — sinon les compteurs (deck, défausse, points) affichent les parties imaginées."},_r0=>function(){if(typeof SIM!=="undefined"&&SIM)return;return _r0.apply(this,arguments);});
   const live=()=>typeof G!=="undefined"&&!!G&&!G.over&&!!G.gid&&!G.tuto&&!G.cbdemo&&!G.puzzle;
   const online=()=>typeof NET!=="undefined"&&NET.on;
   const guest=()=>online()&&NET.role==="guest";
@@ -38,8 +38,8 @@
     $("drNo").onclick=()=>{closeModal();netSend(guest()?{t:"drawreply",v:false}:{t:"info",text:"Ton ami refuse l'égalité : la partie continue."});};
   }
   if(typeof netOnMessage==="function"){
-    const _nm=netOnMessage;
-    netOnMessage=function(m){
+    
+    VIEW.layer("netOnMessage",{id:"quitguard:42",order:40,file:"legacy/quitguard.js",note:""},_nm=>function(m){
       if(m&&typeof m==="object"){
         if(m.t==="drawoffer"){if(G&&!G.over)askDraw();return;}
         if(NET.role==="host"){
@@ -48,7 +48,7 @@
         }
       }
       return _nm.apply(this,arguments);
-    };
+    });
   }
   window.rbAbandon=abandon;
   // ---------- Fin de partie : explications des deux decks (forces / faiblesses / le duel) ----------
@@ -85,8 +85,8 @@
       <div class="muduel"><div class="mulab">Le duel</div>${duel.map(x=>`<p>${x}</p>`).join("")}${how}</div></div>`;}
   window.matchupHTML=matchupHTML;
   if(typeof reviewHTML==="function")reviewHTML=function(){return matchupHTML();};
-  if(typeof netEndModal==="function"){const _ne=netEndModal;netEndModal=function(){const r=_ne.apply(this,arguments);try{const p=document.querySelector("#mbox p");if(p&&!document.querySelector("#mbox .mu"))p.insertAdjacentHTML("afterend",matchupHTML());$("mbox").classList.add("wide");}catch(e){}return r;};}
-  if(typeof recordGame==="function"){const _rg=recordGame;recordGame=function(){const r=_rg.apply(this,arguments);try{if(G&&G.draw){const p=profile();if(p.history[0]&&!p.history[0].draw){p.history[0].draw=true;p.history[0].win=false;saveProfile(p);}}}catch(e){}return r;};}
+  if(typeof netEndModal==="function"){VIEW.layer("netEndModal",{id:"quitguard:88",order:10,file:"legacy/quitguard.js",note:""},_ne=>function(){const r=_ne.apply(this,arguments);try{const p=document.querySelector("#mbox p");if(p&&!document.querySelector("#mbox .mu"))p.insertAdjacentHTML("afterend",matchupHTML());$("mbox").classList.add("wide");}catch(e){}return r;});}
+  if(typeof recordGame==="function"){VIEW.layer("recordGame",{id:"quitguard:89",order:30,file:"legacy/quitguard.js",note:""},_rg=>function(){const r=_rg.apply(this,arguments);try{if(G&&G.draw){const p=profile();if(p.history[0]&&!p.history[0].draw){p.history[0].draw=true;p.history[0].win=false;saveProfile(p);}}}catch(e){}return r;});}
   function toggleFull(){
     const d=document,el=d.documentElement;
     if(d.fullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}
@@ -156,8 +156,8 @@ body.rbfull .app>aside #log{flex:1 1 auto;overflow:auto;max-height:none!importan
 body.rbfull #sndbtn,body.rbfull .sndbtn{opacity:.6}
 .qgbad{color:#fff!important;background:#9b2c2c!important;border-color:#c0392b!important}
 .qgbad:hover{background:#b83232!important}`;document.head.appendChild(css);
-  const _r=render;
-  render=function(){const r=_r.apply(this,arguments);
+  
+  VIEW.layer("render",{id:"quitguard:160",order:320,file:"legacy/quitguard.js",note:""},_r=>function(){const r=_r.apply(this,arguments);
     try{let b=$("qgAband");const end=$("endturn"),acts=end&&end.closest(".actions");
       if(!b&&acts){b=document.createElement("button");b.className="btn";b.id="qgAband";b.textContent="Abandonner la partie";b.onclick=()=>{if(live())ask(false);};acts.appendChild(b);}
       let f=$("qgFull");if(!f&&acts){f=document.createElement("button");f.className="btn";f.id="qgFull";f.onclick=toggleFull;const kb=$("kbhelp");acts.insertBefore(f,kb&&kb.parentNode===acts?kb:null);}
@@ -168,5 +168,5 @@ body.rbfull #sndbtn,body.rbfull .sndbtn{opacity:.6}
       // fin de partie sur égalité : on corrige le titre de l'écran de fin
       if(G&&G.over&&G.draw){const h=document.querySelector("#mbox h2");if(h&&/Victoire|Défaite/.test(h.textContent)){h.textContent="Égalité";const p0=h.nextElementSibling;if(p0&&!p0.dataset.dr){p0.dataset.dr=1;p0.insertAdjacentHTML("afterbegin","La partie s'arrête d'un commun accord. ");}}}
     }catch(e){}
-    return r;};
+    return r;});
 })();

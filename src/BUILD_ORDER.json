@@ -2,6 +2,7 @@
   "legacy/frame.js",
   "legacy/engine2.js",
   "legacy/rules.js",
+  "legacy/view.js",
   "legacy/net.js",
   "legacy/images.js",
   "legacy/runes.js",

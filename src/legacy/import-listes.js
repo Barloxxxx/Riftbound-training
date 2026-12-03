@@ -1,7 +1,7 @@
 // ===== Import de liste : formats des sites de decks =====
 // Accepte les en-têtes sans « : » ou avec un nombre (« Main Deck (39) »), « 3x Nom », « Nom x3 », les codes de carte (OGN-123),
 // les noms séparés par « - » au lieu de « , », les puces et les lignes vides.
-(function(){const _imp=importDeck;
+(function(){
   const norm=x=>String(x||"").toLowerCase().replace(/[’‘`´]/g,"'").replace(/\s+/g," ").trim();
   const HEADS=[[/^(legends?|légendes?|legendes?)$/,"Legend"],[/^(champions?|chosen champion|champion units?)$/,"Champion"],[/^(main ?deck|main|deck|cards|cartes|deck principal)$/,"MainDeck"],[/^(battlefields?|champs? de bataille)$/,"Battlefields"],[/^(runes?|rune deck)$/,"Runes"],[/^(sideboard|side ?deck|side)$/,"Sideboard"],[/^(neeko|additional legends?|légendes? (de neeko|supplémentaires))$/,"Neeko"]];
   const headOf=l=>{const m=l.match(/^\s*([A-Za-zÀ-ÿ' ]+)(?:[(\[]\s*\d+\s*[)\]])?\s*:?\s*(.*)$/);if(!m)return null;const h=HEADS.find(([re])=>re.test(norm(m[1])));if(!h)return null;
@@ -14,10 +14,10 @@
   const cardLine=l=>{let t=l.replace(/^\s*[-*•·]\s+/,"").trim();if(!t||/^(#|\/\/)/.test(t))return null;let n=1,m;
     if((m=t.match(/^(\d+)\s*[x×]?\s+(.+)$/i)))[n,t]=[+m[1],m[2]];else if((m=t.match(/^(.+?)\s*[x×]\s*(\d+)$/i)))[n,t]=[+m[2],m[1]];
     return `${n} ${fixName(t)}`;};
-  importDeck=function(txt){const s=String(txt||"");if(/^[A-Za-z2-7]{16,}$/.test(s.trim()))return _imp.apply(this,arguments);
+  VIEW.layer("importDeck",{id:"import-listes:17",order:20,file:"legacy/import-listes.js",note:""},_imp=>function(txt){const s=String(txt||"");if(/^[A-Za-z2-7]{16,}$/.test(s.trim()))return _imp.apply(this,arguments);
     const out=[];let cur=null;
     for(const raw of s.replace(/\r/g,"").replace(/^﻿/,"").split("\n")){const l=raw.replace(/\t/g," ");if(!l.trim())continue;
       const h=headOf(l);if(h){cur=h[0];out.push(cur+":");if(h[1].trim())for(const part of (cur==="Battlefields"||cur==="Neeko"?h[1].split(/\s*[,/]\s*(?=\S)/):h[1].split(/,\s*(?=\d+\s)/))){const c=cardLine(part);if(c)out.push(c);}continue;}
       if(!cur)continue;const c=cardLine(l);if(c)out.push(c);}
-    return _imp.call(this,out.length?out.join("\n"):s);};
+    return _imp.call(this,out.length?out.join("\n"):s);});
 })();

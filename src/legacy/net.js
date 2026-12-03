@@ -221,10 +221,9 @@ function guestMulligan(){
 }
 
 // Interface de l'ami : les actions partent chez l'hôte au lieu d'être jouées ici
-const _clickCard=clickCard, _clickHidden=clickHidden, _moveSelP=moveSelP, _activateAzir=activateAzir, _empowerP=empowerP,
-      _equipP=equipP, _runP=runP, _playerEndTurn=playerEndTurn, _onResolveClick=onResolveClick, _render=render;
+   const _activateAzir=activateAzir; const _empowerP=empowerP;  const _runP=runP; const _playerEndTurn=playerEndTurn; const _onResolveClick=onResolveClick; 
 const isGuest=()=>NET.on&&NET.role==="guest";
-clickCard=async function(idx,fromChamp){
+VIEW.layer("clickCard",{id:"net:226",order:10,file:"legacy/net.js",note:""},_clickCard=>async function(idx,fromChamp){
   if(!isGuest()) return _clickCard(idx,fromChamp);
   if(G.choose||G.pay) return;
   const k=fromChamp?G.P.champ:G.P.hand[idx], src=fromChamp?{from:"champ"}:{from:"hand",idx};
@@ -233,8 +232,8 @@ clickCard=async function(idx,fromChamp){
   let i=0; if(opts.length>1) i=await pickOptionP(nm(k),C[k].text,opts.map((o,j)=>({label:o.label,value:j})).concat([{label:"Annuler",value:-1}]));
   if(i<0) return;
   guestAct({cmd:"play",from:src.from,idx,k,label:opts[i].label});
-};
-clickHidden=async function(b){
+});
+VIEW.layer("clickHidden",{id:"net:236",order:10,file:"legacy/net.js",note:""},_clickHidden=>async function(b){
   if(!isGuest()) return _clickHidden(b);
   const bf=G.bfs[b]; if(G.choose||G.pay||!bf.hidden||bf.hidden.owner!=="P") return;
   if(!canFlip(bf,"P")){toast("Carte posée ce tour-ci : tu pourras la jouer à partir du prochain tour.");return;}
@@ -242,20 +241,20 @@ clickHidden=async function(b){
   const k=bf.hidden.k; let extraF=false;
   if(k==="pyke"&&canPay("P",{e:0,p:{F:1}},false)) extraF=await pickOptionP("Pyke","Payer 1 Furie de plus pour qu'il arrive prêt avec +2 Might ?",[{label:"Oui",value:true},{label:"Non",value:false}]);
   guestAct({cmd:"flip",b,extraF});
-};
-moveSelP=function(dest){if(!isGuest())return _moveSelP(dest);const uids=[...G.sel];G.sel.clear();if(uids.length)guestAct({cmd:"move",uids,dest});};
+});
+VIEW.layer("moveSelP",{id:"net:245",order:10,file:"legacy/net.js",note:""},_moveSelP=>function(dest){if(!isGuest())return _moveSelP(dest);const uids=[...G.sel];G.sel.clear();if(uids.length)guestAct({cmd:"move",uids,dest});});
 RULES.layer("activateAzir",{id:"net:247",order:10,file:"legacy/net.js",note:""},()=>async function(){if(!isGuest())return _activateAzir();if(mainOK())guestAct({cmd:"azir"});});
 RULES.layer("empowerP",{id:"net:248",order:10,file:"legacy/net.js",note:""},()=>async function(uid){if(!isGuest())return _empowerP(uid);if(mainOK())guestAct({cmd:"emp",uid});});
-equipP=async function(i){
+VIEW.layer("equipP",{id:"net:248",order:10,file:"legacy/net.js",note:""},_equipP=>async function(i){
   if(!isGuest()) return _equipP(i);
   const gk=G.P.gearFree[i]; const t=await pickUnitP(`Choisis l'unité qui reçoit ${nm(gk)}.`,u=>u.owner==="P",true);
   if(t) guestAct({cmd:"equip",i,uid:t.uid}); else render();
-};
+});
 RULES.layer("runP",{id:"net:254",order:10,file:"legacy/net.js",note:""},()=>async function(fn,label){if(isGuest())return fn();return _runP(fn,label);});
 RULES.layer("playerEndTurn",{id:"net:255",order:10,file:"legacy/net.js",note:""},()=>async function(){if(!isGuest())return _playerEndTurn();if(mainOK()&&!G.choose)guestAct({cmd:"end"});});
 RULES.layer("onResolveClick",{id:"net:256",order:10,file:"legacy/net.js",note:""},()=>async function(){if(!isGuest())return _onResolveClick();if(NET.window!=null)guestAct({cmd:"pass"});});
 
-render=function(){
+VIEW.layer("render",{id:"net:257",order:10,file:"legacy/net.js",note:""},_render=>function(){
   if(!G) return;
   _render();
   if(NET.on){
@@ -264,7 +263,7 @@ render=function(){
     if(NET.role==="host") scheduleSync();
   }
   netBanner();
-};
+});
 function netBanner(){
   let el=$("netbar");
   if(!NET.on){if(el)el.remove();return;}
@@ -386,7 +385,7 @@ async function joinGame(code,deck){
   const stat=t=>{if($("nstat"))$("nstat").innerHTML=t;};
   if(MOCK==="host"||MOCK==="guest"){netAttach(mockConn());netSend({t:"hello",deck});stat("Connecté ! En attente du lancement…");return;}
   stat("Connexion…");
-  let done=false, peer=null, timer=null;
+  let done=false; let peer=null; let timer=null;
   const useRelay=async()=>{
     if(done) return; done=true; clearTimeout(timer);
     stat("La connexion directe ne passe pas : connexion via le relais…");
@@ -419,7 +418,7 @@ async function joinGame(code,deck){
   if(code&&!MOCK) setTimeout(()=>showNetLobby("join",code.toLowerCase()),50);
 })();
 (function(){
-  const _open=openModal; openModal=function(h){delete $("mbox").dataset.lobby;_open(h);};
+   VIEW.layer("openModal",{id:"net:421",order:10,file:"legacy/net.js",note:""},_open=>function(h){delete $("mbox").dataset.lobby;_open(h);});
   $("endturn").onclick=()=>playerEndTurn();
   const ng=$("newgame"); const old=ng.onclick;
   ng.onclick=()=>{if(NET.on){toast(NET.role==="host"?"Partie en ligne : utilise « Revanche » à la fin de la partie, ou recharge la page pour quitter.":"Partie en ligne : c'est ton ami (l'hôte) qui lance les revanches.");return;}old&&old();};

@@ -108,7 +108,7 @@ RULES.layer("equipSide",{id:"spiritforged:105",order:10,file:"legacy/spiritforge
   if(!t||t.owner!==s) return;
   await equipFrom(s,{s,k:gk,kind:"free"},t); await flushLater(); render();
 });
-equipP=async function(i){await equipSide("P",i);};
+VIEW.layer("equipP",{id:"spiritforged:111",order:20,file:"legacy/spiritforged.js",note:""},()=>async function(i){await equipSide("P",i);});
 RULES.layer("aiEquip",{id:"spiritforged:112",order:10,file:"legacy/spiritforged.js",note:""},()=>async function(){
   const O=G.O;
   for(let i=O.gearFree.length-1;i>=0;i--){
@@ -721,17 +721,17 @@ function mightyScan(){
 })();
 // Légendes : plusieurs capacités, boutons et bot
 (function(){
-  const _lc=legendCard;
-  legendCard=function(s){
+  
+  VIEW.layer("legendCard",{id:"spiritforged:725",order:30,file:"legacy/spiritforged.js",note:""},_lc=>function(s){
     let h=_lc(s).replace(/<button class="btn small" id="legAct">[^<]*<\/button>/,"");
     if(s!=="P"||!G.P.legendReady||!mainOK()) return h;
     const btns=legActs("P").map((a,i)=>a.can("P")&&canPay("P",a.cost,false)?`<button class="btn small" ${i===0?'id="legAct"':`data-legi="${i}"`}>${a.label}</button>`:"").join("");
     return btns?h.replace(/<\/div>$/,btns+"</div>"):h;
-  };
+  });
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-legi]");if(!b)return;e.stopPropagation();const i=+b.dataset.legi;
     if(NET.on&&NET.role==="guest"){guestAct({cmd:"legact",i});return;}runP(()=>useLegend("P",i));},true);
-  const _exec=execGuestAction;
-  execGuestAction=async function(cmd,inWindow){if(cmd&&cmd.cmd==="legact"&&!inWindow)return await useLegend("O",cmd.i||0);return _exec(cmd,inWindow);};
+  
+  VIEW.layer("execGuestAction",{id:"spiritforged:734",order:30,file:"legacy/spiritforged.js",note:""},_exec=>async function(cmd,inWindow){if(cmd&&cmd.cmd==="legact"&&!inWindow)return await useLegend("O",cmd.i||0);return _exec(cmd,inWindow);});
   
   RULES.layer("XH.aiTurn",{id:"spiritforged:736",order:20,file:"legacy/spiritforged.js",note:""},_ai=>async()=>{await _ai();const s="O";
     legActs(s).forEach((a,i)=>{a.__i=i;});
@@ -739,8 +739,8 @@ function mightyScan(){
     if(G.O.gearFree.length&&unitsOf("O").length) await aiEquip();
   });
   // Boutons « Équiper » : coût réel
-  const _r=render;
-  render=function(){_r();if(!G||!G.P)return;document.querySelectorAll("[data-eq]").forEach(el=>{const k=G.P.gearFree[+el.dataset.eq];if(k)el.textContent=`Équiper (${costLabel(equipCostOf(k,"P")).replace(/^0 énergie \+ /,"")})`;});};
+  
+  VIEW.layer("render",{id:"spiritforged:743",order:50,file:"legacy/spiritforged.js",note:""},_r=>function(){_r();if(!G||!G.P)return;document.querySelectorAll("[data-eq]").forEach(el=>{const k=G.P.gearFree[+el.dataset.eq];if(k)el.textContent=`Équiper (${costLabel(equipCostOf(k,"P")).replace(/^0 énergie \+ /,"")})`;});});
 })();
 
 // ---------- Chargement ----------
@@ -797,7 +797,7 @@ function mightyScan(){
   for(const k of ["rumble","lucian","draven","reksai","ornn","jax","irelia","ezreal","renata","sivir","fiora","azir"]){const L=LEGS[k]||{};const id=k==="azir"?"197":L.id.slice(4);const d=SDATA[id];if(d){LEGEND_IMG[k]=LEGEND_IMG[k]||d.img;if(L.sig&&C[L.sig])C[L.sig].sigOf=k;}}
   for(const [k,id] of Object.entries(SFD_BF)){const d=SDATA[id];if(!d)continue;BFS[k]=BFS[k]||{name:d.n,eff:SFD_BF_FR[k]};BFS[k].name=d.n;if(!BF_IMG[k])BF_IMG[k]=d.img;}
 })();
-(function(){const _rp=renderPay;renderPay=function(){_rp();document.querySelectorAll("[data-paygear]").forEach(el=>{el.textContent=el.textContent.replace("undefined","Puissance (toutes couleurs)");});};})();
+(function(){VIEW.layer("renderPay",{id:"spiritforged:800",order:30,file:"legacy/spiritforged.js",note:""},_rp=>function(){_rp();document.querySelectorAll("[data-paygear]").forEach(el=>{el.textContent=el.textContent.replace("undefined","Puissance (toutes couleurs)");});});})();
 
 // =====================================================================
 // Règles complètes (remplacent les simplifications de la 1ʳᵉ version)
@@ -882,7 +882,7 @@ function prizeOf(s){unitsOf(s).filter(u=>u.k==="s075").forEach(u=>{u.mods.push(1
   const blocked=s=>G&&G.bfs&&unitsOf(ENEMY(s)).some(u=>u.k==="s060"&&atBF(u));
   function guardScore(){if(!G||!G.P)return;for(const s of ["P","O"]){const S=G[s],d=Object.getOwnPropertyDescriptor(S,"score");if(!d||d.get)continue;let cur=S.score;
     Object.defineProperty(S,"score",{enumerable:true,configurable:true,get:()=>cur,set:v=>{if(v>cur&&blocked(s)){log(`Tianna Crownguard : ${SAY(s,"tu ne peux pas","l'adversaire ne peut pas")} gagner de point.`,s);return;}cur=v;}});}}
-  const _r=render; render=function(){guardScore();_r();};
+   VIEW.layer("render",{id:"spiritforged:885",order:60,file:"legacy/spiritforged.js",note:""},_r=>function(){guardScore();_r();});
 })();
 // Svellsongur : l'équipement copie le texte de l'unité (ses effets déclenchés se produisent une 2ᵉ fois)
 FX.s059={eq:{
@@ -896,14 +896,14 @@ FX.s059={eq:{
 }};
 // Les capacités activées de l'unité équipée sont aussi copiées (utilisables une 2ᵉ fois par tour)
 (function(){
-  const _uh=unitHTML;
-  unitHTML=function(u){let h=_uh(u);const a=FX[u.k]&&FX[u.k].acts;
+  
+  VIEW.layer("unitHTML",{id:"spiritforged:900",order:40,file:"legacy/spiritforged.js",note:""},_uh=>function(u){let h=_uh(u);const a=FX[u.k]&&FX[u.k].acts;
     if(u.owner==="P"&&hasEq(u,"s059")&&Array.isArray(a)&&(mainOK()||reactOK())){const btns=a.map((x,i)=>x.can(u,"P")&&!(u.tmp.svell||[]).includes(i)?`<span class="ubtn" data-svell="${u.uid}:${i}">Svellsongur : ${x.label}</span>`:"").join("");if(btns)h=h.replace(/<\/div>$/,btns+"</div>");}
-    return h;};
+    return h;});
   async function svellAct(s,uid,i){const u=allUnits().find(x=>x.uid===uid);if(!u||u.owner!==s||!hasEq(u,"s059"))return;const a=FX[u.k].acts[i];if(!a||!a.can(u,s))return;(u.tmp.svell=u.tmp.svell||[]).push(i);await a.run(u,s);checkDeaths();await flushLater();render();}
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-svell]");if(!b)return;e.stopPropagation();const [uid,i]=b.dataset.svell.split(":").map(Number);
     if(NET.on&&NET.role==="guest"){guestAct({cmd:"svell",uid,i});return;}runP(()=>svellAct("P",uid,i));},true);
-  const _ex=execGuestAction; execGuestAction=async function(cmd,w){if(cmd&&cmd.cmd==="svell")return await svellAct("O",cmd.uid,cmd.i);if(cmd&&cmd.cmd==="zero")return await zeroAct("O");return _ex(cmd,w);};
+   VIEW.layer("execGuestAction",{id:"spiritforged:906",order:40,file:"legacy/spiritforged.js",note:""},_ex=>async function(cmd,w){if(cmd&&cmd.cmd==="svell")return await svellAct("O",cmd.uid,cmd.i);if(cmd&&cmd.cmd==="zero")return await zeroAct("O");return _ex(cmd,w);});
 })();
 // The Zero Drive : Deathknell (bannir l'unité avec), puis rejouer les unités bannies
 FX.s090={eq:{dk:(u,s)=>{if(C[u.k].token)return;const T=G[s].trash,i=T.lastIndexOf(u.k);if(i<0)return;T.splice(i,1);(G[s].zero=G[s].zero||[]).push(u.k);log(`The Zero Drive : ${nm(u.k)} est bannie avec l'équipement.`,s);}}};
@@ -916,11 +916,11 @@ async function zeroAct(s){
   for(const k of L) await putUnit(s,k); checkDeaths(); await flushLater(); render(); return true;
 }
 (function(){
-  const _r=render;
-  render=function(){_r();if(!G||!G.P)return;const host=$("gearfree");if(!host)return;let el=$("zerobtn");
+  
+  VIEW.layer("render",{id:"spiritforged:920",order:70,file:"legacy/spiritforged.js",note:""},_r=>function(){_r();if(!G||!G.P)return;const host=$("gearfree");if(!host)return;let el=$("zerobtn");
     if(zeroOK("P")&&mainOK()){if(!el){el=document.createElement("button");el.id="zerobtn";el.className="btn small";host.appendChild(el);el.onclick=()=>{if(NET.on&&NET.role==="guest"){guestAct({cmd:"zero"});return;}runP(()=>zeroAct("P"));};}
       el.textContent=`The Zero Drive (${costLabel(ZERO_COST)}) : rejouer ${G.P.zero.map(nm).join(", ")}`;}
-    else if(el) el.remove();};
+    else if(el) el.remove();});
    RULES.layer("XH.aiTurn",{id:"spiritforged:924",order:30,file:"legacy/spiritforged.js",note:""},_ai=>async()=>{await _ai();if(zeroOK("O")&&canPay("O",ZERO_COST,false))await zeroAct("O");});
 })();
 

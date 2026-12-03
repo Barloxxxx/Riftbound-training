@@ -207,7 +207,7 @@ body.mcbon #sndbtn{display:none!important}
     if(t.dataset.mch!=null){const o=document.querySelector(`#hand [data-h="${t.dataset.mch}"]`);if(o)o.click();return;}
     if(t.dataset.mcu!=null){const o=document.querySelector(`.unit[data-u="${t.dataset.mcu}"]`);if(o)o.click();else if(G.choose&&typeof clickUnit==="function")clickUnit(+t.dataset.mcu);return;}
   }
-  const _r=render;
-  render=function(){const r=_r.apply(this,arguments);try{if(!(typeof SIM!=="undefined"&&SIM))draw();}catch(e){console.warn(e);}return r;};
+  
+  VIEW.layer("render",{id:"mobile_combat:211",order:330,file:"legacy/mobile_combat.js",note:""},_r=>function(){const r=_r.apply(this,arguments);try{if(!(typeof SIM!=="undefined"&&SIM))draw();}catch(e){console.warn(e);}return r;});
   addEventListener("resize",()=>{try{draw();}catch(e){}});
 })();

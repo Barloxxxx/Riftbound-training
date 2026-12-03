@@ -288,14 +288,14 @@ RULES.layer("useLegend",{id:"vendetta:283",order:40,file:"legacy/vendetta.js",no
   await a.run(s); checkDeaths(); await flushLater(); render(); return true;
 });
 (function(){
-  const _lc=legendCard;
-  legendCard=function(s){
+  
+  VIEW.layer("legendCard",{id:"vendetta:292",order:50,file:"legacy/vendetta.js",note:""},_lc=>function(s){
     let h=_lc(s).replace(/<button class="btn small" (id="legAct"|data-legi="\d+")>[^<]*<\/button>/g,"");
     if(G&&G[s]&&G[s].lpw) h=h.replace(/<\/div>$/,`<span class="pill">Empowered</span></div>`);
     if(s!=="P") return h;
     const btns=legActs("P").map((a,i)=>a.can("P")&&(a.noExhaust||G.P.legendReady)&&(a.reaction?(mainOK()||reactOK()):mainOK())&&canPay("P",actCost(a,"P"),false)?`<button class="btn small" ${i===0?'id="legAct"':`data-legi="${i}"`}>${a.label}</button>`:"").join("");
     return btns?h.replace(/<\/div>$/,btns+"</div>"):h;
-  };
+  });
 })();
 
 // ---------- Actions d'Empower (unités et équipements) ----------
@@ -329,18 +329,18 @@ RULES.layer("gearAct",{id:"vendetta:320",order:30,file:"legacy/vendetta.js",note
   await a.run(g,s); if(!a.label.startsWith("Empower")) prizeOf(s); checkDeaths(); await flushLater(); render(); return true;
 });
 (function(){
-  const _r=render;
-  render=function(){_r();if(!G||!G.P)return;
+  
+  VIEW.layer("render",{id:"vendetta:333",order:90,file:"legacy/vendetta.js",note:""},_r=>function(){_r();if(!G||!G.P)return;
     for(const s of ["P","O"]){const el=document.getElementById("bgear"+s);if(!el)continue;const L=gearOf(s);
       el.innerHTML=L.length?`<span class="sum">${s==="P"?"Tes équipements en jeu":"Équipements adverses en jeu"} :</span> `+L.map(g=>{const u=cardImg(g.k);
         const btns=s==="P"?gearActs(g).map((a,i)=>a.can(g,"P")&&((a.speed==="reaction"||a.speed==="action")?(mainOK()||reactOK()):mainOK())&&(!a.cost||canPay("P",a.cost,false)||ornnCan("P",a.cost))?` <button class="btn small" ${i===0?`data-gact="${g.gid}"`:`data-gacti="${g.gid}:${i}"`}>${a.label}</button>`:"").join(""):"";
         return `<span class="gchip ${g.ready?"":"ex"}" data-zoom="${u||""}">${nm(g.k)}${g.pw?" · Empowered":""}${g.ready?"":" (épuisé)"}${btns}</span>`;}).join(" "):"";}
-  };
+  });
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-gacti]");if(!b)return;e.stopPropagation();const [gid,i]=b.dataset.gacti.split(":").map(Number);
     if(NET.on&&NET.role==="guest"){guestAct({cmd:"gact",gid,i});return;}runP(()=>gearAct("P",gid,i));},true);
-  const _ex=execGuestAction; execGuestAction=async function(cmd,w){if(cmd&&cmd.cmd==="gact")return await gearAct("O",cmd.gid,cmd.i||0);return _ex(cmd,w);};
+   VIEW.layer("execGuestAction",{id:"vendetta:341",order:60,file:"legacy/vendetta.js",note:""},_ex=>async function(cmd,w){if(cmd&&cmd.cmd==="gact")return await gearAct("O",cmd.gid,cmd.i||0);return _ex(cmd,w);});
   // Libellés dynamiques des boutons d'Empower des unités
-  const _uh=unitHTML; unitHTML=function(u){let h=_uh(u);const a=FX[u.k]&&FX[u.k].acts;if(Array.isArray(a))a.forEach(x=>{if(x.dyn&&x.labelFn)h=h.split(`>${x.label}<`).join(`>${x.labelFn(u,u.owner)}<`);});if(isEmpU(u)&&u.k!=="paws"&&!/Empowered/.test(h))h=h.replace(/(<span class="tags">[^<]*)/,`$1 · Empowered${u.pw>1?" ×"+u.pw:""}`);return h;};
+   VIEW.layer("unitHTML",{id:"vendetta:343",order:60,file:"legacy/vendetta.js",note:"Libellés dynamiques des boutons d'Empower des unités"},_uh=>function(u){let h=_uh(u);const a=FX[u.k]&&FX[u.k].acts;if(Array.isArray(a))a.forEach(x=>{if(x.dyn&&x.labelFn)h=h.split(`>${x.label}<`).join(`>${x.labelFn(u,u.owner)}<`);});if(isEmpU(u)&&u.k!=="paws"&&!/Empowered/.test(h))h=h.replace(/(<span class="tags">[^<]*)/,`$1 · Empowered${u.pw>1?" ×"+u.pw:""}`);return h;});
 })();
 
 // ---------- Hooks moteur (Vendetta) ----------
@@ -505,7 +505,7 @@ async function rebuttal(caster,k,T,stealOnly=false){
   const restore=u=>{if(u.origK){u.k=u.origK;delete u.origK;}};
    RULES.layer("kill",{id:"vendetta:506",order:40,file:"legacy/vendetta.js",note:""},_k=>function(u){if(u.origK&&!(u.tmp&&u.tmp.retreat)){const g=u.gear.some(x=>x.k==="v137");if(g)restore(u);}return _k(u);});
    RULES.layer("bounce",{id:"vendetta:507",order:30,file:"legacy/vendetta.js",note:""},_b=>function(u){restore(u);return _b(u);});
-  const _r=render; render=function(){if(G&&G.P)allUnits().forEach(u=>{if(u.origK&&!u.gear.some(g=>g.k==="v137"))restore(u);});_r();};
+   VIEW.layer("render",{id:"vendetta:508",order:100,file:"legacy/vendetta.js",note:""},_r=>function(){if(G&&G.P)allUnits().forEach(u=>{if(u.origK&&!u.gear.some(g=>g.k==="v137"))restore(u);});_r();});
   // Jouer depuis la défausse : Flow (puis bannie), Kennen, Endless Riches
   
   RULES.layer("playFromTrash",{id:"vendetta:511",order:10,file:"legacy/vendetta.js",note:""},_pt=>async function(s,k){const flow=!G[s].riches&&(C[k].flow||(G[s].kflow||[]).includes(k));G.trashPlaying=true;let r;try{r=await _pt(s,k);}finally{G.trashPlaying=false;}
@@ -556,9 +556,9 @@ async function rebuttal(caster,k,T,stealOnly=false){
 // Dominus : « 2 Puissance : redresse-moi » ce tour-ci
 async function dominusAct(s,uid){const u=allUnits().find(x=>x.uid===uid);if(!u||u.owner!==s||!u.tmp.dominus||u.ready)return;if(await pay(s,{e:0,p:{A:2}},false,"Dominus")){readyU(u,s);render();}}
 (function(){
-  const _uh=unitHTML; unitHTML=function(u){let h=_uh(u);if(u.owner==="P"&&u.tmp&&u.tmp.dominus&&!u.ready&&(mainOK()||reactOK())&&canPay("P",{e:0,p:{A:2}},false))h=h.replace(/<\/div>$/,`<span class="ubtn" data-dom="${u.uid}">Dominus : se redresser (2 Puissance)</span></div>`);return h;};
+   VIEW.layer("unitHTML",{id:"vendetta:559",order:70,file:"legacy/vendetta.js",note:""},_uh=>function(u){let h=_uh(u);if(u.owner==="P"&&u.tmp&&u.tmp.dominus&&!u.ready&&(mainOK()||reactOK())&&canPay("P",{e:0,p:{A:2}},false))h=h.replace(/<\/div>$/,`<span class="ubtn" data-dom="${u.uid}">Dominus : se redresser (2 Puissance)</span></div>`);return h;});
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dom]");if(!b)return;e.stopPropagation();const uid=+b.dataset.dom;if(NET.on&&NET.role==="guest"){guestAct({cmd:"dom",uid});return;}runP(()=>dominusAct("P",uid));},true);
-  const _ex=execGuestAction; execGuestAction=async function(cmd,w){if(cmd&&cmd.cmd==="dom")return await dominusAct("O",cmd.uid);return _ex(cmd,w);};
+   VIEW.layer("execGuestAction",{id:"vendetta:561",order:70,file:"legacy/vendetta.js",note:""},_ex=>async function(cmd,w){if(cmd&&cmd.cmd==="dom")return await dominusAct("O",cmd.uid);return _ex(cmd,w);});
   // bot : Empower des unités et des équipements
    RULES.layer("XH.aiTurn",{id:"vendetta:563",order:50,file:"legacy/vendetta.js",note:"bot : Empower des unités et des équipements"},_ai=>async()=>{await _ai();const s="O";
     for(const u of unitsOf(s)){const a=(FX[u.k]&&FX[u.k].acts||[]).find(x=>x.dyn);if(a&&a.can(u,s)&&a.ai(u,s)){await a.run(u,s);await wait(250);}}

@@ -46,7 +46,7 @@ for (const [n, lines] of files) {
 // Fonctions gérées par le registre des règles (RULES.layer) : aucune affectation directe ailleurs
 // (« kill=function... » effacerait toutes les couches, sans erreur visible).
 const ruled = new Set();
-for (const [, lines] of files) for (const l of lines) for (const m of l.matchAll(/RULES\.layer\("([A-Za-z_$][\w$]*)"/g)) ruled.add(m[1]);
+for (const [, lines] of files) for (const l of lines) for (const m of l.matchAll(/(?:RULES|VIEW)\.layer\("([A-Za-z_$][\w$]*)"/g)) ruled.add(m[1]);
 for (const [n, lines] of files) {
   lines.forEach((line, i) => {
     if (line.trim().startsWith("//")) return;

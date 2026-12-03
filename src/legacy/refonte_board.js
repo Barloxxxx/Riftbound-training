@@ -83,8 +83,8 @@ function post(){
   // proxys d'actions : masquer ceux dont l'original n'existe pas
   document.querySelectorAll(".rfproxy").forEach(b=>{const o=$(b.dataset.rf);b.style.display=o?"":"none";if(o)b.textContent=o.textContent.replace(/^[^\wÀ-ÿ]+/,"").trim()||b.textContent;});
 }
-const _render=render;
-render=function(){const r=_render.apply(this,arguments);try{post();}catch(e){console.warn("refonte",e);}return r;};
+
+VIEW.layer("render",{id:"refonte_board:87",order:230,file:"legacy/refonte_board.js",note:""},_render=>function(){const r=_render.apply(this,arguments);try{post();}catch(e){console.warn("refonte",e);}return r;});
 
 const css=`
 body.rfboard:not(.th-grim) #gnav{display:none!important}

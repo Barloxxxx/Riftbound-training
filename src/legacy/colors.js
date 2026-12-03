@@ -115,14 +115,14 @@ window.showMyColors=()=>showColors(defaultSel()||SEL);
 window.showCombosHub=()=>showColors();window.showCombos=d=>{try{if(!DATA)build();const x=DATA.decks.find(y=>y.key==="m_"+d||y.key===d);showColors(x?x.doms.slice(0,2):SEL);}catch(e){showColors();}};
 
 // Entrées : didacticiel, fiche de deck, menu en partie
-if(typeof showTutoHub==="function"){const _h=showTutoHub;showTutoHub=function(){_h.apply(this,arguments);try{const hub=document.querySelector(".tuhub");if(hub&&!$("tucolors")){
+if(typeof showTutoHub==="function"){VIEW.layer("showTutoHub",{id:"colors:118",order:10,file:"legacy/colors.js",note:"Entrées : didacticiel, fiche de deck, menu en partie"},_h=>function(){_h.apply(this,arguments);try{const hub=document.querySelector(".tuhub");if(hub&&!$("tucolors")){
   hub.insertAdjacentHTML("beforeend",`<button class="tucard" id="tucolors"><span class="tuico"></span><b>Cartes par couleurs</b><span class="sum">Pour chaque couleur ou paire de runes : les cartes piliers, les duos qui reviennent et les mécaniques à connaître.</span><span class="tuprog">Statistiques</span></button>`);
-  $("tucolors").onclick=()=>showColors();}}catch(e){}};}
-if(typeof showDecklist==="function"){const _s=showDecklist;showDecklist=function(dk){const r=_s.apply(this,arguments);try{const box=$("mbox");if(!DATA)build();const d=DATA.decks.find(x=>x.key===dk);
+  $("tucolors").onclick=()=>showColors();}}catch(e){}});}
+if(typeof showDecklist==="function"){VIEW.layer("showDecklist",{id:"colors:121",order:30,file:"legacy/colors.js",note:""},_s=>function(dk){const r=_s.apply(this,arguments);try{const box=$("mbox");if(!DATA)build();const d=DATA.decks.find(x=>x.key===dk);
   if(d&&box&&!$("dlcolors")&&!box.querySelector(".clpills")){const b=`<div class="cbentry"><button class="btn" id="dlcolors">Cartes ${esc(d.doms.slice(0,2).map(x=>DN[x]).join(" + "))} les plus jouées</button></div>`;
-    const h=box.querySelector("h2");if(h)h.insertAdjacentHTML("afterend",b);$("dlcolors").onclick=()=>showColors(d.doms.slice(0,2));}}catch(e){}return r;};}
-const _r=render;render=function(){const r=_r.apply(this,arguments);try{const m=document.querySelector(".rfmore");if(m&&!$("rfcolors")&&G&&G.P){
-  const b=document.createElement("button");b.id="rfcolors";b.className="btn small";b.textContent="Cartes de mes couleurs";b.onclick=()=>showMyColors();m.appendChild(b);}}catch(e){}return r;};
+    const h=box.querySelector("h2");if(h)h.insertAdjacentHTML("afterend",b);$("dlcolors").onclick=()=>showColors(d.doms.slice(0,2));}}catch(e){}return r;});}
+VIEW.layer("render",{id:"colors:124",order:290,file:"legacy/colors.js",note:""},_r=>function(){const r=_r.apply(this,arguments);try{const m=document.querySelector(".rfmore");if(m&&!$("rfcolors")&&G&&G.P){
+  const b=document.createElement("button");b.id="rfcolors";b.className="btn small";b.textContent="Cartes de mes couleurs";b.onclick=()=>showMyColors();m.appendChild(b);}}catch(e){}return r;});
 
 const css=document.createElement("style");css.textContent=`
 .clpills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}

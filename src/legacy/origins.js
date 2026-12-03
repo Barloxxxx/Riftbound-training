@@ -440,33 +440,33 @@ async function unitAct(s,uid,i){
   await a.run(u,s); checkDeaths(); render(); return true;
 }
 (function(){
-  const _unitHTML=unitHTML;
-  unitHTML=function(u){
+  
+  VIEW.layer("unitHTML",{id:"origins:444",order:20,file:"legacy/origins.js",note:""},_unitHTML=>function(u){
     let h=_unitHTML(u); const a=FX[u.k]&&FX[u.k].acts;
     if(Array.isArray(a)&&u.owner==="P"&&(mainOK()||reactOK())){
       const btns=a.map((x,i)=>x.can(u,"P")?`<span class="ubtn" data-uact="${u.uid}:${i}">${x.label}</span>`:"").join("");
       if(btns) h=h.replace(/<\/div>$/,btns+"</div>");
     }
     return h;
-  };
-  const _legendCard=legendCard;
-  legendCard=function(s){
+  });
+  
+  VIEW.layer("legendCard",{id:"origins:453",order:20,file:"legacy/origins.js",note:""},_legendCard=>function(s){
     let h=_legendCard(s); const L=LEGS[legendOf(s)];
     if(s==="P"&&L&&L.act&&G.P.legendReady&&L.act.can("P")&&mainOK()&&canPay("P",L.act.cost,false)) h=h.replace(/<\/div>$/,`<button class="btn small" id="legAct">${L.act.label}</button></div>`);
     return h;
-  };
+  });
   document.addEventListener("click",e=>{
     const ua=e.target.closest&&e.target.closest("[data-uact]");
     if(ua){e.stopPropagation();const [uid,i]=ua.dataset.uact.split(":").map(Number);if(NET.on&&NET.role==="guest"){guestAct({cmd:"uact",uid,i});return;}runP(()=>unitAct("P",uid,i));return;}
     if(e.target.id==="legAct"){if(NET.on&&NET.role==="guest"){guestAct({cmd:"legact"});return;}runP(()=>useLegend("P"));}
   },true);
   // Commandes de l'ami (mode en ligne)
-  const _exec=execGuestAction;
-  execGuestAction=async function(cmd,inWindow){
+  
+  VIEW.layer("execGuestAction",{id:"origins:465",order:10,file:"legacy/origins.js",note:""},_exec=>async function(cmd,inWindow){
     if(cmd&&cmd.cmd==="legact"&&!inWindow) return await useLegend("O");
     if(cmd&&cmd.cmd==="uact") return await unitAct("O",cmd.uid,cmd.i);
     return _exec(cmd,inWindow);
-  };
+  });
 })();
 
 // ---------- Chargement des cartes depuis les données ----------

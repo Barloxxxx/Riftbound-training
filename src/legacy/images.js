@@ -82,34 +82,34 @@ function imgFailed(el){const src=el.getAttribute("src")||"";const base=src.repla
 const imgTag=(u,cls)=>u&&!IMG_FAIL.has(u)?`<img class="${cls}" src="${u}" alt="" decoding="async" onerror="imgFailed(this)">`:"";
 
 (function(){
-  const _cardHTML=cardHTML;
-  cardHTML=function(k,attrs,cls){
+  
+  VIEW.layer("cardHTML",{id:"images:86",order:10,file:"legacy/images.js",note:""},_cardHTML=>function(k,attrs,cls){
     const u=cardImg(k); let h=_cardHTML(k,attrs,cls);
     if(!u||IMG_FAIL.has(u)) return h;
     const c=C[k], cost=G?costOf(k,"P"):{e:c.e,p:c.p}, changed=cost.e!==c.e||powerCount(cost.p)!==powerCount(c.p);
     return h.replace('<button class="hcard ','<button aria-label="'+c.name.replace(/"/g,"")+'" data-zoom="'+u+'" class="hcard img '+(changed?"costchg ":"")).replace(/<span class="cost">/,imgTag(u,"art")+'<span class="cost">');
-  };
-  const _unitHTML=unitHTML;
-  unitHTML=function(u){
+  });
+  
+  VIEW.layer("unitHTML",{id:"images:93",order:10,file:"legacy/images.js",note:""},_unitHTML=>function(u){
     const url=cardImg(u.k); const h=_unitHTML(u);
     if(!url||IMG_FAIL.has(url)) return h;
     return h.replace('<button class="unit ','<button data-zoom="'+url+'" class="unit img ').replace('<span class="n">',imgTag(url,"art")+'<span class="n">');
-  };
-  const _legendCard=legendCard;
-  legendCard=function(s){
+  });
+  
+  VIEW.layer("legendCard",{id:"images:99",order:10,file:"legacy/images.js",note:""},_legendCard=>function(s){
     const D=DECKS[G[s].deckKey], url=imgURL(LEGEND_IMG[D.legend]); const h=_legendCard(s);
     if(!url||IMG_FAIL.has(url)) return h;
     return h.replace('<div class="lcard ','<div data-zoom="'+url+'" class="lcard img ').replace('<b>',imgTag(url,"art")+'<b>');
-  };
-  const _render=render;
-  render=function(){
+  });
+  
+  VIEW.layer("render",{id:"images:105",order:20,file:"legacy/images.js",note:""},_render=>function(){
     _render(); if(!G) return;
     document.querySelectorAll("#gearfree .gchip").forEach((el,i)=>{const u=cardImg(G.P.gearFree[i]);if(u&&!IMG_FAIL.has(u))el.dataset.zoom=u;});
     const oc=G.O.champ&&cardImg(G.O.champ), ocEl=document.querySelector("#oplegend .lcard.op:not(.img):last-child");
     if(oc&&!IMG_FAIL.has(oc)&&ocEl&&!ocEl.querySelector(".art")){ocEl.classList.add("img");ocEl.dataset.zoom=oc;ocEl.insertAdjacentHTML("afterbegin",imgTag(oc,"art"));}
     document.querySelectorAll("#bfs .bf").forEach((sec,i)=>{const bf=G.bfs[i];const url=bf&&imgURL(BF_IMG[bf.key]);
       if(url&&!IMG_FAIL.has(url)&&!sec.querySelector(".bfart")){sec.insertAdjacentHTML("afterbegin",`<div class="bfart" data-zoom="${url}" data-wide="1">${imgTag(url,"")}</div>`);}});
-  };
+  });
   // Aperçu en grand au survol
   const z=document.createElement("div");z.id="cardzoom";z.innerHTML="<img alt=''><div class='zt'></div>";document.body.appendChild(z);
   let ZMAP=null;

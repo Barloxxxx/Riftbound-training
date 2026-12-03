@@ -394,8 +394,8 @@ for(const [lk,R] of Object.entries(META_RAW)){
 for(const k of ["kaisa","vex","azir","rengar"]) delete DECKS[k];
 APP_RUNTIME.preferences.setDecks("m_kaisa","m_vex");
 // fiche du deck : sections forces / faiblesses / matchups
-const _showDecklistMeta=showDecklist;
-showDecklist=function(dk,mine){
+
+VIEW.layer("showDecklist",{id:"meta_decks:398",order:10,file:"legacy/meta_decks.js",note:""},_showDecklistMeta=>function(dk,mine){
   _showDecklistMeta(dk,mine);
   const D=DECKS[dk]; if(!D||!D.meta) return;
   const box=$("mbox"); if(!box) return;
@@ -405,10 +405,10 @@ showDecklist=function(dk,mine){
     `<p class="runekey">Les matchups sont des tendances déduites de l'archétype des decks et des résultats de Sacramento (Riven et Kennen y étaient les decks les plus joués et les plus gagnants), pas des taux de victoire mesurés. Les bans du 23 novembre peuvent les faire évoluer.</p>`;
   const anchor=[...box.querySelectorAll("h3")].find(h=>h.textContent==="Comment jouer ce deck")||[...box.querySelectorAll("h3")].find(h=>/Unités|Sorts|Équipements/.test(h.textContent));
   if(anchor) anchor.insertAdjacentHTML("beforebegin",html); else box.insertAdjacentHTML("beforeend",html);
-};
+});
 // choix des decks : decks de tournoi groupés, compacts
-const _showDeckPickerMeta=showDeckPicker;
-showDeckPicker=function(){
+
+VIEW.layer("showDeckPicker",{id:"meta_decks:411",order:10,file:"legacy/meta_decks.js",note:""},_showDeckPickerMeta=>function(){
   _showDeckPickerMeta();
   const box=$("mbox"); if(!box) return;
   const fix=()=>{
@@ -424,7 +424,7 @@ showDeckPicker=function(){
   };
   const addBack=()=>{const c=$("dlclose");if(c){c.textContent="Retour au choix des decks";c.onclick=()=>showDeckPicker();}};
   fix(); if(window._metaObs) window._metaObs.disconnect(); window._metaObs=new MutationObserver(()=>fix()); window._metaObs.observe(box,{childList:true});
-};
+});
 (function(){const s=document.createElement("style");s.textContent=".metagrid{max-height:340px;overflow:auto;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important}.metagrid .oppcard span{font-size:11px}.metagrid .oppcard{flex-direction:row!important;align-items:center;gap:10px!important;padding:8px!important}.metagrid .mthumb{flex:0 0 46px;width:46px;height:58px;border-radius:7px;overflow:hidden;background:var(--panel,#151826);display:flex;align-items:center;justify-content:center;font-size:26px;border:1px solid var(--line)}.metagrid .mthumb img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}.metagrid .mtxt{display:flex;flex-direction:column;gap:3px;min-width:0}.metagrid .mtxt b{font-size:14px}";document.head.appendChild(s);})();
 // ---------- Fermer les fenêtres : croix, clic à l'extérieur, Échap ----------
 (function(){
@@ -450,17 +450,17 @@ showDeckPicker=function(){
 (function(){
   const MSTACK=[]; const box=$("mbox"), modal=$("modal");
   const pending=()=>!!box.querySelector("[data-opt]:not([disabled]),#payOk,#payAuto,#mok,[data-m]");
-  const _om=openModal, _cm=closeModal;
-  openModal=function(h){
+   
+  VIEW.layer("openModal",{id:"meta_decks:454",order:20,file:"legacy/meta_decks.js",note:""},_om=>function(h){
     const hs=String(h||"");const samePay=/payOk|payAuto/.test(hs)&&box.querySelector("#payOk,#payAuto");
     if(modal.classList.contains("show")&&pending()&&!samePay){const frag=document.createDocumentFragment();while(box.firstChild)frag.appendChild(box.firstChild);MSTACK.push({frag,cls:box.className});}
     return _om.apply(this,arguments);
-  };
-  closeModal=function(){
+  });
+  VIEW.layer("closeModal",{id:"meta_decks:459",order:20,file:"legacy/meta_decks.js",note:""},_cm=>function(){
     while(MSTACK.length){const s=MSTACK.pop();
       if(s.frag.querySelector("#payOk,#payAuto")&&!(G&&G.pay)) continue; // paiement déjà réglé
       box.innerHTML="";box.appendChild(s.frag);box.className=s.cls;modal.classList.add("show");return;}
     return _cm.apply(this,arguments);
-  };
+  });
   window._modalStack=MSTACK;
 })();

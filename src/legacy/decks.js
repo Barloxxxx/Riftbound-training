@@ -188,10 +188,10 @@ function editDeck(d){
 }
 // Les decks invalides ne sont pas proposés en partie
 (function(){
-  const _reg=registerDecks;
-  registerDecks=function(){_reg();for(const k of Object.keys(DECKS))if(k.startsWith("u_")){const d=loadDecks().find(x=>"u_"+x.id===k);if(!d||validateDeck(d).length)delete DECKS[k];}};
+  
+  VIEW.layer("registerDecks",{id:"decks:192",order:10,file:"legacy/decks.js",note:""},_reg=>function(){_reg();for(const k of Object.keys(DECKS))if(k.startsWith("u_")){const d=loadDecks().find(x=>"u_"+x.id===k);if(!d||validateDeck(d).length)delete DECKS[k];}});
   registerDecks();
-  const _close=closeModal; closeModal=function(){const mb=$("mbox");if(mb)mb.classList.remove("wide");_close();};
+   VIEW.layer("closeModal",{id:"decks:194",order:10,file:"legacy/decks.js",note:""},_close=>function(){const mb=$("mbox");if(mb)mb.classList.remove("wide");_close();});
   const host=$("skinbtn")||$("netplay")||$("newgame");
   if(host&&!$("deckbtn")){const b=document.createElement("button");b.className="btn";b.id="deckbtn";b.textContent="Mes decks";host.after(b);
     b.onclick=()=>{if(G&&G.active==="O"&&G.phase==="action"&&!G.over&&!NET.on){toast("Attends la fin du tour adverse.");return;}showDeckManager();};}
@@ -199,17 +199,17 @@ function editDeck(d){
 
 // ---------- Decks perso en ligne : l'hôte transmet les définitions ----------
 (function(){
-  const _gv=guestView;
-  guestView=function(){const g=_gv();g.decks={};for(const k of [G.P.deckKey,G.O.deckKey]) if(DECKS[k]&&DECKS[k].custom) g.decks[k]=DECKS[k];return g;};
-  const _apply=guestApply;
-  guestApply=function(t){try{const g=JSON.parse(t);if(g.decks)for(const [k,v] of Object.entries(g.decks))DECKS[k]=v;}catch(e){}return _apply(t);};
-  const _onMsg=netOnMessage;
-  netOnMessage=function(m){
+  
+  VIEW.layer("guestView",{id:"decks:203",order:20,file:"legacy/decks.js",note:""},_gv=>function(){const g=_gv();g.decks={};for(const k of [G.P.deckKey,G.O.deckKey]) if(DECKS[k]&&DECKS[k].custom) g.decks[k]=DECKS[k];return g;});
+  
+  VIEW.layer("guestApply",{id:"decks:205",order:20,file:"legacy/decks.js",note:""},_apply=>function(t){try{const g=JSON.parse(t);if(g.decks)for(const [k,v] of Object.entries(g.decks))DECKS[k]=v;}catch(e){}return _apply(t);});
+  
+  VIEW.layer("netOnMessage",{id:"decks:207",order:10,file:"legacy/decks.js",note:""},_onMsg=>function(m){
     if(m&&NET.role==="host"&&(m.t==="hello"||m.t==="deck")&&m.def&&typeof m.def==="object"){
       const d=m.def; if(LEGS[d.legend]&&C[d.champ]&&d.list&&Object.keys(d.list).every(k=>C[k])&&(d.bfs||[]).every(b=>BFS[b])){DECKS.net_guest=Object.assign(deckToDECK(d),{});m.deck="net_guest";}
     }
     return _onMsg(m);
-  };
+  });
   const _send=netSend;
   netSend=function(o){if(o&&(o.t==="hello"||o.t==="deck")&&o.deck&&String(o.deck).startsWith("u_")){const d=loadDecks().find(x=>"u_"+x.id===o.deck);if(d)o={...o,def:d};}return _send(o);};
 })();

@@ -152,21 +152,21 @@ RULES.layer("playerEndTurn",{id:"puzzles:146",order:30,file:"legacy/puzzles.js",
   return _petPZ.apply(this,arguments);
 });
 $("endturn").onclick=()=>playerEndTurn();
-const _renderPZ=render;
-render=function(){
+
+VIEW.layer("render",{id:"puzzles:156",order:160,file:"legacy/puzzles.js",note:""},_renderPZ=>function(){
   const r=_renderPZ.apply(this,arguments);
   try{
     if(G&&G.puzzle&&!G.puzzle.done&&G.over&&G.winner==="P"&&!G.combat){pzResult(true);}
     pzBanner();
   }catch(e){}
   return r;
-};
+});
 // quitter un puzzle en lançant une vraie partie : le bandeau disparaît (G.puzzle absent)
 // accueil : carte « Puzzles »
-if(typeof drawHome==="function"){const _dhPZ=drawHome;drawHome=function(){const r=_dhPZ.apply(this,arguments);try{
+if(typeof drawHome==="function"){VIEW.layer("drawHome",{id:"puzzles:166",order:20,file:"legacy/puzzles.js",note:"accueil : carte « Puzzles »"},_dhPZ=>function(){const r=_dhPZ.apply(this,arguments);try{
   const grid=document.querySelector("#home .hgrid");
   if(grid&&!$("hpz")){const S=pzSolved();const n=PUZZLES.filter(p=>S[p.id]).length;const b=document.createElement("button");b.className="hcardx";b.id="hpz";b.innerHTML=`${hico("pz")}<b>Puzzles</b><span>Un tour pour gagner : ${n}/${PUZZLES.length} résolus.</span>`;b.onclick=()=>{hideHome();showPuzzles();};const ref=$("hdeck");ref?ref.before(b):grid.appendChild(b);}
-}catch(e){}return r;};}
+}catch(e){}return r;});}
 (function(){const s=document.createElement("style");s.textContent=`
 .pzlist{display:grid;gap:8px;margin:10px 0}.pzitem{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);cursor:pointer;font:inherit}
 .pzitem:hover{border-color:var(--gold)}.pzitem.done{border-color:#3f7a4f}.pzitem b{font-family:var(--display);color:var(--gold)}
@@ -177,5 +177,5 @@ if(typeof drawHome==="function"){const _dhPZ=drawHome;drawHome=function(){const 
 try{const h=$("home");if(h&&getComputedStyle(h).display!=="none"&&typeof drawHome==="function")drawHome();}catch(e){}
 
 // en quittant les puzzles, on rend au bot son niveau et sa personnalité
-const _ngPZL=newGame;
-newGame=function(){if(window.PZ_LV!=null){AI_LEVEL=window.PZ_LV;window.PZ_LV=null;}if(window.PZ_PERS!=null){AI_PERS=window.PZ_PERS;window.PZ_PERS=null;}return _ngPZL.apply(this,arguments);};
+
+VIEW.layer("newGame",{id:"puzzles:181",order:70,file:"legacy/puzzles.js",note:""},_ngPZL=>function(){if(window.PZ_LV!=null){AI_LEVEL=window.PZ_LV;window.PZ_LV=null;}if(window.PZ_PERS!=null){AI_PERS=window.PZ_PERS;window.PZ_PERS=null;}return _ngPZL.apply(this,arguments);});

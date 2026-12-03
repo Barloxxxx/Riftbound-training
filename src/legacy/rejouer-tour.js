@@ -11,5 +11,5 @@
   window.replayTurn=function(){if(!canReplayTurn())return;if(!G.over&&!confirm("Revenir au début de ton tour ? Tout ce que tu as fait ce tour-ci sera annulé."))return;
     if(!APP_RUNTIME.history.replayTurn(typeof ANA!=="undefined"&&ANA.busy))return;
     try{closeModal();}catch(e){}log("⟲ Tour rejoué : retour au début de ton tour (cette partie ne compte plus dans tes statistiques).","S");toast("⟲ Retour au début de ton tour");render();};
-  const _r=render;render=function(){const r=_r.apply(this,arguments);try{const b=$("replayturn");if(b){b.onclick=replayTurn;b.disabled=!canReplayTurn();b.style.display=blocked()?"none":"";}}catch(e){}return r;};
+  VIEW.layer("render",{id:"rejouer-tour:14",order:390,file:"legacy/rejouer-tour.js",note:""},_r=>function(){const r=_r.apply(this,arguments);try{const b=$("replayturn");if(b){b.onclick=replayTurn;b.disabled=!canReplayTurn();b.style.display=blocked()?"none":"";}}catch(e){}return r;});
 })();

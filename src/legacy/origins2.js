@@ -63,15 +63,15 @@ function useSource(s,g){g.ready=false;const a=ADD_GEAR[g.k];for(const [d,n] of O
     if(plan&&plan.needGear){for(const g of addSources("O")){useSource("O",g);const p=_plan("O",cost,isSpell);if(p)break;}}
     return _aiPay(cost,isSpell,label);
   });
-  const _rp=remotePay;
-  remotePay=async function(cost,isSpell,label){
+  
+  VIEW.layer("remotePay",{id:"origins2:67",order:10,file:"legacy/origins2.js",note:""},_rp=>async function(cost,isSpell,label){
     const p=planPay("O",cost,isSpell);
     if(p&&p.needGear){for(const g of addSources("O")){useSource("O",g);if(_plan("O",cost,isSpell))break;}}
     return _rp(cost,isSpell,label);
-  };
+  });
   // Fenêtre de paiement : boutons pour activer les Seals
-  const _renderPay=renderPay;
-  renderPay=function(){
+  
+  VIEW.layer("renderPay",{id:"origins2:74",order:20,file:"legacy/origins2.js",note:""},_renderPay=>function(){
     _renderPay();
     if(!G.pay||G.pay.remote) return;
     const src=addSources("P"); if(!src.length) return;
@@ -80,7 +80,7 @@ function useSource(s,g){g.ready=false;const a=ADD_GEAR[g.k];for(const [d,n] of O
     const pr=$("mbox").querySelector(".payrunes"); if(pr) pr.after(box);
     box.querySelectorAll("[data-paygear]").forEach(el=>el.onclick=()=>{const g=gearOf("P").find(x=>x.gid===+el.dataset.paygear);if(g){useSource("P",g);renderPay();}});
     const pa=$("payAuto"); if(pa){const old=pa.onclick;pa.onclick=()=>{if(!planPay("P",G.pay.cost,G.pay.isSpell)||_plan("P",G.pay.cost,G.pay.isSpell)===null){for(const g of addSources("P")){useSource("P",g);if(_plan("P",G.pay.cost,G.pay.isSpell))break;}}old();};}
-  };
+  });
 })();
 
 // ---------- Définitions ----------
@@ -296,11 +296,11 @@ Object.assign(XH,{
     return l;};
   window.__actsOf=actsOf;
   RULES.layer("unitAct",{id:"origins2:298",order:10,file:"legacy/origins2.js",note:""},()=>async function(s,uid,i){const u=allUnits().find(x=>x.uid===uid);if(!u||u.owner!==s)return false;const a=actsOf(u,s)[i];if(!a||!a.can(u,s))return false;await a.run(u,s);checkDeaths();await flushLater();render();return true;});
-  const _uh=unitHTML;
-  unitHTML=function(u){
+  
+  VIEW.layer("unitHTML",{id:"origins2:300",order:30,file:"legacy/origins2.js",note:""},_uh=>function(u){
     let h=_uh(u).replace(/<span class="ubtn" data-uact="[^"]*">[^<]*<\/span>/g,"");
     if(u.owner==="P"&&(mainOK()||reactOK())){const btns=actsOf(u,"P").map((x,i)=>x.can(u,"P")&&((x.speed==="action"||x.speed==="reaction")?(mainOK()||reactOK()):mainOK())?`<span class="ubtn" data-uact="${u.uid}:${i}">${x.label}</span>`:"").join("");if(btns)h=h.replace(/<\/div>$/,btns+"</div>");}
-    return h;};
+    return h;});
    RULES.layer("useLegend",{id:"origins2:304",order:10,file:"legacy/origins2.js",note:""},_ul=>async s=>{const r=await _ul(s);await flushLater();render();return r;});
   // bot : activations d'unités (fonction) et d'équipements
   
@@ -312,8 +312,8 @@ Object.assign(XH,{
 
 // ---------- Affichage des équipements posés ----------
 (function(){
-  const _render3=render;
-  render=function(){
+  
+  VIEW.layer("render",{id:"origins2:316",order:40,file:"legacy/origins2.js",note:""},_render3=>function(){
     _render3(); if(!G) return;
     for(const [s,anchor] of [["P","gearfree"],["O","obase"]]){
       const host=$(anchor); if(!host) continue;
@@ -324,11 +324,11 @@ Object.assign(XH,{
         const ok=s==="P"&&a&&a.can(g,"P")&&((a.speed==="reaction"||a.speed==="action")?(mainOK()||reactOK()):mainOK())&&(!a.cost||canPay("P",a.cost,false));
         return `<span class="gchip ${g.ready?"":"ex"}" data-zoom="${u||""}">${nm(g.k)}${g.ready?"":" (épuisé)"}${ok?` <button class="btn small" data-gact="${g.gid}">${a.label}</button>`:""}</span>`;}).join(" "):"";
     }
-  };
+  });
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-gact]");if(!b)return;e.stopPropagation();const gid=+b.dataset.gact;
     if(NET.on&&NET.role==="guest"){guestAct({cmd:"gact",gid});return;}runP(()=>gearAct("P",gid));},true);
-  const _exec=execGuestAction;
-  execGuestAction=async function(cmd,inWindow){if(cmd&&cmd.cmd==="gact")return await gearAct("O",cmd.gid);return _exec(cmd,inWindow);};
+  
+  VIEW.layer("execGuestAction",{id:"origins2:331",order:20,file:"legacy/origins2.js",note:""},_exec=>async function(cmd,inWindow){if(cmd&&cmd.cmd==="gact")return await gearAct("O",cmd.gid);return _exec(cmd,inWindow);});
 })();
 
 // ---------- Chargement ----------

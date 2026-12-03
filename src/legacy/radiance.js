@@ -394,7 +394,7 @@ async function hushCounter(caster,k,T){const d=ENEMY(caster),ck="r041";if(!G[d].
 // ---------- Branchements sur le moteur ----------
 (function(){
   // Installer les déclencheurs « quand je deviens épuisé »
-  const _r=render; render=function(){instAll();_r();radRender();};
+   VIEW.layer("render",{id:"radiance:397",order:110,file:"legacy/radiance.js",note:"Installer les déclencheurs « quand je deviens épuisé »"},_r=>function(){instAll();_r();radRender();});
    RULES.layer("addToken",{id:"radiance:398",order:30,file:"legacy/radiance.js",note:""},_au=>function(s,k,where=-1,ready=false){
     if(C[k]&&C[k].type==="unit"&&k!=="mech"&&unitsOf(s).some(u=>u.k==="r132"&&atBF(u))){log(`Heimerdinger : un jeton Mech 3 Might remplace le jeton ${nm(k)}.`,s);k="mech";}
     const u=_au(s,k,where,ready||allUnits().some(x=>x.k==="r019"));instU(u);if(u&&!u.ready&&C[u.k]&&C[u.k].type==="unit"&&hasLeg(s,"riven")&&where>=0&&G.bfs[where]&&G.bfs[where].ctrl===s){u.ready=true;log("Légende Riven : le jeton entre prêt.",s);}return u;});
@@ -605,10 +605,10 @@ async function blackMarket(s){if(G[s].bmktT===G.turnNo||G.active!==s||!G.bfs.som
     if(t.dataset.rban){const k=t.dataset.rban;if(NET.on&&NET.role==="guest"){guestAct({cmd:"rban",k});return;}runP(()=>playFromBan("P",k));}
     else if(t.dataset.bmkt){if(NET.on&&NET.role==="guest"){guestAct({cmd:"bmkt"});return;}runP(()=>blackMarket("P"));}
     else{const i=+t.dataset.rneeko||0;if(NET.on&&NET.role==="guest"){guestAct({cmd:"rneeko",i});return;}runP(()=>neekoAct("P",i));}},true);
-  const _ex=execGuestAction; execGuestAction=async function(cmd,w){if(cmd&&cmd.cmd==="rban")return await playFromBan("O",cmd.k);if(cmd&&cmd.cmd==="bmkt")return await blackMarket("O");if(cmd&&cmd.cmd==="rneeko")return await neekoAct("O",cmd.i||0);return _ex(cmd,w);};
+   VIEW.layer("execGuestAction",{id:"radiance:608",order:80,file:"legacy/radiance.js",note:""},_ex=>async function(cmd,w){if(cmd&&cmd.cmd==="rban")return await playFromBan("O",cmd.k);if(cmd&&cmd.cmd==="bmkt")return await blackMarket("O");if(cmd&&cmd.cmd==="rneeko")return await neekoAct("O",cmd.i||0);return _ex(cmd,w);});
   // Neeko : légendes supplémentaires fixées en début de partie
-  const _ng=newGame; newGame=function(pk,ok){const r=_ng(pk,ok);try{for(const s of ["P","O"]){const D=DECKS[G[s].deckKey];if(!D)continue;const has=(D.list&&D.list.r167)||(G[s].deck||[]).includes("r167")||(G[s].hand||[]).includes("r167");if(!has)continue;
-      const own=legendOf(s);const pool=Object.keys(LEGS).filter(k=>k!==own&&LEGS[k].champ!==LEGS[own].champ).sort(()=>Math.random()-.5);const pick=[];if(D.neeko&&D.neeko.length)pick.push(...D.neeko.filter(k=>LEGS[k]).slice(0,3));for(const k of (D.custom&&!D.neeko_auto?[]:pool)){if(pick.length>=3)break;if(!pick.some(x=>LEGS[x].champ===LEGS[k].champ))pick.push(k);}G[s].neekoLegs=pick;}}catch(e){}return r;};
+   VIEW.layer("newGame",{id:"radiance:610",order:10,file:"legacy/radiance.js",note:"Neeko : légendes supplémentaires fixées en début de partie"},_ng=>function(pk,ok){const r=_ng(pk,ok);try{for(const s of ["P","O"]){const D=DECKS[G[s].deckKey];if(!D)continue;const has=(D.list&&D.list.r167)||(G[s].deck||[]).includes("r167")||(G[s].hand||[]).includes("r167");if(!has)continue;
+      const own=legendOf(s);const pool=Object.keys(LEGS).filter(k=>k!==own&&LEGS[k].champ!==LEGS[own].champ).sort(()=>Math.random()-.5);const pick=[];if(D.neeko&&D.neeko.length)pick.push(...D.neeko.filter(k=>LEGS[k]).slice(0,3));for(const k of (D.custom&&!D.neeko_auto?[]:pool)){if(pick.length>=3)break;if(!pick.some(x=>LEGS[x].champ===LEGS[k].champ))pick.push(k);}G[s].neekoLegs=pick;}}catch(e){}return r;});
   // bot
    RULES.layer("XH.aiTurn",{id:"radiance:613",order:60,file:"legacy/radiance.js",note:"bot"},_ai=>async()=>{await _ai();const s="O";
     for(const u of [...unitsOf(s)]){const L=(FX[u.k]&&FX[u.k].acts)||[];if(!Array.isArray(L))continue;for(let i=0;i<L.length;i++){const a=L[i];if(a.rad&&locate(u.uid)&&a.can(u,s)&&a.ai&&a.ai(u,s)){await unitAct(s,u.uid,i);await wait(250);}}}
@@ -679,12 +679,12 @@ async function neekoAct(s,i=0){const N=neekoOn(s);if(!N)return;const a=neekoActs
 (function(){
    RULES.layer("legActs",{id:"radiance:680",order:20,file:"legacy/radiance.js",note:""},_la=>function(s){const a=_la(s);if(unitsOf(s).some(u=>u.k==="r040")&&!a.includes(heartAct))a.push(heartAct);return a;});
    RULES.layer("useLegend",{id:"radiance:681",order:50,file:"legacy/radiance.js",note:""},_ul=>async function(s,i){G[s].lctx=null;return _ul(s,i);});
-  const _lc=legendCard; legendCard=function(s){if(G&&G[s])G[s].lctx=null;return _lc(s);};
+   VIEW.layer("legendCard",{id:"radiance:682",order:60,file:"legacy/radiance.js",note:""},_lc=>function(s){if(G&&G[s])G[s].lctx=null;return _lc(s);});
    RULES.layer("startTurn",{id:"radiance:683",order:20,file:"legacy/radiance.js",note:""},_st=>async function(s){if(G&&G[s]){G[s].lctx=null;if(G[s].neeko)G[s].neeko.ready=true;}return _st(s);});
    RULES.layer("XH.aiTurn",{id:"radiance:684",order:70,file:"legacy/radiance.js",note:""},_ai=>async()=>{G.O.lctx=null;await _ai();G.O.lctx=null;const s="O";const L=neekoActs(s);for(let i=0;i<L.length;i++){const N=neekoOn(s);if(!N)break;const a=L[i];G[s].lctx="n";const ok=a.can(s)&&(a.noExhaust||N.ready)&&a.ai&&a.ai(s)&&canPay(s,actCost(a,s),false);G[s].lctx=null;if(ok){await neekoAct(s,i);await wait(250);}}});
    RULES.layer("XH.beginning",{id:"radiance:685",order:60,file:"legacy/radiance.js",note:""},_bg=>async s=>{await _bg(s);const N=neekoOn(s);if(N&&LEGS[N.k].beginning){G[s].lctx="n";try{await LEGS[N.k].beginning(s);}finally{G[s].lctx=null;}}});
-  const _ng=newGame; newGame=function(pk,ok){const r=_ng(pk,ok);if(G){instLeg(G.P);instLeg(G.O);}return r;};
-  const _r=render; render=function(){if(G&&G.P){instLeg(G.P);instLeg(G.O);G.P.lctx=null;G.O.lctx=null;}_r();};
+   VIEW.layer("newGame",{id:"radiance:686",order:20,file:"legacy/radiance.js",note:""},_ng=>function(pk,ok){const r=_ng(pk,ok);if(G){instLeg(G.P);instLeg(G.O);}return r;});
+   VIEW.layer("render",{id:"radiance:687",order:120,file:"legacy/radiance.js",note:""},_r=>function(){if(G&&G.P){instLeg(G.P);instLeg(G.O);G.P.lctx=null;G.O.lctx=null;}_r();});
 })();
 
 // Watchful Curator : les équipements de son contrôleur ont Deflect
@@ -719,15 +719,15 @@ async function neekoAct(s,i=0){const N=neekoOn(s);if(!N)return;const a=neekoActs
     if(c&&c.hidden&&mainOK(s)&&src.from!=="hidden"&&canPay(s,XH.hideCost(s),false))G.bfs.forEach((bf,i)=>{if(bf.hidden&&!bf.hidden2&&trapOK(s,i))o.push({label:`Cacher une 2ᵉ carte sur ${bf.name} (Bushwhack Trap) (${isFree(XH.hideCost(s))?"gratuit":costLabel(XH.hideCost(s)).replace("0 énergie + ","")})`,go:()=>hide2(s,k,i,src.idx)});});
     return o;});
    RULES.layer("normCtrl",{id:"radiance:721",order:10,file:"legacy/radiance.js",note:""},_nc=>function(){_nc();promote();G.bfs.forEach(bf=>{const h=bf.hidden2;if(h&&bf.ctrl!==h.owner){G[h.owner].trash.push(h.k);bf.hidden2=null;log(`${SAY(h.owner,"Tu perds","L'adversaire perd")} sa 2ᵉ carte cachée sur ${bf.name}.`,h.owner);}});});
-  const _r=render; render=function(){promote();_r();if(!G||!G.P)return;
+   VIEW.layer("render",{id:"radiance:722",order:130,file:"legacy/radiance.js",note:""},_r=>function(){promote();_r();if(!G||!G.P)return;
     document.querySelectorAll("#bfs section.bf").forEach((sec,i)=>{const h=G.bfs[i].hidden2;let el=sec.querySelector(".rhid2");if(!h){if(el)el.remove();return;}
       if(!el){el=document.createElement("button");el.className="facedown rhid2";const a=sec.querySelector(".facedown:not(.rhid2)")||sec.querySelector(".bfhead");a.after(el);}
-      el.classList.toggle("mine",h.owner==="P");el.dataset.hid2=i;el.innerHTML=`<span class="cardback"></span><span><b>${h.owner==="P"?"Ta 2ᵉ carte cachée : "+nm(h.k):"2ᵉ carte cachée de l'adversaire"}</b>${h.owner==="P"&&canFlip({...G.bfs[i],hidden:h},"P")?"<br>Clique pour la jouer gratuitement.":""}</span>`;});};
+      el.classList.toggle("mine",h.owner==="P");el.dataset.hid2=i;el.innerHTML=`<span class="cardback"></span><span><b>${h.owner==="P"?"Ta 2ᵉ carte cachée : "+nm(h.k):"2ᵉ carte cachée de l'adversaire"}</b>${h.owner==="P"&&canFlip({...G.bfs[i],hidden:h},"P")?"<br>Clique pour la jouer gratuitement.":""}</span>`;});});
   async function flip2(s,b){const bf=G.bfs[b];if(!bf||!bf.hidden2||bf.hidden2.owner!==s)return;const t=bf.hidden;bf.hidden=bf.hidden2;bf.hidden2=t;if(s==="P")return clickHidden(b);if(canFlip(bf,s)&&reactOK(s))await playCard(s,bf.hidden.k,{from:"hidden",bf:b});}
   document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-hid2]");if(!t)return;e.stopPropagation();const b=+t.dataset.hid2;const h=G.bfs[b].hidden2;if(!h||h.owner!=="P"){toast("Carte cachée de l'adversaire.");return;}
     if(NET.on&&NET.role==="guest"){guestAct({cmd:"flip2",b});return;}flip2("P",b);},true);
-  const _ex=execGuestAction; execGuestAction=async function(cmd,w){if(cmd&&cmd.cmd==="flip2")return await flip2("O",cmd.b);if(cmd&&cmd.cmd==="mvic"){const u=unitsOf("O").find(x=>x.uid===cmd.uid);if(u)u.mordeVic=cmd.v;return true;}return _ex(cmd,w);};
-  const _gv=guestView; guestView=function(){const g=_gv();(g.bfs||[]).forEach(bf=>{if(bf.hidden2){bf.hidden2.owner=bf.hidden2.owner==="P"?"O":"P";if(bf.hidden2.owner==="O")bf.hidden2.k="back";}});return g;};
+   VIEW.layer("execGuestAction",{id:"radiance:729",order:90,file:"legacy/radiance.js",note:""},_ex=>async function(cmd,w){if(cmd&&cmd.cmd==="flip2")return await flip2("O",cmd.b);if(cmd&&cmd.cmd==="mvic"){const u=unitsOf("O").find(x=>x.uid===cmd.uid);if(u)u.mordeVic=cmd.v;return true;}return _ex(cmd,w);});
+   VIEW.layer("guestView",{id:"radiance:730",order:10,file:"legacy/radiance.js",note:""},_gv=>function(){const g=_gv();(g.bfs||[]).forEach(bf=>{if(bf.hidden2){bf.hidden2.owner=bf.hidden2.owner==="P"?"O":"P";if(bf.hidden2.owner==="O")bf.hidden2.k="back";}});return g;});
   // bot : 2ᵉ carte cachée
    RULES.layer("XH.aiTurn",{id:"radiance:732",order:80,file:"legacy/radiance.js",note:"bot : 2ᵉ carte cachée"},_ai=>async()=>{await _ai();const s="O";for(let b=0;b<G.bfs.length;b++){const bf=G.bfs[b];if(!bf.hidden||bf.hidden2||!trapOK(s,b)||!canPay(s,XH.hideCost(s),false))continue;const k=HIDE_PRIO.find(x=>G[s].hand.includes(x)&&C[x].hidden)||G[s].hand.find(x=>C[x].hidden);if(k)await hide2(s,k,b);}});
   // Evelynn, In Control : une 2ᵉ carte cachée compte aussi
@@ -736,8 +736,8 @@ async function neekoAct(s,i=0){const N=neekoOn(s);if(!N)return;const a=neekoActs
 
 // Mordekaiser, Twice Slain : choix de l'unité sacrifiée (bouton sur l'unité)
 (function(){
-  const _uh=unitHTML; unitHTML=function(u){let h=_uh(u);if(u.k!=="r020"||u.owner!=="P"||!G)return h;const o=unitsOf("P").filter(x=>x!==u);const v=u.mordeVic===0?"aucune":(o.find(x=>x.uid===u.mordeVic)?nm(o.find(x=>x.uid===u.mordeVic).k):"la plus faible");
-    return h.replace(/<\/div>$/,`<span class="ubtn" data-mvic="${u.uid}">Si je meurs, sacrifier : ${v}</span></div>`);};
+   VIEW.layer("unitHTML",{id:"radiance:739",order:80,file:"legacy/radiance.js",note:""},_uh=>function(u){let h=_uh(u);if(u.k!=="r020"||u.owner!=="P"||!G)return h;const o=unitsOf("P").filter(x=>x!==u);const v=u.mordeVic===0?"aucune":(o.find(x=>x.uid===u.mordeVic)?nm(o.find(x=>x.uid===u.mordeVic).k):"la plus faible");
+    return h.replace(/<\/div>$/,`<span class="ubtn" data-mvic="${u.uid}">Si je meurs, sacrifier : ${v}</span></div>`);});
   document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-mvic]");if(!t)return;e.stopPropagation();const u=allUnits().find(x=>x.uid===+t.dataset.mvic);if(!u)return;
     const o=unitsOf("P").filter(x=>x!==u).map(x=>x.uid);const seq=[undefined,...o,0];const i=seq.indexOf(u.mordeVic);const v=seq[(i+1)%seq.length];u.mordeVic=v;
     if(NET.on&&NET.role==="guest"){guestAct({cmd:"mvic",uid:u.uid,v});}render();},true);
@@ -747,7 +747,7 @@ async function neekoAct(s,i=0){const N=neekoOn(s);if(!N)return;const a=neekoActs
 async function placeMine(s){const n=G[s].mineEOT;if(!n)return;const b=await chooseBF(s,{prompt:`Hexplosive Minefield : sur quel champ poser ${n} Bomb(s) ?`,filter:()=>true,ai:c=>[...c].sort((x,y)=>rUnitsHere(y,ENEMY(s)).length-rUnitsHere(x,ENEMY(s)).length)[0]});if(b==null)return;G[s].mineEOT=0;for(let i=0;i<n;i++)addBomb(s,b);log(`Hexplosive Minefield : ${n} Bomb(s) sur ${G.bfs[b].name}.`,s);render();}
 (function(){
    RULES.layer("playerEndTurn",{id:"radiance:749",order:20,file:"legacy/radiance.js",note:""},_pe=>async function(){if(!(NET.on&&NET.role==="guest")&&G&&G.P.mineEOT&&mainOK()&&!G.choose&&!G.pay)await placeMine("P");return _pe();});
-  const _ex=execGuestAction; execGuestAction=async function(cmd,w){if(cmd&&cmd.cmd==="end"&&G.O.mineEOT&&mainOK("O"))await placeMine("O");return _ex(cmd,w);};
+   VIEW.layer("execGuestAction",{id:"radiance:750",order:100,file:"legacy/radiance.js",note:""},_ex=>async function(cmd,w){if(cmd&&cmd.cmd==="end"&&G.O.mineEOT&&mainOK("O"))await placeMine("O");return _ex(cmd,w);});
 })();
 
 // =====================================================================

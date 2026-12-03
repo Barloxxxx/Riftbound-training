@@ -3,8 +3,8 @@
 // Légende, champion et champs de bataille illustrés. Bascule Cartes / Liste.
 // =====================================================================
 let DLV_MODE=(()=>{try{return APP_RUNTIME.storage.getItem("rb_dlview")||"img";}catch(e){return "img";}})();
-const _showDecklistV=showDecklist;
-showDecklist=function(dk,mine){
+
+VIEW.layer("showDecklist",{id:"decklist_visual:7",order:20,file:"legacy/decklist_visual.js",note:""},_showDecklistV=>function(dk,mine){
   const r=_showDecklistV.apply(this,arguments);
   try{
     const D=DECKS[dk], box=$("mbox"); if(!D||!box||box.querySelector(".dlv")) return r;
@@ -33,7 +33,7 @@ showDecklist=function(dk,mine){
     apply(); box.classList.add("wide");
   }catch(e){}
   return r;
-};
+});
 (function(){const s=document.createElement("style");s.textContent=`
 .dlvtog{display:flex;gap:6px;margin:12px 0 6px}
 .dlvhead{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin:6px 0 10px}

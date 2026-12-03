@@ -95,7 +95,7 @@ async function anaRun(src){
 }
 function anaTag(d){return d>=0.15?{c:"bad",t:"Erreur"}:d>=0.07?{c:"warn",t:"Imprécision"}:d<=-0.04?{c:"good",t:"Mieux que le bot"}:{c:"ok",t:"Bon tour"};}
 // ---------- l'invité récupère les photos de l'hôte ----------
-(function(){const _nm=netOnMessage;netOnMessage=function(m){
+(function(){VIEW.layer("netOnMessage",{id:"ana:98",order:90,file:"legacy/ana.js",note:"---------- l'invité récupère les photos de l'hôte ----------"},_nm=>function(m){
   if(ANA.busy&&!(m&&(m.t==="anas"||m.t==="anainfo"))){ANA.q.push(m);return;}
   if(m&&m.t==="anareq"){
     if(NET.role==="host"&&G&&ANA.gid===G.gid&&G.over){const list=ANA.snaps;netSend({t:"anainfo",gid:G.gid,total:list.length});
@@ -107,7 +107,7 @@ function anaTag(d){return d>=0.15?{c:"bad",t:"Erreur"}:d>=0.07?{c:"warn",t:"Impr
     R.cnt=R.got.filter(Boolean).length;anaNotify();
     if(R.total&&R.cnt>=R.total&&!R.started){R.started=true;anaRun({gid:R.gid,snaps:R.got,me:"O",result:R.result});}
     return;}
-  return _nm.apply(this,arguments);};})();
+  return _nm.apply(this,arguments);});})();
 // ---------- point d'entrée pour le rejeu ----------
 function anaState(R){
   if(R&&R.meta&&!R.meta.gid&&typeof REPLAY!=="undefined"&&R===REPLAY&&G&&G.gid)R.meta.gid=G.gid;
@@ -190,11 +190,11 @@ window.anaState=anaState;window.anaStart=anaStart;window.anaPanelHTML=anaPanelHT
 .r2anl{margin-top:5px;font-size:12.5px;padding:5px 9px;border-radius:8px;background:#ffffff0a;border-left:3px solid}.r2anl.bad{border-color:#e05050}.r2anl.warn{border-color:#e0a03b}.r2anl.ok{border-color:#5d8fd6}.r2anl.good{border-color:#4fae7a}
 .r2ab{border-color:#4fae7a88!important;color:#9fe3bd!important}`;document.head.appendChild(s);})();
 // ---------- l'invité enregistre aussi son rejeu (il reçoit l'état de l'hôte après chaque action) ----------
-(function(){const _ga=guestApply;let seen=0,last=null;guestApply=function(){const r=_ga.apply(this,arguments);
+(function(){let seen=0,last=null;VIEW.layer("guestApply",{id:"ana:193",order:60,file:"legacy/ana.js",note:"---------- l'invité enregistre aussi son rejeu (il reçoit l'état de l'hôte après chaque action) ----"},_ga=>function(){const r=_ga.apply(this,arguments);
   try{if(G&&G.P&&G.gid&&typeof rpNew==="function"){
     if(!REPLAY||REPLAY.meta.gid!==G.gid){rpNew();REPLAY.meta.gid=G.gid;REPLAY.meta.online=true;seen=G.log.length;last={k:G.log[0]?G.log[0].who+"|"+G.log[0].t:"",len:G.log.length};rpSnap("Début de la partie.","S");}
     const key=e=>e?e.who+"|"+e.t:"";let k=G.log.length-seen;
     if(last){const j=G.log.findIndex((e,i)=>key(e)===last.k&&G.log.length-i===last.len);if(j>=0)k=j;else{const j2=G.log.findIndex(e=>key(e)===last.k);k=j2>=0?j2:Math.min(1,G.log.length);}}
     if(k>0)G.log.slice(0,k).reverse().forEach(e=>rpSnap(e.t,e.who));
     seen=G.log.length;last={k:key(G.log[0]),len:G.log.length};
-  }}catch(e){}return r;};})();
+  }}catch(e){}return r;});})();

@@ -206,16 +206,16 @@
     else if(t.dataset.scbf!=null){d.bfs[+t.dataset.scbf]=t.value;save();draw();}
     else if(t.dataset.sclvl){if(typeof setAILevel==="function")setAILevel(+t.value);toast("Niveau du bot : "+((AI_LEVELS[+t.value]||{}).name||t.value));}});
   // fin de partie Scellé : revenir au deck
-  const _r=render;render=function(){const r=_r.apply(this,arguments);try{
+  VIEW.layer("render",{id:"sealed:209",order:380,file:"legacy/sealed.js",note:"fin de partie Scellé : revenir au deck"},_r=>function(){const r=_r.apply(this,arguments);try{
     if(G&&G.over&&G.P&&G.P.deckKey==="sealed_P"&&$("modal").classList.contains("show")&&!$("scback")){const box=$("mbox");const h2=box.querySelector("h2");
       if(h2&&/Victoire|Défaite|Égalité/.test(h2.textContent)){const b=document.createElement("button");b.className="btn primary";b.id="scback";b.textContent="Retour à mon deck Scellé";b.style.margin="0 8px 8px 0";b.onclick=()=>{closeModal();view="build";open();};h2.after(b);
         const b2=document.createElement("button");b2.className="btn";b2.textContent="Nouveaux boosters";b2.style.margin="0 8px 8px 0";b2.onclick=()=>{closeModal();view="home";open();};b.after(b2);}}
-  }catch(e){}return r;};
+  }catch(e){}return r;});
   // accueil : carte « Mode Scellé »
-  if(typeof drawHome==="function"){const _dh=drawHome;drawHome=function(){const r=_dh.apply(this,arguments);try{
+  if(typeof drawHome==="function"){VIEW.layer("drawHome",{id:"sealed:215",order:70,file:"legacy/sealed.js",note:"accueil : carte « Mode Scellé »"},_dh=>function(){const r=_dh.apply(this,arguments);try{
     const grid=document.querySelector("#home .hgrid");if(grid&&!$("hsealed")){const b=document.createElement("button");b.className="hcardx";b.id="hsealed";
       b.innerHTML=`<b>Mode Scellé</b><span>Ouvre 6 boosters et construis un deck avec ce que tu tires, puis affronte le bot.</span>`;b.onclick=()=>showSealed();grid.appendChild(b);}
-  }catch(e){}return r;};}
+  }catch(e){}return r;});}
   const st=document.createElement("style");st.textContent=`
 #sealed{position:fixed;inset:0;z-index:70;background:radial-gradient(circle at 50% 0,#241a3a,#0b0a14 70%);color:#eee6d2;display:flex;flex-direction:column;font-family:Manrope,system-ui,sans-serif}
 #sealed button{font:inherit;cursor:pointer}
@@ -251,11 +251,11 @@
   // réseau : l'invité envoie son deck Scellé à l'hôte ; l'hôte joue une copie sous une autre clé pour ne pas écraser celui de l'invité
   if(typeof netSend==="function"){
     const _ns=netSend;netSend=function(o){if(o&&(o.t==="hello"||o.t==="deck")&&o.deck==="sealed_net"){const d=LS.get("rb_sealed_net",null);if(d)o={...o,sdef:d};}return _ns.apply(this,arguments.length>1?[o,...[].slice.call(arguments,1)]:[o]);};
-    const _nm=netOnMessage;netOnMessage=function(m){
+    VIEW.layer("netOnMessage",{id:"sealed:254",order:80,file:"legacy/sealed.js",note:""},_nm=>function(m){
       if(m&&NET.role==="host"&&(m.t==="hello"||m.t==="deck")&&m.sdef&&typeof m.sdef==="object"){const d=m.sdef;
         const ok=LEGS[d.legend]&&d.list&&Object.keys(d.list).every(k=>C[k])&&(!d.champ||C[d.champ])&&(d.bfs||[]).every(b=>BFS[b])&&d.runes;
         if(ok){DECKS.net_sguest=Object.assign({},d,{name:"Scellé de ton ami",title:"Scellé de ton ami",custom:true,sealed:true});m={...m,deck:"net_sguest"};}}
-      return _nm.call(this,m);};
-    const _hs=hostStart;hostStart=function(hk,gk){if(hk==="sealed_net"&&DECKS.sealed_net){DECKS.sealed_host=Object.assign({},DECKS.sealed_net,{title:"Scellé de ton ami",aiOnly:true});hk="sealed_host";}return _hs.call(this,hk,gk);};
+      return _nm.call(this,m);});
+    VIEW.layer("hostStart",{id:"sealed:259",order:20,file:"legacy/sealed.js",note:""},_hs=>function(hk,gk){if(hk==="sealed_net"&&DECKS.sealed_net){DECKS.sealed_host=Object.assign({},DECKS.sealed_net,{title:"Scellé de ton ami",aiOnly:true});hk="sealed_host";}return _hs.call(this,hk,gk);});
   }
 })();

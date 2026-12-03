@@ -33,10 +33,10 @@ body.marena #gearpill{font-size:9.5px;padding:2px 6px 2px 3px;gap:4px}body.maren
     const h=`<span class="gpi">${G.P.gearFree.slice(0,3).map(k=>{const im=cardImg(k);return im?`<img src="${im}" alt="">`:"";}).join("")}</span><span>${can?"Équiper":"Équip."} <b>${n}</b></span>`;
     if(p.innerHTML!==h)p.innerHTML=h;
   }
-  const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(!(typeof SIM!=="undefined"&&SIM))upd();}catch(e){console.warn(e);}return r;};
+  VIEW.layer("render",{id:"gearpill:36",order:350,file:"legacy/gearpill.js",note:""},_r=>function(){const r=_r.apply(this,arguments);try{if(!(typeof SIM!=="undefined"&&SIM))upd();}catch(e){console.warn(e);}return r;});
 })();
 // double appui pendant un paiement : on ignore si le paiement est déjà terminé
-if(typeof renderPay==="function"){const _rpG=renderPay;renderPay=function(){if(!G||!G.pay)return;return _rpG.apply(this,arguments);};}
+if(typeof renderPay==="function"){VIEW.layer("renderPay",{id:"gearpill:39",order:40,file:"legacy/gearpill.js",note:"double appui pendant un paiement : on ignore si le paiement est déjà terminé"},_rpG=>function(){if(!G||!G.pay)return;return _rpG.apply(this,arguments);});}
 // Cartes jouables depuis la défausse : petits boutons dans la case Défausse (au lieu d'une bannière sur la base)
 (function(){
   const st=document.createElement("style");st.textContent=`
@@ -60,5 +60,5 @@ body.marena #trq button{font-size:9px;padding:2px}body.marena #trq button small{
       return `<button data-trp="${b.dataset.trp}" title="Jouer depuis ta défausse : ${t.replace(/"/g,"&quot;")}"><span>${mob?"▶":name}</span>${cost?`<small>▶ jouer · ${cost}</small>`:""}</button>`;}).join("");
     if(q.innerHTML!==h)q.innerHTML=h;
   }
-  const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(!(typeof SIM!=="undefined"&&SIM))upd();}catch(e){console.warn(e);}return r;};
+  VIEW.layer("render",{id:"gearpill:63",order:360,file:"legacy/gearpill.js",note:""},_r=>function(){const r=_r.apply(this,arguments);try{if(!(typeof SIM!=="undefined"&&SIM))upd();}catch(e){console.warn(e);}return r;});
 })();

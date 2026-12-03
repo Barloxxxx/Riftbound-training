@@ -13,10 +13,10 @@ const avatarURL=k=>LEGEND_IMG[k]?imgURL(LEGEND_IMG[k]):null;
 
 // ---------- Enregistrement des parties ----------
 (function(){
-  const _ng=newGame;
-  newGame=function(pk,ok){const r=_ng(pk,ok);G.gid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);G.mode=NET.on?"online":"ia";hideHome();return r;};
-  const _r=render;
-  render=function(){_r();if(G&&G.over&&G.gid)recordGame();};
+  
+  VIEW.layer("newGame",{id:"home:17",order:50,file:"legacy/home.js",note:""},_ng=>function(pk,ok){const r=_ng(pk,ok);G.gid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);G.mode=NET.on?"online":"ia";hideHome();return r;});
+  
+  VIEW.layer("render",{id:"home:19",order:140,file:"legacy/home.js",note:""},_r=>function(){_r();if(G&&G.over&&G.gid)recordGame();});
 })();
 function recordGame(){
   const p=profile(); if(p.recorded.includes(G.gid)||G.replayed) return; // une partie rejouée ne compte pas dans les statistiques
@@ -258,27 +258,27 @@ function inviteFriend(id){
 }
 // Quand la partie est créée, on envoie l'invitation automatiquement ; les pseudos sont échangés
 (function(){
-  const _sw=showWaiting;
-  showWaiting=function(){_sw();if(NET.pendingInvite){const f=NET.pendingInvite;NET.pendingInvite=null;socialSend(f,{type:"invite",code:NET.code});const s=$("mbox").querySelector(".sum:last-child");toast("Invitation envoyée ! Ton ami n'a plus qu'à accepter.");}};
+  
+  VIEW.layer("showWaiting",{id:"home:262",order:10,file:"legacy/home.js",note:""},_sw=>function(){_sw();if(NET.pendingInvite){const f=NET.pendingInvite;NET.pendingInvite=null;socialSend(f,{type:"invite",code:NET.code});const s=$("mbox").querySelector(".sum:last-child");toast("Invitation envoyée ! Ton ami n'a plus qu'à accepter.");}});
   const _send=netSend;
   netSend=function(o){if(o&&(o.t==="hello"||o.t==="deck"))o={...o,pname:profile().name};return _send(o);};
-  const _msg=netOnMessage;
-  netOnMessage=function(m){
+  
+  VIEW.layer("netOnMessage",{id:"home:266",order:20,file:"legacy/home.js",note:""},_msg=>function(m){
     if(m&&m.pname) NET.peerName=String(m.pname).slice(0,20);
     if(m&&m.t==="pname"){NET.peerName=String(m.name||"").slice(0,20);return;}
     if(m&&m.t==="hello"&&NET.role==="host") setTimeout(()=>_send({t:"pname",name:profile().name}),50);
     return _msg(m);
-  };
-  const _apply=guestApply;
-  guestApply=function(t){const r=_apply(t);hideHome();return r;};
+  });
+  
+  VIEW.layer("guestApply",{id:"home:273",order:30,file:"legacy/home.js",note:""},_apply=>function(t){const r=_apply(t);hideHome();return r;});
 })();
 
 // Retour à l'accueil depuis le choix des decks ; l'accueil se met à jour quand une fenêtre se ferme
 (function(){
-  const _dp=showDeckPicker;
-  showDeckPicker=function(){_dp();const h=$("home");if(h&&h.classList.contains("show")){const b=document.createElement("button");b.className="btn";b.textContent="← Accueil";b.onclick=closeModal;const st=$("startgame");if(st)st.after(b);}};
-  const _cm=closeModal;
-  closeModal=function(){_cm();const h=$("home");if(h&&h.classList.contains("show")&&!(G&&G.gid&&!G.over&&!h.classList.contains("show")))setTimeout(()=>{if(!$("modal").classList.contains("show"))drawHome();},0);};
+  
+  VIEW.layer("showDeckPicker",{id:"home:279",order:20,file:"legacy/home.js",note:""},_dp=>function(){_dp();const h=$("home");if(h&&h.classList.contains("show")){const b=document.createElement("button");b.className="btn";b.textContent="← Accueil";b.onclick=closeModal;const st=$("startgame");if(st)st.after(b);}});
+  
+  VIEW.layer("closeModal",{id:"home:281",order:30,file:"legacy/home.js",note:""},_cm=>function(){_cm();const h=$("home");if(h&&h.classList.contains("show")&&!(G&&G.gid&&!G.over&&!h.classList.contains("show")))setTimeout(()=>{if(!$("modal").classList.contains("show"))drawHome();},0);});
 })();
 // ---------- Démarrage ----------
 (function(){

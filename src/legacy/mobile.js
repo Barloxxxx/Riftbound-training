@@ -146,7 +146,7 @@
   }
   window.mShowCard=k=>{if(!C[k])return;const img=typeof cardImg==="function"?cardImg(k):null;const txt=descK(k);
     z.innerHTML=`${img?`<img src="${img}" alt="" onerror="this.remove()">`:""}<div class="mzt"></div><div class="mzh">Touche pour fermer</div>`;z.querySelector(".mzt").textContent=txt;z.classList.add("show");};
-  let timer=null,startXY=null,fired=false;
+  let timer=null; let startXY=null; let fired=false;
   const SEL=".unit,.hcard,.lcard,.bf,.gchip,[data-zoom],[data-mcu],[data-mch]";
   document.addEventListener("touchstart",e=>{
     const el=e.target.closest&&e.target.closest(SEL); fired=false;

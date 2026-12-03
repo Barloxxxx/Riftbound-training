@@ -45,8 +45,8 @@
     return {txt,champCode:D.chosenChampion||null,unknown,unknownRunes:runes.filter(r=>!r[1]).reduce((a,r)=>a+r[0],0),extraLegends:(D.additionalLegends||[]).map(c=>(nameOf(c)||[c])[0])};
   }
   window.rbCodeToText=codeToText;
-  const _imp=importDeck;
-  importDeck=function(txt){
+  
+  VIEW.layer("importDeck",{id:"deckcode:49",order:10,file:"legacy/deckcode.js",note:""},_imp=>function(txt){
     if(!looksLikeCode(txt))return _imp.apply(this,arguments);
     let r;try{r=codeToText(txt);}catch(e){return {err:"Code de deck illisible : vérifie que tu l'as copié en entier. ("+String(e.message||e).slice(0,80)+")"};}
     const out=_imp.call(this,r.txt);
@@ -64,7 +64,7 @@
         const L2={};for(const [x,n] of Object.entries(out.deck.list)){const code=codeOfKey(x);const kk=code&&BY_CODE[code]?BY_CODE[code]:x;L2[kk]=(L2[kk]||0)+n;}out.deck.list=L2;}
     }
     return out;
-  };
+  });
   // deck du jeu -> code
   const keyCode=codeOfKey;
   function codeByName(name,type){const n=norm(name),sub=n.includes(", ")?n.slice(n.indexOf(", ")+2):null;for(const [code,[nm_,t]] of Object.entries(RB_CODES))if(t===type&&(norm(nm_)===n||(sub&&norm(nm_)===sub)))return code;return null;}

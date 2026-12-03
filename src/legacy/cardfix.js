@@ -6,8 +6,8 @@
   if(typeof reflectionOf==="function"){RULES.layer("reflectionOf",{id:"cardfix:6",order:10,file:"legacy/cardfix.js",note:""},_r=>function(k){const rk=_r(k);try{if(!IMG[rk])IMG[rk]="80327b196c59841a67a65327974a93223a3c541a-744x1039.png";}catch(e){}return rk;});}
 }catch(e){console.warn("tokimg",e);}})();
 // ===== Défausse jouable : la mention « Défausse » brille quand une carte peut en être jouée
-(function(){try{const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(G&&G.P&&typeof trashOpts==="function"){const on=!G.over&&G.active==="P"&&mainOK()&&trashOpts("P").length>0;
-  document.querySelectorAll('[data-trash="P"],[data-trw="P"]').forEach(e=>{e.classList.toggle("trready",on);e.title=on?"Des cartes peuvent être jouées depuis ta défausse":"";});}}catch(e){}return r;};}catch(e){}})();
+(function(){try{VIEW.layer("render",{id:"cardfix:9",order:270,file:"legacy/cardfix.js",note:"===== Défausse jouable : la mention « Défausse » brille quand une carte peut en être jouée"},_r=>function(){const r=_r.apply(this,arguments);try{if(G&&G.P&&typeof trashOpts==="function"){const on=!G.over&&G.active==="P"&&mainOK()&&trashOpts("P").length>0;
+  document.querySelectorAll('[data-trash="P"],[data-trw="P"]').forEach(e=>{e.classList.toggle("trready",on);e.title=on?"Des cartes peuvent être jouées depuis ta défausse":"";});}}catch(e){}return r;});}catch(e){}})();
 // ===== Cartes plus grandes pour lire leur texte (main et main de départ)
 (function(){try{
   try{APP_RUNTIME.storage.removeItem("rb_frtx");}catch(e){}

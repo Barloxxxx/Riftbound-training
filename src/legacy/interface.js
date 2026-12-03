@@ -2,12 +2,12 @@
 // ===== Puzzles : pas de decklist ni de guide des couleurs, bouton « Quitter le puzzle » =====
 function pzQuit(){if(!G)return;G.puzzle=null;G.over=true;G.shownEnd=true;G.replayed=true;try{closeModal();}catch(e){}try{pzBanner();}catch(e){}try{render();}catch(e){}if(typeof showHome==="function")showHome("play");}
 (function(){
-  const _r=render;render=function(){const r=_r.apply(this,arguments);try{const pz=!!(G&&G.puzzle);
+  VIEW.layer("render",{id:"interface:5",order:400,file:"legacy/interface.js",note:""},_r=>function(){const r=_r.apply(this,arguments);try{const pz=!!(G&&G.puzzle);
     document.querySelectorAll("#rfmydl,.rfmydl2,#rfcolors,#mydecklist").forEach(el=>{el.style.display=pz?"none":"";});
     let q=$("pzquit");const et=$("endturn");
     if(pz&&et&&!q){q=document.createElement("button");q.id="pzquit";q.className="btn";q.textContent="Quitter le puzzle";q.onclick=()=>pzQuit();et.insertAdjacentElement("afterend",q);}
-    if(!pz&&q)q.remove();}catch(e){}return r;};
-  const _pr=pzResult;pzResult=function(ok){const r=_pr.apply(this,arguments);try{const box=document.querySelector("#mbox div[style*='flex']");if(box&&!$("pzq2")){const b=document.createElement("button");b.className="btn";b.id="pzq2";b.textContent="Quitter le puzzle";b.onclick=()=>pzQuit();box.appendChild(b);}}catch(e){}return r;};
+    if(!pz&&q)q.remove();}catch(e){}return r;});
+  VIEW.layer("pzResult",{id:"interface:10",order:10,file:"legacy/interface.js",note:""},_pr=>function(ok){const r=_pr.apply(this,arguments);try{const box=document.querySelector("#mbox div[style*='flex']");if(box&&!$("pzq2")){const b=document.createElement("button");b.className="btn";b.id="pzq2";b.textContent="Quitter le puzzle";b.onclick=()=>pzQuit();box.appendChild(b);}}catch(e){}return r;});
 })();
 // ===== Tutoriel : vrai dos de carte dans les animations d'explication (au lieu des rayures) =====
 (function(){try{const b=window.RB_BACK;if(!b)return;const st=document.createElement("style");
@@ -16,7 +16,7 @@ function pzQuit(){if(!G)return;G.puzzle=null;G.over=true;G.shownEnd=true;G.repla
 // Tutoriel : le projecteur suit sa cible quand le plateau bouge (unité déplacée, boutons qui apparaissent)
 setInterval(()=>{try{if(typeof TUL!=="undefined"&&TUL&&typeof tuSpotRefresh==="function")tuSpotRefresh();}catch(e){}},300);
 // Fin de leçon : fermer la fenêtre « Leçon terminée » ramène toujours à l'accueil (on ne peut plus continuer la partie d'exemple)
-(function(){const _cm=closeModal;closeModal=function(){const r=_cm.apply(this,arguments);if(window.__tuEnd){window.__tuEnd=false;if(typeof showHome==="function")setTimeout(()=>showHome(),0);}return r;};})();
+(function(){VIEW.layer("closeModal",{id:"interface:19",order:40,file:"legacy/interface.js",note:"Fin de leçon : fermer la fenêtre « Leçon terminée » ramène toujours à l'accueil (on ne peut plus con"},_cm=>function(){const r=_cm.apply(this,arguments);if(window.__tuEnd){window.__tuEnd=false;if(typeof showHome==="function")setTimeout(()=>showHome(),0);}return r;});})();
 // ===== Replay : bouton plein écran =====
 (function(){
   const lab=()=>document.fullscreenElement?"Quitter le plein écran":"⛶ Plein écran";
@@ -51,4 +51,4 @@ function exportAllDecks(){
   $("expback").onclick=()=>showDeckManager();
   return n;
 }
-(function(){const _sdm=showDeckManager;showDeckManager=function(){const r=_sdm.apply(this,arguments);try{const h=document.querySelector("#mbox>h2");if(h&&!$("expallbtn")){const b=document.createElement("button");b.className="btn small";b.id="expallbtn";b.textContent=`Exporter les ${Object.keys(DECKS).filter(k=>DECKS[k].meta).length} decks du jeu`;b.style.margin="0 0 8px";b.onclick=exportAllDecks;h.after(b);}}catch(e){}return r;};})();
+(function(){VIEW.layer("showDeckManager",{id:"interface:54",order:10,file:"legacy/interface.js",note:""},_sdm=>function(){const r=_sdm.apply(this,arguments);try{const h=document.querySelector("#mbox>h2");if(h&&!$("expallbtn")){const b=document.createElement("button");b.className="btn small";b.id="expallbtn";b.textContent=`Exporter les ${Object.keys(DECKS).filter(k=>DECKS[k].meta).length} decks du jeu`;b.style.margin="0 0 8px";b.onclick=exportAllDecks;h.after(b);}}catch(e){}return r;});})();

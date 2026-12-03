@@ -54,23 +54,23 @@
     log(`Tirage au sort : ${B[win].name} est tiré, ${B[win].owner==="P"?"tu choisis":"l'adversaire choisit"}. ${first==="P"?"Tu commences.":"L'adversaire commence."}`);
     render();showMulligan();
   }
-  if(typeof showToss==="function"){const _st=showToss;
-    showToss=function(){if(host()&&G&&!G.forcedFirst&&G.P.deckKey!=="train"){netToss().catch(e=>{console.error(e);showMulligan();});return;}return _st.apply(this,arguments);};}
+  if(typeof showToss==="function"){
+    VIEW.layer("showToss",{id:"netfix:58",order:10,file:"legacy/netfix.js",note:""},_st=>function(){if(host()&&G&&!G.forcedFirst&&G.P.deckKey!=="train"){netToss().catch(e=>{console.error(e);showMulligan();});return;}return _st.apply(this,arguments);});}
 
   // ---------- Côté ami : une demande ne reste jamais sans réponse ----------
   NET.gAsk=null;NET.gDone=new Map();
-  const _gha=guestHandleAsk;
-  guestHandleAsk=function(id,q){
+  
+  VIEW.layer("guestHandleAsk",{id:"netfix:63",order:10,file:"legacy/netfix.js",note:""},_gha=>function(id,q){
     if(NET.gDone.has(id)){netSend({t:"answer",id,v:NET.gDone.get(id)});return;}
     if(NET.gAsk&&NET.gAsk.id===id){if(!askVisible())reshow();return;}
     NET.gAsk={id,q};
     if(q&&q.kind==="toss"){NET.askQ=NET.askQ.then(()=>tossUI(q.B,q.win,"me")).then(v=>guestAnswer(id,v||"me"));return;}
     return _gha(id,q);
-  };
-  const _gan=guestAnswer;
-  guestAnswer=function(id,v){if(NET.gDone.has(id))return;NET.gDone.set(id,v);if(NET.gDone.size>300)NET.gDone.delete(NET.gDone.keys().next().value);if(NET.gAsk&&NET.gAsk.id===id)NET.gAsk=null;return _gan(id,v);};
-  const _gact=guestAct;
-  guestAct=function(cmd){const w=NET.window;const r=_gact(cmd);if(w!=null&&NET.window==null){NET.gDone.set(w,cmd);if(NET.gAsk&&NET.gAsk.id===w)NET.gAsk=null;}return r;};
+  });
+  
+  VIEW.layer("guestAnswer",{id:"netfix:71",order:10,file:"legacy/netfix.js",note:""},_gan=>function(id,v){if(NET.gDone.has(id))return;NET.gDone.set(id,v);if(NET.gDone.size>300)NET.gDone.delete(NET.gDone.keys().next().value);if(NET.gAsk&&NET.gAsk.id===id)NET.gAsk=null;return _gan(id,v);});
+  
+  VIEW.layer("guestAct",{id:"netfix:73",order:10,file:"legacy/netfix.js",note:""},_gact=>function(cmd){const w=NET.window;const r=_gact(cmd);if(w!=null&&NET.window==null){NET.gDone.set(w,cmd);if(NET.gAsk&&NET.gAsk.id===w)NET.gAsk=null;}return r;});
   function askVisible(){
     const a=NET.gAsk;if(!a)return true;const k=a.q&&a.q.kind;const shown=$("modal").classList.contains("show");
     if(k==="window")return NET.window===a.id;
@@ -108,8 +108,8 @@
     NET.waiting=false;NET.turnEnd=null;NET.window=null;NET.gAsk=null;NET.askQ=Promise.resolve();NET.queue=Promise.resolve();
   }
   window.netResetPending=netResetPending;
-  const _hs=hostStart;
-  hostStart=function(hk,gk){
+  
+  VIEW.layer("hostStart",{id:"netfix:112",order:10,file:"legacy/netfix.js",note:""},_hs=>function(hk,gk){
     netResetPending();netSend({t:"reset"});
     const next=NET._next;NET._next=false;
     if(!next)NET.match=(NET.mm?"bo1":FMT)==="bo3"?{n:1,wP:0,wO:0,draws:0,usedP:[],usedO:[],over:false,hk:null,gk:null,counted:null}:null;
@@ -118,7 +118,7 @@
     if(M&&G){M.hk=G.P.deckKey;M.gk=G.O.deckKey;M.usedP.push(G.bfs[0].key);M.usedO.push(G.bfs[1].key);M.gid=G.gid||Date.now();
       netSend({t:"info",text:`BO3 · manche ${M.n} (${M.wO}-${M.wP})`});}
     sendMatch();netBanner();
-    return r;};
+    return r;});
   async function nextGame(){
     const M=NET.match;if(!M||M.over)return;
     const loser=M.last==="P"?"O":M.last==="O"?"P":(Math.random()<.5?"P":"O");
@@ -135,8 +135,8 @@
     M.n++;window.NG_FORCE={first,pb,ob};NET._next=true;hostStart(M.hk,M.gk);
   }
   const scoreHTML=(me,them,n,over)=>`<div class="nbo3"><b>BO3</b> · ${over?"match terminé":`après la manche ${n}`} · <span>toi <b>${me}</b> – <b>${them}</b> ton ami</span></div>`;
-  const _nem=netEndModal;
-  netEndModal=function(){
+  
+  VIEW.layer("netEndModal",{id:"netfix:139",order:20,file:"legacy/netfix.js",note:""},_nem=>function(){
     const r=_nem.apply(this,arguments);
     try{
       const box=$("mbox"),h2=box.querySelector("h2");
@@ -149,11 +149,11 @@
       }else if(guest()&&NET.matchG){const m=NET.matchG;
         if(h2)h2.insertAdjacentHTML("afterend",scoreHTML(m.me,m.them,m.n,m.over)+(m.over?`<p class="nbo3r">${m.me>m.them?"Tu remportes le match !":m.them>m.me?"Ton ami remporte le match.":"Match nul."}</p>`:`<p class="sum">Ton ami lance la manche ${m.n+1}. Le perdant de cette manche choisit qui commence.</p>`));}
     }catch(e){console.warn(e);}
-    return r;};
+    return r;});
 
   // ---------- Messages ----------
-  const _nm=netOnMessage;
-  netOnMessage=function(m){
+  
+  VIEW.layer("netOnMessage",{id:"netfix:156",order:50,file:"legacy/netfix.js",note:""},_nm=>function(m){
     if(m&&typeof m==="object"){
       if(NET.role==="host"&&m.t==="resync"){syncNow();NET.pending.forEach((q,id)=>netSend({t:"ask",id,q}));return;}
       if(NET.role!=="host"){
@@ -165,11 +165,11 @@
       }
     }
     return _nm.apply(this,arguments);
-  };
+  });
 
   // ---------- Bandeau : manche en cours + bouton Débloquer ----------
-  const _nb=netBanner;
-  netBanner=function(){
+  
+  VIEW.layer("netBanner",{id:"netfix:172",order:10,file:"legacy/netfix.js",note:""},_nb=>function(){
     const r=_nb.apply(this,arguments);
     const el=$("netbar");if(!el||!NET.on)return r;
     // une fenêtre attend ta réponse (main de départ, tirage, choix, paiement) : c'est à toi
@@ -181,7 +181,7 @@
     const them=el.classList.contains("them")&&!(G&&G.over);
     if(them&&!NET._themT)NET._themT=Date.now();if(!them)NET._themT=0;
     if(them&&Date.now()-NET._themT>10000)el.insertAdjacentHTML("beforeend",` <button class="nbunst" type="button">Débloquer</button>`);
-    return r;};
+    return r;});
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".nbunst")){e.stopPropagation();unstick(true);}},true);
 
   // ---------- Salon : choix BO1 / BO3 ----------
@@ -206,12 +206,12 @@ body.marena #netbar.them{opacity:.9}`;
   document.head.appendChild(st);
 })();
 // côté ami : si l'état reçu est celui d'une nouvelle partie, on oublie les choix en attente de l'ancienne
-(function(){if(typeof guestApply!=="function")return;const _ga=guestApply;
-  guestApply=function(t){const prev=G&&G.gid;const r=_ga.apply(this,arguments);
-    try{if(prev&&G&&G.gid&&G.gid!==prev){G.choose=null;G.pay=null;if(window.netResetPending)netResetPending();render();}}catch(e){}return r;};})();
+(function(){if(typeof guestApply!=="function")return;
+  VIEW.layer("guestApply",{id:"netfix:210",order:40,file:"legacy/netfix.js",note:""},_ga=>function(t){const prev=G&&G.gid;const r=_ga.apply(this,arguments);
+    try{if(prev&&G&&G.gid&&G.gid!==prev){G.choose=null;G.pay=null;if(window.netResetPending)netResetPending();render();}}catch(e){}return r;});})();
 // Revanche avec d'autres decks : peu importe qui valide son deck en premier
 (function(){
   const _ns=netSend;netSend=function(o){if(o&&o.t==="pickdeck"){NET.pickT=Date.now();NET.rmDeck=null;}return _ns.apply(this,arguments);};
-  const _nm2=netOnMessage;netOnMessage=function(m){if(m&&m.t==="deck"&&NET.role==="host"){NET.rmDeck=m.deck;NET.rmT=Date.now();}return _nm2.apply(this,arguments);};
+  VIEW.layer("netOnMessage",{id:"netfix:215",order:60,file:"legacy/netfix.js",note:""},_nm2=>function(m){if(m&&m.t==="deck"&&NET.role==="host"){NET.rmDeck=m.deck;NET.rmT=Date.now();}return _nm2.apply(this,arguments);});
   setInterval(()=>{try{if(NET.role==="host"&&NET.awaitingRematch&&NET.rmDeck&&NET.rmT>=(NET.pickT||0)&&NET.hostDeck){NET.awaitingRematch=false;const d=NET.rmDeck;NET.rmDeck=null;hostStart(NET.hostDeck,d);}}catch(e){console.warn(e);}},400);
 })();

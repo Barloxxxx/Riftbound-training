@@ -16,12 +16,12 @@
     (D.bfs||[]).forEach(b=>{try{if(typeof BF_IMG!=="undefined"&&BF_IMG[b])out.push(imgURL(BF_IMG[b]));}catch(e){}});
     return out;}
   window.rbPreloadDeck=(dk,front)=>add(deckUrls(dk),front);
-  if(typeof newGame==="function"){const _ng=newGame;newGame=function(pk,ok){
+  if(typeof newGame==="function"){VIEW.layer("newGame",{id:"imgpreload:19",order:120,file:"legacy/imgpreload.js",note:""},_ng=>function(pk,ok){
     try{ // d'abord la main et le plateau, puis le reste des deux decks
       add([pk,ok].flatMap(deckUrls),true);}catch(e){}
     const r=_ng.apply(this,arguments);
     try{if(G&&G.P)add(G.P.hand.map(imgOf).concat(G.bfs.map(b=>{try{return BF_IMG[b.key]&&imgURL(BF_IMG[b.key]);}catch(e){return null;}})),true);}catch(e){}
-    return r;};}
+    return r;});}
   // quand le réseau revient, on recharge les images qui avaient échoué
   addEventListener("online",()=>{try{if(typeof IMG_FAIL!=="undefined")IMG_FAIL.clear();if(typeof render==="function"&&G&&G.P)render();}catch(e){}});
 })();

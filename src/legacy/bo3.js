@@ -5,7 +5,7 @@
 // =====================================================================
 let MATCH=null;
 let BO3_FMT=(()=>{try{return APP_RUNTIME.storage.getItem("rb_format")||"bo1";}catch(e){return "bo1";}})();
-let BO3_ARM=false, BO3_LAUNCH=false;
+let BO3_ARM=false; let BO3_LAUNCH=false;
 const SIDE_MAX=10;
 const LSx={get:(k,d)=>{try{return JSON.parse(APP_RUNTIME.storage.getItem(k))??d;}catch(e){return d;}},set:(k,v)=>{try{APP_RUNTIME.storage.setItem(k,JSON.stringify(v));}catch(e){}}};
 
@@ -200,26 +200,26 @@ function bo3EndPanel(){
   }
 }
 // ---------- Branchements ----------
-const _newGameB3=newGame;
-newGame=function(pk,ok){
+
+VIEW.layer("newGame",{id:"bo3:204",order:80,file:"legacy/bo3.js",note:""},_newGameB3=>function(pk,ok){
   const inSim=typeof SIM!=="undefined"&&SIM;
   if(BO3_ARM&&!BO3_LAUNCH&&!inSim&&!(typeof NET!=="undefined"&&NET.on)){BO3_ARM=false;startBo3(pk,ok);return;}
   BO3_ARM=false;
   if(!BO3_LAUNCH&&!inSim&&MATCH&&pk!=="bo3P") MATCH=null; // une autre partie annule le match en cours
   return _newGameB3.apply(this,arguments);
-};
-const _recordGameB3=recordGame;
-recordGame=function(){
+});
+
+VIEW.layer("recordGame",{id:"bo3:212",order:10,file:"legacy/bo3.js",note:""},_recordGameB3=>function(){
   const r=_recordGameB3.apply(this,arguments);
   try{const p=profile();const h=p.history[0];if(h&&(h.meKey==="bo3P"||h.oppKey==="bo3O")){h.meKey=DECKS.bo3P.bo3base;h.oppKey=DECKS.bo3O.bo3base;h.bo3=MATCH?MATCH.n:1;saveProfile(p);}}catch(e){}
   return r;
-};
-const _renderB3=render;
-render=function(){
+});
+
+VIEW.layer("render",{id:"bo3:218",order:210,file:"legacy/bo3.js",note:""},_renderB3=>function(){
   const r=_renderB3.apply(this,arguments);
   try{if(MATCH&&G&&G.over&&G.P.deckKey==="bo3P"){bo3OnEnd();if($("modal").classList.contains("show")&&$("again"))bo3EndPanel();}}catch(e){}
   return r;
-};
+});
 // choix du format dans « Nouvelle partie »
 (function(){
   const box=$("mbox");

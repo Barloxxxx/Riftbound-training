@@ -169,10 +169,10 @@ function specBadge(){
   b.textContent=`En direct · ${SPEC.code} · ${SPEC.viewers.size}`;
 }
 // branchements : chaque instantané du rejeu part aux spectateurs
-const _rpSnapSP=rpSnap;
-rpSnap=function(){const r=_rpSnapSP.apply(this,arguments);try{if(SPEC.on&&REPLAY&&!(typeof SIM!=="undefined"&&SIM)&&!(typeof EXP_DEPTH!=="undefined"&&EXP_DEPTH))specSendSnap(REPLAY.snaps[REPLAY.snaps.length-1]);}catch(e){}return r;};
-const _rpNewSP=rpNew;
-rpNew=function(){const r=_rpNewSP.apply(this,arguments);try{if(SPEC.on&&!(typeof SIM!=="undefined"&&SIM))specPub("m",specMeta(),true);}catch(e){}return r;};
+
+VIEW.layer("rpSnap",{id:"share:173",order:10,file:"legacy/share.js",note:""},_rpSnapSP=>function(){const r=_rpSnapSP.apply(this,arguments);try{if(SPEC.on&&REPLAY&&!(typeof SIM!=="undefined"&&SIM)&&!(typeof EXP_DEPTH!=="undefined"&&EXP_DEPTH))specSendSnap(REPLAY.snaps[REPLAY.snaps.length-1]);}catch(e){}return r;});
+
+VIEW.layer("rpNew",{id:"share:175",order:10,file:"legacy/share.js",note:""},_rpNewSP=>function(){const r=_rpNewSP.apply(this,arguments);try{if(SPEC.on&&!(typeof SIM!=="undefined"&&SIM))specPub("m",specMeta(),true);}catch(e){}return r;});
 // ---------- Regarder (spectateur) ----------
 const WATCH={c:null,code:null,R:null,id:rid(8),beat:null};
 async function watchGame(code){
@@ -185,7 +185,7 @@ async function watchGame(code){
   let name="Spectateur";try{name=profile().name;}catch(e){}
   const T=RB_T+"spec/"+code+"/";
   const R={meta:{pt:"?",ot:"?"},snaps:[],flags:{},live:true,lab:{P:"Joueur",O:"Adversaire"},showHand:true};
-  WATCH.R=R; let shown=false, gid=null, gotHist=false, timer=null;
+  WATCH.R=R; let shown=false; let gid=null; let gotHist=false; let timer=null;
   const refresh=()=>{
     if(!R.snaps.length) return;
     if(!shown){shown=true;showReplay(R,R.snaps.length-1);return;}
@@ -260,10 +260,10 @@ function showShareHub(){
   $("hrfile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{closeModal();openSharedReplay(t);});};
   if($("hrmine")) $("hrmine").onclick=()=>{const R=REPLAY&&REPLAY.saved?REPLAY:(rpLoadLast()||REPLAY);shareReplay(R);};
 }
-if(typeof drawHome==="function"){const _dhSH=drawHome;drawHome=function(){const r=_dhSH.apply(this,arguments);try{
+if(typeof drawHome==="function"){VIEW.layer("drawHome",{id:"share:263",order:30,file:"legacy/share.js",note:""},_dhSH=>function(){const r=_dhSH.apply(this,arguments);try{
   const grid=document.querySelector("#home .hgrid");
   if(grid&&!$("hshare")){const b=document.createElement("button");b.className="hcardx";b.id="hshare";b.innerHTML=`${hico("share")}<b>Rejeux</b><span>Ouvre un rejeu qu'on t'a envoyé, ou partage celui de ta dernière partie.</span>`;b.onclick=showShareHub;const ref=$("hdeck");ref?ref.before(b):grid.appendChild(b);}
-}catch(e){}return r;};}
+}catch(e){}return r;});}
 (function(){
   const s=document.createElement("style");
   s.textContent=`.shrow{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap;margin:6px 0}.shrow input,.shrow textarea{flex:1;min-width:180px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px}
@@ -278,8 +278,8 @@ body.athome #specbadge{display:none}`;
   const add=()=>{const nav=$("gnav");if(!nav||$("specbtn"))return;const b=document.createElement("button");b.className="btn";b.id="specbtn";b.textContent="Diffuser";b.onclick=()=>{if(!G||!REPLAY){toast("Lance d'abord une partie.");return;}SPEC.on?showBroadcast():showBroadcast();};nav.appendChild(b);};
   // (bouton « Diffuser » retiré : la diffusion en direct n'était pas utilisable)
   // fin de partie : bouton partager à côté de « Revoir la partie »
-  const _renderSH=render;
-  render=function(){const r=_renderSH.apply(this,arguments);try{const rb=$("rvbtn");if(rb&&!$("rvshbtn")){const b=document.createElement("button");b.className="btn";b.id="rvshbtn";b.textContent="Partager le rejeu";b.style.margin="0 0 8px 8px";b.onclick=()=>shareReplay(REPLAY);rb.after(b);}}catch(e){}return r;};
+  
+  VIEW.layer("render",{id:"share:282",order:200,file:"legacy/share.js",note:""},_renderSH=>function(){const r=_renderSH.apply(this,arguments);try{const rb=$("rvbtn");if(rb&&!$("rvshbtn")){const b=document.createElement("button");b.className="btn";b.id="rvshbtn";b.textContent="Partager le rejeu";b.style.margin="0 0 8px 8px";b.onclick=()=>shareReplay(REPLAY);rb.after(b);}}catch(e){}return r;});
   // liens ?rejeu= et ?regarder=
   const q=new URLSearchParams(location.search);
   if(q.get("rejeu")) setTimeout(()=>openSharedReplay(q.get("rejeu")),400);

@@ -40,8 +40,8 @@ async function take() {
       // fonctions et constantes déclarées au niveau du script (let/const/function) : hors window
       // registre des règles : couches de chaque point (position + code), sans le fichier ni la note
       // (déplacer une couche dans le fichier de sa carte ne doit rien changer d'autre)
-      const rules={};if(typeof RULES!=="undefined")for(const [n,ls] of Object.entries(RULES.describe(true)))
-        rules[n]=ls.map(l=>({id:l.id,order:l.order,source:norm(l.source)}));
+      const rules={};for(const [reg,pre] of [[typeof RULES!=="undefined"&&RULES,""],[typeof VIEW!=="undefined"&&VIEW,"VIEW "]])if(reg)
+        for(const [n,ls] of Object.entries(reg.describe(true)))rules[pre+n]=ls.map(l=>({id:l.id,order:l.order,source:norm(l.source)}));
       return {C:table(C),FX:table(FX),XH:table(XH),LEGS:table(LEGS),BFS:table(BFS),DECKS:Object.keys(DECKS).sort(),globals,rules};
     })()`, { timeout: 120000 });
   } finally { await b.close(); await server.close(); }

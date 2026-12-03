@@ -5,14 +5,14 @@
 // =====================================================================
 let SIM=null; // {flip:bool}
 const _stSIM=window.setTimeout.bind(window);
-const _renderSIM=render;
-render=function(){if(SIM)return;return _renderSIM.apply(this,arguments);};
+
+VIEW.layer("render",{id:"sim:9",order:170,file:"legacy/sim.js",note:""},_renderSIM=>function(){if(SIM)return;return _renderSIM.apply(this,arguments);});
 const _showMullSIM=showMulligan; showMulligan=function(){if(SIM)return;return _showMullSIM.apply(this,arguments);};
-const _pickOptSIM=pickOptionP; pickOptionP=function(t,b,opts){if(SIM){const o=opts.find(x=>!x.disabled)||opts[0];return Promise.resolve(o&&o.value);}return _pickOptSIM.apply(this,arguments);};
-const _pickUnitSIM=pickUnitP; pickUnitP=function(p,f,opt){if(SIM){const c=allUnits().filter(f);return Promise.resolve(c[0]||null);}return _pickUnitSIM.apply(this,arguments);};
-const _pickBFSIM=pickBFP; pickBFP=function(p,f,opt){if(SIM){const c=G.bfs.map((_,i)=>i).filter(f);return Promise.resolve(c.length?c[0]:null);}return _pickBFSIM.apply(this,arguments);};
+ VIEW.layer("pickOptionP",{id:"sim:11",order:10,file:"legacy/sim.js",note:""},_pickOptSIM=>function(t,b,opts){if(SIM){const o=opts.find(x=>!x.disabled)||opts[0];return Promise.resolve(o&&o.value);}return _pickOptSIM.apply(this,arguments);});
+ VIEW.layer("pickUnitP",{id:"sim:12",order:10,file:"legacy/sim.js",note:""},_pickUnitSIM=>function(p,f,opt){if(SIM){const c=allUnits().filter(f);return Promise.resolve(c[0]||null);}return _pickUnitSIM.apply(this,arguments);});
+ VIEW.layer("pickBFP",{id:"sim:13",order:10,file:"legacy/sim.js",note:""},_pickBFSIM=>function(p,f,opt){if(SIM){const c=G.bfs.map((_,i)=>i).filter(f);return Promise.resolve(c.length?c[0]:null);}return _pickBFSIM.apply(this,arguments);});
  RULES.layer("pay",{id:"sim:14",order:10,file:"legacy/sim.js",note:""},_paySIM=>function(s,cost,isSpell,label){if(SIM&&s==="P")return Promise.resolve(isFree(cost));return _paySIM.apply(this,arguments);});
-const _toastSIM=toast; toast=function(){if(SIM)return;return _toastSIM.apply(this,arguments);};
+ VIEW.layer("toast",{id:"sim:15",order:10,file:"legacy/sim.js",note:""},_toastSIM=>function(){if(SIM)return;return _toastSIM.apply(this,arguments);});
 function simSwap(){
   const t=G.P;G.P=G.O;G.O=t;
   const fl=w=>w==="P"?"O":w==="O"?"P":w;

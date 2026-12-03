@@ -17,17 +17,17 @@ function rpSnap(text,who){
   }catch(e){}
 }
 // instantané après chaque ligne de journal
-const _logRP=log;
-log=function(t,w,g){const r=_logRP.apply(this,arguments);if(REPLAY&&G&&G.P)rpSnap(t,w);return r;};
+
+VIEW.layer("log",{id:"review:21",order:10,file:"legacy/review.js",note:""},_logRP=>function(t,w,g){const r=_logRP.apply(this,arguments);if(REPLAY&&G&&G.P)rpSnap(t,w);return r;});
 // nouvelle partie
-const _ngRP=newGame;
-newGame=function(pk,ok){const r=_ngRP.apply(this,arguments);try{rpNew();rpSnap("Début de la partie : mains de départ.","S");}catch(e){}return r;};
+
+VIEW.layer("newGame",{id:"review:24",order:60,file:"legacy/review.js",note:""},_ngRP=>function(pk,ok){const r=_ngRP.apply(this,arguments);try{rpNew();rpSnap("Début de la partie : mains de départ.","S");}catch(e){}return r;});
 // annuler : on retire les instantanés des actions annulées
-const _undoRP=undoP;
-undoP=function(){const r=_undoRP.apply(this,arguments);if(REPLAY&&G){REPLAY.snaps=REPLAY.snaps.filter(s=>s.L<=G.log.length);}return r;};
+
+VIEW.layer("undoP",{id:"review:27",order:10,file:"legacy/review.js",note:""},_undoRP=>function(){const r=_undoRP.apply(this,arguments);if(REPLAY&&G){REPLAY.snaps=REPLAY.snaps.filter(s=>s.L<=G.log.length);}return r;});
 // erreurs du joueur, tour par tour
-const _recRP=recordEndTurnP;
-recordEndTurnP=function(){
+
+VIEW.layer("recordEndTurnP",{id:"review:30",order:10,file:"legacy/review.js",note:""},_recRP=>function(){
   const st=G.st, before={a:st.attLost,h:st.hideLost,f:st.fail8,mu:st.missedUnits.length,ir:st.idleRunes.length,ib:st.idleBase.length,nb:st.noBF,big:st.bigHand};
   const prev=REPLAY&&REPLAY.prev||{a:0,h:0,f:0};
   const r=_recRP.apply(this,arguments);
@@ -44,12 +44,12 @@ recordEndTurnP=function(){
   REPLAY.prev={a:st.attLost,h:st.hideLost,f:st.fail8};
   if(F.length) REPLAY.flags[t]=F;
   return r;
-};
+});
 // fin de partie : sauvegarde + bouton
 function rpSave(){try{if(REPLAY&&REPLAY.snaps.length){const s=JSON.stringify({meta:REPLAY.meta,snaps:REPLAY.snaps,flags:REPLAY.flags});if(s.length<4e6)APP_RUNTIME.storage.setItem("rb_last_replay",s);}}catch(e){}}
 function rpLoadLast(){try{return JSON.parse(APP_RUNTIME.storage.getItem("rb_last_replay")||"null");}catch(e){return null;}}
-const _renderRP=render;
-render=function(){
+
+VIEW.layer("render",{id:"review:52",order:150,file:"legacy/review.js",note:""},_renderRP=>function(){
   const r=_renderRP.apply(this,arguments);
   try{
     if(G&&G.over&&REPLAY&&!REPLAY.saved){REPLAY.meta.win=G.winner;REPLAY.meta.score=[G.P.score,G.O.score];rpSnap(G.winner==="P"?"Victoire !":"Défaite.","S");REPLAY.saved=true;rpSave();}
@@ -61,7 +61,7 @@ render=function(){
     }
   }catch(e){}
   return r;
-};
+});
 
 // ---------- Visionneuse ----------
 function showReplay(R,startIdx){
@@ -125,8 +125,8 @@ function showReplay(R,startIdx){
 .rvt.bad{border-color:#d05050}.rvt.warn{border-color:#d0a040}.rvt.info{border-color:#5090d0}.rvt.on{outline:2px solid var(--gold)}`;document.head.appendChild(s);})();
 
 // Accueil : revoir la dernière partie
-if(typeof drawHome==="function"){const _dhRP=drawHome;drawHome=function(){const r=_dhRP.apply(this,arguments);try{
+if(typeof drawHome==="function"){VIEW.layer("drawHome",{id:"review:128",order:10,file:"legacy/review.js",note:"Accueil : revoir la dernière partie"},_dhRP=>function(){const r=_dhRP.apply(this,arguments);try{
   const last=REPLAY&&REPLAY.saved?REPLAY:rpLoadLast();
   const panel=[...document.querySelectorAll("#home .hpanel h3")].find(h=>/Dernières parties|Historique/.test(h.textContent));
   if(last&&last.snaps&&last.snaps.length&&panel&&!$("hrv")){const b=document.createElement("button");b.className="btn small";b.id="hrv";b.textContent="Revoir la dernière partie";b.style.marginLeft="10px";b.onclick=()=>showReplay(last);panel.appendChild(b);}
-}catch(e){}return r;};}
+}catch(e){}return r;});}

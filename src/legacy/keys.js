@@ -118,8 +118,8 @@
 @media (hover:none){#kbhelp{display:none}}`;
   document.head.appendChild(s);
   const tag=(el,txt)=>{if(el&&!el.querySelector(":scope>.hkey"))el.insertAdjacentHTML("beforeend",`<span class="hkey">${txt}</span>`);};
-  const _renderKB=render;
-  render=function(){
+  
+  VIEW.layer("render",{id:"keys:122",order:180,file:"legacy/keys.js",note:""},_renderKB=>function(){
     const r=_renderKB.apply(this,arguments);
     try{
       if(G){
@@ -129,7 +129,7 @@
       }
     }catch(e){}
     return r;
-  };
+  });
   // bouton d'aide dans le panneau Actions
   const end=$("endturn"); const acts=end&&end.closest(".actions");
   if(acts&&!$("kbhelp")){const b=document.createElement("button");b.className="btn";b.id="kbhelp";b.textContent="Raccourcis clavier (?)";b.onclick=showKeys;acts.appendChild(b);}

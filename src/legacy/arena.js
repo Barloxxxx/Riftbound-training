@@ -84,7 +84,7 @@ function layout(){
     for(;z>.45;z-=.04){const per=Math.max(1,Math.floor(W/(80*z+4)));if(Math.ceil(n/per)*(104*z+4)<=H)break;}
     L.style.setProperty("--bz",z.toFixed(2));}
 }
-const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(G){build();counts();rbAfterFrame("arena",()=>{layout();fan();});}}catch(e){console.warn("arena",e);}return r;};
+VIEW.layer("render",{id:"arena:87",order:280,file:"legacy/arena.js",note:""},_r=>function(){const r=_r.apply(this,arguments);try{if(G){build();counts();rbAfterFrame("arena",()=>{layout();fan();});}}catch(e){console.warn("arena",e);}return r;});
 window.addEventListener("resize",()=>{try{fan();}catch(e){}});
 const css=mk("style");css.textContent=`
 body.arena .board{grid-template-columns:minmax(0,1fr) 300px!important;align-items:start}

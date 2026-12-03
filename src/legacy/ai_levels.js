@@ -76,8 +76,8 @@ RULES.layer("XH.aiTurn",{id:"ai_levels:53",order:90,file:"legacy/ai_levels.js",n
 });
 
 // --- Main de départ (Difficile : renvoie jusqu'à 2 cartes chères)
-const _newGameL=newGame;
-newGame=function(pk,ok){
+
+VIEW.layer("newGame",{id:"ai_levels:80",order:30,file:"legacy/ai_levels.js",note:""},_newGameL=>function(pk,ok){
   const r=_newGameL(pk,ok);
   try{
     if(aiOn()&&AI_LEVEL===3&&G&&G.O){
@@ -87,7 +87,7 @@ newGame=function(pk,ok){
     if(G) log(`Niveau du bot : ${AI_LEVELS[AI_LEVEL].name}.`,"S");
   }catch(e){}
   return r;
-};
+});
 
 // --- Choix du niveau dans « Nouvelle partie »
 (function(){
@@ -186,12 +186,12 @@ RULES.layer("XH.aiEnd",{id:"ai_levels:158",order:10,file:"legacy/ai_levels.js",n
   if(EXPF.allin){for(const u of O.base.filter(u=>u.ready&&!u.noMove)){const b=G.bfs.findIndex(bf=>bf.ctrl==="O");if(b<0)break;await _moveUnitsX("O",[u],b);}}
 });
 // 5) main de départ : renvoie les cartes chères et cherche une carte jouable tôt
-const _newGameX=newGame;
-newGame=function(pk,ok){
+
+VIEW.layer("newGame",{id:"ai_levels:190",order:40,file:"legacy/ai_levels.js",note:""},_newGameX=>function(pk,ok){
   const r=_newGameX.apply(this,arguments);
   try{if(aiOn()&&AI_LEVEL===4&&EXPF.mull&&G&&G.O)expMulligan(G.O);}catch(e){}
   return r;
-};
+});
 function expMulligan(S){
   if(!EXPF.mull){let n=0;for(let i=S.hand.length-1;i>=0&&n<2;i--){const k=S.hand[i];if(C[k]&&C[k].e>=5&&S.deck.length){S.deck.push(S.hand.splice(i,1)[0]);S.hand.push(S.deck.shift());n++;}}return;}
   let n=0;

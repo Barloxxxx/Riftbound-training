@@ -343,14 +343,14 @@ RULES.layer("useLegend",{id:"unleashed:339",order:30,file:"legacy/unleashed.js",
   await a.run(s); checkDeaths(); await flushLater(); render(); return true;
 });
 (function(){
-  const _lc=legendCard;
-  legendCard=function(s){
+  
+  VIEW.layer("legendCard",{id:"unleashed:347",order:40,file:"legacy/unleashed.js",note:""},_lc=>function(s){
     let h=_lc(s).replace(/<button class="btn small" (id="legAct"|data-legi="\d+")>[^<]*<\/button>/g,"");
     if(G&&G[s]) h=h.replace(/<\/div>$/,`<span class="pill xp" title="Points d'expérience">XP ${xpOf(s)}</span></div>`);
     if(s!=="P"||!G.P.legendReady) return h;
     const btns=legActs("P").map((a,i)=>a.can("P")&&(a.reaction?reactOK():mainOK())&&canPay("P",actCost(a,"P"),false)?`<button class="btn small" ${i===0?'id="legAct"':`data-legi="${i}"`}>${a.label}</button>`:"").join("");
     return btns?h.replace(/<\/div>$/,btns+"</div>"):h;
-  };
+  });
 })();
 
 // ---------- Hooks moteur (Unleashed) ----------
@@ -588,16 +588,16 @@ async function playFromTrash(s,k){
 const extraActs=(u,s)=>{const b=bfOf(u);return b>=0&&G.bfs[b].key==="gardens"?[{label:"Gardens : épuiser, +1 XP",can:()=>u.ready,run:async()=>{u.ready=false;gainXP(s,1,"Gardens of Becoming");}}]:[];};
 async function gxAct(s,uid,i){const u=allUnits().find(x=>x.uid===uid);if(!u||u.owner!==s)return;const a=extraActs(u,s)[i];if(a&&a.can()){await a.run();render();}}
 (function(){
-  const _uh=unitHTML;
-  unitHTML=function(u){let h=_uh(u);if(u.owner==="P"&&(mainOK()||reactOK())){const b=extraActs(u,"P").map((a,i)=>a.can()?`<span class="ubtn" data-gx="${u.uid}:${i}">${a.label}</span>`:"").join("");if(b)h=h.replace(/<\/div>$/,b+"</div>");}return h;};
-  const _r=render;
-  render=function(){_r();if(!G||!G.P)return;const host=$("gearfree");if(!host)return;let el=$("trashplay");const L=mainOK()?trashOpts("P"):[];
+  
+  VIEW.layer("unitHTML",{id:"unleashed:592",order:50,file:"legacy/unleashed.js",note:""},_uh=>function(u){let h=_uh(u);if(u.owner==="P"&&(mainOK()||reactOK())){const b=extraActs(u,"P").map((a,i)=>a.can()?`<span class="ubtn" data-gx="${u.uid}:${i}">${a.label}</span>`:"").join("");if(b)h=h.replace(/<\/div>$/,b+"</div>");}return h;});
+  
+  VIEW.layer("render",{id:"unleashed:594",order:80,file:"legacy/unleashed.js",note:""},_r=>function(){_r();if(!G||!G.P)return;const host=$("gearfree");if(!host)return;let el=$("trashplay");const L=mainOK()?trashOpts("P"):[];
     if(L.length){if(!el){el=document.createElement("div");el.id="trashplay";el.className="bgear";host.after(el);}el.innerHTML=`<span class="sum">Depuis ta défausse :</span> `+L.map(o=>`<button class="btn small" data-trp="${o.k}">${nm(o.k)} (${costLabel(o.cost)})</button>`).join(" ");}
-    else if(el) el.remove();};
+    else if(el) el.remove();});
   document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-trp],[data-gx]");if(!t)return;e.stopPropagation();
     if(t.dataset.trp){const k=t.dataset.trp;if(NET.on&&NET.role==="guest"){guestAct({cmd:"trp",k});return;}runP(()=>playFromTrash("P",k));}
     else{const [uid,i]=t.dataset.gx.split(":").map(Number);if(NET.on&&NET.role==="guest"){guestAct({cmd:"gx",uid,i});return;}runP(()=>gxAct("P",uid,i));}},true);
-  const _ex=execGuestAction; execGuestAction=async function(cmd,w){if(cmd&&cmd.cmd==="trp")return await playFromTrash("O",cmd.k);if(cmd&&cmd.cmd==="gx")return await gxAct("O",cmd.uid,cmd.i);return _ex(cmd,w);};
+   VIEW.layer("execGuestAction",{id:"unleashed:600",order:50,file:"legacy/unleashed.js",note:""},_ex=>async function(cmd,w){if(cmd&&cmd.cmd==="trp")return await playFromTrash("O",cmd.k);if(cmd&&cmd.cmd==="gx")return await gxAct("O",cmd.uid,cmd.i);return _ex(cmd,w);});
    RULES.layer("XH.aiTurn",{id:"unleashed:601",order:40,file:"legacy/unleashed.js",note:""},_ai=>async()=>{await _ai();const s="O";
     for(const o of trashOpts(s)){if(o.k==="u186"&&!(FX.u186.aiMain&&FX.u186.aiMain(s)))continue;await playFromTrash(s,o.k);await wait(300);}
     for(const u of unitsOf(s)) if(extraActs(u,s).length&&u.ready&&!G.combat&&bfOf(u)>=0&&G.bfs[bfOf(u)].ctrl===s) await gxAct(s,u.uid,0);
@@ -668,4 +668,4 @@ async function gxAct(s,uid,i){const u=allUnits().find(x=>x.uid===uid);if(!u||u.o
 (function(){RULES.layer("moveAny",{id:"unleashed:668",order:10,file:"legacy/unleashed.js",note:""},_ma=>async function(s,u,label){await _ma(s,u,label);if(u.owner!==s&&locate(u.uid))await enemyMoved(s,u);});})();
 
 // Jetons Reflection créés dynamiquement chez l'hôte : les recréer côté invité
-{const _ga=guestApply;guestApply=function(t){try{(String(t).match(/"rfl_[^"]+"/g)||[]).forEach(q=>{const rk=q.slice(1,-1),k=rk.slice(4);if(!C[rk]&&C[k])reflectionOf(k);});}catch(e){}return _ga.apply(this,arguments);};}
+{VIEW.layer("guestApply",{id:"unleashed:671",order:10,file:"legacy/unleashed.js",note:"Jetons Reflection créés dynamiquement chez l'hôte : les recréer côté invité"},_ga=>function(t){try{(String(t).match(/"rfl_[^"]+"/g)||[]).forEach(q=>{const rk=q.slice(1,-1),k=rk.slice(4);if(!C[rk]&&C[k])reflectionOf(k);});}catch(e){}return _ga.apply(this,arguments);});}

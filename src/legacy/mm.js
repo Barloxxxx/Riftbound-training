@@ -57,13 +57,13 @@ function mmFail(id){
 function mmRestart(){try{sessionStorage.setItem("rb_mmskip",JSON.stringify(MM.skip));}catch(e){}
   const u=location.href.split("#")[0].split("?")[0]+"?mm="+MM.mode;location.replace(u);}
 // une fois la partie hôte prête, on envoie l'offre à l'adversaire
-(function(){const _sw=showWaiting;showWaiting=function(){
+(function(){VIEW.layer("showWaiting",{id:"mm:60",order:20,file:"legacy/mm.js",note:"une fois la partie hôte prête, on envoie l'offre à l'adversaire"},_sw=>function(){
   if(NET.mm&&MM.pend&&MM.pend.role==="host"&&!MM.pend.sent){MM.pend.sent=true;MM.pend.until=Date.now()+15000;
     socialSend(MM.pend.to,{type:"mmoffer",code:NET.code,mode:MM.mode,rk:mmMe().rk});mmStatus("Adversaire trouvé, connexion…");return;}
   if(NET.mm)return;
-  return _sw.apply(this,arguments);};})();
+  return _sw.apply(this,arguments);});})();
 // messages privés de recherche
-(function(){const _os=onSocialMsg;onSocialMsg=function(m){
+(function(){VIEW.layer("onSocialMsg",{id:"mm:66",order:10,file:"legacy/mm.js",note:"messages privés de recherche"},_os=>function(m){
   if(m&&m.type==="mmoffer"){
     if(!MM.on||MM.pend||m.mode!==MM.mode||!/^[a-z0-9]{5}$/.test(m.code||"")){socialSend(m.from,{type:"mmno"});return;}
     MM.pend={to:m.from,name:m.name,until:Date.now()+25000,role:"guest"};
@@ -74,7 +74,7 @@ function mmRestart(){try{sessionStorage.setItem("rb_mmskip",JSON.stringify(MM.sk
   }
   if(m&&m.type==="mmok"){if(MM.pend&&MM.pend.to===m.from){NET.peerRk=+m.rk||NET.peerRk;MM.pend.until=Date.now()+20000;mmStatus(`Adversaire trouvé : ${m.name||"?"}. Connexion…`);}return;}
   if(m&&m.type==="mmno"){if(MM.pend&&MM.pend.to===m.from)mmFail(m.from);return;}
-  return _os.apply(this,arguments);};})();
+  return _os.apply(this,arguments);});})();
 // le relais distribue aussi les annonces de recherche
 (function hook(){
   if(!(typeof SOCIAL!=="undefined"&&SOCIAL.client)){setTimeout(hook,500);return;}
@@ -84,8 +84,8 @@ function mmRestart(){try{sessionStorage.setItem("rb_mmskip",JSON.stringify(MM.sk
 // la partie démarre : fin de la recherche
 function mmStarted(){if(!MM.on)return;MM.on=false;clearInterval(MM.timer);MM.timer=null;mmLeave();MM.pend=null;}
 (function(){
-  const _hs=hostStart;hostStart=function(){if(NET.mm)mmStarted();return _hs.apply(this,arguments);};
-  const _ga=guestApply;guestApply=function(t){if(NET.mm&&MM.on){mmStarted();try{closeModal();}catch(e){}}return _ga.apply(this,arguments);};
+  VIEW.layer("hostStart",{id:"mm:87",order:30,file:"legacy/mm.js",note:""},_hs=>function(){if(NET.mm)mmStarted();return _hs.apply(this,arguments);});
+  VIEW.layer("guestApply",{id:"mm:88",order:50,file:"legacy/mm.js",note:""},_ga=>function(t){if(NET.mm&&MM.on){mmStarted();try{closeModal();}catch(e){}}return _ga.apply(this,arguments);});
 })();
 function mmStop(){if(MM.on){mmLeave();MM.on=false;clearInterval(MM.timer);MM.timer=null;}
   if(MM.pend){const p=MM.pend;MM.pend=null;if(p.role==="host"){try{if(NET.peer)NET.peer.destroy();}catch(e){}try{if(NET.relay)NET.relay.close();}catch(e){}NET.role=null;NET.code=null;NET.awaitingGuest=false;NET.mm=null;}
@@ -127,7 +127,7 @@ function showMM(mode){
 window.showMM=showMM;
 // ---------- Fin de partie : Elo classé, nouvelle recherche ----------
 (function(){
-  const _ne=netEndModal;netEndModal=function(){
+  VIEW.layer("netEndModal",{id:"mm:130",order:30,file:"legacy/mm.js",note:""},_ne=>function(){
     const r=_ne.apply(this,arguments);
     if(!NET.mm)return r;
     const box=$("mbox");if(!box)return r;
@@ -136,18 +136,18 @@ window.showMM=showMM;
     const row=box.querySelector("div");const b=document.createElement("button");b.className="btn primary";b.textContent="Nouvelle recherche";
     b.onclick=()=>{location.replace(location.href.split("#")[0].split("?")[0]+"?mm="+NET.mm.mode);};
     if(row)row.prepend(b);
-    return r;};
+    return r;});
   // texte : c'est un inconnu, pas un ami
   const fix=t=>NET.mm&&typeof t==="string"?t.replace(/\bton ami\b/g,"ton adversaire").replace(/\bTon ami\b/g,"Ton adversaire").replace(/ami déconnecté/g,"adversaire déconnecté").replace(/de ton ami/g,"de ton adversaire"):t;
-  const _t=toast;toast=function(t){return _t.call(this,fix(t));};
+  VIEW.layer("toast",{id:"mm:142",order:20,file:"legacy/mm.js",note:""},_t=>function(t){return _t.call(this,fix(t));});
   const fixBar=()=>{const el=$("netbar");if(!el||!NET.mm)return;const h=el.innerHTML,f=fix(h).replace(/code <b>[a-z0-9]{5}<\/b>/,MM_MODES[NET.mm.mode]+(NET.peerName?` contre <b>${esc(NET.peerName)}</b>`:""));if(f!==h)el.innerHTML=f;};
-  const _nb=netBanner;netBanner=function(){const r=_nb.apply(this,arguments);fixBar();return r;};
+  VIEW.layer("netBanner",{id:"mm:144",order:20,file:"legacy/mm.js",note:""},_nb=>function(){const r=_nb.apply(this,arguments);fixBar();return r;});
   const fixNodes=root=>{if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const t=n.nodeValue;if(!/\bami\b/.test(t))continue;const f=t.replace(/\b([Tt]on|[Mm]on) ami\b/g,(x,a)=>a+" adversaire").replace(/ami déconnecté/g,"adversaire déconnecté");if(f!==t)n.nodeValue=f;}};
   setInterval(()=>{if(!NET.mm)return;fixBar();if($("modal").classList.contains("show"))fixNodes($("mbox"));},300);
 })();
 // classement : le recordGame de ladder.js compte l'Elo « entre amis » ; en recherche, on compte le rang classé à la place
 (function(){
-  const _rg=recordGame;recordGame=function(){
+  VIEW.layer("recordGame",{id:"mm:150",order:40,file:"legacy/mm.js",note:""},_rg=>function(){
     if(!(typeof NET!=="undefined"&&NET.on&&NET.mm))return _rg.apply(this,arguments);
     const p0=profile();const already=G&&p0.recorded.includes(G.gid);
     const on=NET.on;NET.on=false; // pas d'Elo entre amis pour ces parties
@@ -161,16 +161,16 @@ window.showMM=showMM;
         const d=Math.round(K*((win?1:0)-exp));R.elo=Math.max(100,R.elo+d);R.n++;win?R.w++:R.l++;R.best=Math.max(R.best,R.elo);NET.mm.delta=d;if(h)h.elo=d;
         setTimeout(()=>toast(`Classé : ${d>=0?"+":""}${d} → ${rkLabel(R)}`),900);}
       saveProfile(p);publishStats();}catch(e){console.warn(e);}
-    return r;};
+    return r;});
 })();
 // ---------- Accueil : carte « Partie en ligne », onglet Classé du classement ----------
 (function(){
-  const _dh=drawHome;drawHome=function(){const r=_dh.apply(this,arguments);try{
+  VIEW.layer("drawHome",{id:"mm:168",order:80,file:"legacy/mm.js",note:""},_dh=>function(){const r=_dh.apply(this,arguments);try{
     const grid=document.querySelector("#home .hgrid4");
     if(grid&&!$("hmm")){const R=rkOf();const b=document.createElement("button");b.className="hcardx hnew";b.id="hmm";
       b.innerHTML=`${hico("net")}<span class="harrow" aria-hidden="true">→</span><b>Partie en ligne</b><span>Contre un joueur au hasard.</span>`;
       b.onclick=()=>showMM();grid.prepend(b);grid.classList.add("hgrid5");}
-  }catch(e){}return r;};
+  }catch(e){}return r;});
   const s=document.createElement("style");s.textContent=`
 #home .hgrid4.hgrid5{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media (max-width:1200px){#home .hgrid4.hgrid5{grid-template-columns:repeat(3,minmax(0,1fr))}}

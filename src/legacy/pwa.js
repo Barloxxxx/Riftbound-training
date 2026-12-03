@@ -4,7 +4,7 @@
 (function(){
 const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-let deferred=null, swOK=false;
+let deferred=null; let swOK=false;
 if(standalone())document.documentElement.classList.add("pwa");
 function pill(){
   let b=document.getElementById("pwainstall");

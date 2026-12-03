@@ -340,9 +340,9 @@ function tuAllowed(tok){
   const b=$("tububble"); if(b){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");}
   return false;
 }
-const _clickCardTU=clickCard; clickCard=function(i){const k=G&&G.P.hand[i];if(!tuAllowed("card:"+k))return;return _clickCardTU.apply(this,arguments);};
-const _clickUnitTU=clickUnit; clickUnit=function(uid){const L=G&&locate(uid);if(L&&L.u.owner==="P"&&!tuAllowed("unit:"+L.u.k))return;return _clickUnitTU.apply(this,arguments);};
-const _moveSelTU=moveSelP; moveSelP=function(dest){if(!tuAllowed("move:"+dest))return;return _moveSelTU.apply(this,arguments);};
+ VIEW.layer("clickCard",{id:"tutorial:343",order:20,file:"legacy/tutorial.js",note:""},_clickCardTU=>function(i){const k=G&&G.P.hand[i];if(!tuAllowed("card:"+k))return;return _clickCardTU.apply(this,arguments);});
+ VIEW.layer("clickUnit",{id:"tutorial:344",order:10,file:"legacy/tutorial.js",note:""},_clickUnitTU=>function(uid){const L=G&&locate(uid);if(L&&L.u.owner==="P"&&!tuAllowed("unit:"+L.u.k))return;return _clickUnitTU.apply(this,arguments);});
+ VIEW.layer("moveSelP",{id:"tutorial:345",order:20,file:"legacy/tutorial.js",note:""},_moveSelTU=>function(dest){if(!tuAllowed("move:"+dest))return;return _moveSelTU.apply(this,arguments);});
 let TUL=null; // leçon en cours {i, step}
 function tuSetup(cfg){
   newGame("train","train"); closeModal();
@@ -433,8 +433,8 @@ function tuCheck(){
   return ok;
 }
 setInterval(()=>{if(TUL){if(!tuCheck())tuHighlight();}},500);
-const _renderTU=render;
-render=function(){
+
+VIEW.layer("render",{id:"tutorial:437",order:220,file:"legacy/tutorial.js",note:""},_renderTU=>function(){
   const r=_renderTU.apply(this,arguments);
   try{
     if(TUL&&G&&G.tuto){
@@ -443,7 +443,7 @@ render=function(){
     } else if($("tububble")) tuBubble();
   }catch(e){}
   return r;
-};
+});
 // pas de fin de tour avant l'étape prévue
 
 RULES.layer("playerEndTurn",{id:"tutorial:449",order:40,file:"legacy/tutorial.js",note:""},_petTU=>async function(){
@@ -452,8 +452,8 @@ RULES.layer("playerEndTurn",{id:"tutorial:449",order:40,file:"legacy/tutorial.js
 });
 $("endturn").onclick=()=>playerEndTurn();
 // une vraie partie fait quitter la leçon
-const _ngTU=newGame;
-newGame=function(){const r=_ngTU.apply(this,arguments);if(!(G&&G.tuto)){TUL=null;}setTimeout(tuBubble,0);return r;};
+
+VIEW.layer("newGame",{id:"tutorial:456",order:90,file:"legacy/tutorial.js",note:""},_ngTU=>function(){const r=_ngTU.apply(this,arguments);if(!(G&&G.tuto)){TUL=null;}setTimeout(tuBubble,0);return r;});
 
 // ---------------------------------------------------------------------
 // 3. Accueil du didacticiel, première visite, carte d'accueil
@@ -481,10 +481,10 @@ function showGlossary(){
   openModal(`<h2>Guide des termes</h2><div class="tugl">${GLOSSARY.map(([k,v])=>`<div><b>${k}</b><span>${v}</span></div>`).join("")}</div><div class="b3row"><button class="btn" id="tuglb">◀ Didacticiel</button><button class="btn" id="tuglc">Fermer</button></div>`);
   $("tuglb").onclick=showTutoHub; $("tuglc").onclick=()=>closeModal();
 }
-if(typeof drawHome==="function"){const _dhTU=drawHome;drawHome=function(){const r=_dhTU.apply(this,arguments);try{
+if(typeof drawHome==="function"){VIEW.layer("drawHome",{id:"tutorial:484",order:50,file:"legacy/tutorial.js",note:""},_dhTU=>function(){const r=_dhTU.apply(this,arguments);try{
   const grid=document.querySelector("#home .hgrid");
   if(grid&&!$("htuto")){const nL=LESSONS.filter(l=>TU.les&&TU.les[l.id]).length;const b=document.createElement("button");b.className="hcardx big tuhome";b.id="htuto";b.innerHTML=`${hico("tuto")}<b>Apprendre à jouer</b><span>Les règles en animation et des leçons guidées. ${nL}/${LESSONS.length} leçons faites.</span>`;b.onclick=showTutoHub;grid.prepend(b);}
-}catch(e){}return r;};}
+}catch(e){}return r;});}
 // première visite : on propose le didacticiel
 setTimeout(()=>{try{
   const p=profile(); const q=new URLSearchParams(location.search);

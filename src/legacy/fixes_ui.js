@@ -27,7 +27,7 @@ function showTrash(s){
 window.showTrash=showTrash;
 
 // ---------- 2. Noms de cartes survolables dans le journal
-let NAMES=null, RX=null; const CACHE=new Map();
+let NAMES=null; let RX=null; const CACHE=new Map();
 function buildNames(){
   NAMES=new Map();
   const add=(name,url,wide,key)=>{if(!name||name.length<4)return;const cur=NAMES.get(name);if(!cur||(!cur.url&&url))NAMES.set(name,{url,wide,key});};
@@ -86,8 +86,8 @@ function linkLog(){
 
 // ---------- 3. Ne pas reconstruire ce qui n'a pas changé (sinon l'animation de survol repart à zéro et la carte « tremble »)
 const KEEP=["hand","pbase","obase","prunes","orunes","bfs","log"];
-const _render=render;
-render=function(){
+
+VIEW.layer("render",{id:"fixes_ui:90",order:240,file:"legacy/fixes_ui.js",note:""},_render=>function(){
   const snap=KEEP.map(id=>{const el=$(id);return el?{id,html:el.innerHTML,nodes:[...el.childNodes]}:null;});
   const r=_render.apply(this,arguments);
   try{
@@ -109,7 +109,7 @@ render=function(){
     document.querySelectorAll("#opmeta .pill,#mymeta .pill").forEach(p=>{if(/^Défausse/.test(p.textContent)&&!p.dataset.trw){p.dataset.trw=p.closest("#opmeta")?"O":"P";p.classList.add("trpill");p.onclick=()=>showTrash(p.dataset.trw);}});
   }catch(e){console.warn("fixes_ui",e);}
   return r;
-};
+});
 
 const css=`
 .aispd{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;color:var(--muted)}

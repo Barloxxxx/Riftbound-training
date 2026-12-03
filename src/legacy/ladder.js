@@ -24,8 +24,8 @@ function myCard(){
 }
 function publishStats(){try{if(SOCIAL.client&&SOCIAL.ok)SOCIAL.client.publish(TOP("s/"+profile().id),JSON.stringify(myCard()),{retain:true,qos:1});}catch(e){}}
 // --- Mise à jour après chaque partie
-const _recordGameLD=recordGame;
-recordGame=function(){
+
+VIEW.layer("recordGame",{id:"ladder:28",order:20,file:"legacy/ladder.js",note:""},_recordGameLD=>function(){
   const before=profile(); const already=G&&before.recorded.includes(G.gid);
   const r=_recordGameLD.apply(this,arguments);
   try{
@@ -41,17 +41,17 @@ recordGame=function(){
     saveProfile(p); publishStats();
   }catch(e){}
   return r;
-};
+});
 // --- Échange des identifiants et des Elo en partie en ligne
 const _netSendLD=netSend;
 netSend=function(o){if(o&&(o.t==="hello"||o.t==="deck")){try{o={...o,pid:profile().id};}catch(e){}}return _netSendLD.call(this,o);};
-const _netMsgLD=netOnMessage;
-netOnMessage=function(m){
+
+VIEW.layer("netOnMessage",{id:"ladder:49",order:30,file:"legacy/ladder.js",note:""},_netMsgLD=>function(m){
   if(m&&m.pid){NET.peerId=String(m.pid).slice(0,12);}
   if(m&&m.t==="pid") return;
   if(m&&m.t==="hello"&&NET.role==="host") setTimeout(()=>{try{_netSendLD({t:"pid",pid:profile().id});}catch(e){}},80);
   return _netMsgLD.apply(this,arguments);
-};
+});
 // --- Publication régulière (connexion au relais, puzzles, BO3…)
 setInterval(publishStats,60000);
 (function wait(){if(typeof SOCIAL!=="undefined"&&SOCIAL.client&&SOCIAL.ok){publishStats();return;}setTimeout(wait,3000);})();
@@ -80,23 +80,23 @@ function ladderHTML(){
     ${!p.friends.length?`<p class="sum">Ajoute des amis avec leur code pour vous comparer.</p>`:""}
     ${SOCIAL.ok?"":`<p class="sum">Relais non connecté : le classement de tes amis s'affichera dès que la connexion passera.</p>`}</section>`;
 }
-const _homeTabLD=homeTab;
-homeTab=function(t,p,inGame){
+
+VIEW.layer("homeTab",{id:"ladder:84",order:20,file:"legacy/ladder.js",note:""},_homeTabLD=>function(t,p,inGame){
   let h=_homeTabLD.apply(this,arguments);
   if(t==="friends") h=ladderHTML()+h;
   return h;
-};
-const _bindHomeLD=bindHome;
-bindHome=function(t,p){
+});
+
+VIEW.layer("bindHome",{id:"ladder:90",order:20,file:"legacy/ladder.js",note:""},_bindHomeLD=>function(t,p){
   const r=_bindHomeLD.apply(this,arguments);
   if(t==="friends"){document.querySelectorAll("[data-ldtab]").forEach(b=>b.onclick=()=>{LADDER_TAB=b.dataset.ldtab;drawHome();});if(!window._ldPub||Date.now()-window._ldPub>60000){window._ldPub=Date.now();publishStats();}}
   return r;
-};
+});
 // raccourci depuis l'accueil
-if(typeof drawHome==="function"){const _dhLD=drawHome;drawHome=function(){const r=_dhLD.apply(this,arguments);try{
+if(typeof drawHome==="function"){VIEW.layer("drawHome",{id:"ladder:96",order:40,file:"legacy/ladder.js",note:"raccourci depuis l'accueil"},_dhLD=>function(){const r=_dhLD.apply(this,arguments);try{
   const grid=document.querySelector("#home .hgrid");
   if(grid&&!$("hladder")){const L=ladderOf();const b=document.createElement("button");b.className="hcardx";b.id="hladder";b.innerHTML=`${hico("ladder")}<b>Classement entre amis</b><span>${L.on.w} victoires en ligne · ${L.ai.pts} pts contre le bot.</span>`;b.onclick=()=>{HOME_TAB="friends";drawHome();};const ref=$("hfriends");ref?ref.before(b):grid.appendChild(b);}
-}catch(e){}return r;};}
+}catch(e){}return r;});}
 (function(){const s=document.createElement("style");s.textContent=`.ldtable td{vertical-align:middle}.ldrk{width:34px;text-align:center;font-weight:700;font-size:16px}
 .ldwho{display:flex;align-items:center;gap:8px}.ldwho img,.ldwho .hnoav{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 auto;display:inline-grid;place-items:center}
 .ldv{font-family:var(--display);font-weight:700;font-size:16px;color:var(--gold);white-space:nowrap}.ldme td{background:rgba(216,178,90,.08)}.ldtabs{flex-wrap:wrap}`;document.head.appendChild(s);})();

@@ -14,6 +14,6 @@ const RULING_REFS=[
   [/^Azir, Ascendant échange .*même endroit/,"https://app.riftjudge.com/questions/7548"],
   [/^Meditation : .*\(coût additionnel\)/,"https://app.riftjudge.com/questions?page=106"],
 ];
-(function(){const _log=log;log=function(t,w,g){let r=_log.apply(this,arguments);try{if(typeof t==="string"&&G&&G.log&&G.log[0]&&G.log[0].t===t){const m=RULING_REFS.find(([re])=>re.test(t));
-  if(m)G.log[0].t=t+` <a class="rjr" href="${m[1]}" target="_blank" rel="noopener" title="Voir le ruling sur RiftJudge">ruling</a>`;}}catch(e){}return r;};
+(function(){VIEW.layer("log",{id:"journal-rulings:17",order:20,file:"legacy/journal-rulings.js",note:""},_log=>function(t,w,g){let r=_log.apply(this,arguments);try{if(typeof t==="string"&&G&&G.log&&G.log[0]&&G.log[0].t===t){const m=RULING_REFS.find(([re])=>re.test(t));
+  if(m)G.log[0].t=t+` <a class="rjr" href="${m[1]}" target="_blank" rel="noopener" title="Voir le ruling sur RiftJudge">ruling</a>`;}}catch(e){}return r;});
   try{const st=document.createElement("style");st.textContent="#log a.rjr{font-size:.78em;margin-left:.35em;color:var(--gold,#d8b25a);text-decoration:underline dotted}";document.head.appendChild(st);}catch(e){}})();

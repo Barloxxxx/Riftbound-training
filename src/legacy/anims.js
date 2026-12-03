@@ -48,10 +48,10 @@ function setAnim(v){ANIM=v;try{APP_RUNTIME.storage.setItem("rb_anim",v);}catch(e
   window.fxBanner=banner;
 
   // --- Instantané avant chaque rendu, animations après
-  let prevScore=null, prevCtrl=null, prevCombat=null, prevActive=null, flipSnap=null;
+  let prevScore=null; let prevCtrl=null; let prevCombat=null; let prevActive=null; let flipSnap=null;
   const zk=el=>{const b=el.closest("#pbase,#obase");if(b)return b.id;const f=el.closest("#bfs .bf");if(f){const l=el.closest(".lane");return "bf"+[...f.parentNode.children].indexOf(f)+(l?l.className:"");}const z=el.closest(".lane,.zone,[id]");return z?(z.id||z.className):"";};
-  const _renderFX=render;
-  render=function(){
+  
+  VIEW.layer("render",{id:"anims:54",order:190,file:"legacy/anims.js",note:""},_renderFX=>function(){
     if(off()||!G){const r=_renderFX.apply(this,arguments);try{if(G){prevScore=[G.P.score,G.O.score];prevCtrl=G.bfs.map(b=>b.ctrl);prevCombat=G.combat&&G.combat.b;prevActive=G.active;}}catch(e){}return r;}
     // Instantané pris au 1er render de l'image (plusieurs render() avant l'affichage = une seule animation)
     if(!flipSnap){
@@ -115,7 +115,7 @@ function setAnim(v){ANIM=v;try{APP_RUNTIME.storage.setItem("rb_anim",v);}catch(e
       prevActive=G.active;
     }catch(e){}});
     return r;
-  };
+  });
 
   // --- Carte jouée par l'adversaire : fiche qui apparaît quelques secondes
   function showPlay(k,how){
@@ -140,8 +140,8 @@ function setAnim(v){ANIM=v;try{APP_RUNTIME.storage.setItem("rb_anim",v);}catch(e
   });
 
   // --- Option dans l'accueil (onglet Options)
-  const _homeTabFX=homeTab;
-  homeTab=function(t,p,inGame){
+  
+  VIEW.layer("homeTab",{id:"anims:144",order:10,file:"legacy/anims.js",note:""},_homeTabFX=>function(t,p,inGame){
     let h=_homeTabFX.apply(this,arguments);
     if(t==="options"){
       const opt=[["full","Complètes"],["lite","Réduites"],["off","Désactivées"]];
@@ -149,11 +149,11 @@ function setAnim(v){ANIM=v;try{APP_RUNTIME.storage.setItem("rb_anim",v);}catch(e
       h=h.replace('<div class="hrow">',row+'<div class="hrow">');
     }
     return h;
-  };
-  const _bindHomeFX=bindHome;
-  bindHome=function(t,p){
+  });
+  
+  VIEW.layer("bindHome",{id:"anims:154",order:10,file:"legacy/anims.js",note:""},_bindHomeFX=>function(t,p){
     const r=_bindHomeFX.apply(this,arguments);
     if(t==="options") document.querySelectorAll("[data-anim]").forEach(b=>b.onclick=()=>{setAnim(b.dataset.anim);drawHome();});
     return r;
-  };
+  });
 })();
