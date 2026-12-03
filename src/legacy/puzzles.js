@@ -142,15 +142,15 @@ function pzResult(ok){
   if($("pzrv"))$("pzrv").onclick=()=>showReplay(REPLAY);
 }
 // vérification : victoire immédiate, ou fin de tour sans victoire
-const _petPZ=playerEndTurn;
-playerEndTurn=async function(){
+
+RULES.layer("playerEndTurn",{id:"puzzles:146",order:30,file:"legacy/puzzles.js",note:""},_petPZ=>async function(){
   if(G&&G.puzzle&&!G.puzzle.done){
     if(G.active!=="P"||G.phase!=="action"||G.combat||G.choose||G.pay||G.busy) return;
     pzResult(false); return;
   }
   if(G&&G.puzzle&&G.puzzle.done){startPuzzle(G.puzzle.i);return;}
   return _petPZ.apply(this,arguments);
-};
+});
 $("endturn").onclick=()=>playerEndTurn();
 const _renderPZ=render;
 render=function(){

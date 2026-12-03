@@ -6,10 +6,10 @@
 // =====================================================================
 (function(){
 // --- bot : mémoriser les cartes qu'il n'a pas pu jouer ce tour-ci
-const _pcF=playCard;
-playCard=async function(s,k,o){const r=await _pcF.apply(this,arguments);
+
+RULES.layer("playCard",{id:"drag:10",order:80,file:"legacy/drag.js",note:""},_pcF=>async function(s,k,o){const r=await _pcF.apply(this,arguments);
   try{if(s==="O"&&r===false&&G){if(!G.aiFail||G.aiFail.t!==G.turnNo)G.aiFail={t:G.turnNo,s:new Set()};G.aiFail.s.add(k);}}catch(e){}
-  return r;};
+  return r;});
 
 // --- Glisser-déposer
 let D=null, justDragged=0;

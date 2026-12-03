@@ -4,9 +4,9 @@
 // Désactivé en ligne, en partie chronométrée, dans le tutoriel et les défis. Une partie rejouée ne compte pas dans les statistiques.
 (function(){
   const blocked=()=>(typeof NET!=="undefined"&&NET.on)||(typeof SIM!=="undefined"&&SIM)||(typeof TUL!=="undefined"&&TUL)||(G&&G.puzzle)||(typeof CHRONO!=="undefined"&&CHRONO.on);
-  const _st=startTurn;startTurn=async function(s){const r=await _st.apply(this,arguments);
+  RULES.layer("startTurn",{id:"rejouer-tour:7",order:60,file:"legacy/rejouer-tour.js",note:""},_st=>async function(s){const r=await _st.apply(this,arguments);
     if(s==="P"&&G&&!G.over&&G.active==="P"&&G.phase==="action"&&!blocked())APP_RUNTIME.history.captureTurn();
-    return r;};
+    return r;});
   window.canReplayTurn=()=>APP_RUNTIME.history.canReplayTurn(typeof ANA!=="undefined"&&ANA.busy);
   window.replayTurn=function(){if(!canReplayTurn())return;if(!G.over&&!confirm("Revenir au début de ton tour ? Tout ce que tu as fait ce tour-ci sera annulé."))return;
     if(!APP_RUNTIME.history.replayTurn(typeof ANA!=="undefined"&&ANA.busy))return;

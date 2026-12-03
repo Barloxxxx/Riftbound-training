@@ -62,12 +62,12 @@ function chronoFinish(){
       G.chrono={end:Date.now()+CHRONO.min*60000,min:CHRONO.min,called:false};log(`Partie chronométrée : ${CHRONO.min} minutes.`,"S");render();}}catch(e){}
     return r;};
   // les tours supplémentaires
-  const _st=startTurn;
-  startTurn=async function(s){
+  
+  RULES.layer("startTurn",{id:"chrono:66",order:40,file:"legacy/chrono.js",note:""},_st=>async function(s){
     const C0=G&&G.chrono;
     if(C0&&!C0.called&&Date.now()>=C0.end) chronoCall();
     if(C0&&C0.called&&!G.over&&G.turnNo>=C0.calledTurn+CH_EXTRA){chronoFinish();return;}
-    return _st.apply(this,arguments);};
+    return _st.apply(this,arguments);});
   // affichage
   const _r=render;
   render=function(){const r=_r.apply(this,arguments);

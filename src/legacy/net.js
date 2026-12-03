@@ -244,16 +244,16 @@ clickHidden=async function(b){
   guestAct({cmd:"flip",b,extraF});
 };
 moveSelP=function(dest){if(!isGuest())return _moveSelP(dest);const uids=[...G.sel];G.sel.clear();if(uids.length)guestAct({cmd:"move",uids,dest});};
-activateAzir=async function(){if(!isGuest())return _activateAzir();if(mainOK())guestAct({cmd:"azir"});};
-empowerP=async function(uid){if(!isGuest())return _empowerP(uid);if(mainOK())guestAct({cmd:"emp",uid});};
+RULES.layer("activateAzir",{id:"net:247",order:10,file:"legacy/net.js",note:""},()=>async function(){if(!isGuest())return _activateAzir();if(mainOK())guestAct({cmd:"azir"});});
+RULES.layer("empowerP",{id:"net:248",order:10,file:"legacy/net.js",note:""},()=>async function(uid){if(!isGuest())return _empowerP(uid);if(mainOK())guestAct({cmd:"emp",uid});});
 equipP=async function(i){
   if(!isGuest()) return _equipP(i);
   const gk=G.P.gearFree[i]; const t=await pickUnitP(`Choisis l'unité qui reçoit ${nm(gk)}.`,u=>u.owner==="P",true);
   if(t) guestAct({cmd:"equip",i,uid:t.uid}); else render();
 };
-runP=async function(fn,label){if(isGuest())return fn();return _runP(fn,label);};
-playerEndTurn=async function(){if(!isGuest())return _playerEndTurn();if(mainOK()&&!G.choose)guestAct({cmd:"end"});};
-onResolveClick=async function(){if(!isGuest())return _onResolveClick();if(NET.window!=null)guestAct({cmd:"pass"});};
+RULES.layer("runP",{id:"net:254",order:10,file:"legacy/net.js",note:""},()=>async function(fn,label){if(isGuest())return fn();return _runP(fn,label);});
+RULES.layer("playerEndTurn",{id:"net:255",order:10,file:"legacy/net.js",note:""},()=>async function(){if(!isGuest())return _playerEndTurn();if(mainOK()&&!G.choose)guestAct({cmd:"end"});});
+RULES.layer("onResolveClick",{id:"net:256",order:10,file:"legacy/net.js",note:""},()=>async function(){if(!isGuest())return _onResolveClick();if(NET.window!=null)guestAct({cmd:"pass"});});
 
 render=function(){
   if(!G) return;

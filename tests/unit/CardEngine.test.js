@@ -454,7 +454,8 @@ test("les deux pages délèguent CardEngine et le service worker le précharge",
   assert.match(main, /RiftboundCardEngine\.create\(/);
   assert.match(main, /APP_RUNTIME\.cards\.playCard\(s,k,o\)/);
   assert.match(main, /async function playCard\(s,k,o=\{\}\)\{return APP_RUNTIME\.cards\.playCard\(s,k,o\);\}/);
-  assert.match(main, /playCard=async function/);
+  // les extensions ajoutent leurs couches à playCard par le registre des règles (phase 4a)
+  assert.match(main, /RULES\.layer\("playCard",\{id:"[\w-]+:\d+",order:\d+/);
   const worker = readWorker();
   assert.match(worker, /const V="[0-9a-f]{10}"/);
   assert.ok(worker.includes('"./src/engine/CardEngine.js"'));

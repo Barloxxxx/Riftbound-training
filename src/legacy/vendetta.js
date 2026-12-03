@@ -280,13 +280,13 @@ Object.assign(LEGS,{
     act:{label:"Légende : Assault 2 à une unité",reaction:true,cost:{e:0,p:{}},can:s=>G[s].lpw&&allUnits().length>0&&(G.active===s||!!G.combat),run:async s=>{const t=await chooseUnit(s,{prompt:"Légende Kennen : Assault 2 ce tour-ci.",filter:()=>true,ai:c=>strongestOf(c.filter(x=>x.owner===s&&isAttacking(x)))||strongestOf(c.filter(x=>x.owner===s))});if(t){G[s].lpw=0;t.assault+=2;log(`${nm(t.k)} gagne Assault 2.`,s);}},ai:s=>!!G.combat&&G.combat.att===s}},
 });
 Object.assign(LEG_CHAMPS,{akali:["v021","v038"],renekton:["v019","v092"],zed:["v023","v112"],nasus:["v046","v063"],shen:["v042","v138"],jayce:["v068","v088"],mel:["v069","v110"],ambessa:["v084","v136"],kennen:["v113","v135"]});
-useLegend=async function(s,i=0){
+RULES.layer("useLegend",{id:"vendetta:283",order:40,file:"legacy/vendetta.js",note:""},()=>async function(s,i=0){
   const a=legActs(s)[i]; if(!a||!a.can(s)) return false;
   if(!a.noExhaust&&!G[s].legendReady) return false;
   if(!(await pay(s,actCost(a,s),false,"Légende"))) return false;
   if(!a.noExhaust){G[s].legendReady=false; if(s==="P"&&ST())G.st.legend++;}
   await a.run(s); checkDeaths(); await flushLater(); render(); return true;
-};
+});
 (function(){
   const _lc=legendCard;
   legendCard=function(s){
@@ -317,7 +317,7 @@ function gearEmpAct(k){const c=C[k];const sp=c.empSpecial;
     cost:sp==="energyExhaust"?{e:1,p:{}}:sp==="exhaust"?null:c.emp,can:g=>!g.pw&&(sp?g.ready:true),
     run:async(g,s)=>{if(sp)g.ready=false;empowerGear(g,s,"Empower");},ai:(g,s)=>sp?true:readyE(s)>=(c.emp.e||0)+2};}
 const gearActs=(g)=>{const f=FX[g.k]||{};const L=[];if(f.gact)L.push(f.gact);if((C[g.k].emp||C[g.k].empSpecial)&&!g.pw)L.push(gearEmpAct(g.k));if(f.gacts)L.push(...f.gacts);return L;};
-gearAct=async function(s,gid,i=0){
+RULES.layer("gearAct",{id:"vendetta:320",order:30,file:"legacy/vendetta.js",note:""},()=>async function(s,gid,i=0){
   const g=gearOf(s).find(x=>x.gid===gid); if(!g) return false;
   const a=gearActs(g)[i]; if(!a||!a.can(g,s)) return false;
   let cost=a.cost?{e:a.cost.e||0,p:{...a.cost.p}}:null;
@@ -327,7 +327,7 @@ gearAct=async function(s,gid,i=0){
   if(forge&&!a.label.startsWith("Empower")) G[s].forgeUsed=true;
   if(a.tap!==false) g.ready=false;
   await a.run(g,s); if(!a.label.startsWith("Empower")) prizeOf(s); checkDeaths(); await flushLater(); render(); return true;
-};
+});
 (function(){
   const _r=render;
   render=function(){_r();if(!G||!G.P)return;
@@ -346,8 +346,8 @@ gearAct=async function(s,gid,i=0){
 // ---------- Hooks moteur (Vendetta) ----------
 (function(){
   const X={...XH};
-  XH.might=(u,asAtt,m)=>{
-    m=X.might(u,asAtt,m); const s=u.owner, k=u.k, here=hereUnits(u), b=bfOf(u);
+  RULES.layer("XH.might",{id:"vendetta:349",order:40,file:"legacy/vendetta.js",note:""},__suivante=>(u,asAtt,m)=>{
+    m=__suivante(u,asAtt,m); const s=u.owner, k=u.k, here=hereUnits(u), b=bfOf(u);
     for(const g of gearOf(s)) if(g.k==="v018") m+=g.pw?2:1;
     if(isEmpU(u)&&unitsOf(s).some(x=>x.k==="v130"&&isEmpU(x))) m+=2;
     if(u.gear.some(g=>g.k==="v027")&&atBF(u)&&here.filter(x=>x.owner===s&&x!==u).length===1) m+=2;
@@ -356,15 +356,15 @@ gearAct=async function(s,gid,i=0){
     if(asAtt){if(k==="v001"&&isEmpU(u))m+=2;if(k==="v014"&&isEmpU(u))m+=3;if(k==="v136"&&isEmpU(u))m+=2;if(u.tmp&&u.tmp.jA)m+=2;}
     if(isDefending(u)){if((k==="v030"||k==="v050")&&isEmpU(u))m+=3;if(k==="v117"&&atBF(u)&&here.filter(x=>x.owner===s&&x!==u).length===1)m+=3;}
     return m;
-  };
-  XH.deflect=u=>{const b=bfOf(u);if(b>=0&&G.bfs[b].key==="heisho")return 0;let n=X.deflect(u);const e=isEmpU(u);
-    if(e&&["v001","v030","v050","v092"].includes(u.k))n=Math.max(n,1);if(e&&u.k==="v122")n=Math.max(n,2);if(u.k==="v134"&&(u.pw||0)>=3)n=Math.max(n,3);if(u.tmp&&u.tmp.jD)n=Math.max(n,2);return n;};
-  XH.gank=u=>X.gank(u)||(isEmpU(u)&&["v070","v093","v092"].includes(u.k))||(u.k==="v134"&&(u.pw||0)>=3)||(u.tmp&&u.tmp.jG);
-  XH.tank=u=>{if(G.combat&&bfOf(u)===G.combat.b&&G.bfs[G.combat.b].units.some(x=>x.owner!==u.owner&&x.k==="v004"))return false;return X.tank(u);};
-  XH.cost=(k,s,e)=>{e=X.cost(k,s,e);const c=C[k];
+  });
+  RULES.layer("XH.deflect",{id:"vendetta:360",order:40,file:"legacy/vendetta.js",note:""},__suivante=>u=>{const b=bfOf(u);if(b>=0&&G.bfs[b].key==="heisho")return 0;let n=__suivante(u);const e=isEmpU(u);
+    if(e&&["v001","v030","v050","v092"].includes(u.k))n=Math.max(n,1);if(e&&u.k==="v122")n=Math.max(n,2);if(u.k==="v134"&&(u.pw||0)>=3)n=Math.max(n,3);if(u.tmp&&u.tmp.jD)n=Math.max(n,2);return n;});
+  RULES.layer("XH.gank",{id:"vendetta:362",order:30,file:"legacy/vendetta.js",note:""},__suivante=>u=>__suivante(u)||(isEmpU(u)&&["v070","v093","v092"].includes(u.k))||(u.k==="v134"&&(u.pw||0)>=3)||(u.tmp&&u.tmp.jG));
+  RULES.layer("XH.tank",{id:"vendetta:363",order:20,file:"legacy/vendetta.js",note:""},__suivante=>u=>{if(G.combat&&bfOf(u)===G.combat.b&&G.bfs[G.combat.b].units.some(x=>x.owner!==u.owner&&x.k==="v004"))return false;return __suivante(u);});
+  RULES.layer("XH.cost",{id:"vendetta:364",order:40,file:"legacy/vendetta.js",note:""},__suivante=>(k,s,e)=>{e=__suivante(k,s,e);const c=C[k];
     if(c.type==="spell"){for(const g of gearOf(ENEMY(s)))if(g.k==="v045")e+=1;if(unitsOf(s).some(u=>u.k==="v055"&&isEmpU(u)))e=Math.max(1,e-1);}
-    return e;};
-  XH.played=(s,k)=>{X.played(s,k);const c=C[k],S=G[s];
+    return e;});
+  RULES.layer("XH.played",{id:"vendetta:367",order:50,file:"legacy/vendetta.js",note:""},__suivante=>(s,k)=>{__suivante(s,k);const c=C[k],S=G[s];
     if(c.type==="spell") S.spellsTurn=(S.spellsTurn||0)+1;
     if(c.type==="unit"&&!c.token) S.pUnit=true; if(c.type==="gear"&&!c.token) S.pGear=true;
     if((c.type==="unit"||c.type==="gear")&&(c.e||0)>=7) nasusTrig(s);
@@ -372,36 +372,36 @@ gearAct=async function(s,gid,i=0){
     G.lastFrom=null;
     if(c.type==="gear"&&!c.token&&!S.jayceGear){S.jayceGear=true;unitsOf(s).filter(u=>u.k==="v068").forEach(u=>later(()=>jayceReady(u,s)));}
     if(c.type==="gear"){const e=ENEMY(s);const pr=unitsOf(e).find(u=>u.k==="v102");if(pr)later(async()=>{const g=gearOf(s).find(x=>x.k===k)||null;const fr=G[s].gearFree.includes(k);if(!g&&!fr)return;if(!(await yesNo(e,"Ravenbloom Prefect",`Bannir Ravenbloom Prefect pour bannir ${nm(k)} ?`,()=>C[k].e>=3)))return;removeUnit(pr);banishedOwn(e);if(g)gearOf(s).splice(gearOf(s).indexOf(g),1);else G[s].gearFree.splice(G[s].gearFree.indexOf(k),1);log(`Ravenbloom Prefect bannit ${nm(k)}.`,e);});}
-  };
-  XH.unitPlayed=async(u,s)=>{await X.unitPlayed(u,s);unitsOf(s).filter(x=>x.k==="v121"&&x!==u).forEach(x=>{x.mods.push(2);log("Reluctant Leader +2 Might.",s);});};
-  XH.fromHidden=(s,k)=>{X.fromHidden(s,k);if(hasLeg(s,"kennen")&&!G[s].lpw)empowerLegend(s,"Légende Kennen");};
-  XH.attack=async(att,b,A,D)=>{if(G.bfs[b].key==="threshold"){G[att].pool.e+=1;G[ENEMY(att)].pool.e+=1;log("Threshold of the Gray : chaque joueur gagne 1 énergie.","S");}await X.attack(att,b,A,D);
-    for(const u of A.filter(x=>x.k==="vclone")) {const T=G[att].trash;const i=T.findIndex(x=>C[x].type==="unit");if(i>=0&&await yesNo(att,"Shadow Clone","Bannir une unité de ta défausse pour donner Assault 4 au Shadow Clone ?",true)){T.splice(i,1);banishedOwn(att);u.assault+=4;log("Shadow Clone gagne Assault 4.",att);}}};
-  XH.conquer=async(s,b)=>{await X.conquer(s,b);if(G.bfs[b].key==="psands"&&runesOf(s)<=4&&await payMaybe(s,{e:1,p:{}},"Protective Sands","Payer 1 énergie pour piocher 1 ?",true))drawN(s,1,"Protective Sands");};
-  XH.hold=async(s,b)=>{await X.hold(s,b);if(G.bfs[b].key==="stemple")burn(s,3,"Shadow Temple");};
-  XH.died=(u,lb)=>{X.died(u,lb);const s=u.owner,e=ENEMY(s);
+  });
+  RULES.layer("XH.unitPlayed",{id:"vendetta:376",order:40,file:"legacy/vendetta.js",note:""},__suivante=>async(u,s)=>{await __suivante(u,s);unitsOf(s).filter(x=>x.k==="v121"&&x!==u).forEach(x=>{x.mods.push(2);log("Reluctant Leader +2 Might.",s);});});
+  RULES.layer("XH.fromHidden",{id:"vendetta:377",order:30,file:"legacy/vendetta.js",note:""},__suivante=>(s,k)=>{__suivante(s,k);if(hasLeg(s,"kennen")&&!G[s].lpw)empowerLegend(s,"Légende Kennen");});
+  RULES.layer("XH.attack",{id:"vendetta:378",order:40,file:"legacy/vendetta.js",note:""},__suivante=>async(att,b,A,D)=>{if(G.bfs[b].key==="threshold"){G[att].pool.e+=1;G[ENEMY(att)].pool.e+=1;log("Threshold of the Gray : chaque joueur gagne 1 énergie.","S");}await __suivante(att,b,A,D);
+    for(const u of A.filter(x=>x.k==="vclone")) {const T=G[att].trash;const i=T.findIndex(x=>C[x].type==="unit");if(i>=0&&await yesNo(att,"Shadow Clone","Bannir une unité de ta défausse pour donner Assault 4 au Shadow Clone ?",true)){T.splice(i,1);banishedOwn(att);u.assault+=4;log("Shadow Clone gagne Assault 4.",att);}}});
+  RULES.layer("XH.conquer",{id:"vendetta:380",order:50,file:"legacy/vendetta.js",note:""},__suivante=>async(s,b)=>{await __suivante(s,b);if(G.bfs[b].key==="psands"&&runesOf(s)<=4&&await payMaybe(s,{e:1,p:{}},"Protective Sands","Payer 1 énergie pour piocher 1 ?",true))drawN(s,1,"Protective Sands");});
+  RULES.layer("XH.hold",{id:"vendetta:381",order:40,file:"legacy/vendetta.js",note:""},__suivante=>async(s,b)=>{await __suivante(s,b);if(G.bfs[b].key==="stemple")burn(s,3,"Shadow Temple");});
+  RULES.layer("XH.died",{id:"vendetta:382",order:40,file:"legacy/vendetta.js",note:""},__suivante=>(u,lb)=>{__suivante(u,lb);const s=u.owner,e=ENEMY(s);
     if(u.tmp&&u.tmp.siphon)channelN(u.tmp.siphon,1,"Siphoning Strike");
-    if(lb>=0){const n=unitsOf(e).find(x=>x.k==="v063"&&bfOf(x)===lb);if(n&&!G[e].nasusCh){G[e].nasusCh=true;channelN(e,1,"Nasus");}}};
-  XH.beginning=async s=>{
+    if(lb>=0){const n=unitsOf(e).find(x=>x.k==="v063"&&bfOf(x)===lb);if(n&&!G[e].nasusCh){G[e].nasusCh=true;channelN(e,1,"Nasus");}}});
+  RULES.layer("XH.beginning",{id:"vendetta:385",order:40,file:"legacy/vendetta.js",note:""},__suivante=>async s=>{
     const S=G[s];S.runesAtBeg=runesOf(s);
     for(const u of unitsOf(s)) if(u.wasEx){u.wasEx=false;await becameReady(u,s);}
-    await X.beginning(s);
+    await __suivante(s);
     for(const g of gearOf(s)) if(g.k==="v108") await relic(s);
     for(const g of [...gearOf(s)]) if(g.k==="v067"){const L=unitsOf(s).length+gearOf(s).length-1;if(L>=3&&!G.over&&await yesNo(s,"Bottled Constellation","Tuer 3 autres unités et/ou équipements pour marquer 1 point ?",()=>S.score>=6)){for(let i=0;i<3;i++){const opts=unitsOf(s).map(u=>({label:nm(u.k),value:{u}})).concat(gearOf(s).filter(x=>x!==g).map(x=>({label:`${nm(x.k)} (équipement)`,value:{g:x}})));const v=await chooseOpt(s,{title:"Bottled Constellation",body:`Que tuer ? (${i+1}/3)`,options:opts,ai:o=>(o.filter(x=>x.value.u).sort((a,b)=>might(a.value.u)-might(b.value.u))[0]||o[0]).value});if(v.u)kill(v.u);else killGearRef({s,k:v.g.k,kind:"board",g:v.g},"Bottled Constellation");}S.score++;log(`Bottled Constellation : ${SAY(s,"tu marques","l'adversaire marque")} 1 point !`,s);checkWin();}}
-  };
-  XH.endTurn=s=>{
+  });
+  RULES.layer("XH.endTurn",{id:"vendetta:392",order:50,file:"legacy/vendetta.js",note:""},__suivante=>s=>{
     for(const g of [...gearOf(s)]) if(g.k==="v133"){killGearRef({s,k:g.k,kind:"board",g},"Glowstone");unitsOf(s).forEach(u=>spellDamage(u,5));log("Glowstone explose : 5 dégâts à chacune de tes unités.",s);checkDeaths();}
     for(const x of (G.eotEmp||[])) if(locate(x.u.uid)){if(x.act==="dis")disempowerUnit(x.u,"Fin de tour");else empowerUnit(x.u,x.u.owner,"Fin de tour",{chain:false});}G.eotEmp=[];
-    X.endTurn(s);
+    __suivante(s);
     unitsOf(ENEMY(s)).forEach(u=>{u.wasEx=!u.ready;});
     for(const p of ["P","O"]) Object.assign(G[p],{spellsTurn:0,spellsFin:0,pUnit:false,pGear:false,jayceGear:false,butcherE:0,kflow:[],forgeUsed:false,nasusCh:false,richesSkip:false});
-  };
-  XH.unitOptions=(s,k,src,opts,okCost)=>{X.unitOptions(s,k,src,opts,okCost);const c=C[k];
+  });
+  RULES.layer("XH.unitOptions",{id:"vendetta:399",order:40,file:"legacy/vendetta.js",note:""},__suivante=>(s,k,src,opts,okCost)=>{__suivante(s,k,src,opts,okCost);const c=C[k];
     if(k==="v029"&&G[s].turns<=3){opts.length=0;return;}
     if(!mainOK(s)) return; const b=costOf(k,s);
     if(hasTag(k,"Dragon")){const r=G.bfs.findIndex(x=>x.key==="roost");if(r>=0){const c2={e:b.e,p:{...b.p,A:(b.p.A||0)+2}};if(okCost(c2,false))opts.push({label:`Jouer sur Dragon Roost (+2 Puissance) (${costLabel(c2)})`,go:()=>playCard(s,k,{...src,at:r,roost:true})});}}
     if(k==="v115"&&okCost(b,false))G.bfs.forEach((bf,i)=>{if(!bf.units.length&&!opts.some(o=>o.label.includes("sur "+bf.name)))opts.push({label:`Jouer sur ${bf.name} (champ libre) (${costLabel(b)})`,go:()=>playCard(s,k,{...src,at:i})});});
-  };
+  });
 })();
 async function becameReady(u,s){
   if(u.k==="v071"){u.mods.push(2);log("Fretful Feline +2 Might.",s);}
@@ -409,7 +409,7 @@ async function becameReady(u,s){
   if(u.k==="v088"){const v=await chooseOpt(s,{title:"Jayce, Hammer in Hand",body:"Choisis ce qu'il gagne ce tour-ci.",options:[{label:"Assault 2",value:"jA"},{label:"Deflect 2",value:"jD"},{label:"Ganking",value:"jG"}],ai:()=>"jA"});u.tmp[v]=true;log(`Jayce gagne ${v==="jA"?"Assault 2":v==="jD"?"Deflect 2":"Ganking"}.`,s);}
 }
 (function(){
-  const _ru=readyU; readyU=function(u,s){const was=u.ready;const r=_ru(u,s);if(!was&&u.ready)later(()=>becameReady(u,u.owner));return r;};
+   RULES.layer("readyU",{id:"vendetta:412",order:20,file:"legacy/vendetta.js",note:""},_ru=>function(u,s){const was=u.ready;const r=_ru(u,s);if(!was&&u.ready)later(()=>becameReady(u,u.owner));return r;});
   // Coûts : Vortex, Tomb, Roost, Helm (Puissance), Researchers (Puissance)
   const _co=costOf;
   costOf=function(k,s,o={}){const r=_co(k,s,o),c=C[k];if(o.free)return r;
@@ -417,25 +417,25 @@ async function becameReady(u,s){
     if(c.type==="spell"){for(const g of gearOf(ENEMY(s)))if(g.k==="v045"&&g.pw)r.p={...r.p,A:(r.p.A||0)+1};if(unitsOf(s).some(u=>u.k==="v055"&&isEmpU(u)))r.p=reducePower(r,1).p;}
     if(G&&G.combat&&G.bfs[G.combat.b]&&G.bfs[G.combat.b].key==="vortex"&&(c.speed==="reaction"||c.ambush||c.quickDraw)) r.p={...r.p,A:(r.p.A||0)+1};
     return r;};
-  const _sc=spellCost; spellCost=function(s,k,T,o){const r=_sc(s,k,T,o);if(!(o&&o.free)&&T.some(u=>u&&u.owner===s&&bfOf(u)>=0&&G.bfs[bfOf(u)].key==="stomb"))r.p=reducePower(r,1).p;return r;};
+   RULES.layer("spellCost",{id:"vendetta:420",order:20,file:"legacy/vendetta.js",note:""},_sc=>function(s,k,T,o){const r=_sc(s,k,T,o);if(!(o&&o.free)&&T.some(u=>u&&u.owner===s&&bfOf(u)>=0&&G.bfs[bfOf(u)].key==="stomb"))r.p=reducePower(r,1).p;return r;});
   // Dégâts : Ki Barrier, Hierophant, Ambessa (Wolf), suivi des blessures
-  const _sd=spellDamage; spellDamage=function(u,n){
+   RULES.layer("spellDamage",{id:"vendetta:422",order:30,file:"legacy/vendetta.js",note:"Dégâts : Ki Barrier, Hierophant, Ambessa (Wolf), suivi des blessures"},_sd=>function(u,n){
     if(u.k==="v025"&&runesOf(u.owner)>=7&&(G.casting||G.active)!==u.owner){log("Esteemed Hierophant : dégâts empêchés.","S");return;}
     if(u.k==="v084"&&isEmpU(u)&&!inCombat(u)){log("Ambessa : elle ne peut pas subir de dégâts hors combat.","S");return;}
     if(u.tmp&&u.tmp.ki){const a=Math.min(u.tmp.ki,n);u.tmp.ki-=a;n-=a;if(a)log(`Ki Barrier : ${a} dégât(s) empêché(s).`,"S");if(n<=0)return;}
-    u.tmp.hurt=true;return _sd(u,n);};
-  const _as=assign; assign=function(dmg,targets,asAtt){const before=new Map(targets.map(t=>[t,t.dmg]));_as(dmg,targets,asAtt);targets.forEach(t=>{const d=t.dmg-before.get(t);if(d>0){t.tmp.hurt=true;if(t.tmp.ki){const a=Math.min(t.tmp.ki,d);t.tmp.ki-=a;t.dmg-=a;}}});};
+    u.tmp.hurt=true;return _sd(u,n);});
+   RULES.layer("assign",{id:"vendetta:427",order:30,file:"legacy/vendetta.js",note:""},_as=>function(dmg,targets,asAtt){const before=new Map(targets.map(t=>[t,t.dmg]));_as(dmg,targets,asAtt);targets.forEach(t=>{const d=t.dmg-before.get(t);if(d>0){t.tmp.hurt=true;if(t.tmp.ki){const a=Math.min(t.tmp.ki,d);t.tmp.ki-=a;t.dmg-=a;}}});});
   // Contres
-  const _cw=counterWindow;
-  counterWindow=async function(caster,k,T){
+  
+  RULES.layer("counterWindow",{id:"vendetta:430",order:40,file:"legacy/vendetta.js",note:""},_cw=>async function(caster,k,T){
     if(C[k].noCounter||unitsOf(caster).some(u=>u.k==="v069"&&isEmpU(u))){const d0=ENEMY(caster);if(G[d0].hand.includes("v152")&&(C[k].e||0)<=4&&await rebuttal(caster,k,T,true))return true;await chooseTriggers(caster,k,T);return false;}
     const d=ENEMY(caster);
     if(G[d].hand.includes("v039")&&(G[caster].spellsFin||0)>=1&&await unlCounter("v039",caster,k,T)) return true;
     if(G[d].hand.includes("v152")&&(C[k].e||0)<=4&&await rebuttal(caster,k,T)) return true;
-    return _cw(caster,k,T);};
+    return _cw(caster,k,T);});
   // Mel (Empowered) et Gangplank : modifications de Might par les sorts
-  const _pc=playCard;
-  playCard=async function(s,k,o={}){const c=C[k];
+  
+  RULES.layer("playCard",{id:"vendetta:438",order:40,file:"legacy/vendetta.js",note:""},_pc=>async function(s,k,o={}){const c=C[k];
     if(c&&c.type==="spell"&&unitsOf(ENEMY(s)).some(u=>u.k==="v132"&&atBF(u)&&u.named===c.name)){if(s==="P")toast(`Fallen Feline : tu ne peux pas jouer ${c.name}.`);return false;}
     G.lastFrom={s,k,from:o.from||"hand"};
     let be=0; if(c&&c.type!=="unit"&&G[s].butcherE){be=Math.min(G[s].butcherE,G[s].pool.e);G[s].pool.e-=be;}
@@ -444,40 +444,40 @@ async function becameReady(u,s){
     if(snap) for(const [u,n] of snap){if(!locate(u.uid))continue;const neg=u.mods.slice(n).filter(x=>x<0);if(!neg.length)continue;
       if(u.owner!==s&&u.k==="v086"&&isEmpU(u)){u.mods.splice(n);u.mods.push(3);log("Gangplank (Empowered) : +3 Might au lieu du malus.",u.owner);}
       else if(u.owner!==s&&unitsOf(s).some(x=>x.k==="v069"&&isEmpU(x))){u.mods.push(-1);log(`Mel : ${nm(u.k)} subit −1 Might de plus.`,s);}}
-    return r;};
-  const _po=playOptionsS; playOptionsS=function(s,k,src){const o=_po(s,k,src);if(C[k].type==="spell"&&unitsOf(ENEMY(s)).some(u=>u.k==="v132"&&atBF(u)&&u.named===C[k].name))return [];return o;};
-  const _st=stunBy; stunBy=function(s,u){if(u.k==="v086"&&isEmpU(u)&&s!==u.owner){u.mods.push(3);log("Gangplank (Empowered) : +3 Might au lieu d'être étourdi.",u.owner);return;}return _st(s,u);};
-  const _bo=bounce; bounce=function(u){if(u.k==="v086"&&isEmpU(u)&&G.casting&&G.casting!==u.owner){u.mods.push(3);log("Gangplank (Empowered) : +3 Might au lieu de retourner en main.",u.owner);return;}return _bo(u);};
+    return r;});
+   RULES.layer("playOptionsS",{id:"vendetta:448",order:50,file:"legacy/vendetta.js",note:""},_po=>function(s,k,src){const o=_po(s,k,src);if(C[k].type==="spell"&&unitsOf(ENEMY(s)).some(u=>u.k==="v132"&&atBF(u)&&u.named===C[k].name))return [];return o;});
+   RULES.layer("stunBy",{id:"vendetta:449",order:20,file:"legacy/vendetta.js",note:""},_st=>function(s,u){if(u.k==="v086"&&isEmpU(u)&&s!==u.owner){u.mods.push(3);log("Gangplank (Empowered) : +3 Might au lieu d'être étourdi.",u.owner);return;}return _st(s,u);});
+   RULES.layer("bounce",{id:"vendetta:450",order:20,file:"legacy/vendetta.js",note:""},_bo=>function(u){if(u.k==="v086"&&isEmpU(u)&&G.casting&&G.casting!==u.owner){u.mods.push(3);log("Gangplank (Empowered) : +3 Might au lieu de retourner en main.",u.owner);return;}return _bo(u);});
   // Cibles : Akali (Silent), Twilight Shroud
-  const _tg=tgFilter; tgFilter=function(spec,s,picks,ctx){const f=_tg(spec,s,picks,ctx);return u=>f(u)&&!vProt(u,s);};
-  const _cu=chooseUnit; chooseUnit=async function(s,o){const f=o.filter;if(o.noChoose)return _cu(s,o);return _cu(s,{...o,filter:x=>f(x)&&!(vProt(x,s)&&!/tu dois|tue une de tes|choisis une de tes|garde/i.test(o.prompt||""))});};
+   RULES.layer("tgFilter",{id:"vendetta:452",order:40,file:"legacy/vendetta.js",note:"Cibles : Akali (Silent), Twilight Shroud"},_tg=>function(spec,s,picks,ctx){const f=_tg(spec,s,picks,ctx);return u=>f(u)&&!vProt(u,s);});
+   RULES.layer("chooseUnit",{id:"vendetta:453",order:30,file:"legacy/vendetta.js",note:""},_cu=>async function(s,o){const f=o.filter;if(o.noChoose)return _cu(s,o);return _cu(s,{...o,filter:x=>f(x)&&!(vProt(x,s)&&!/tu dois|tue une de tes|choisis une de tes|garde/i.test(o.prompt||""))});});
   // Déplacements : Jagged Cutlass
-  const _mf=moveFx; moveFx=async function(s,u,dest,label,opt){if(immovable(u,s)){log(`${nm(u.k)} ne peut pas être déplacée (Jagged Cutlass).`,s);return;}return _mf(s,u,dest,label,opt);};
-  const _ma=moveAny; moveAny=async function(s,u,label){if(immovable(u,s)){log(`${nm(u.k)} ne peut pas être déplacée (Jagged Cutlass).`,s);return;}return _ma(s,u,label);};
+   RULES.layer("moveFx",{id:"vendetta:455",order:10,file:"legacy/vendetta.js",note:"Déplacements : Jagged Cutlass"},_mf=>async function(s,u,dest,label,opt){if(immovable(u,s)){log(`${nm(u.k)} ne peut pas être déplacée (Jagged Cutlass).`,s);return;}return _mf(s,u,dest,label,opt);});
+   RULES.layer("moveAny",{id:"vendetta:456",order:20,file:"legacy/vendetta.js",note:""},_ma=>async function(s,u,label){if(immovable(u,s)){log(`${nm(u.k)} ne peut pas être déplacée (Jagged Cutlass).`,s);return;}return _ma(s,u,label);});
   // Combat : Sacred Protector, Affectionate Poro, Mournful Witness
-  const _rc=resolveCombat;
-  resolveCombat=async function(){const C0=G.combat;if(!C0)return _rc();const b=C0.b,before=[...G.bfs[b].units];
+  
+  RULES.layer("resolveCombat",{id:"vendetta:459",order:30,file:"legacy/vendetta.js",note:""},_rc=>async function(){const C0=G.combat;if(!C0)return _rc();const b=C0.b,before=[...G.bfs[b].units];
     const sp=before.filter(u=>u.k==="v129"&&!u.stun&&hereUnits(u).filter(x=>x.owner===u.owner&&x!==u).length!==1);sp.forEach(u=>u.stun=true);
     await _rc(); sp.forEach(u=>{u.stun=false;});
     for(const u of before) if(locate(u.uid)){if(u.k==="v024"&&!u.tmp.hurt)drawN(u.owner,1,"Affectionate Poro");if(u.k==="v028")await empowerUnit(u,u.owner,"Mournful Witness");}
-    render();};
+    render();});
   // Score : Otterpus, Illaoi
-  const _sb=scoreBF; scoreBF=function(s,b,how){
+   RULES.layer("scoreBF",{id:"vendetta:465",order:30,file:"legacy/vendetta.js",note:"Score : Otterpus, Illaoi"},_sb=>function(s,b,how){
     if(!G.over&&!G[s].scored.has(b)&&allUnits().some(u=>u.k==="v053")&&G[s].turns+(G.active===s&&G.phase==="action"?0:1)<=2){G[s].scored.add(b);log(`Otterpus : ${SAY(s,"tu pioches","l'adversaire pioche")} 1 carte au lieu de marquer.`,s);drawN(s,1,"Otterpus");return;}
-    const before=G[s].score;_sb(s,b,how);if(G[s].score>before)G.bfs[b].units.filter(u=>u.owner===s&&u.k==="v109").forEach(()=>tentacles(s,1,-1,"Illaoi"));};
+    const before=G[s].score;_sb(s,b,how);if(G[s].score>before)G.bfs[b].units.filter(u=>u.owner===s&&u.k==="v109").forEach(()=>tentacles(s,1,-1,"Illaoi"));});
   // Pioche : Endless Riches (pas de pioche), Sandstone Chimera (1 rune canalisée)
-  const _dr=draw; draw=function(s,silent){
+   RULES.layer("draw",{id:"vendetta:469",order:20,file:"legacy/vendetta.js",note:"Pioche : Endless Riches (pas de pioche), Sandstone Chimera (1 rune canalisée)"},_dr=>function(s,silent){
     if(G&&G.phase==="D"&&G.active===s){const S=G[s];
       if(allUnits().some(u=>u.k==="v036"&&atBF(u))&&S.runesAtBeg!=null){let extra=runesOf(s)-S.runesAtBeg-1;while(extra>0){const r=S.runes.pop();S.runeDeck.unshift(r.dom);extra--;log("Sandstone Chimera : une seule rune canalisée.",s);}S.runesAtBeg=null;}
       if(S.riches&&!S.richesSkip){S.richesSkip=true;log("Endless Riches : pas de phase de pioche.",s);return;}}
-    return _dr(s,silent);};
+    return _dr(s,silent);});
   // Mask Mother : défaussée
-  const _dc=discardCard; discardCard=async function(s,i,label){const k=G[s].hand[i];const r=await _dc(s,i,label);if(k==="v094")later(async()=>{const t=unitsOf(s).length&&await payMaybe(s,{e:1,p:{}},"Mask Mother","Payer 1 énergie pour donner +2 Might à une unité alliée ?",true);if(t){const u=await chooseUnit(s,{prompt:"Mask Mother : +2 Might à une unité alliée.",filter:x=>x.owner===s,ai:c=>strongestOf(c)});if(u){u.mods.push(2);log(`${nm(u.k)} +2 Might.`,s);}}});return r;};
+   RULES.layer("discardCard",{id:"vendetta:475",order:10,file:"legacy/vendetta.js",note:"Mask Mother : défaussée"},_dc=>async function(s,i,label){const k=G[s].hand[i];const r=await _dc(s,i,label);if(k==="v094")later(async()=>{const t=unitsOf(s).length&&await payMaybe(s,{e:1,p:{}},"Mask Mother","Payer 1 énergie pour donner +2 Might à une unité alliée ?",true);if(t){const u=await chooseUnit(s,{prompt:"Mask Mother : +2 Might à une unité alliée.",filter:x=>x.owner===s,ai:c=>strongestOf(c)});if(u){u.mods.push(2);log(`${nm(u.k)} +2 Might.`,s);}}});return r;});
   // Tornado Warrior : version complète (empower quelque chose ici jusqu'à la fin du tour)
   FX.tornado={onPlay:async(u,s,ctx)=>{if(!ctx.fromHidden)return;const b=bfOf(u);const t=await chooseUnit(s,{prompt:"Tornado Warrior : empower une unité ici (jusqu'à la fin du tour).",filter:x=>bfOf(x)===b&&empCount(x)<(x.k==="v134"?3:1),optional:true,ai:c=>c.find(x=>x.k==="paws")||strongestOf(c.filter(x=>x.owner===s))||null});if(t&&await empowerUnit(t,s,"Tornado Warrior"))(G.eotEmp=G.eotEmp||[]).push({u:t,act:"dis"});}};
   C.tornado.text="Hidden. Quand tu la joues depuis la face cachée, tu peux empower une unité ici ; elle est disempowered en fin de tour.";
   // Endless Riches : les cartes qui iraient à la défausse (hors deck) sont bannies ; on peut jouer depuis la défausse
-  const _fl=flushLater; flushLater=async function(){richesClean();return _fl();};
+   RULES.layer("flushLater",{id:"vendetta:480",order:20,file:"legacy/vendetta.js",note:"Endless Riches : les cartes qui iraient à la défausse (hors deck) sont bannies ; on peut jouer depui"},_fl=>async function(){richesClean();return _fl();});
 })();
 const vProt=(u,s)=>u.owner!==s&&((u.k==="v038"&&!inCombat(u))||(u.tmp&&u.tmp.shroud));
 function richesClean(){if(!G||!G.P)return;for(const s of ["P","O"]){const S=G[s];if(!S.riches)continue;const ok=[...(S.burnOK||[])];const keep=[];let b=0;for(const k of S.trash){const i=ok.indexOf(k);if(i>=0){ok.splice(i,1);keep.push(k);}else{(S.banished=S.banished||[]).push(k);b++;}}if(b){S.trash=keep;S.burnOK=keep.slice();banishedOwn(s,b);}}}
@@ -499,19 +499,19 @@ async function rebuttal(caster,k,T,stealOnly=false){
 
 // ---------- Shady Spectacles : l'unité équipée devient une copie ----------
 (function(){
-  const _ag=attachGear;
-  attachGear=async function(u,gk,s,label){await _ag(u,gk,s,label);if(gk!=="v137")return;const t=await chooseUnit(s,{prompt:"Shady Spectacles : l'unité équipée devient une copie de quelle autre unité alliée ?",filter:x=>x.owner===s&&x!==u&&!C[x.k].token,optional:true,ai:c=>strongestOf(c)});
-    if(t){if(!u.origK)u.origK=u.k;u.k=t.k;log(`Shady Spectacles : ${nm(u.origK)} devient une copie de ${nm(t.k)}.`,s);}};
+  
+  RULES.layer("attachGear",{id:"vendetta:503",order:10,file:"legacy/vendetta.js",note:""},_ag=>async function(u,gk,s,label){await _ag(u,gk,s,label);if(gk!=="v137")return;const t=await chooseUnit(s,{prompt:"Shady Spectacles : l'unité équipée devient une copie de quelle autre unité alliée ?",filter:x=>x.owner===s&&x!==u&&!C[x.k].token,optional:true,ai:c=>strongestOf(c)});
+    if(t){if(!u.origK)u.origK=u.k;u.k=t.k;log(`Shady Spectacles : ${nm(u.origK)} devient une copie de ${nm(t.k)}.`,s);}});
   const restore=u=>{if(u.origK){u.k=u.origK;delete u.origK;}};
-  const _k=kill; kill=function(u){if(u.origK&&!(u.tmp&&u.tmp.retreat)){const g=u.gear.some(x=>x.k==="v137");if(g)restore(u);}return _k(u);};
-  const _b=bounce; bounce=function(u){restore(u);return _b(u);};
+   RULES.layer("kill",{id:"vendetta:506",order:40,file:"legacy/vendetta.js",note:""},_k=>function(u){if(u.origK&&!(u.tmp&&u.tmp.retreat)){const g=u.gear.some(x=>x.k==="v137");if(g)restore(u);}return _k(u);});
+   RULES.layer("bounce",{id:"vendetta:507",order:30,file:"legacy/vendetta.js",note:""},_b=>function(u){restore(u);return _b(u);});
   const _r=render; render=function(){if(G&&G.P)allUnits().forEach(u=>{if(u.origK&&!u.gear.some(g=>g.k==="v137"))restore(u);});_r();};
   // Jouer depuis la défausse : Flow (puis bannie), Kennen, Endless Riches
-  const _pt=playFromTrash;
-  playFromTrash=async function(s,k){const flow=!G[s].riches&&(C[k].flow||(G[s].kflow||[]).includes(k));G.trashPlaying=true;let r;try{r=await _pt(s,k);}finally{G.trashPlaying=false;}
-    if(r&&flow){const T=G[s].trash,i=T.lastIndexOf(k);if(i>=0){T.splice(i,1);log(`${nm(k)} est bannie (Flow).`,s);banishedOwn(s);}if(G[s].kflow)G[s].kflow=G[s].kflow.filter(x=>x!==k);}return r;};
-  const _pc=playCard; playCard=async function(s,k,o={}){if(G.trashPlaying){const r=await _pc(s,k,{...o});return r;}return _pc(s,k,o);};
-  const _pl=XH.played; XH.played=(s,k)=>{if(G.trashPlaying&&hasLeg(s,"kennen")&&!G[s].lpw)empowerLegend(s,"Légende Kennen");_pl(s,k);};
+  
+  RULES.layer("playFromTrash",{id:"vendetta:511",order:10,file:"legacy/vendetta.js",note:""},_pt=>async function(s,k){const flow=!G[s].riches&&(C[k].flow||(G[s].kflow||[]).includes(k));G.trashPlaying=true;let r;try{r=await _pt(s,k);}finally{G.trashPlaying=false;}
+    if(r&&flow){const T=G[s].trash,i=T.lastIndexOf(k);if(i>=0){T.splice(i,1);log(`${nm(k)} est bannie (Flow).`,s);banishedOwn(s);}if(G[s].kflow)G[s].kflow=G[s].kflow.filter(x=>x!==k);}return r;});
+   RULES.layer("playCard",{id:"vendetta:513",order:50,file:"legacy/vendetta.js",note:""},_pc=>async function(s,k,o={}){if(G.trashPlaying){const r=await _pc(s,k,{...o});return r;}return _pc(s,k,o);});
+   RULES.layer("XH.played",{id:"vendetta:514",order:60,file:"legacy/vendetta.js",note:""},_pl=>(s,k)=>{if(G.trashPlaying&&hasLeg(s,"kennen")&&!G[s].lpw)empowerLegend(s,"Légende Kennen");_pl(s,k);});
 })();
 
 // ---------- Chargement ----------
@@ -560,11 +560,11 @@ async function dominusAct(s,uid){const u=allUnits().find(x=>x.uid===uid);if(!u||
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dom]");if(!b)return;e.stopPropagation();const uid=+b.dataset.dom;if(NET.on&&NET.role==="guest"){guestAct({cmd:"dom",uid});return;}runP(()=>dominusAct("P",uid));},true);
   const _ex=execGuestAction; execGuestAction=async function(cmd,w){if(cmd&&cmd.cmd==="dom")return await dominusAct("O",cmd.uid);return _ex(cmd,w);};
   // bot : Empower des unités et des équipements
-  const _ai=XH.aiTurn; XH.aiTurn=async()=>{await _ai();const s="O";
+   RULES.layer("XH.aiTurn",{id:"vendetta:563",order:50,file:"legacy/vendetta.js",note:"bot : Empower des unités et des équipements"},_ai=>async()=>{await _ai();const s="O";
     for(const u of unitsOf(s)){const a=(FX[u.k]&&FX[u.k].acts||[]).find(x=>x.dyn);if(a&&a.can(u,s)&&a.ai(u,s)){await a.run(u,s);await wait(250);}}
     for(const g of [...gearOf(s)]) gearActs(g).forEach(async(a,i)=>{});
     for(const g of [...gearOf(s)]){const L=gearActs(g);for(let i=0;i<L.length;i++){const a=L[i];if(i>0&&a.can(g,s)&&a.ai&&a.ai(g,s)&&(!a.cost||canPay(s,a.cost,false))){await gearAct(s,g.gid,i);await wait(250);}}}
-  };
+  });
 })();
 
 // Légende Nasus : unité, équipement OU capacité activée avec un coût de 7 énergie ou plus

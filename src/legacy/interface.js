@@ -31,8 +31,8 @@ setInterval(()=>{try{if(typeof TUL!=="undefined"&&TUL&&typeof tuSpotRefresh==="f
 
 // Puzzles : aucune pioche (deck vide, pas de burn out) pour ne pas fausser la solution
 (function(){const _sp=startPuzzle;startPuzzle=function(){const r=_sp.apply(this,arguments);try{if(G&&G.puzzle){G.P.deck=[];G.O.deck=[];}}catch(e){}return r;};
-  const _dr=draw;draw=function(s){if(G&&G.puzzle)return;return _dr.apply(this,arguments);};
-  const _dn=drawN;drawN=function(s,n,label){if(G&&G.puzzle){log(`${label?label+" : ":""}pas de pioche en puzzle.`,s);return;}return _dn.apply(this,arguments);};
+  RULES.layer("draw",{id:"interface:34",order:40,file:"legacy/interface.js",note:""},_dr=>function(s){if(G&&G.puzzle)return;return _dr.apply(this,arguments);});
+  RULES.layer("drawN",{id:"interface:35",order:10,file:"legacy/interface.js",note:""},_dn=>function(s,n,label){if(G&&G.puzzle){log(`${label?label+" : ":""}pas de pioche en puzzle.`,s);return;}return _dn.apply(this,arguments);});
   if(typeof window!=="undefined"){window.startPuzzle=startPuzzle;}})();
 
 // Export des 54 decks du jeu (liste texte + code de deck) dans un fichier

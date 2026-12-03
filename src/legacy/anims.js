@@ -133,11 +133,11 @@ function setAnim(v){ANIM=v;try{APP_RUNTIME.storage.setItem("rb_anim",v);}catch(e
     const ms=(ANIM==="full"?3200:2200)*(!(typeof NET!=="undefined"&&NET.on)?({1:1.7,2:1.15,4:.8})[APP_RUNTIME.preferences.botSpeed()]:1);
     setTimeout(()=>{d.classList.add("out");setTimeout(()=>d.remove(),420);},ms);
   }
-  const _playCardFX=playCard;
-  playCard=async function(s,k,o){
+  
+  RULES.layer("playCard",{id:"anims:137",order:70,file:"legacy/anims.js",note:""},_playCardFX=>async function(s,k,o){
     try{if(s==="O"&&!off()&&!(typeof aiFailed==="function"&&aiFailed(k))){const from=o&&o.from;showPlay(k,from==="hidden"?"révèle":from==="champ"?"joue son champion":C[k]&&C[k].type==="unit"?"joue l'unité":C[k]&&C[k].type==="gear"?"joue l'équipement":"lance");}}catch(e){}
     return _playCardFX.apply(this,arguments);
-  };
+  });
 
   // --- Option dans l'accueil (onglet Options)
   const _homeTabFX=homeTab;

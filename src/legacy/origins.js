@@ -82,7 +82,7 @@ const SP={
   draw:(n,o={})=>({run:async(s,T,ctx)=>{if(o.pre)await o.pre(s,ctx);drawN(s,n,o.label);},aiMain:s=>G[s].hand.length<=4?[]:null}),
 };
 // tgFilter ne connaît pas "filter" : on l'ajoute
-(function(){const _tg=tgFilter;tgFilter=function(spec,s,picks,ctx){const f=_tg(spec,s,picks,ctx);return u=>f(u)&&(!spec.filter||spec.filter(u,s));};})();
+(function(){RULES.layer("tgFilter",{id:"origins:85",order:10,file:"legacy/origins.js",note:"tgFilter ne connaît pas \"filter\" : on l'ajoute"},_tg=>function(spec,s,picks,ctx){const f=_tg(spec,s,picks,ctx);return u=>f(u)&&(!spec.filter||spec.filter(u,s));});})();
 
 // ---------- Définitions des cartes Origins ----------
 // clé = "o"+numéro ; f = mots-clés / propriétés ; x = effets (FX)

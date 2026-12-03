@@ -395,20 +395,20 @@ async function hushCounter(caster,k,T){const d=ENEMY(caster),ck="r041";if(!G[d].
 (function(){
   // Installer les déclencheurs « quand je deviens épuisé »
   const _r=render; render=function(){instAll();_r();radRender();};
-  const _au=addToken; addToken=function(s,k,where=-1,ready=false){
+   RULES.layer("addToken",{id:"radiance:398",order:30,file:"legacy/radiance.js",note:""},_au=>function(s,k,where=-1,ready=false){
     if(C[k]&&C[k].type==="unit"&&k!=="mech"&&unitsOf(s).some(u=>u.k==="r132"&&atBF(u))){log(`Heimerdinger : un jeton Mech 3 Might remplace le jeton ${nm(k)}.`,s);k="mech";}
-    const u=_au(s,k,where,ready||allUnits().some(x=>x.k==="r019"));instU(u);if(u&&!u.ready&&C[u.k]&&C[u.k].type==="unit"&&hasLeg(s,"riven")&&where>=0&&G.bfs[where]&&G.bfs[where].ctrl===s){u.ready=true;log("Légende Riven : le jeton entre prêt.",s);}return u;};
-  const _pu=putUnit; putUnit=async function(s,k,o={}){const where=o.where!=null?o.where:-1;const u0=await _pu(s,k,o);const u=u0||allUnits().filter(x=>x.k===k&&x.owner===s).pop();if(u){instU(u);
+    const u=_au(s,k,where,ready||allUnits().some(x=>x.k==="r019"));instU(u);if(u&&!u.ready&&C[u.k]&&C[u.k].type==="unit"&&hasLeg(s,"riven")&&where>=0&&G.bfs[where]&&G.bfs[where].ctrl===s){u.ready=true;log("Légende Riven : le jeton entre prêt.",s);}return u;});
+   RULES.layer("putUnit",{id:"radiance:401",order:10,file:"legacy/radiance.js",note:""},_pu=>async function(s,k,o={}){const where=o.where!=null?o.where:-1;const u0=await _pu(s,k,o);const u=u0||allUnits().filter(x=>x.k===k&&x.owner===s).pop();if(u){instU(u);
       if(o.isCard!==false){if(hasLeg(s,"riven")&&where>=0&&G.bfs[where].ctrl===s&&!u.ready){u.ready=true;log("Légende Riven : l'unité entre prête.",s);}
         if(G[s].ekkoNext===G.turnNo){u.killEOT=true;G[s].ekkoNext=0;}
         if(G[s].caress===G.turnNo){G[s].caress=0;buffUnit(u,"Last Caress");}
         if(G[s].hideoutAcc===G.turnNo&&o.ready)G[s].hideoutAcc=0;}}
-    return u0;};
+    return u0;});
   // Rapide : jouer des unités avec Last Caress ou Accelerate offert (Firelights' Hideout)
-  const _uo=XH.unitOptions; XH.unitOptions=(s,k,src,opts,okCost)=>{_uo(s,k,src,opts,okCost);const c=C[k];
+   RULES.layer("XH.unitOptions",{id:"radiance:408",order:50,file:"legacy/radiance.js",note:"Rapide : jouer des unités avec Last Caress ou Accelerate offert (Firelights' Hideout)"},_uo=>(s,k,src,opts,okCost)=>{_uo(s,k,src,opts,okCost);const c=C[k];
     for(let i=opts.length-1;i>=0;i--){const o=opts[i];if(c.extraCan&&o.label.startsWith(c.extraLabel)&&!c.extraCan(s))opts.splice(i,1);}
     if(G[s].caress===G.turnNo&&(mainOK(s)||reactOK(s))){const b=costOf(k,s);if(okCost(b,false))G.bfs.forEach((bf,i)=>opts.push({label:`Last Caress : jouer sur ${bf.name} (${costLabel(b)})`,go:()=>playCard(s,k,{...src,at:i})}));}
-    if(G[s].hideoutAcc===G.turnNo&&!c.acc&&mainOK(s)){const a=costOf(k,s,{acc:true});if(okCost(a,false))opts.push({label:`Jouer prête avec Accelerate (Firelights' Hideout) (${costLabel(a)})`,go:()=>playCard(s,k,{...src,acc:true})});}};
+    if(G[s].hideoutAcc===G.turnNo&&!c.acc&&mainOK(s)){const a=costOf(k,s,{acc:true});if(okCost(a,false))opts.push({label:`Jouer prête avec Accelerate (Firelights' Hideout) (${costLabel(a)})`,go:()=>playCard(s,k,{...src,acc:true})});}});
   // Coûts
   const _co=costOf; costOf=function(k,s,o={}){const r=_co(k,s,o),c=C[k];if(!c)return r;
     if(o.free)return r;
@@ -417,21 +417,21 @@ async function hushCounter(caster,k,T){const d=ENEMY(caster),ck="r041";if(!G[d].
     if(c.type==="gear"&&!c.equip&&G[s]&&G[s].oriT!==G.turnNo&&unitsOf(s).some(u=>u.k==="r068"&&atBF(u))){r.e=Math.max(0,r.e-1);r.p=reducePower(r,1).p;}
     if(o.song)r.e=Math.max(0,r.e-2);
     return r;};
-  const _xc=XH.cost; XH.cost=(k,s,e)=>{e=_xc(k,s,e);const S=G[s];
+   RULES.layer("XH.cost",{id:"radiance:420",order:50,file:"legacy/radiance.js",note:""},_xc=>(k,s,e)=>{e=_xc(k,s,e);const S=G[s];
     if(k==="r122")e=Math.max(0,e-unitsOf(s).filter(u=>!u.ready).length);
     if(k==="r080")e=Math.max(0,e-2*((S.conqT===G.turnNo&&S.conqN)||0));
     if(k==="r070"&&S.playedToBF)e=Math.max(0,e-2);
     if(G.radHunt&&G.radHunt.s===s)e=Math.max(0,e-1);
-    return e;};
+    return e;});
   // Jouer : Deploy, Kai'Sa Rebel, Songstress, Jarvan (Deploy en Action), Cataclysm
-  const _po=playOptionsS; playOptionsS=function(s,k,src){let o=_po(s,k,src);const c=C[k];
+   RULES.layer("playOptionsS",{id:"radiance:427",order:60,file:"legacy/radiance.js",note:"Jouer : Deploy, Kai'Sa Rebel, Songstress, Jarvan (Deploy en Action), Cataclysm"},_po=>function(s,k,src){let o=_po(s,k,src);const c=C[k];
     if(G[s].noSpells&&c.type==="spell")return [];
     if(c.type==="gear"&&c.deploy){o=o.filter(x=>!x.label.startsWith("Jouer ("));const cost=costOf(k,s);const ok=mainOK(s)||(reactOK(s)&&G.combat&&unitsOf(s).some(u=>u.k==="r091"));
       if(ok&&canPay(s,cost,false))G.bfs.forEach((bf,i)=>{if(deployOK(s,i)){const hc=bf.key==="hunters"&&G.active===s&&G[s].huntersT!==G.turnNo?{...cost,e:Math.max(0,cost.e-1)}:cost;o.push({label:`Déployer sur ${bf.name} (${costLabel(hc)})`,go:()=>playCard(s,k,{...src,deployBF:i})});}});}
     if(c.type==="spell"&&!o.some(x=>x.label.startsWith("Lancer"))&&c.speed!=="counter"&&c.speed!=="reaction"&&reactOK(s)&&G.combat&&unitsOf(s).some(u=>u.k==="r063"&&inCombat(u))&&hasTargets(k,s,{})){const b=costOf(k,s);if(canPay(s,b,true))o.push({label:`Lancer (Kai'Sa, Rebel : Réaction) (${costLabel(b)})`,go:()=>playCard(s,k,{...src})});}
     if(c.type==="spell"&&hasLeg(s,"seraphine")&&G[s].legendReady&&unitsOf(s).filter(u=>u.ready).length>=3&&o.some(x=>x.label.startsWith("Lancer"))){const b=costOf(k,s,{song:true});if(canPay(s,b,true))o.push({label:`Lancer avec la Légende Seraphine (épuiser 3 unités) (${costLabel(b)})`,go:()=>playCard(s,k,{...src,song:true})});}
-    return o;};
-  const _pc=playCard; playCard=async function(s,k,o={}){const c=C[k];
+    return o;});
+   RULES.layer("playCard",{id:"radiance:434",order:60,file:"legacy/radiance.js",note:""},_pc=>async function(s,k,o={}){const c=C[k];
     if(c&&c.type==="spell"&&G[s].noSpells){log("Cataclysm : impossible de jouer un sort ce tour-ci.",s);return false;}
     if(o.song){if(unitsOf(s).filter(u=>u.ready).length<3||!G[s].legendReady)return false;const L=[];for(let i=0;i<3;i++){const t=await pickFriend(s,`Légende Seraphine : épuise une unité (${i+1}/3).`,u=>u.ready&&!L.includes(u),c=>weakestOf(c));if(!t)return false;L.push(t);}G[s].legendReady=false;L.forEach(u=>u.ready=false);log("Légende Seraphine : la Légende et 3 unités s'épuisent, le sort coûte 2 énergie de moins.",s);}
     let mx=0;if(c&&c.type==="spell"&&G[s].mordeX){mx=Math.min(G[s].mordeX,G[s].pool.X||0);G[s].pool.X-=mx;}
@@ -439,8 +439,8 @@ async function hushCounter(caster,k,T){const d=ENEMY(caster),ck="r041";if(!G[d].
     if(G.radPlay.b!=null&&G.bfs[G.radPlay.b]&&G.bfs[G.radPlay.b].key==="hunters"&&G.active===s&&G[s].huntersT!==G.turnNo&&c&&(c.type==="unit"||c.type==="gear"))G.radHunt={s};
     let r;try{r=await _pc(s,k,o);}finally{G.radHunt=null;if(mx)G[s].pool.X=(G[s].pool.X||0)+mx;}
     if(r&&c&&c.type==="gear"&&!c.equip&&G[s].mordeX)G[s].mordeX=Math.min(G[s].mordeX,G[s].pool.X||0);
-    return r;};
-  const _pbg=playBoardGear; playBoardGear=async function(s,k,o={}){const c=C[k];
+    return r;});
+   RULES.layer("playBoardGear",{id:"radiance:443",order:10,file:"legacy/radiance.js",note:""},_pbg=>async function(s,k,o={}){const c=C[k];
     if(!c.deploy) return _pbg(s,k,o);
     const b=await pickDeployBF(s,k,o.deployBF);if(b==null){if(s==="P")toast("Aucun champ de bataille disponible pour ce Deploy.");return false;}
     if(G.bfs[b].key==="hunters"&&G.active===s&&G[s].huntersT!==G.turnNo)G.radHunt={s};
@@ -452,18 +452,18 @@ async function hushCounter(caster,k,T){const d=ENEMY(caster),ck="r041";if(!G[d].
     G.radPlay={s,k,b};
     if(FX[k]&&FX[k].onPlayGear) await FX[k].onPlayGear(g,s);
     await radDeployPlayed(s,g);
-    afterPlayed(s,k); checkDeaths(); await flushLater(); render(); return true;};
-  const _ogp=XH.played; XH.played=(s,k)=>{_ogp(s,k);radPlayed(s,k);};
+    afterPlayed(s,k); checkDeaths(); await flushLater(); render(); return true;});
+   RULES.layer("XH.played",{id:"radiance:456",order:70,file:"legacy/radiance.js",note:""},_ogp=>(s,k)=>{_ogp(s,k);radPlayed(s,k);});
   // Morts
-  const _died=XH.died; XH.died=(u,lb)=>{_died(u,lb);const s=u.owner,e=ENEMY(s);
+   RULES.layer("XH.died",{id:"radiance:458",order:50,file:"legacy/radiance.js",note:"Morts"},_died=>(u,lb)=>{_died(u,lb);const s=u.owner,e=ENEMY(s);
     if(lb>=0&&FX[u.k]&&FX[u.k].dk){const n=gearOf(s).filter(g=>g.k==="r017"&&g.bf===lb).length;for(let i=0;i<n;i++){log("Detonation Amplifier : le Deathknell se déclenche une fois de plus.",s);FX[u.k].dk(u,s,lb);}}
     if(u.stun&&lb>=0)ctrlUnits(e,"r036").filter(r=>bfOf(r)===lb).forEach(()=>later(()=>drawN(e,1,"Storm Raptor")));
     if(ctrlUnits(s,"r131").length&&!RADX.illu){RADX.illu=true;later(async()=>{RADX.illu=false;for(const x of ctrlUnits(s,"r131")){const t=await pickFriend(s,"Demacian Illuminators : buffe une unité alliée.",y=>!y.buff||C[y.k].multiBuff,c=>strongestOf(c));if(t)buffUnit(t,"Demacian Illuminators");}});}
     if(lb>=0&&G.bfs[lb].key==="rose"&&!C[u.k].token&&G[s].roseT!==G.turnNo){G[s].roseT=G.turnNo;recruits(s,1,-1,"Black Rose Sanctum");}
     if(u.ugear){/* équipement-unité détruit */}
-  };
+  });
   // Équipements détruits : Deathknell d'équipement, Bomb, jetons, Battlefield Armorer
-  const _kg=killGearRef; killGearRef=function(ref,label){const bf=ref.g?ref.g.bf:null,k=ref.k,s=ref.s;
+   RULES.layer("killGearRef",{id:"radiance:466",order:30,file:"legacy/radiance.js",note:"Équipements détruits : Deathknell d'équipement, Bomb, jetons, Battlefield Armorer"},_kg=>function(ref,label){const bf=ref.g?ref.g.bf:null,k=ref.k,s=ref.s;
     _kg(ref,label);G[s].gearDied=true;
     if(C[k]&&C[k].token){const T=G[s].trash,i=T.lastIndexOf(k);if(i>=0)T.splice(i,1);}
     const amp=bf!=null&&bf>=0?gearOf(s).filter(g=>g.k==="r017"&&g.bf===bf).length:0;
@@ -471,94 +471,94 @@ async function hushCounter(caster,k,T){const d=ENEMY(caster),ck="r041";if(!G[d].
     const f=FX[k]&&FX[k].gdk;if(f)for(let i=0;i<=amp;i++)later(()=>f(s,bf));
     if(FX[k]&&FX[k].onLeave)FX[k].onLeave(s,ref.g);
     if(bf!=null&&bf>=0&&!C[k].token&&ctrlUnits(s,"r130").length)later(async()=>{if(!G[s].trash.includes(k))return;if(canPay(s,{e:1,p:{}},false)&&await payMaybe(s,{e:1,p:{}},"Battlefield Armorer",`Payer 1 énergie pour reprendre ${nm(k)} en main ?`,true)){const T=G[s].trash;T.splice(T.lastIndexOf(k),1);G[s].hand.push(k);log(`Battlefield Armorer : ${nm(k)} revient en main.`,s);}});
-  };
+  });
   // Sauvetage de Mordekaiser, Twice Slain
-  const _sv=XH.save; XH.save=u=>{if(_sv(u))return true;
+   RULES.layer("XH.save",{id:"radiance:476",order:30,file:"legacy/radiance.js",note:"Sauvetage de Mordekaiser, Twice Slain"},_sv=>u=>{if(_sv(u))return true;
     if(u.k==="r020"&&u.mordeT!==G.turnNo){const o=unitsOf(u.owner).filter(x=>x!==u);let t=null;
       if(u.mordeVic===0)t=null;else if(u.mordeVic&&o.some(x=>x.uid===u.mordeVic))t=o.find(x=>x.uid===u.mordeVic);else t=[...o].sort((a,b)=>(C[a.k].token?0:1)-(C[b.k].token?0:1)||might(a)-might(b))[0]||null;
       if(t){u.mordeT=G.turnNo;kill(t);u.dmg=0;u.ready=false;const L=locate(u.uid);if(L&&L.bf>=0){L.arr.splice(L.arr.indexOf(u),1);G[u.owner].base.push(u);}log(`Mordekaiser, Twice Slain : ${nm(t.k)} meurt à sa place ; il est soigné, épuisé et rappelé.`,u.owner);return true;}}
-    return false;};
+    return false;});
   // Might
-  const _m=XH.might; XH.might=(u,asAtt,m)=>{m=_m(u,asAtt,m);const s=u.owner,b=bfOf(u);
+   RULES.layer("XH.might",{id:"radiance:482",order:50,file:"legacy/radiance.js",note:"Might"},_m=>(u,asAtt,m)=>{m=_m(u,asAtt,m);const s=u.owner,b=bfOf(u);
     for(const g of gearOf(s)) if(g.k==="r039") m+=2;
     if(b>=0){if(G.bfs[b].key==="amphi"&&C[u.k].sup==="Champion")m+=1;
       if(asAtt&&gearOf(s).some(g=>g.k==="r002"&&g.bf===b))m+=1;
       if(isDefending(u)){if(gearOf(s).some(g=>g.k==="r044"&&g.bf===b))m+=2;m+=u.gear.reduce((a,g)=>a+(C[g.k].shieldGear||0),0);}}
     if(asAtt&&u.tmp&&u.tmp.asSh)m+=shieldOf(u);
-    return m;};
-  const _bm=baseMight; baseMight=function(u){let m=_bm(u);if(u.ugM!=null&&isNaN(m))m=u.ugM+u.buff+(u.emp||0);if(u.tmp&&u.tmp.baseM!=null)m=m-(u.ugM!=null?u.ugM:(C[u.k].might||0))+u.tmp.baseM;return m;};
-  const _gk=XH.gank; XH.gank=u=>{if(_gk(u))return true;const b=bfOf(u);return b>=0&&gearOf(u.owner).some(g=>g.k==="r087"&&g.bf===b);};
-  const _er=XH.entersReady; XH.entersReady=(s,u)=>_er(s,u)||allUnits().some(x=>x.k==="r019");
+    return m;});
+   RULES.layer("baseMight",{id:"radiance:489",order:10,file:"legacy/radiance.js",note:""},_bm=>function(u){let m=_bm(u);if(u.ugM!=null&&isNaN(m))m=u.ugM+u.buff+(u.emp||0);if(u.tmp&&u.tmp.baseM!=null)m=m-(u.ugM!=null?u.ugM:(C[u.k].might||0))+u.tmp.baseM;return m;});
+   RULES.layer("XH.gank",{id:"radiance:490",order:40,file:"legacy/radiance.js",note:""},_gk=>u=>{if(_gk(u))return true;const b=bfOf(u);return b>=0&&gearOf(u.owner).some(g=>g.k==="r087"&&g.bf===b);});
+   RULES.layer("XH.entersReady",{id:"radiance:491",order:40,file:"legacy/radiance.js",note:""},_er=>(s,u)=>_er(s,u)||allUnits().some(x=>x.k==="r019"));
   // Hold : Deploy détruits, The Good Stuff, Demacian Standard, Dockside Lock-Up, Cosmic Vista
-  const _hold=XH.hold; XH.hold=async(s,b)=>{await _hold(s,b);const e=ENEMY(s);
+   RULES.layer("XH.hold",{id:"radiance:493",order:50,file:"legacy/radiance.js",note:"Hold : Deploy détruits, The Good Stuff, Demacian Standard, Dockside Lock-Up, Cosmic Vista"},_hold=>async(s,b)=>{await _hold(s,b);const e=ENEMY(s);
     for(const g of gearOf(e).filter(x=>x.bf===b)) killGearRef({s:e,k:g.k,kind:"board",g},`${G.bfs[b].name} tenu (Deploy)`);
     for(const g of gearOf(s).filter(x=>x.bf===b&&x.k==="r106")){gearOf(s).splice(gearOf(s).indexOf(g),1);G[s].hand.push(g.k);log("The Good Stuff revient dans ta main.",s);}
     for(const g of gearOf(s).filter(x=>x.bf===b&&x.k==="r156"))if(await yesNo(s,"Demacian Standard","Le reprendre en main ?",()=>false)){gearOf(s).splice(gearOf(s).indexOf(g),1);G[s].hand.push(g.k);log("Demacian Standard revient en main.",s);}
     for(const g of gearOf(s).filter(x=>x.bf===b&&x.k==="r136"&&x.lock)){const k=g.lock;if(!(await yesNo(s,"Dockside Lock-Up",`Détruire Dockside Lock-Up pour jouer ${nm(k)} sans payer son coût ?`,true)))continue;killGearRef({s,k:g.k,kind:"board",g},"Dockside Lock-Up");const o=gearOf(e).length>=0?(G[e].banished||[]).lastIndexOf(k):-1;if(o>=0)G[e].banished.splice(o,1);else{const j=(G[s].banished||[]).lastIndexOf(k);if(j>=0)G[s].banished.splice(j,1);}await playFree(s,k,"Dockside Lock-Up");}
     if(G.bfs[b].key==="vista"&&!G[s].runeDeck.length&&!G.over){G[s].score++;log(`Cosmic Vista : ${SAY(s,"tu marques","l'adversaire marque")} 1 point (deck de runes vide).`,s);checkWin();}
-  };
+  });
   // Conquête : Pillaged Armory, Concert Poster, Firelights' Hideout, Ruined Monastery, Bloodscent Swarm
-  const _cq=XH.conquer; XH.conquer=async(s,b)=>{await _cq(s,b);const S=G[s];if(S.conqT!==G.turnNo){S.conqT=G.turnNo;S.conqN=0;}S.conqN++;
+   RULES.layer("XH.conquer",{id:"radiance:501",order:60,file:"legacy/radiance.js",note:"Conquête : Pillaged Armory, Concert Poster, Firelights' Hideout, Ruined Monastery, Bloodscent Swarm"},_cq=>async(s,b)=>{await _cq(s,b);const S=G[s];if(S.conqT!==G.turnNo){S.conqT=G.turnNo;S.conqN=0;}S.conqN++;
     for(const g of gearOf(s).filter(x=>x.bf===b)){if(g.k==="r073")await armoryBuff(s);if(g.k==="r116")await posterRecruit(s);}
     const bf=G.bfs[b];
     if(bf.key==="hideout"){S.hideoutAcc=G.turnNo;log("Firelights' Hideout : ta prochaine unité ce tour-ci a Accelerate.",s);}
     if(bf.key==="ruined"&&S.hand.length&&await yesNo(s,"Ruined Monastery","Défausser 1 carte pour canaliser 1 rune épuisée ?",()=>S.hand.length>=3)){await discardN(s,1,"Ruined Monastery");channelN(s,1,"Ruined Monastery");}
-  };
+  });
   // Attaque : Disarm, Demacian Standard, Durand Memorial
-  const _at=XH.attack; XH.attack=async(att,b,A,D)=>{const d=ENEMY(att);
+   RULES.layer("XH.attack",{id:"radiance:508",order:50,file:"legacy/radiance.js",note:"Attaque : Disarm, Demacian Standard, Durand Memorial"},_at=>async(att,b,A,D)=>{const d=ENEMY(att);
     for(const u of A){if(!locate(u.uid))continue;let n=C[u.k].disarm||0;if(!n&&unitsOf(att).some(x=>x.k==="r055")&&(typeof isMech==="function"&&isMech(u)))n=1;if(!n)continue;
       const t=await chooseUnit(att,{prompt:`${nm(u.k)} (Disarm ${n}) : −${n} Might à une unité ennemie ici.`,filter:x=>x.owner===d&&bfOf(x)===b,ai:c=>strongestOf(c)});if(t)reduceMight(att,t,n,`Disarm (${nm(u.k)})`);}
     if(gearOf(att).some(g=>g.k==="r156"&&g.bf===b)&&A.length){const t=A.length===1?A[0]:await pickFriend(att,"Demacian Standard : +2 Might à un attaquant.",x=>A.includes(x));if(t){t.mods.push(2);log(`Demacian Standard : ${nm(t.k)} +2 Might.`,att);}}
     if(G.bfs[b].key==="durand"&&D.length){const t=D.length===1?D[0]:await pickFriend(d,"Durand Memorial : une de tes unités ici gagne Tank.",x=>D.includes(x),c=>[...c].sort((x,y)=>might(y)-might(x))[0]);if(t){if(!t.tmp.tank)t.tmp.durTank=true;t.tmp.tank=true;log(`Durand Memorial : ${nm(t.k)} gagne Tank pour ce combat.`,d);}}
-    await _at(att,b,A,D);};
+    await _at(att,b,A,D);});
   // Déplacements : Gravity Field (coût), déclencheurs onMove, The Ball, Lady
   const _mu=moveUnits; moveUnits=async function(s,units,dest){
     if(dest>=0&&gearOf(ENEMY(s)).some(g=>g.k==="r062"&&g.bf===dest)){const cost={e:1,p:{A:1}};
       if(!canPay(s,cost,false)){if(s==="P")toast("Gravity Field : il faut payer 1 énergie + 1 Puissance pour aller sur ce champ.");return;}
       if(!(await pay(s,cost,false,"Gravity Field")))return;}
     const r=await _mu(s,units,dest);await flushLater();render();return r;};
-  const _mv=XH.moved; XH.moved=async(s,moved,dest)=>{await _mv(s,moved,dest);
+   RULES.layer("XH.moved",{id:"radiance:520",order:40,file:"legacy/radiance.js",note:""},_mv=>async(s,moved,dest)=>{await _mv(s,moved,dest);
     for(const u of moved){if(!locate(u.uid))continue;if(u.ugear&&u.k==="r146")await ballFx(s,dest);}
-    await flushLater();};
+    await flushLater();});
   // Défense / victoire de combat : Blossoming Dreamroot
-  const _rc=resolveCombat; resolveCombat=async function(){const C0=G.combat;if(!C0)return _rc();const b=C0.b,att=C0.att;await _rc();
+   RULES.layer("resolveCombat",{id:"radiance:524",order:40,file:"legacy/radiance.js",note:"Défense / victoire de combat : Blossoming Dreamroot"},_rc=>async function(){const C0=G.combat;if(!C0)return _rc();const b=C0.b,att=C0.att;await _rc();
     const L=G.bfs[b].units;const aw=L.some(u=>u.owner===att)&&!L.some(u=>u.owner!==att),dw=!L.some(u=>u.owner===att)&&L.some(u=>u.owner!==att);
-    const w=aw?att:dw?ENEMY(att):null;if(w)gearOf(w).filter(g=>g.k==="r024"&&g.bf===b).forEach(()=>drawN(w,1,"Blossoming Dreamroot"));};
+    const w=aw?att:dw?ENEMY(att):null;if(w)gearOf(w).filter(g=>g.k==="r024"&&g.bf===b).forEach(()=>drawN(w,1,"Blossoming Dreamroot"));});
   // Cartes cachées : Bandle Scouts' Academy
-  const _hc=hideCard; hideCard=async function(s,k,b,idx){const r=await _hc(s,k,b,idx);if(G.bfs[b]&&G.bfs[b].key==="academy"&&G.bfs[b].hidden&&G.bfs[b].hidden.owner===s)addGold(s,1,"Bandle Scouts' Academy");return r;};
-  const _fh=XH.fromHidden; XH.fromHidden=(s,k)=>{_fh(s,k);
+   RULES.layer("hideCard",{id:"radiance:528",order:20,file:"legacy/radiance.js",note:"Cartes cachées : Bandle Scouts' Academy"},_hc=>async function(s,k,b,idx){const r=await _hc(s,k,b,idx);if(G.bfs[b]&&G.bfs[b].key==="academy"&&G.bfs[b].hidden&&G.bfs[b].hidden.owner===s)addGold(s,1,"Bandle Scouts' Academy");return r;});
+   RULES.layer("XH.fromHidden",{id:"radiance:529",order:40,file:"legacy/radiance.js",note:""},_fh=>(s,k)=>{_fh(s,k);
     ctrlUnits(s,"r090").forEach(u=>{u.ready=true;u.mods.push(1);log("Evelynn, Consuming se redresse et gagne +1 Might.",s);});
-    if(hasLeg(s,"evelynn")&&G[s].eveT!==G.turnNo){G[s].eveT=G.turnNo;later(async()=>{drawN(s,1,"Légende Evelynn");if(G.active!==s&&G[s].hand.length)await discardN(s,1,"Légende Evelynn");});}};
+    if(hasLeg(s,"evelynn")&&G[s].eveT!==G.turnNo){G[s].eveT=G.turnNo;later(async()=>{drawN(s,1,"Légende Evelynn");if(G.active!==s&&G[s].hand.length)await discardN(s,1,"Légende Evelynn");});}});
   // Canalisation : Seraphic Wyvern
-  const _cn=channelN; channelN=function(s,n,label,ready){const k=_cn(s,n,label,ready);radWyvern(s);return k;};
-  XH.channeled=(s)=>radWyvern(s);
+   RULES.layer("channelN",{id:"radiance:533",order:10,file:"legacy/radiance.js",note:"Canalisation : Seraphic Wyvern"},_cn=>function(s,n,label,ready){const k=_cn(s,n,label,ready);radWyvern(s);return k;});
+  RULES.layer("XH.channeled",{id:"radiance:534",order:10,file:"legacy/radiance.js",note:""},()=>(s)=>radWyvern(s));
   // Pioche : Zero Point Inflection
-  const _dr=draw; draw=function(s,silent){const before=G[s].hand.length;const r=_dr(s,silent);const S=G[s];
+   RULES.layer("draw",{id:"radiance:536",order:30,file:"legacy/radiance.js",note:"Pioche : Zero Point Inflection"},_dr=>function(s,silent){const before=G[s].hand.length;const r=_dr(s,silent);const S=G[s];
     if(S.hand.length>before&&before>=9&&!RADX.zpi){const g=gearOf(s).find(x=>x.k==="r069");if(g){RADX.zpi=true;later(async()=>{RADX.zpi=false;if(!gearOf(s).includes(g))return;const n=S.hand.length;S.trash.push(...S.hand);S.hand=[];log(`Zero Point Inflection : ${SAY(s,"tu défausses","l'adversaire défausse")} ${n} cartes.`,s);killGearRef({s,k:g.k,kind:"board",g},"Zero Point Inflection");const e=ENEMY(s);if(!G.over){G[e].score++;log(`Zero Point Inflection : ${SAY(e,"tu marques","l'adversaire marque")} 1 point.`,e);checkWin();}});}}
-    return r;};
+    return r;});
   // Début de tour : Mechanical Bandit, Firebrand Raider, Lady of Clockwork
-  const _st=startTurn; startTurn=async function(s){
+   RULES.layer("startTurn",{id:"radiance:540",order:10,file:"legacy/radiance.js",note:"Début de tour : Mechanical Bandit, Firebrand Raider, Lady of Clockwork"},_st=>async function(s){
     const raider=allUnits().some(u=>u.k==="r019");const snap=raider&&G?unitsOf(s).filter(u=>!u.ready):[];
     if(raider){RADX.raider={s,snap};}
-    return _st(s);};
-  const _bg=XH.beginning; XH.beginning=async s=>{
+    return _st(s);});
+   RULES.layer("XH.beginning",{id:"radiance:544",order:50,file:"legacy/radiance.js",note:""},_bg=>async s=>{
     if(RADX.raider&&RADX.raider.s===s){RADX.mute++;RADX.raider.snap.forEach(u=>{u.ready=false;});RADX.mute--;log("Firebrand Raider : les unités ne se redressent pas pendant la phase de réveil.",s);RADX.raider=null;}
     await _bg(s);
     for(const g of gearOf(s).filter(x=>x.k==="r111")){const S=G[s],E=G[ENEMY(s)];const a=S.deck[0],b=E.deck[0];if(!a)continue;const ea=C[a].e||0,eb=b?(C[b].e||0):99;log(`Mechanical Bandit : révélés ${nm(a)}${b?" et "+nm(b):""}.`,s);if(ea<=eb){S.hand.push(S.deck.shift());log(`Mechanical Bandit : ${SAY(s,"tu pioches","l'adversaire pioche")} ${nm(a)}.`,s);}else S.deck.push(S.deck.shift());if(b&&eb<ea){}else if(b){E.deck.push(E.deck.shift());}}
     if(hasLeg(s,"orianna")) await ladyChoose(s);
-  };
+  });
   // Fin de tour
-  const _et=XH.endTurn; XH.endTurn=s=>{_et(s);
+   RULES.layer("XH.endTurn",{id:"radiance:551",order:60,file:"legacy/radiance.js",note:"Fin de tour"},_et=>s=>{_et(s);
     for(const g of gearOf(s).filter(x=>x.k==="r052"&&x.bf!=null&&G.bfs[x.bf].ctrl===s)) addGold(s,1,"Resource Extractor");
     if(G[s].mineEOT){const n=G[s].mineEOT;G[s].mineEOT=0;const b=[...G.bfs.keys()].sort((x,y)=>rUnitsHere(y,ENEMY(s)).length-rUnitsHere(x,ENEMY(s)).length)[0];for(let i=0;i<n;i++)addBomb(s,b);log(`Hexplosive Minefield : ${n} Bomb(s) sur ${G.bfs[b].name}.`,s);}
     for(const p of ["P","O"]) for(const u of unitsOf(p).filter(x=>x.killEOT)){log(`${nm(u.k)} meurt (Légende Ekko).`,p);kill(u);}
     G[s].rban=[];
     for(const p of ["P","O"]) Object.assign(G[p],{noSpells:false,playedToBF:false,gearDied:false,fanfare:0,mordeX:0,bmktT:G[p].bmktT});
-  };
+  });
   // Contres
-  const _cw=counterWindow; counterWindow=async function(caster,k,T){if(G[ENEMY(caster)].noSpells)return false;if(await hushCounter(caster,k,T))return true;return _cw(caster,k,T);};
+   RULES.layer("counterWindow",{id:"radiance:559",order:50,file:"legacy/radiance.js",note:"Contres"},_cw=>async function(caster,k,T){if(G[ENEMY(caster)].noSpells)return false;if(await hushCounter(caster,k,T))return true;return _cw(caster,k,T);});
   // Actions d'unité : vider la file des déclencheurs
-  const _ua=unitAct; unitAct=async function(s,uid,i){const r=await _ua(s,uid,i);await flushLater();render();return r;};
+   RULES.layer("unitAct",{id:"radiance:561",order:20,file:"legacy/radiance.js",note:"Actions d'unité : vider la file des déclencheurs"},_ua=>async function(s,uid,i){const r=await _ua(s,uid,i);await flushLater();render();return r;});
 })();
 function radWyvern(s){const n=ctrlUnits(s,"r092").length;if(!n||RADX.wyv)return;RADX.wyv=true;for(let i=0;i<n;i++)if(G[s].runeDeck.length){channelExhausted(s);log("Seraphic Wyvern : 1 rune de plus canalisée (épuisée).",s);}RADX.wyv=false;}
 // Après chaque carte jouée
@@ -610,11 +610,11 @@ async function blackMarket(s){if(G[s].bmktT===G.turnNo||G.active!==s||!G.bfs.som
   const _ng=newGame; newGame=function(pk,ok){const r=_ng(pk,ok);try{for(const s of ["P","O"]){const D=DECKS[G[s].deckKey];if(!D)continue;const has=(D.list&&D.list.r167)||(G[s].deck||[]).includes("r167")||(G[s].hand||[]).includes("r167");if(!has)continue;
       const own=legendOf(s);const pool=Object.keys(LEGS).filter(k=>k!==own&&LEGS[k].champ!==LEGS[own].champ).sort(()=>Math.random()-.5);const pick=[];if(D.neeko&&D.neeko.length)pick.push(...D.neeko.filter(k=>LEGS[k]).slice(0,3));for(const k of (D.custom&&!D.neeko_auto?[]:pool)){if(pick.length>=3)break;if(!pick.some(x=>LEGS[x].champ===LEGS[k].champ))pick.push(k);}G[s].neekoLegs=pick;}}catch(e){}return r;};
   // bot
-  const _ai=XH.aiTurn; XH.aiTurn=async()=>{await _ai();const s="O";
+   RULES.layer("XH.aiTurn",{id:"radiance:613",order:60,file:"legacy/radiance.js",note:"bot"},_ai=>async()=>{await _ai();const s="O";
     for(const u of [...unitsOf(s)]){const L=(FX[u.k]&&FX[u.k].acts)||[];if(!Array.isArray(L))continue;for(let i=0;i<L.length;i++){const a=L[i];if(a.rad&&locate(u.uid)&&a.can(u,s)&&a.ai&&a.ai(u,s)){await unitAct(s,u.uid,i);await wait(250);}}}
     if(G.bfs.some(b=>b.key==="market")&&readyE(s)>=4&&G[s].hand.length<=2&&canPay(s,{e:0,p:{A:2}},false))await blackMarket(s);
     for(const k of [...new Set(rbanOpts(s))]){if(C[k].type==="spell"&&!(FX[k]&&FX[k].aiMain&&FX[k].aiMain(s)))continue;if(costOf(k,s).e<=readyE(s)){await playFromBan(s,k);await wait(250);}}
-  };
+  });
 })();
 
 // ---------- Chargement ----------
@@ -677,12 +677,12 @@ const heartAct={label:"Épuiser : +3 Might à une unité (Heartening Soul)",cost
 function neekoActs(s){const N=neekoOn(s);if(!N)return [];const L=LEGS[N.k];const a=[];if(L.act)a.push(L.act);if(L.acts)a.push(...L.acts);if(unitsOf(s).some(u=>u.k==="r040"))a.push(heartAct);return a;}
 async function neekoAct(s,i=0){const N=neekoOn(s);if(!N)return;const a=neekoActs(s)[i];if(!a)return;G[s].lctx="n";try{if(!a.can(s))return;if(!a.noExhaust&&!N.ready)return;if(!(await pay(s,actCost(a,s),false,"Légende (Neeko)")))return;if(!a.noExhaust)N.ready=false;await a.run(s);}finally{G[s].lctx=null;}checkDeaths();await flushLater();render();}
 (function(){
-  const _la=legActs; legActs=function(s){const a=_la(s);if(unitsOf(s).some(u=>u.k==="r040")&&!a.includes(heartAct))a.push(heartAct);return a;};
-  const _ul=useLegend; useLegend=async function(s,i){G[s].lctx=null;return _ul(s,i);};
+   RULES.layer("legActs",{id:"radiance:680",order:20,file:"legacy/radiance.js",note:""},_la=>function(s){const a=_la(s);if(unitsOf(s).some(u=>u.k==="r040")&&!a.includes(heartAct))a.push(heartAct);return a;});
+   RULES.layer("useLegend",{id:"radiance:681",order:50,file:"legacy/radiance.js",note:""},_ul=>async function(s,i){G[s].lctx=null;return _ul(s,i);});
   const _lc=legendCard; legendCard=function(s){if(G&&G[s])G[s].lctx=null;return _lc(s);};
-  const _st=startTurn; startTurn=async function(s){if(G&&G[s]){G[s].lctx=null;if(G[s].neeko)G[s].neeko.ready=true;}return _st(s);};
-  const _ai=XH.aiTurn; XH.aiTurn=async()=>{G.O.lctx=null;await _ai();G.O.lctx=null;const s="O";const L=neekoActs(s);for(let i=0;i<L.length;i++){const N=neekoOn(s);if(!N)break;const a=L[i];G[s].lctx="n";const ok=a.can(s)&&(a.noExhaust||N.ready)&&a.ai&&a.ai(s)&&canPay(s,actCost(a,s),false);G[s].lctx=null;if(ok){await neekoAct(s,i);await wait(250);}}};
-  const _bg=XH.beginning; XH.beginning=async s=>{await _bg(s);const N=neekoOn(s);if(N&&LEGS[N.k].beginning){G[s].lctx="n";try{await LEGS[N.k].beginning(s);}finally{G[s].lctx=null;}}};
+   RULES.layer("startTurn",{id:"radiance:683",order:20,file:"legacy/radiance.js",note:""},_st=>async function(s){if(G&&G[s]){G[s].lctx=null;if(G[s].neeko)G[s].neeko.ready=true;}return _st(s);});
+   RULES.layer("XH.aiTurn",{id:"radiance:684",order:70,file:"legacy/radiance.js",note:""},_ai=>async()=>{G.O.lctx=null;await _ai();G.O.lctx=null;const s="O";const L=neekoActs(s);for(let i=0;i<L.length;i++){const N=neekoOn(s);if(!N)break;const a=L[i];G[s].lctx="n";const ok=a.can(s)&&(a.noExhaust||N.ready)&&a.ai&&a.ai(s)&&canPay(s,actCost(a,s),false);G[s].lctx=null;if(ok){await neekoAct(s,i);await wait(250);}}});
+   RULES.layer("XH.beginning",{id:"radiance:685",order:60,file:"legacy/radiance.js",note:""},_bg=>async s=>{await _bg(s);const N=neekoOn(s);if(N&&LEGS[N.k].beginning){G[s].lctx="n";try{await LEGS[N.k].beginning(s);}finally{G[s].lctx=null;}}});
   const _ng=newGame; newGame=function(pk,ok){const r=_ng(pk,ok);if(G){instLeg(G.P);instLeg(G.O);}return r;};
   const _r=render; render=function(){if(G&&G.P){instLeg(G.P);instLeg(G.O);G.P.lctx=null;G.O.lctx=null;}_r();};
 })();
@@ -690,24 +690,24 @@ async function neekoAct(s,i=0){const N=neekoOn(s);if(!N)return;const a=neekoActs
 // Watchful Curator : les équipements de son contrôleur ont Deflect
 (function(){
   const curated=(r,s)=>r&&r.s!==s&&unitsOf(r.s).some(u=>u.k==="r037");
-  const _cg=chooseGear; chooseGear=async function(s,filter,title,optional=true){
+   RULES.layer("chooseGear",{id:"radiance:693",order:10,file:"legacy/radiance.js",note:""},_cg=>async function(s,filter,title,optional=true){
     const ok=canPay(s,{e:0,p:{A:1}},false);
     const r=await _cg(s,x=>filter(x)&&(!curated(x,s)||ok),title,optional);
     if(r&&curated(r,s)){if(!(await pay(s,{e:0,p:{A:1}},false,"Deflect (Watchful Curator)")))return null;}
-    return r;};
+    return r;});
 })();
 
 // Blade of the Exile : Équiper en payant 1 Puissance OU en épuisant une unité alliée
 (function(){
-  const _ec=equipCostOf; equipCostOf=function(gk,s,t){const r=_ec(gk,s,t);if(gk==="r150"&&G&&G[s]&&!canPay(s,r,false)&&unitsOf(s).some(u=>u.ready))return {e:0,p:{}};return r;};
-  const _ef=equipFrom; equipFrom=async function(s,r,t,o={}){
+   RULES.layer("equipCostOf",{id:"radiance:702",order:20,file:"legacy/radiance.js",note:""},_ec=>function(gk,s,t){const r=_ec(gk,s,t);if(gk==="r150"&&G&&G[s]&&!canPay(s,r,false)&&unitsOf(s).some(u=>u.ready))return {e:0,p:{}};return r;});
+   RULES.layer("equipFrom",{id:"radiance:703",order:10,file:"legacy/radiance.js",note:""},_ef=>async function(s,r,t,o={}){
     if(r.k!=="r150"||o.free)return _ef(s,r,t,o);
     const canP=canPay(s,{e:0,p:{A:1}},false),canX=unitsOf(s).some(u=>u.ready);
     if(!canP&&!canX)return false;
     const m=canP&&canX?await chooseOpt(s,{title:"Blade of the Exile",body:"Coût d'Équiper ?",options:[{label:"Payer 1 Puissance",value:"p"},{label:"Épuiser une unité alliée",value:"x"}],ai:o=>unitsOf(s).some(u=>u.ready&&!atBF(u)&&u!==t)?"x":"p"}):(canP?"p":"x");
     if(!m)return false;
     if(m==="x"){const u=await pickFriend(s,"Blade of the Exile (coût) : épuise une unité alliée.",x=>x.ready,c=>weakestOf(c.filter(x=>x!==t))||weakestOf(c));if(!u)return false;u.ready=false;return _ef(s,r,t,{...o,free:true});}
-    const sv=C.r150.eqCost;C.r150.eqCost={e:0,p:{A:1}};try{return await _ef(s,r,t,o);}finally{C.r150.eqCost=sv;}};
+    const sv=C.r150.eqCost;C.r150.eqCost={e:0,p:{A:1}};try{return await _ef(s,r,t,o);}finally{C.r150.eqCost=sv;}});
 })();
 
 // Bushwhack Trap : une carte cachée supplémentaire sur ce champ
@@ -715,10 +715,10 @@ async function neekoAct(s,i=0){const N=neekoOn(s);if(!N)return;const a=neekoActs
   const trapOK=(s,b)=>G.bfs[b].ctrl===s&&gearOf(s).some(g=>g.k==="r108"&&g.bf===b);
   async function hide2(s,k,b,idx){const bf=G.bfs[b];const first=bf.hidden;bf.hidden=null;try{await hideCard(s,k,b,idx);}finally{bf.hidden2=bf.hidden;bf.hidden=first;}render();}
   const promote=()=>{if(!G||!G.bfs)return;G.bfs.forEach(bf=>{if(!bf.hidden&&bf.hidden2){bf.hidden=bf.hidden2;bf.hidden2=null;}});};
-  const _po=playOptionsS; playOptionsS=function(s,k,src){const o=_po(s,k,src);const c=C[k];
+   RULES.layer("playOptionsS",{id:"radiance:718",order:70,file:"legacy/radiance.js",note:""},_po=>function(s,k,src){const o=_po(s,k,src);const c=C[k];
     if(c&&c.hidden&&mainOK(s)&&src.from!=="hidden"&&canPay(s,XH.hideCost(s),false))G.bfs.forEach((bf,i)=>{if(bf.hidden&&!bf.hidden2&&trapOK(s,i))o.push({label:`Cacher une 2ᵉ carte sur ${bf.name} (Bushwhack Trap) (${isFree(XH.hideCost(s))?"gratuit":costLabel(XH.hideCost(s)).replace("0 énergie + ","")})`,go:()=>hide2(s,k,i,src.idx)});});
-    return o;};
-  const _nc=normCtrl; normCtrl=function(){_nc();promote();G.bfs.forEach(bf=>{const h=bf.hidden2;if(h&&bf.ctrl!==h.owner){G[h.owner].trash.push(h.k);bf.hidden2=null;log(`${SAY(h.owner,"Tu perds","L'adversaire perd")} sa 2ᵉ carte cachée sur ${bf.name}.`,h.owner);}});};
+    return o;});
+   RULES.layer("normCtrl",{id:"radiance:721",order:10,file:"legacy/radiance.js",note:""},_nc=>function(){_nc();promote();G.bfs.forEach(bf=>{const h=bf.hidden2;if(h&&bf.ctrl!==h.owner){G[h.owner].trash.push(h.k);bf.hidden2=null;log(`${SAY(h.owner,"Tu perds","L'adversaire perd")} sa 2ᵉ carte cachée sur ${bf.name}.`,h.owner);}});});
   const _r=render; render=function(){promote();_r();if(!G||!G.P)return;
     document.querySelectorAll("#bfs section.bf").forEach((sec,i)=>{const h=G.bfs[i].hidden2;let el=sec.querySelector(".rhid2");if(!h){if(el)el.remove();return;}
       if(!el){el=document.createElement("button");el.className="facedown rhid2";const a=sec.querySelector(".facedown:not(.rhid2)")||sec.querySelector(".bfhead");a.after(el);}
@@ -729,7 +729,7 @@ async function neekoAct(s,i=0){const N=neekoOn(s);if(!N)return;const a=neekoActs
   const _ex=execGuestAction; execGuestAction=async function(cmd,w){if(cmd&&cmd.cmd==="flip2")return await flip2("O",cmd.b);if(cmd&&cmd.cmd==="mvic"){const u=unitsOf("O").find(x=>x.uid===cmd.uid);if(u)u.mordeVic=cmd.v;return true;}return _ex(cmd,w);};
   const _gv=guestView; guestView=function(){const g=_gv();(g.bfs||[]).forEach(bf=>{if(bf.hidden2){bf.hidden2.owner=bf.hidden2.owner==="P"?"O":"P";if(bf.hidden2.owner==="O")bf.hidden2.k="back";}});return g;};
   // bot : 2ᵉ carte cachée
-  const _ai=XH.aiTurn; XH.aiTurn=async()=>{await _ai();const s="O";for(let b=0;b<G.bfs.length;b++){const bf=G.bfs[b];if(!bf.hidden||bf.hidden2||!trapOK(s,b)||!canPay(s,XH.hideCost(s),false))continue;const k=HIDE_PRIO.find(x=>G[s].hand.includes(x)&&C[x].hidden)||G[s].hand.find(x=>C[x].hidden);if(k)await hide2(s,k,b);}};
+   RULES.layer("XH.aiTurn",{id:"radiance:732",order:80,file:"legacy/radiance.js",note:"bot : 2ᵉ carte cachée"},_ai=>async()=>{await _ai();const s="O";for(let b=0;b<G.bfs.length;b++){const bf=G.bfs[b];if(!bf.hidden||bf.hidden2||!trapOK(s,b)||!canPay(s,XH.hideCost(s),false))continue;const k=HIDE_PRIO.find(x=>G[s].hand.includes(x)&&C[x].hidden)||G[s].hand.find(x=>C[x].hidden);if(k)await hide2(s,k,b);}});
   // Evelynn, In Control : une 2ᵉ carte cachée compte aussi
   const f=FX.r109;if(f){const oh=f.onHold;f.onHold=async(u,s,b)=>{const bf=G.bfs[b];if(!(bf.hidden&&bf.hidden.owner===s)&&bf.hidden2&&bf.hidden2.owner===s&&!G.over){G[s].score++;log(`Evelynn, In Control : carte face cachée ici, ${SAY(s,"tu marques","l'adversaire marque")} 1 point.`,s);checkWin();return;}return oh(u,s,b);};}
 })();
@@ -746,7 +746,7 @@ async function neekoAct(s,i=0){const N=neekoOn(s);if(!N)return;const a=neekoActs
 // Hexplosive Minefield : le champ des Bombs est choisi en fin de tour
 async function placeMine(s){const n=G[s].mineEOT;if(!n)return;const b=await chooseBF(s,{prompt:`Hexplosive Minefield : sur quel champ poser ${n} Bomb(s) ?`,filter:()=>true,ai:c=>[...c].sort((x,y)=>rUnitsHere(y,ENEMY(s)).length-rUnitsHere(x,ENEMY(s)).length)[0]});if(b==null)return;G[s].mineEOT=0;for(let i=0;i<n;i++)addBomb(s,b);log(`Hexplosive Minefield : ${n} Bomb(s) sur ${G.bfs[b].name}.`,s);render();}
 (function(){
-  const _pe=playerEndTurn; playerEndTurn=async function(){if(!(NET.on&&NET.role==="guest")&&G&&G.P.mineEOT&&mainOK()&&!G.choose&&!G.pay)await placeMine("P");return _pe();};
+   RULES.layer("playerEndTurn",{id:"radiance:749",order:20,file:"legacy/radiance.js",note:""},_pe=>async function(){if(!(NET.on&&NET.role==="guest")&&G&&G.P.mineEOT&&mainOK()&&!G.choose&&!G.pay)await placeMine("P");return _pe();});
   const _ex=execGuestAction; execGuestAction=async function(cmd,w){if(cmd&&cmd.cmd==="end"&&G.O.mineEOT&&mainOK("O"))await placeMine("O");return _ex(cmd,w);};
 })();
 
@@ -762,13 +762,13 @@ if(FX.o258) FX.o258.run=async(s,T)=>{const u=T[0];if(!locate(u.uid))return;const
   if(t){const a=might(u),b=might(t);spellDamage(t,a);spellDamage(u,b);log(`Dragon's Rage : ${nm(u.k)} et ${nm(t.k)} s'infligent leurs Might.`,s);checkDeaths();}
   normCtrl();if(dest>=0&&!G.combat&&locate(u.uid))await maybeCombat(dest,u.owner);};
 // Diana, Lunari : quand un combat commence ici, payer 1 énergie : Predict, puis révéler la carte du dessus ; si c'est un sort, la piocher
-(function(){const _at=XH.attack;XH.attack=async(att,b,A,D)=>{
+(function(){RULES.layer("XH.attack",{id:"radiance:765",order:60,file:"legacy/radiance.js",note:"Diana, Lunari : quand un combat commence ici, payer 1 énergie : Predict, puis révéler la carte du de"},_at=>async(att,b,A,D)=>{
   for(const u of [...G.bfs[b].units].filter(x=>x.k==="u079")){const s=u.owner;if(!canPay(s,{e:1,p:{}},false))continue;
     if(!(await payMaybe(s,{e:1,p:{}},"Diana, Lunari","Payer 1 énergie : Predict, puis révéler la carte du dessus (pioche-la si c'est un sort) ?",true)))continue;
     await predict(s,1,"Diana, Lunari");const k=G[s].deck[0];if(!k)continue;
     if(C[k].type==="spell"){G[s].hand.push(G[s].deck.shift());log(`Diana, Lunari révèle ${nm(k)} (sort) : ${SAY(s,"tu la pioches","l'adversaire la pioche")}.`,s);}else log(`Diana, Lunari révèle ${nm(k)}.`,s);}
-  return _at(att,b,A,D);};})();
+  return _at(att,b,A,D);});})();
 // Honeyfruit : Réaction, épuiser : +1 Puissance (niveau 6 : +1 énergie et +1 Puissance)
 (function(){if(!C.u049)return;Object.defineProperty(ADD_GEAR,"u049",{get(){const s=G&&G._srcSide;return s&&typeof lvl==="function"&&lvl(s,6)?{e:1,X:1}:{X:1};},enumerable:true,configurable:true});
-  const _as=addSources;addSources=function(s){if(G)G._srcSide=s;return _as(s);};
-  const _us=useSource;useSource=function(s,g){if(G)G._srcSide=s;return _us(s,g);};})();
+  RULES.layer("addSources",{id:"radiance:773",order:10,file:"legacy/radiance.js",note:""},_as=>function(s){if(G)G._srcSide=s;return _as(s);});
+  RULES.layer("useSource",{id:"radiance:774",order:30,file:"legacy/radiance.js",note:""},_us=>function(s,g){if(G)G._srcSide=s;return _us(s,g);});})();

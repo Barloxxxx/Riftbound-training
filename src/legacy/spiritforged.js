@@ -30,19 +30,19 @@ function addGold(s,n=1,label){for(let i=0;i<n;i++)gearOf(s).push({gid:APP_RUNTIM
 function mechs(s,n,where=-1,label){for(let i=0;i<n;i++)addToken(s,"mech",where);log(`${label?label+" : ":""}${n} jeton(s) Mech 3 Might ${where>=0?"sur "+G.bfs[where].name:SAY(s,"dans ta base","dans sa base")}.`,s);}
 function sands(s,n,where=-1,label){for(let i=0;i<n;i++){const u=addToken(s,"sand",where);if(hasLeg(s,"azir"))weaponmaster(u);}log(`${label?label+" : ":""}${n} Sand Soldier 2 Might ${where>=0?"sur "+G.bfs[where].name:SAY(s,"dans ta base","dans sa base")}.`,s);}
 (function(){
-  const _use=useSource;
-  useSource=function(s,g){
+  
+  RULES.layer("useSource",{id:"spiritforged:34",order:10,file:"legacy/spiritforged.js",note:""},_use=>function(s,g){
     if(g.k!=="gold") return _use(s,g);
     {const L=gearOf(s);L.splice(L.indexOf(g),1);G[s].pool.X=(G[s].pool.X||0)+1;log("Gold : +1 Puissance (toutes couleurs), le jeton est détruit.",s);
       if(hasLeg(s,"renata")&&G[s].score>=5){G[s].pool.e+=1;log("Légende Renata : le Gold donne aussi +1 énergie.",s);}}
-  };
-  const _kg=killGearRef;
-  killGearRef=function(ref,label){_kg(ref,label);if(C[ref.k]&&C[ref.k].token){const T=G[ref.s].trash,i=T.lastIndexOf(ref.k);if(i>=0)T.splice(i,1);}};
+  });
+  
+  RULES.layer("killGearRef",{id:"spiritforged:40",order:10,file:"legacy/spiritforged.js",note:""},_kg=>function(ref,label){_kg(ref,label);if(C[ref.k]&&C[ref.k].token){const T=G[ref.s].trash,i=T.lastIndexOf(ref.k);if(i>=0)T.splice(i,1);}});
   // les jetons ajoutés pendant que l'ADD_GEAR gère le paiement automatique : gold ne sert qu'une fois
 })();
 
 // ---------- Utilitaires ----------
-(function(){const _at=addToken;addToken=function(s,k,where=-1,ready=false){return _at(s,k,where,ready||(!!C[k].token&&unitsOf(s).some(x=>x.k==="s171")));};})();
+(function(){RULES.layer("addToken",{id:"spiritforged:45",order:10,file:"legacy/spiritforged.js",note:"---------- Utilitaires ----------"},_at=>function(s,k,where=-1,ready=false){return _at(s,k,where,ready||(!!C[k].token&&unitsOf(s).some(x=>x.k==="s171")));});})();
 const isMech=u=>u.k==="mech"||hasTag(u.k,"Mech")||u.gear.some(g=>g.k==="s073");
 const gearCount=s=>allGearRefs().filter(r=>r.s===s).length;
 const equipRefs=s=>allGearRefs().filter(r=>r.s===s&&C[r.k].equip&&r.kind!=="board");
@@ -102,14 +102,14 @@ async function equipFrom(s,r,t,{reduce=0,free=false,label}={}){
   detachRef(r); await attachGear(t,gk,s,label||(s==="P"?"Tu équipes":"L'adversaire équipe")); render(); return true;
 }
 const bestHolder=(c,gk)=>[...c].sort((a,b)=>(atBF(b)?1:0)-(atBF(a)?1:0)||might(b)-might(a))[0];
-equipSide=async function(s,i,t){
+RULES.layer("equipSide",{id:"spiritforged:105",order:10,file:"legacy/spiritforged.js",note:""},()=>async function(s,i,t){
   const gk=G[s].gearFree[i]; if(!gk) return;
   if(!t) t=await chooseUnit(s,{prompt:`Choisis l'unité qui reçoit ${nm(gk)} (${costLabel(equipCostOf(gk,s))}).`,filter:u=>u.owner===s,optional:true,ai:c=>bestHolder(c,gk)});
   if(!t||t.owner!==s) return;
   await equipFrom(s,{s,k:gk,kind:"free"},t); await flushLater(); render();
-};
+});
 equipP=async function(i){await equipSide("P",i);};
-aiEquip=async function(){
+RULES.layer("aiEquip",{id:"spiritforged:112",order:10,file:"legacy/spiritforged.js",note:""},()=>async function(){
   const O=G.O;
   for(let i=O.gearFree.length-1;i>=0;i--){
     const gk=O.gearFree[i], tgt=bestHolder(unitsOf("O"),gk); if(!tgt) continue;
@@ -118,7 +118,7 @@ aiEquip=async function(){
     await equipFrom("O",{s:"O",k:gk,kind:"free"},tgt);
   }
   await flushLater();
-};
+});
 async function playEquip(s,k,o){
   const c=C[k]; const cost=costOf(k,s,{});
   if(!(await payGear(s,cost,nm(k)))) return false;
@@ -150,7 +150,7 @@ async function weaponmasterSFD(u,s){
 }
 
 // Sand Soldiers (Légende Azir) : Weaponmaster normal — on te propose quel équipement attacher (coût réduit de 1 Puissance), ou aucun
-weaponmaster=function(u){const s=u.owner;later(async()=>{if(locate(u.uid)&&!G.over)await weaponmasterSFD(u,s);});};
+RULES.layer("weaponmaster",{id:"spiritforged:153",order:10,file:"legacy/spiritforged.js",note:"Sand Soldiers (Légende Azir) : Weaponmaster normal — on te propose quel équipement attacher (coût ré"},()=>function(u){const s=u.owner;later(async()=>{if(locate(u.uid)&&!G.over)await weaponmasterSFD(u,s);});});
 
 // ---------- Repeat ----------
 function repCostOf(s,k,f){
@@ -471,12 +471,12 @@ const FORGE_ACT={label:"Forge of the Fluft : attacher un équipement",cost:{e:0,
   run:async s=>{const r=await chooseGear(s,x=>x.s===s&&C[x.k].equip&&x.kind!=="board","Forge of the Fluft : quel équipement ?",false);if(!r)return;const t=await chooseUnit(s,{prompt:`Attacher ${nm(r.k)} à quelle unité ?`,filter:x=>x.owner===s&&x!==r.u,ai:c=>bestHolder(c)});if(!t)return;detachRef(r);await attachGear(t,r.k,s,"Forge of the Fluft");},
   ai:s=>G[s].gearFree.some(k=>C[k].equip)&&unitsOf(s).length>0};
 function legActs(s){const L=LEGS[legendOf(s)];const a=[];if(L&&L.act)a.push(L.act);if(L&&L.acts)a.push(...L.acts);if(G&&G.bfs.some(b=>b.key==="forge"&&b.ctrl===s))a.push(FORGE_ACT);return a;}
-useLegend=async function(s,i=0){
+RULES.layer("useLegend",{id:"spiritforged:474",order:20,file:"legacy/spiritforged.js",note:""},()=>async function(s,i=0){
   const a=legActs(s)[i]; if(!a||!G[s].legendReady||!a.can(s)) return false;
   if(!(await pay(s,a.cost,false,"Légende"))) return false;
   G[s].legendReady=false; if(s==="P"&&ST())G.st.legend++;
   await a.run(s); checkDeaths(); await flushLater(); render(); return true;
-};
+});
 
 // ---------- Hooks moteur ----------
 function eqHook(u,name){return u.gear.map(g=>FX[g.k]&&FX[g.k].eq&&FX[g.k].eq[name]).filter(Boolean);}
@@ -540,8 +540,8 @@ function mightyScan(){
 }
 (function(){
   const X={...XH};
-  XH.might=(u,asAtt,m)=>{
-    m=X.might(u,asAtt,m); const s=u.owner, here=hereUnits(u);
+  RULES.layer("XH.might",{id:"spiritforged:543",order:20,file:"legacy/spiritforged.js",note:""},__suivante=>(u,asAtt,m)=>{
+    m=__suivante(u,asAtt,m); const s=u.owner, here=hereUnits(u);
     for(const g of u.gear){const c=C[g.k];if(asAtt&&c.assaultGear)m+=c.assaultGear;if(isDefending(u)&&c.shieldGear)m+=c.shieldGear;}
     if(asAtt&&hasLeg(s,"lucian")) m+=u.gear.filter(g=>C[g.k].equip).length;
     if(isMech(u)){
@@ -554,36 +554,36 @@ function mightyScan(){
     if(u.k==="s143"&&(G[s].runesSpent||0)>=2) m+=2;
     if(u.k==="s110"&&G.combat&&inCombat(u)){const bf=G.bfs[G.combat.b].units;if(bf.filter(x=>x.owner===s).length===1&&bf.filter(x=>x.owner!==s).length===1)m*=2;}
     return m;
-  };
-  XH.gank=u=>X.gank(u)||(isMech(u)&&unitsOf(u.owner).some(x=>x.k==="s071"))||(u.k==="s143"&&(G[u.owner].runesSpent||0)>=2)||hereUnits(u).some(x=>x.owner===u.owner&&hasEq(x,"s192"));
-  XH.deflect=u=>{let n=X.deflect(u);if(u.gear.some(g=>C[g.k].deflectGear)||(isMech(u)&&unitsOf(u.owner).some(x=>x.k==="s071"))||gearOf(u.owner).some(g=>g.k==="s104")||(u.tmp&&u.tmp.deflectK))n=Math.max(n,1);return n;};
-  XH.cost=(k,s,e)=>{e=X.cost(k,s,e);const c=C[k];
+  });
+  RULES.layer("XH.gank",{id:"spiritforged:558",order:10,file:"legacy/spiritforged.js",note:""},__suivante=>u=>__suivante(u)||(isMech(u)&&unitsOf(u.owner).some(x=>x.k==="s071"))||(u.k==="s143"&&(G[u.owner].runesSpent||0)>=2)||hereUnits(u).some(x=>x.owner===u.owner&&hasEq(x,"s192")));
+  RULES.layer("XH.deflect",{id:"spiritforged:559",order:20,file:"legacy/spiritforged.js",note:""},__suivante=>u=>{let n=__suivante(u);if(u.gear.some(g=>C[g.k].deflectGear)||(isMech(u)&&unitsOf(u.owner).some(x=>x.k==="s071"))||gearOf(u.owner).some(g=>g.k==="s104")||(u.tmp&&u.tmp.deflectK))n=Math.max(n,1);return n;});
+  RULES.layer("XH.cost",{id:"spiritforged:560",order:20,file:"legacy/spiritforged.js",note:""},__suivante=>(k,s,e)=>{e=__suivante(k,s,e);const c=C[k];
     if(c.costFn) e=c.costFn(k,s,e);
     if(c.type==="spell"&&G.combat){if(unitsOf(s).some(x=>x.k==="s146"&&inCombat(x)))e=Math.max(1,e-1);if(unitsOf(ENEMY(s)).some(x=>x.k==="s146"&&inCombat(x)))e+=1;}
     if(c.type==="gear"&&!c.token&&!(G[s].gearThisTurn>0)&&G.bfs.some(b=>b.key==="ornnforge"&&b.ctrl===s)) e=Math.max(0,e-1);
-    return e;};
-  XH.played=(s,k)=>{X.played(s,k);const c=C[k];
+    return e;});
+  RULES.layer("XH.played",{id:"spiritforged:565",order:20,file:"legacy/spiritforged.js",note:""},__suivante=>(s,k)=>{__suivante(s,k);const c=C[k];
     if(c.type==="gear") G[s].gearThisTurn=(G[s].gearThisTurn||0)+1;
     if(powerCount(c.p)>=2) unitsOf(s).filter(u=>u.k==="s100").forEach(()=>drawN(s,1,"Yordle Explorer"));
     if(c.type==="spell"&&G.active!==s){const g=gearOf(s).find(x=>x.k==="s063"&&x.ready);if(g)later(async()=>{if(g.ready&&await yesNo(s,"Chemtech Cask","Épuiser Chemtech Cask pour un jeton Gold ?",true)){g.ready=false;addGold(s,1,"Chemtech Cask");}});}
-  };
-  XH.unitPlayed=async(u,s)=>{await X.unitPlayed(u,s);
+  });
+  RULES.layer("XH.unitPlayed",{id:"spiritforged:570",order:10,file:"legacy/spiritforged.js",note:""},__suivante=>async(u,s)=>{await __suivante(u,s);
     if(isMech(u)&&!C[u.k].vision&&unitsOf(s).some(x=>x.k==="s065"&&x!==u)) await vision(s,"Forecaster");
     if(G[s].rally) buffUnit(u,"Rally the Troops");
     if(C[u.k].weaponmaster&&locate(u.uid)) await weaponmasterSFD(u,s);
-  };
-  XH.entersReady=(s,u)=>X.entersReady(s,u)||(C[u.k].token&&unitsOf(s).some(x=>x.k==="s171"));
-  XH.attack=async(att,b,A,D)=>{
-    await X.attack(att,b,A,D); const dfs=ENEMY(att), bf=G.bfs[b];
+  });
+  RULES.layer("XH.entersReady",{id:"spiritforged:575",order:20,file:"legacy/spiritforged.js",note:""},__suivante=>(s,u)=>__suivante(s,u)||(C[u.k].token&&unitsOf(s).some(x=>x.k==="s171")));
+  RULES.layer("XH.attack",{id:"spiritforged:576",order:20,file:"legacy/spiritforged.js",note:""},__suivante=>async(att,b,A,D)=>{
+    await __suivante(att,b,A,D); const dfs=ENEMY(att), bf=G.bfs[b];
     for(const u of A) for(const f of eqHook(u,"onAttack")) if(locate(u.uid)) await f(u,att,b);
     for(const u of D) for(const f of eqHook(u,"onDefend")) if(locate(u.uid)) await f(u,dfs,b);
     for(const u of unitsOf(dfs).filter(x=>x.k==="s126"&&bfOf(x)!==b)) if(await yesNo(dfs,"Loyal Pup",`Déplacer Loyal Pup sur ${bf.name} pour défendre ?`,true)){moveTo(u,b);log(`Loyal Pup rejoint la défense sur ${bf.name}.`,dfs);}
     if(bf.key==="ravenbloom"&&G[dfs].deck.length){const S=G[dfs],k=(await revealTop(dfs,1))[0];if(k)if(C[k].type==="spell"){S.hand.push(k);log(`Ravenbloom Conservatory : ${SAY(dfs,"tu révèles","l'adversaire révèle")} ${nm(k)} et la prend en main.`,dfs);}else{S.deck.push(k);log(`Ravenbloom Conservatory : ${nm(k)} révélée puis recyclée.`,dfs);}}
     checkDeaths(); render();
-  };
-  XH.conquer=async(s,b)=>{
+  });
+  RULES.layer("XH.conquer",{id:"spiritforged:584",order:20,file:"legacy/spiritforged.js",note:""},__suivante=>async(s,b)=>{
     (G[s].conqTurn=G[s].conqTurn||new Set()).add(b);
-    const trSnap=[...G[s].trash]; await X.conquer(s,b); const bf=G.bfs[b];
+    const trSnap=[...G[s].trash]; await __suivante(s,b); const bf=G.bfs[b];
     for(const u of bf.units.filter(x=>x.owner===s)){
       for(const f of eqHook(u,"onConquer")) await f(u,s,b);
       if(hasEq(u,"s030")){if(FX[u.k]&&FX[u.k].onHold)await FX[u.k].onHold(u,s,b);for(const f of eqHook(u,"onHold"))await f(u,s,b);}
@@ -599,9 +599,9 @@ function mightyScan(){
       const i=await chooseOpt(s,{title:"Légende Rek'Sai",body:"Jouer une de ces cartes (en payant son coût) ? Les autres sont recyclées.",options:top.map((k,i)=>({label:`${nm(k)} (${costLabel(costOf(k,s))})`,value:i})).concat([{label:"Non",value:-1}]),ai:o=>o.find(x=>x.value>=0&&C[top[x.value]].type!=="spell"&&canPay(s,costOf(top[x.value],s),false))?.value??-1});
       let k=null;if(i!=null&&i>=0)k=top.splice(i,1)[0];G[s].deck.push(...top);if(k)await playFromReveal(s,k,{label:"Légende Rek'Sai"});}
     if(hasLeg(s,"irelia")&&!G[s].legendReady&&await payMaybe(s,{e:1,p:{}},"Légende Irelia","Payer 1 énergie pour redresser ta Légende ?",true)){G[s].legendReady=true;log("Légende Irelia se redresse.",s);}
-  };
-  XH.hold=async(s,b)=>{
-    await X.hold(s,b); const bf=G.bfs[b];
+  });
+  RULES.layer("XH.hold",{id:"spiritforged:603",order:20,file:"legacy/spiritforged.js",note:""},__suivante=>async(s,b)=>{
+    await __suivante(s,b); const bf=G.bfs[b];
     for(const u of bf.units.filter(x=>x.owner===s)){
       for(const f of eqHook(u,"onHold")) await f(u,s,b);
       if(hasEq(u,"s030")){if(FX[u.k]&&FX[u.k].onConquer)await FX[u.k].onConquer(u,s,b);for(const f of eqHook(u,"onConquer"))await f(u,s,b);}
@@ -610,76 +610,76 @@ function mightyScan(){
     if(bf.key==="papertree"){channelN(s,1,"The Papertree");channelN(ENEMY(s),1,"The Papertree");}
     if(bf.key==="nexus"&&!G.over&&await payMaybe(s,{e:0,p:{A:4}},"Power Nexus","Payer 4 Puissance pour marquer 1 point ?",true)){G[s].score++;log(`Power Nexus : ${SAY(s,"tu marques","l'adversaire marque")} 1 point !`,s);checkWin();}
     if(hasLeg(s,"renata")&&G[s].legendReady&&await yesNo(s,"Légende Renata","Épuiser ta Légende pour un jeton Gold ?",true)){G[s].legendReady=false;addGold(s,1,"Légende Renata");}
-  };
-  XH.died=(u,lb)=>{X.died(u,lb); const s=u.owner, e=ENEMY(s);
+  });
+  RULES.layer("XH.died",{id:"spiritforged:614",order:20,file:"legacy/spiritforged.js",note:""},__suivante=>(u,lb)=>{__suivante(u,lb); const s=u.owner, e=ENEMY(s);
     if(hasLeg(e,"sivir")&&!G[e].legendReady){G[e].legendReady=true;log("Légende Sivir se redresse.",e);}
     if(u.k==="s148"&&G.combat&&lb===G.combat.b&&!G.over){G[e].score++;log(`Draven, Audacious meurt en combat : ${SAY(e,"tu marques","l'adversaire marque")} 1 point.`,e);checkWin();}
     const alt=gearOf(s).find(g=>g.k==="s169"&&g.ready);
     if(alt) later(async()=>{if(!alt.ready||!(await yesNo(s,"Altar of Memories","Une unité alliée est morte : épuiser l'autel pour piocher 1 (puis remettre 1 carte sur ton deck) ?",()=>G[s].hand.length<=3)))return;alt.ready=false;drawN(s,1,"Altar of Memories");
       const H=G[s].hand;if(!H.length)return;const i=await chooseOpt(s,{title:"Altar of Memories",body:"Quelle carte remettre sous ton deck ?",options:H.map((k,j)=>({label:nm(k),value:j})),ai:o=>o.sort((a,b)=>C[H[b.value]].e-C[H[a.value]].e)[0].value});const k=H.splice(i,1)[0];const top=await chooseOpt(s,{title:"Altar of Memories",body:`Mettre ${nm(k)} sur le dessus ou sous ton deck ?`,options:[{label:"Dessus",value:true},{label:"Dessous",value:false}],ai:()=>false});if(top)G[s].deck.unshift(k);else G[s].deck.push(k);});
-  };
-  XH.save=u=>{
+  });
+  RULES.layer("XH.save",{id:"spiritforged:621",order:10,file:"legacy/spiritforged.js",note:""},__suivante=>u=>{
     const s=u.owner;
     if(hasEq(u,"s051")){const i=u.gear.findIndex(g=>g.k==="s051");u.gear.splice(i,1);G[s].trash.push("s051");u.dmg=0;u.ready=false;const L=locate(u.uid);if(L&&L.bf>=0){L.arr.splice(L.arr.indexOf(u),1);G[s].base.push(u);}log(`Guardian Angel se sacrifie : ${nm(u.k)} est soignée et rappelée.`,s);normCtrl();return true;}
     const sor=u.k!=="s173"&&hereUnits(u).find(x=>x.owner===s&&x.k==="s173"&&x!==u);
     if(sor&&might(u)<might(sor)){u.dmg=0;u.ready=false;const L=locate(u.uid);if(L&&L.bf>=0){L.arr.splice(L.arr.indexOf(u),1);G[s].base.push(u);}log(`Soraka sauve ${nm(u.k)} : soignée, épuisée et rappelée.`,s);normCtrl();return true;}
-    return X.save(u);
-  };
-  XH.moved=async(s,moved,dest)=>{await X.moved(s,moved,dest);
-    for(const u of moved){const f=FX[u.k]&&FX[u.k].onMove;if(f&&locate(u.uid))await f(u,s,dest,u.tmp&&u.tmp.from);}};
-  XH.beginning=async s=>{await X.beginning(s);const S=G[s];
+    return __suivante(u);
+  });
+  RULES.layer("XH.moved",{id:"spiritforged:628",order:10,file:"legacy/spiritforged.js",note:""},__suivante=>async(s,moved,dest)=>{await __suivante(s,moved,dest);
+    for(const u of moved){const f=FX[u.k]&&FX[u.k].onMove;if(f&&locate(u.uid))await f(u,s,dest,u.tmp&&u.tmp.from);}});
+  RULES.layer("XH.beginning",{id:"spiritforged:630",order:20,file:"legacy/spiritforged.js",note:""},__suivante=>async s=>{await __suivante(s);const S=G[s];
     for(let i=S.gearFree.length-1;i>=0;i--) if(C[S.gearFree[i]].tempGear){const k=S.gearFree.splice(i,1)[0];S.trash.push(k);log(`${nm(k)} (Temporary, non attaché) est détruit.`,s);}
-    for(const g of [...gearOf(s)]) if(C[g.k].tempGear) killGearRef({s,k:g.k,kind:"board",g},"Temporary");};
-  XH.endTurn=s=>{X.endTurn(s);
+    for(const g of [...gearOf(s)]) if(C[g.k].tempGear) killGearRef({s,k:g.k,kind:"board",g},"Temporary");});
+  RULES.layer("XH.endTurn",{id:"spiritforged:633",order:20,file:"legacy/spiritforged.js",note:""},__suivante=>s=>{__suivante(s);
     for(const x of ["P","O"]) Object.assign(G[x],{holdPts:0,gearThisTurn:0,runesSpent:0,chosenEnemy:0,rally:false,portal:false,conqTurn:new Set(),ireliaRefund:false});
-    (G.stolen||[]).forEach(u=>{const L=locate(u.uid);if(!L)return;L.arr.splice(L.arr.indexOf(u),1);u.owner=u.stolenFrom;delete u.stolenFrom;G[u.owner].base.push(u);log(`Hostile Takeover : ${nm(u.k)} retourne dans la base de son propriétaire.`,"S");});G.stolen=[];normCtrl();};
-  XH.fromHidden=(s,k)=>{X.fromHidden(s,k);unitsOf(s).filter(u=>u.k==="s121").forEach(()=>addGold(s,1,"Black Market Broker"));};
-  XH.unitOptions=(s,k,src,opts,okCost)=>{X.unitOptions(s,k,src,opts,okCost);const c=C[k];
+    (G.stolen||[]).forEach(u=>{const L=locate(u.uid);if(!L)return;L.arr.splice(L.arr.indexOf(u),1);u.owner=u.stolenFrom;delete u.stolenFrom;G[u.owner].base.push(u);log(`Hostile Takeover : ${nm(u.k)} retourne dans la base de son propriétaire.`,"S");});G.stolen=[];normCtrl();});
+  RULES.layer("XH.fromHidden",{id:"spiritforged:636",order:10,file:"legacy/spiritforged.js",note:""},__suivante=>(s,k)=>{__suivante(s,k);unitsOf(s).filter(u=>u.k==="s121").forEach(()=>addGold(s,1,"Black Market Broker"));});
+  RULES.layer("XH.unitOptions",{id:"spiritforged:637",order:20,file:"legacy/spiritforged.js",note:""},__suivante=>(s,k,src,opts,okCost)=>{__suivante(s,k,src,opts,okCost);const c=C[k];
     if(c.playOnlyConq){opts.length=0;if(mainOK(s)){const b=costOf(k,s);if(okCost(b,false))[...(G[s].conqTurn||[])].forEach(i=>{if(G.bfs[i].ctrl===s)opts.push({label:`Jouer sur ${G.bfs[i].name} (conquis ce tour-ci) (${costLabel(b)})`,go:()=>playCard(s,k,{...src,at:i})});});}return;}
     if(!mainOK(s)) return;
     const b=costOf(k,s);
     if(c.occupied&&okCost(b,false))G.bfs.forEach((bf,i)=>{if(bf.units.some(u=>u.owner!==s))opts.push({label:`Jouer sur ${bf.name} (occupé par l'ennemi) (${costLabel(b)})`,go:()=>playCard(s,k,{...src,at:i})});});
     if(c.bardExtra&&G[s].legendReady&&okCost(b,false))opts.push({label:`Épuiser ta Légende en plus : déplacer tes unités vers un champ libre (${costLabel(b)})`,go:async()=>{G[s].legendReady=false;return playCard(s,k,{...src,extra:true});}});
-  };
+  });
 })();
 // Coûts : énergie supplémentaire, réductions de Puissance
 (function(){
   const _co=costOf;
   costOf=function(k,s,o={}){const r=_co(k,s,o),c=C[k];if(o.extra&&c.extraE)r.e+=c.extraE;if(c.powFn&&!o.free)r.p=c.powFn(k,s,r.p);return r;};
-  const _ap=applyPayment;
-  applyPayment=function(s,modes,useLeg,cost,label){
+  
+  RULES.layer("applyPayment",{id:"spiritforged:650",order:10,file:"legacy/spiritforged.js",note:""},_ap=>function(s,modes,useLeg,cost,label){
     let n=0,rc=0;for(const [r,m] of modes){if(m>=1&&r.ready)n++;if(m===2)rc++;}
     _ap(s,modes,useLeg,cost,label); G[s].runesSpent=(G[s].runesSpent||0)+Math.max(n,rc);
     if(rc&&hasLeg(s,"sivir")&&G[s].legendReady) later(async()=>{if(G[s].legendReady&&await yesNo(s,"Légende Sivir","Tu as recyclé une rune : épuiser ta Légende pour un jeton Gold ?",true)){G[s].legendReady=false;addGold(s,1,"Légende Sivir");}});
-  };
-  const _tg=tgFilter;
-  tgFilter=function(spec,s,picks,ctx){const f=_tg(spec,s,picks,ctx);return u=>f(u)&&!(C[u.k].untargetable&&u.owner!==s);};
-  gearBonus=function(u){return u.gear.reduce((n,g)=>n+(C[g.k].bonus||0)*(u.k==="s068"?2:1)+(C[g.k].brutal&&g.turn===G.turnNo?2:0),0);};
-  const _kill=kill;
-  kill=function(u){u.__mighty=mighty(u);const gears=[...u.gear],lb=bfOf(u);_kill(u);if(locate(u.uid))return;for(const g of gears){const f=FX[g.k]&&FX[g.k].eq&&FX[g.k].eq.dk;if(f)f(u,u.owner,lb);}};
-  const _sd=spellDamage;
-  spellDamage=function(u,n){if(u.tmp&&u.tmp.prevent){u.tmp.prevent=false;log(`${nm(u.k)} : dégâts empêchés (Counter Strike).`,"S");return;}
-    const bonus=G.casting&&unitsOf(G.casting).some(x=>hasEq(x,"s191"))?3:0;return _sd(u,n+bonus);};
-  const _as=assign;
-  assign=function(dmg,targets,asAtt){
+  });
+  
+  RULES.layer("tgFilter",{id:"spiritforged:656",order:20,file:"legacy/spiritforged.js",note:""},_tg=>function(spec,s,picks,ctx){const f=_tg(spec,s,picks,ctx);return u=>f(u)&&!(C[u.k].untargetable&&u.owner!==s);});
+  RULES.layer("gearBonus",{id:"spiritforged:657",order:10,file:"legacy/spiritforged.js",note:""},()=>function(u){return u.gear.reduce((n,g)=>n+(C[g.k].bonus||0)*(u.k==="s068"?2:1)+(C[g.k].brutal&&g.turn===G.turnNo?2:0),0);});
+  
+  RULES.layer("kill",{id:"spiritforged:659",order:10,file:"legacy/spiritforged.js",note:""},_kill=>function(u){u.__mighty=mighty(u);const gears=[...u.gear],lb=bfOf(u);_kill(u);if(locate(u.uid))return;for(const g of gears){const f=FX[g.k]&&FX[g.k].eq&&FX[g.k].eq.dk;if(f)f(u,u.owner,lb);}});
+  
+  RULES.layer("spellDamage",{id:"spiritforged:661",order:10,file:"legacy/spiritforged.js",note:""},_sd=>function(u,n){if(u.tmp&&u.tmp.prevent){u.tmp.prevent=false;log(`${nm(u.k)} : dégâts empêchés (Counter Strike).`,"S");return;}
+    const bonus=G.casting&&unitsOf(G.casting).some(x=>hasEq(x,"s191"))?3:0;return _sd(u,n+bonus);});
+  
+  RULES.layer("assign",{id:"spiritforged:664",order:20,file:"legacy/spiritforged.js",note:""},_as=>function(dmg,targets,asAtt){
     const before=new Map(targets.map(t=>[t,t.dmg]));const need0=targets.reduce((n,t)=>n+Math.max(0,Math.max(1,might(t,asAtt))-t.dmg),0);
     _as(dmg,targets,asAtt);
     if(!asAtt&&G.combat) G.lastExcess={s:G.combat.att,n:Math.max(0,dmg-need0)};
     targets.forEach(t=>{if(t.tmp&&t.tmp.prevent&&t.dmg>before.get(t)){t.dmg=before.get(t);t.tmp.prevent=false;log(`${nm(t.k)} : dégâts de combat empêchés (Counter Strike).`,"S");}});
-  };
-  const _sb=scoreBF;
-  scoreBF=function(s,b,how){
+  });
+  
+  RULES.layer("scoreBF",{id:"spiritforged:671",order:10,file:"legacy/spiritforged.js",note:""},_sb=>function(s,b,how){
     if(G.over) return;
     if(unitsOf(ENEMY(s)).some(u=>u.k==="s060"&&atBF(u))&&!G[s].scored.has(b)){log(`Tianna Crownguard empêche ${SAY(s,"tes points","les points adverses")} sur ${G.bfs[b].name}.`,s);G[s].scored.add(b);return;}
     if(G.bfs[b].key==="monument"){const t=G[s].turns+(G.active===s&&["A","B","C"].includes(G.phase)?1:0);if(t<3&&!G[s].scored.has(b)){log(`Forgotten Monument : pas de point avant le 3ᵉ tour.`,s);G[s].scored.add(b);return;}}
     const before=G[s].score;_sb(s,b,how);if(how==="hold"&&G[s].score>before)G[s].holdPts=(G[s].holdPts||0)+1;
-  };
-  const _uc=updateControl;
-  updateControl=async function(b){(G.prevCtrl=G.prevCtrl||{})[b]=G.bfs[b].ctrl;return _uc(b);};
+  });
+  
+  RULES.layer("updateControl",{id:"spiritforged:678",order:10,file:"legacy/spiritforged.js",note:""},_uc=>async function(b){(G.prevCtrl=G.prevCtrl||{})[b]=G.bfs[b].ctrl;return _uc(b);});
   const _mu=moveUnits;
   moveUnits=async function(s,units,dest){if(dest===-1&&allUnits().some(u=>u.k==="s014")){toast&&s==="P"&&toast("Minotaur Reckoner : les unités ne peuvent pas aller à la base.");return;}return _mu(s,units,dest);};
-  const _rc=resolveCombat;
-  resolveCombat=async function(){
+  
+  RULES.layer("resolveCombat",{id:"spiritforged:682",order:10,file:"legacy/spiritforged.js",note:""},_rc=>async function(){
     const C0=G.combat; if(!C0) return _rc(); G.lastExcess=null;
     const b=C0.b, att=C0.att, before=[...G.bfs[b].units];
     const nod=before.filter(u=>(typeof C[u.k].noCombatDmg==="function"?C[u.k].noCombatDmg(u):C[u.k].noCombatDmg||(u.tmp&&u.tmp.noCD))&&!u.stun); nod.forEach(u=>u.stun=true);
@@ -694,30 +694,30 @@ function mightyScan(){
     if(hasLeg(w,"draven")) drawN(w,1,"Légende Draven");
     for(const u of (w===att?aAlive:dAlive)){const f=FX[u.k]&&FX[u.k].onWin;if(f)await f(u,w);for(const g of eqHook(u,"onWin"))await g(u,w);}
     render();
-  };
-  const _fl=flushLater;
-  flushLater=async function(){mightyScan();return _fl();};
-  const _bu=buffUnit;
-  buffUnit=function(u,label){const r=_bu(u,label);if(r&&u.k==="s047"&&!u.ready){u.ready=true;log("Simian Ancestor se redresse.",u.owner);}return r;};
-  const _sp=spendBuff;
-  spendBuff=function(u){const r=_sp(u);if(r)unitsOf(u.owner).filter(x=>x.k==="s101").forEach(()=>addGold(u.owner,1,"Fae Dragon"));return r;};
-  const _ga=gearAct;
-  gearAct=async function(s,gid){const r=await _ga(s,gid);if(r)unitsOf(s).filter(u=>u.k==="s075").forEach(u=>{u.mods.push(1);log("Prize of Progress +1 Might.",s);});return r;};
-  const _cw=counterWindow;
-  counterWindow=async function(caster,k,T){
+  });
+  
+  RULES.layer("flushLater",{id:"spiritforged:699",order:10,file:"legacy/spiritforged.js",note:""},_fl=>async function(){mightyScan();return _fl();});
+  
+  RULES.layer("buffUnit",{id:"spiritforged:701",order:20,file:"legacy/spiritforged.js",note:""},_bu=>function(u,label){const r=_bu(u,label);if(r&&u.k==="s047"&&!u.ready){u.ready=true;log("Simian Ancestor se redresse.",u.owner);}return r;});
+  
+  RULES.layer("spendBuff",{id:"spiritforged:703",order:10,file:"legacy/spiritforged.js",note:""},_sp=>function(u){const r=_sp(u);if(r)unitsOf(u.owner).filter(x=>x.k==="s101").forEach(()=>addGold(u.owner,1,"Fae Dragon"));return r;});
+  
+  RULES.layer("gearAct",{id:"spiritforged:705",order:10,file:"legacy/spiritforged.js",note:""},_ga=>async function(s,gid){const r=await _ga(s,gid);if(r)unitsOf(s).filter(u=>u.k==="s075").forEach(u=>{u.mods.push(1);log("Prize of Progress +1 Might.",s);});return r;});
+  
+  RULES.layer("counterWindow",{id:"spiritforged:707",order:10,file:"legacy/spiritforged.js",note:""},_cw=>async function(caster,k,T){
     const d=ENEMY(caster);
     for(const ck of ["s045","s206","s136"]) if(G[d].hand.includes(ck)&&await sfdCounter(ck,caster,k,T)) return true;
     if(await _cw(caster,k,T)) return true;
     await chooseTriggers(caster,k,T); return false;
-  };
-  const _pc=playCard;
-  playCard=async function(s,k,o={}){const c=C[k];if(c&&c.type==="gear"&&c.equip&&o.from!=="hidden")return playEquip(s,k,o);return _pc(s,k,o);};
-  const _po=playOptionsS;
-  playOptionsS=function(s,k,src){const o=_po(s,k,src),c=C[k];
+  });
+  
+  RULES.layer("playCard",{id:"spiritforged:714",order:10,file:"legacy/spiritforged.js",note:""},_pc=>async function(s,k,o={}){const c=C[k];if(c&&c.type==="gear"&&c.equip&&o.from!=="hidden")return playEquip(s,k,o);return _pc(s,k,o);});
+  
+  RULES.layer("playOptionsS",{id:"spiritforged:716",order:20,file:"legacy/spiritforged.js",note:""},_po=>function(s,k,src){const o=_po(s,k,src),c=C[k];
     if(c.type==="gear"&&quickDraw(s,k)&&!mainOK(s)&&reactOK(s)&&unitsOf(s).length){const b=costOf(k,s);if(canPay(s,b,false))o.push({label:`Jouer en réaction (Quick-Draw) (${costLabel(b)})`,go:()=>playCard(s,k,{...src})});}
     if(c.type==="unit"){const rf=G.bfs.find(b=>b.key==="rockfall");if(rf)for(let i=o.length-1;i>=0;i--)if(o[i].label.includes(rf.name))o.splice(i,1);}
     if(c.type==="unit"&&c.reactUnit&&!mainOK(s)&&reactOK(s)){const b=costOf(k,s);if(canPay(s,b,false)&&!o.some(x=>/base/.test(x.label)))o.push({label:`Jouer en réaction dans ta base (${costLabel(b)})`,go:()=>playCard(s,k,{...src})});}
-    return o;};
+    return o;});
 })();
 // Légendes : plusieurs capacités, boutons et bot
 (function(){
@@ -732,12 +732,12 @@ function mightyScan(){
     if(NET.on&&NET.role==="guest"){guestAct({cmd:"legact",i});return;}runP(()=>useLegend("P",i));},true);
   const _exec=execGuestAction;
   execGuestAction=async function(cmd,inWindow){if(cmd&&cmd.cmd==="legact"&&!inWindow)return await useLegend("O",cmd.i||0);return _exec(cmd,inWindow);};
-  const _ai=XH.aiTurn;
-  XH.aiTurn=async()=>{await _ai();const s="O";
+  
+  RULES.layer("XH.aiTurn",{id:"spiritforged:736",order:20,file:"legacy/spiritforged.js",note:""},_ai=>async()=>{await _ai();const s="O";
     legActs(s).forEach((a,i)=>{a.__i=i;});
     for(const a of legActs(s)){if(!G[s].legendReady)break;if(a.__i===0&&LEGS[legendOf(s)]&&LEGS[legendOf(s)].act&&a===LEGS[legendOf(s)].act)continue;if(a.can(s)&&a.ai&&a.ai(s)&&canPay(s,a.cost,false)){await useLegend(s,a.__i);await wait(300);}}
     if(G.O.gearFree.length&&unitsOf("O").length) await aiEquip();
-  };
+  });
   // Boutons « Équiper » : coût réel
   const _r=render;
   render=function(){_r();if(!G||!G.P)return;document.querySelectorAll("[data-eq]").forEach(el=>{const k=G.P.gearFree[+el.dataset.eq];if(k)el.textContent=`Équiper (${costLabel(equipCostOf(k,"P")).replace(/^0 énergie \+ /,"")})`;});};
@@ -820,31 +820,31 @@ async function playBoardGear(s,k,o){
   await APP_RUNTIME.effects.runHook(k,"onPlayGear",g,s);
   afterPlayed(s,k); checkDeaths(); await flushLater(); render(); return true;
 }
-gearAct=async function(s,gid){
+RULES.layer("gearAct",{id:"spiritforged:823",order:20,file:"legacy/spiritforged.js",note:""},()=>async function(s,gid){
   const g=gearOf(s).find(x=>x.gid===gid); if(!g) return false;
   const a=FX[g.k]&&FX[g.k].gact; if(!a||!a.can(g,s)) return false;
   if(a.cost&&!(await payGear(s,a.cost,nm(g.k)))) return false;
   if(a.tap!==false) g.ready=false;
   await a.run(g,s); prizeOf(s); checkDeaths(); await flushLater(); render(); return true;
-};
+});
 function prizeOf(s){unitsOf(s).filter(u=>u.k==="s075").forEach(u=>{u.mods.push(1);log("Prize of Progress +1 Might.",s);});}
 (function(){
-  const _us=useSource; useSource=function(s,g){_us(s,g);prizeOf(s);};
-  const _pc=playCard;
-  playCard=async function(s,k,o={}){const c=C[k];
+   RULES.layer("useSource",{id:"spiritforged:832",order:20,file:"legacy/spiritforged.js",note:""},_us=>function(s,g){_us(s,g);prizeOf(s);});
+  
+  RULES.layer("playCard",{id:"spiritforged:834",order:20,file:"legacy/spiritforged.js",note:""},_pc=>async function(s,k,o={}){const c=C[k];
     if(c&&c.type==="gear"&&!c.equip&&o.from!=="hidden") return playBoardGear(s,k,o);
     if(c&&c.type==="spell"){G.spellTargeting=true;try{return await _pc(s,k,o);}finally{G.spellTargeting=false;}}
-    return _pc(s,k,o);};
-  const _cw=counterWindow; counterWindow=async function(caster,k,T){G.spellTargeting=false;return _cw(caster,k,T);};
+    return _pc(s,k,o);});
+   RULES.layer("counterWindow",{id:"spiritforged:838",order:20,file:"legacy/spiritforged.js",note:""},_cw=>async function(caster,k,T){G.spellTargeting=false;return _cw(caster,k,T);});
   // Options de jeu : équipements payables grâce à la Légende Ornn, Accelerate depuis la zone de champion (Rek'Sai, Breacher)
-  const _po=playOptionsS;
-  playOptionsS=function(s,k,src){const o=_po(s,k,src),c=C[k];
+  
+  RULES.layer("playOptionsS",{id:"spiritforged:841",order:30,file:"legacy/spiritforged.js",note:""},_po=>function(s,k,src){const o=_po(s,k,src),c=C[k];
     if(c.type==="gear"&&!o.length&&(mainOK(s)||(quickDraw(s,k)&&reactOK(s)))&&ornnCan(s,costOf(k,s))) o.push({label:`Jouer avec la Légende Ornn (${costLabel(costOf(k,s))})`,go:()=>playCard(s,k,{...src})});
     if(c.type==="unit"&&src.from==="champ"&&!c.acc&&mainOK(s)&&unitsOf(s).some(u=>u.k==="s029")){const a=costOf(k,s,{acc:true});if(canPay(s,a,false))o.push({label:`Jouer prête avec Accelerate (Rek'Sai, Breacher) (${costLabel(a)})`,go:()=>playCard(s,k,{...src,acc:true})});}
-    return o;};
+    return o;});
   // Coûts : Irelia (sorts qui la choisissent), Vex (Puissance), Ezreal Prodigy, Jayce, Accelerate donné
-  const _sc=spellCost;
-  spellCost=function(s,k,T,o){const r=_sc(s,k,T,o);if(!(o&&o.free)&&T.some(u=>u&&u.k==="s141"&&u.owner===s)){if(r.e>0)r.e--;else r.p=reducePower(r,1).p;}return r;};
+  
+  RULES.layer("spellCost",{id:"spiritforged:847",order:10,file:"legacy/spiritforged.js",note:""},_sc=>function(s,k,T,o){const r=_sc(s,k,T,o);if(!(o&&o.free)&&T.some(u=>u&&u.k==="s141"&&u.owner===s)){if(r.e>0)r.e--;else r.p=reducePower(r,1).p;}return r;});
   const _co=costOf;
   costOf=function(k,s,o={}){const r=_co(k,s,o),c=C[k];
     if(r.p.undefined){const d=c.dom==="A"?"A":c.dom;r.p[d]=(r.p[d]||0)+r.p.undefined;delete r.p.undefined;}
@@ -853,10 +853,10 @@ function prizeOf(s){unitsOf(s).filter(u=>u.k==="s075").forEach(u=>{u.mods.push(1
     if((o.extra||o.acc||o.extraF||o.legendExtra)&&unitsOf(s).some(x=>x.k==="s149")){if(o.acc||(o.extra&&c.extraE))r.e=Math.max(0,r.e-1);else r.p=reducePower(r,1).p;}
     if(c.type==="gear"&&G[s].jayceFree&&c.e<=7) r.e=0;
     return r;};
-  const _pl=XH.played; XH.played=(s,k)=>{_pl(s,k);if(C[k].type==="gear"&&G[s].jayceFree&&C[k].e<=7){G[s].jayceFree=false;log("Jayce : l'équipement a été joué sans payer son énergie.",s);}};
-  const _et=XH.endTurn; XH.endTurn=s=>{_et(s);["P","O"].forEach(x=>{G[x].jayceFree=false;});};
+   RULES.layer("XH.played",{id:"spiritforged:856",order:30,file:"legacy/spiritforged.js",note:""},_pl=>(s,k)=>{_pl(s,k);if(C[k].type==="gear"&&G[s].jayceFree&&C[k].e<=7){G[s].jayceFree=false;log("Jayce : l'équipement a été joué sans payer son énergie.",s);}});
+   RULES.layer("XH.endTurn",{id:"spiritforged:857",order:30,file:"legacy/spiritforged.js",note:""},_et=>s=>{_et(s);["P","O"].forEach(x=>{G[x].jayceFree=false;});});
   // Unités qui quittent le jeu : leurs équipements restent en jeu, détachés (un déplacement les garde attachés)
-  removeUnit=function(u){
+  RULES.layer("removeUnit",{id:"spiritforged:859",order:10,file:"legacy/spiritforged.js",note:"Unités qui quittent le jeu : leurs équipements restent en jeu, détachés (un déplacement les garde at"},()=>function(u){
     const L=locate(u.uid); if(L) L.arr.splice(L.arr.indexOf(u),1); G.sel.delete(u.uid);
     if(!u.gear.length&&!u.akshan) return;
     Promise.resolve().then(()=>{
@@ -866,18 +866,18 @@ function prizeOf(s){unitsOf(s).filter(u=>u.k==="s075").forEach(u=>{u.mods.push(1
         if(ref){if(ref.kind==="board"){gearOf(u.owner).splice(gearOf(u.owner).indexOf(ref.g),1);gearOf(a.orig).push(ref.g);}else{detachRef(ref);G[a.orig].gearFree.push(a.k);}log(`Akshan quitte le jeu : ${nm(a.k)} revient à son propriétaire.`,"S");}}
       if(G&&G.P) render();
     });
-  };
+  });
   // Hostile Takeover : une unité volée qui meurt va dans la défausse de son propriétaire
-  const _k=kill; kill=function(u){if(u.stolenFrom){u.owner=u.stolenFrom;delete u.stolenFrom;}return _k(u);};
+   RULES.layer("kill",{id:"spiritforged:871",order:20,file:"legacy/spiritforged.js",note:"Hostile Takeover : une unité volée qui meurt va dans la défausse de son propriétaire"},_k=>function(u){if(u.stolenFrom){u.owner=u.stolenFrom;delete u.stolenFrom;}return _k(u);});
   // « Choisir » une unité avec une capacité : Spirit Wheel, Légendes Irelia et Ezreal, Ruin Runner
-  const _cu=chooseUnit;
-  chooseUnit=async function(s,o){const f=o.filter;const u=await _cu(s,{...o,filter:x=>f(x)&&(o.noChoose||!(C[x.k].untargetable&&x.owner!==s))});if(o.noChoose)return u;
+  
+  RULES.layer("chooseUnit",{id:"spiritforged:874",order:10,file:"legacy/spiritforged.js",note:""},_cu=>async function(s,o){const f=o.filter;const u=await _cu(s,{...o,filter:x=>f(x)&&(o.noChoose||!(C[x.k].untargetable&&x.owner!==s))});if(o.noChoose)return u;
     if(u&&!G.spellTargeting&&!G.noChooseTrig&&G.P){if(u.owner!==s)G[s].chosenEnemy=(G[s].chosenEnemy||0)+1;else later(()=>chooseTriggers(s,null,[u],true));}
-    return u;};
+    return u;});
   // Équipements : effets « quand je me déplace »
-  const _mv=XH.moved; XH.moved=async(s,moved,dest)=>{await _mv(s,moved,dest);for(const u of moved)for(const f of eqHook(u,"onMove"))if(locate(u.uid))await f(u,s,dest,u.tmp&&u.tmp.from);};
+   RULES.layer("XH.moved",{id:"spiritforged:878",order:20,file:"legacy/spiritforged.js",note:"Équipements : effets « quand je me déplace »"},_mv=>async(s,moved,dest)=>{await _mv(s,moved,dest);for(const u of moved)for(const f of eqHook(u,"onMove"))if(locate(u.uid))await f(u,s,dest,u.tmp&&u.tmp.from);});
   // Relentless Pursuit : « quand je conquiers, tu peux me déplacer vers ma base »
-  const _cq=XH.conquer; XH.conquer=async(s,b)=>{await _cq(s,b);for(const u of G.bfs[b].units.filter(x=>x.owner===s&&x.tmp&&x.tmp.pursuit))if(await yesNo(s,"Relentless Pursuit",`Déplacer ${nm(u.k)} vers ta base ?`,false)){moveTo(u,-1);u.tmp.pursuit=false;log(`Relentless Pursuit : ${nm(u.k)} rentre à la base.`,s);}};
+   RULES.layer("XH.conquer",{id:"spiritforged:880",order:30,file:"legacy/spiritforged.js",note:"Relentless Pursuit : « quand je conquiers, tu peux me déplacer vers ma base »"},_cq=>async(s,b)=>{await _cq(s,b);for(const u of G.bfs[b].units.filter(x=>x.owner===s&&x.tmp&&x.tmp.pursuit))if(await yesNo(s,"Relentless Pursuit",`Déplacer ${nm(u.k)} vers ta base ?`,false)){moveTo(u,-1);u.tmp.pursuit=false;log(`Relentless Pursuit : ${nm(u.k)} rentre à la base.`,s);}});
   // Tianna Crownguard : l'adversaire ne peut gagner aucun point, quelle qu'en soit la source
   const blocked=s=>G&&G.bfs&&unitsOf(ENEMY(s)).some(u=>u.k==="s060"&&atBF(u));
   function guardScore(){if(!G||!G.P)return;for(const s of ["P","O"]){const S=G[s],d=Object.getOwnPropertyDescriptor(S,"score");if(!d||d.get)continue;let cur=S.score;
@@ -921,5 +921,5 @@ async function zeroAct(s){
     if(zeroOK("P")&&mainOK()){if(!el){el=document.createElement("button");el.id="zerobtn";el.className="btn small";host.appendChild(el);el.onclick=()=>{if(NET.on&&NET.role==="guest"){guestAct({cmd:"zero"});return;}runP(()=>zeroAct("P"));};}
       el.textContent=`The Zero Drive (${costLabel(ZERO_COST)}) : rejouer ${G.P.zero.map(nm).join(", ")}`;}
     else if(el) el.remove();};
-  const _ai=XH.aiTurn; XH.aiTurn=async()=>{await _ai();if(zeroOK("O")&&canPay("O",ZERO_COST,false))await zeroAct("O");};
+   RULES.layer("XH.aiTurn",{id:"spiritforged:924",order:30,file:"legacy/spiritforged.js",note:""},_ai=>async()=>{await _ai();if(zeroOK("O")&&canPay("O",ZERO_COST,false))await zeroAct("O");});
 })();

@@ -445,11 +445,11 @@ render=function(){
   return r;
 };
 // pas de fin de tour avant l'étape prévue
-const _petTU=playerEndTurn;
-playerEndTurn=async function(){
+
+RULES.layer("playerEndTurn",{id:"tutorial:449",order:40,file:"legacy/tutorial.js",note:""},_petTU=>async function(){
   if(TUL&&G&&G.tuto){const st=LESSONS[TUL.i].steps[TUL.step];if(!st.endTurn){toast("Pas encore : suis la bulle de la leçon ");return;}}
   return _petTU.apply(this,arguments);
-};
+});
 $("endturn").onclick=()=>playerEndTurn();
 // une vraie partie fait quitter la leçon
 const _ngTU=newGame;

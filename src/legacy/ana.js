@@ -9,7 +9,7 @@ const anaFl=w=>w==="P"?"O":w==="O"?"P":w;
 function anaClone(g){const L=g.log,ch=g.choose,pa=g.pay;g.log=[];g.choose=null;g.pay=null;
   try{return structuredClone(g);}catch(e){return null;}finally{g.log=L;g.choose=ch;g.pay=pa;}}
 // photo de la partie au début de chaque tour (partie réelle uniquement)
-(function(){const _st=startTurn;startTurn=async function(s){
+(function(){RULES.layer("startTurn",{id:"ana:12",order:50,file:"legacy/ana.js",note:"photo de la partie au début de chaque tour (partie réelle uniquement)"},_st=>async function(s){
   try{
     if(typeof SIM!=="undefined"&&SIM){
       const c=ANA.cap;
@@ -21,7 +21,7 @@ function anaClone(g){const L=g.log,ch=g.choose,pa=g.pay;g.log=[];g.choose=null;g
       const c=anaClone(G);if(c)ANA.snaps.push({s,n:G.turnNo+1,g:c});
     }
   }catch(e){}
-  return _st.apply(this,arguments);};})();
+  return _st.apply(this,arguments);});})();
 // lignes du journal écrites du point de vue du joueur analysé
 const ANA_NOISE=/^—|canalis|pioche|^Mulligan|garde sa main|gardes ta main/i;
 function anaPov(t){return t.replace(/^L'adversaire /,"").replace(/\bsa base\b/g,"ta base").replace(/\bses unités\b/g,"tes unités").replace(/\bl'adversaire\b/g,"tu").replace(/^./,c=>c.toUpperCase());}

@@ -334,14 +334,14 @@ Object.assign(LEGS,{
 });
 Object.assign(LEG_CHAMPS,{lillia:["u058","u082"],pyke:["pyke","u145"],leblanc:["u090","u172"],ivern:["u051","u177"],poppy:["u116","u178"],vi:["vi","u030"],diana:["u079","u149"],jhin:["u022","u089"],khazix:["u119","u143"],yi:["u059","u113"]});
 LEG_CHAMPS.vex=(LEG_CHAMPS.vex||[]).concat(["u055"]);LEG_CHAMPS.rengar=(LEG_CHAMPS.rengar||[]).concat(["u024"]);
-legActs=function(s){const L=LEGS[legendOf(s)];const a=[];if(L&&L.act)a.push(L.act);if(L&&L.acts)a.push(...L.acts);if(G&&G.bfs.some(b=>b.key==="forge"&&b.ctrl===s))a.push(FORGE_ACT);return a;};
+RULES.layer("legActs",{id:"unleashed:337",order:10,file:"legacy/unleashed.js",note:""},()=>function(s){const L=LEGS[legendOf(s)];const a=[];if(L&&L.act)a.push(L.act);if(L&&L.acts)a.push(...L.acts);if(G&&G.bfs.some(b=>b.key==="forge"&&b.ctrl===s))a.push(FORGE_ACT);return a;});
 const actCost=(a,s)=>a.costFn?a.costFn(s):a.cost;
-useLegend=async function(s,i=0){
+RULES.layer("useLegend",{id:"unleashed:339",order:30,file:"legacy/unleashed.js",note:""},()=>async function(s,i=0){
   const a=legActs(s)[i]; if(!a||!G[s].legendReady||!a.can(s)) return false;
   if(!(await pay(s,actCost(a,s),false,"Légende"))) return false;
   G[s].legendReady=false; if(s==="P"&&ST())G.st.legend++;
   await a.run(s); checkDeaths(); await flushLater(); render(); return true;
-};
+});
 (function(){
   const _lc=legendCard;
   legendCard=function(s){
@@ -364,8 +364,8 @@ async function huntXP(s,b){for(const u of G.bfs[b].units.filter(x=>x.owner===s))
 let UNL_REPEAT=0;
 (function(){
   const X={...XH};
-  XH.might=(u,asAtt,m)=>{
-    m=X.might(u,asAtt,m); const s=u.owner, here=hereUnits(u), b=bfOf(u), bf=b>=0?G.bfs[b]:null;
+  RULES.layer("XH.might",{id:"unleashed:367",order:30,file:"legacy/unleashed.js",note:""},__suivante=>(u,asAtt,m)=>{
+    m=__suivante(u,asAtt,m); const s=u.owner, here=hereUnits(u), b=bfOf(u), bf=b>=0?G.bfs[b]:null;
     if(hasLeg(s,"yi")&&lvl(s,6)) m+=1;
     if(C[u.k].token) m+=unitsOf(s).filter(x=>x.k==="u077").length;
     if(u.k!=="u147") m+=2*unitsOf(s).filter(x=>x.k==="u147").length;
@@ -374,21 +374,21 @@ let UNL_REPEAT=0;
     if(bf&&bf.key==="waste"&&isDefending(u)&&aloneHere(u)) m-=2;
     if(bf&&bf.key==="brush"&&(PETS.some(t=>hasTagU(u,t))||hasTag(u.k,"Ivern"))) m+=1;
     return m;
-  };
-  XH.gank=u=>X.gank(u)||(u.k==="u075"&&lvl(u.owner,3))||(u.k==="u113"&&lvl(u.owner,6))||(u.k==="u108"&&G[u.owner].xpTurn);
-  XH.deflect=u=>{let n=X.deflect(u);if((u.k==="u047"&&lvl(u.owner,3))||(u.k==="u113"&&lvl(u.owner,6)))n=Math.max(n,1);if(atBF(u))n+=hereUnits(u).filter(x=>x.owner===u.owner&&x!==u&&x.k==="u041").length;return n;}; // Allay : les Deflect s'additionnent (RiftJudge q/10216, q/11343)
-  XH.tank=u=>X.tank(u)||(C[u.k].token&&unitsOf(u.owner).some(x=>x.k==="u058"));
-  XH.entersReady=(s,u)=>X.entersReady(s,u)||(hasLeg(s,"yi")&&lvl(s,11));
-  XH.cost=(k,s,e)=>{e=X.cost(k,s,e);if(G[s].helia&&C[k].type==="unit"&&!C[k].token)e+=1;return e;};
-  XH.unitPlayed=async(u,s)=>{await X.unitPlayed(u,s);
+  });
+  RULES.layer("XH.gank",{id:"unleashed:378",order:20,file:"legacy/unleashed.js",note:""},__suivante=>u=>__suivante(u)||(u.k==="u075"&&lvl(u.owner,3))||(u.k==="u113"&&lvl(u.owner,6))||(u.k==="u108"&&G[u.owner].xpTurn));
+  RULES.layer("XH.deflect",{id:"unleashed:379",order:30,file:"legacy/unleashed.js",note:""},__suivante=>u=>{let n=__suivante(u);if((u.k==="u047"&&lvl(u.owner,3))||(u.k==="u113"&&lvl(u.owner,6)))n=Math.max(n,1);if(atBF(u))n+=hereUnits(u).filter(x=>x.owner===u.owner&&x!==u&&x.k==="u041").length;return n;}); // Allay : les Deflect s'additionnent (RiftJudge q/10216, q/11343)
+  RULES.layer("XH.tank",{id:"unleashed:380",order:10,file:"legacy/unleashed.js",note:""},__suivante=>u=>__suivante(u)||(C[u.k].token&&unitsOf(u.owner).some(x=>x.k==="u058")));
+  RULES.layer("XH.entersReady",{id:"unleashed:381",order:30,file:"legacy/unleashed.js",note:""},__suivante=>(s,u)=>__suivante(s,u)||(hasLeg(s,"yi")&&lvl(s,11)));
+  RULES.layer("XH.cost",{id:"unleashed:382",order:30,file:"legacy/unleashed.js",note:""},__suivante=>(k,s,e)=>{e=__suivante(k,s,e);if(G[s].helia&&C[k].type==="unit"&&!C[k].token)e+=1;return e;});
+  RULES.layer("XH.unitPlayed",{id:"unleashed:383",order:20,file:"legacy/unleashed.js",note:""},__suivante=>async(u,s)=>{await __suivante(u,s);
     if(G[s].nami){G[s].nami=false;u.ready=true;buffUnit(u,"Nami");log(`Nami : ${nm(u.k)} arrive prête et buffée.`,s);}
     if(C[u.k].playedReady&&atBF(u)){u.ready=true;}
     for(const g of gearOf(s).filter(x=>x.k==="u109")) if(await payMaybe(s,{e:1,p:{}},"Blood Rose","Payer 1 énergie pour gagner 1 XP ?",()=>readyE(s)>=3)) gainXP(s,1,"Blood Rose");
     if(hasTag(u.k,"Dragon")) unitsOf(s).filter(x=>x.k==="u104"&&x!==u).forEach(()=>gemReady(s));
     const b=bfOf(u); if(b>=0&&G.bfs[b].key==="idols"&&await payMaybe(s,{e:1,p:{}},"Valley of Idols",`Payer 1 énergie pour buffer ${nm(u.k)} ?`,true)) buffUnit(u,"Valley of Idols");
     if(G.combat){const g=gearOf(s).find(x=>x.k==="u011"&&x.ready);if(g&&await yesNo(s,"Fresh Beans","Épuiser Fresh Beans pour piocher 1 ?",true)){g.ready=false;drawN(s,1,"Fresh Beans");}}
-  };
-  XH.played=(s,k)=>{X.played(s,k);const c=C[k];
+  });
+  RULES.layer("XH.played",{id:"unleashed:391",order:40,file:"legacy/unleashed.js",note:""},__suivante=>(s,k)=>{__suivante(s,k);const c=C[k];
     if(G.abandon&&G.abandon.k===k&&G.abandon.s===s){const T=G[s].trash,i=T.lastIndexOf(k);if(i>=0){T.splice(i,1);G[s].hand.push(k);log(`Abandon : ${nm(k)} retourne dans la main de ${SAY(s,"son propriétaire (toi)","l'adversaire")}.`,s);}G.abandon=null;}
     if(c.type!=="spell") return;
     G[s].spellTurn=true; const big=(G[s].lastSpellE||0)>=4; G[s].lastSpellE=0; if(big) G[s].big4=true;
@@ -398,21 +398,21 @@ let UNL_REPEAT=0;
     if(big&&hasLeg(s,"jhin")&&G[s].trash.includes(k)) later(async()=>{if(!G[s].trash.includes(k))return;if(!(await yesNo(s,"Légende Jhin",`Bannir ${nm(k)} avec ta Légende ?`,true)))return;G[s].trash.splice(G[s].trash.lastIndexOf(k),1);(G[s].virt=G[s].virt||[]).push(k);log(`Légende Jhin : ${nm(k)} est banni (${G[s].virt.length}/4).`,s);
       if(G[s].virt.length>=4){G[s].trash.push(...G[s].virt);G[s].virt=[];channelN(s,4,"Légende Jhin",true);drawN(s,1,"Légende Jhin");}});
     for(const p of ["P","O"]) G.bfs.forEach((bf,i)=>{if(bf.key==="uhall"&&p===s&&bf.units.some(u=>u.owner===p)) later(async()=>{const t=await chooseUnit(p,{prompt:"Abandoned Hall : +1 Might à une de tes unités ici ?",filter:x=>x.owner===p&&bfOf(x)===i,optional:true,ai:c=>strongestOf(c)});if(t){t.mods.push(1);log(`${nm(t.k)} +1 Might.`,p);}});});
-  };
-  XH.attack=async(att,b,A,D)=>{await X.attack(att,b,A,D);
+  });
+  RULES.layer("XH.attack",{id:"unleashed:402",order:30,file:"legacy/unleashed.js",note:""},__suivante=>async(att,b,A,D)=>{await __suivante(att,b,A,D);
     // Diana (u079) : gérée une seule fois dans radiance.js (« Diana, Lunari »)
-  };
-  XH.conquer=async(s,b)=>{
+  });
+  RULES.layer("XH.conquer",{id:"unleashed:405",order:40,file:"legacy/unleashed.js",note:""},__suivante=>async(s,b)=>{
     G.bfs[b].units.filter(x=>x.owner===s).forEach(u=>u.tmp.conq=true);
-    await X.conquer(s,b); await huntXP(s,b);
+    await __suivante(s,b); await huntXP(s,b);
     const ex=G.lastExcess&&G.lastExcess.s===s?G.lastExcess.n:0;
     if(G.bfs[b].key==="trapping"&&ex>=3) birds(s,1,b,"Trapping Grounds");
     if(hasLeg(s,"vi")&&ex>=3&&G[s].legendReady){const t=await chooseUnit(s,{prompt:"Légende Vi : épuiser ta Légende pour redresser une unité ?",filter:x=>!x.ready,optional:true,ai:c=>strongestOf(c.filter(x=>x.owner===s))||null});if(t){G[s].legendReady=false;readyU(t,s);}}
     await leblancLeg(s,b); await ivernLeg(s,b);
     if(!UNL_REPEAT&&G.bfs[b].units.some(u=>u.owner===s&&u.k==="u029")){UNL_REPEAT++;log("Red Brambleback : les effets de conquête se déclenchent une 2ᵉ fois.",s);try{await XH.conquer(s,b);}finally{UNL_REPEAT--;}}
-  };
-  XH.hold=async(s,b)=>{
-    await X.hold(s,b); await huntXP(s,b); const bf=G.bfs[b];
+  });
+  RULES.layer("XH.hold",{id:"unleashed:414",order:30,file:"legacy/unleashed.js",note:""},__suivante=>async(s,b)=>{
+    await __suivante(s,b); await huntXP(s,b); const bf=G.bfs[b];
     if(!UNL_REPEAT){
       if(hasLeg(s,"poppy")) gainXP(s,1,"Légende Poppy");
       const e=ENEMY(s);
@@ -423,8 +423,8 @@ let UNL_REPEAT=0;
     }
     await leblancLeg(s,b); await ivernLeg(s,b);
     if(!UNL_REPEAT&&bf.units.some(u=>u.owner===s&&u.k==="u087")){UNL_REPEAT++;log("Blue Sentinel : les effets de tenue se déclenchent une 2ᵉ fois.",s);try{await XH.hold(s,b);}finally{UNL_REPEAT--;}}
-  };
-  XH.died=(u,lb)=>{X.died(u,lb); const s=u.owner, e=ENEMY(s);
+  });
+  RULES.layer("XH.died",{id:"unleashed:427",order:30,file:"legacy/unleashed.js",note:""},__suivante=>(u,lb)=>{__suivante(u,lb); const s=u.owner, e=ENEMY(s);
     G.unitDiedTurn=true; if(G.active===s&&G.phase==="B"){G[s].diedBeginning=true;
       if(!G[s].shardUsed&&gearOf(s).some(g=>g.k==="u174")){G[s].shardUsed=true;later(async()=>{const t=await chooseUnit(e,{prompt:"Shard of Undoing : tu dois tuer une de tes unités.",filter:x=>x.owner===e,ai:c=>weakestOf(c)});if(t)kill(t);});}}
     unitsOf(s).filter(x=>x.k==="u068").forEach(x=>{x.mods.push(2);log("Spectral Centaur +2 Might.",s);});
@@ -432,15 +432,15 @@ let UNL_REPEAT=0;
     if(u.tmp&&u.tmp.flourish) addGold(u.tmp.flourish,1,"Deadly Flourish");
     const pk=unitsOf(e).find(x=>x.k==="u145"&&atBF(x)&&!(x.tmp&&x.tmp.dyingNow));if(pk&&!G[e].pykeGold){G[e].pykeGold=true;addGold(e,1,"Pyke, Returned");}
     if(u.k==="crab") gainXP(s,1,"Scuttle Crab");
-  };
-  XH.save=u=>{
+  });
+  RULES.layer("XH.save",{id:"unleashed:436",order:20,file:"legacy/unleashed.js",note:""},__suivante=>u=>{
     if(u.tmp&&u.tmp.retreat){u.tmp.retreat=false;u.dmg=0;u.ready=false;const L=locate(u.uid);if(L&&L.bf>=0){L.arr.splice(L.arr.indexOf(u),1);G[u.owner].base.push(u);}log(`Tactical Retreat : ${nm(u.k)} est sauvée et rappelée.`,u.owner);normCtrl();return true;}
     const b=bfOf(u);
     if(G.combat&&b>=0&&G.bfs[b].key==="ualtar"){const s=u.owner,cost={e:0,p:{A:3}},plan=planPay(s,cost,false);
       if(plan&&(s!=="O"||C[u.k].e>=4)){const m=new Map();plan.exhaust.forEach(r=>m.set(r,1));plan.recycle.forEach(r=>m.set(r,2));applyPayment(s,m,plan.legend,cost,"Altar of Blood");u.dmg=0;u.ready=false;const L=locate(u.uid);L.arr.splice(L.arr.indexOf(u),1);G[s].base.push(u);log(`Altar of Blood : ${nm(u.k)} est sauvée et rappelée.`,s);normCtrl();return true;}}
-    return X.save(u);
-  };
-  XH.beginning=async s=>{
+    return __suivante(u);
+  });
+  RULES.layer("XH.beginning",{id:"unleashed:443",order:30,file:"legacy/unleashed.js",note:""},__suivante=>async s=>{
     const S=G[s];
     for(const bf of G.bfs) if(bf.key==="fortress"){bf.units.forEach(u=>spellDamage(u,1));checkDeaths();}
     const dr=G.bfs.findIndex(b=>b.key==="duskrose");
@@ -450,26 +450,26 @@ let UNL_REPEAT=0;
     for(const g of [...gearOf(s)]) if(g.temp) killGearRef({s,k:g.k,kind:"board",g},"Temporary");
     for(const u of unitsOf(s)) for(const g of [...u.gear]) if(g.temp){u.gear.splice(u.gear.indexOf(g),1);S.trash.push(g.k);log(`${nm(g.k)} (Temporary) est détruit.`,s);}
     if(S.tempFree&&S.tempFree.length){for(const k of S.tempFree){const i=S.gearFree.indexOf(k);if(i>=0){S.gearFree.splice(i,1);S.trash.push(k);log(`${nm(k)} (Temporary) est détruit.`,s);}}S.tempFree=[];}
-    await X.beginning(s);
+    await __suivante(s);
     unitsOf(s).filter(u=>C[u.k].noReady).forEach(u=>u.ready=false);
     if(gearOf(s).some(g=>g.k==="u088")&&S.hand.length===4&&unitsOf(s).filter(atBF).length===4&&!G.over){G.over=true;G.winner=s;log("Gutter Palace : 4 cartes en main et 4 unités sur les champs, victoire !",s);}
-  };
-  XH.endTurn=s=>{
+  });
+  RULES.layer("XH.endTurn",{id:"unleashed:457",order:40,file:"legacy/unleashed.js",note:""},__suivante=>s=>{
     for(const u of unitsOf(s)) for(const g of [...u.gear]) if(g.k==="u019"&&!(u.tmp&&u.tmp.conq)){u.gear.splice(u.gear.indexOf(g),1);G[s].gearFree.push(g.k);log(`Blighted Battleaxe se détache de ${nm(u.k)} et lui inflige 4 dégâts.`,s);spellDamage(u,4);checkDeaths();}
-    X.endTurn(s);
+    __suivante(s);
     for(const x of ["P","O"]){Object.assign(G[x],{spellTurn:false,big4:false,lastSpellE:0,nami:false,helia:false,noSpells:false,xpTurn:false,diedBeginning:false,shardUsed:false,pykeGold:false,dfb:false,drawsTurn:0,zileanUsed:false});}
     G.unitDiedTurn=false;
-  };
-  XH.fromHidden=(s,k)=>{X.fromHidden(s,k);unitsOf(s).filter(u=>u.k==="u023").forEach(()=>later(async()=>{const t=await chooseUnit(s,{prompt:"Katarina : 2 dégâts à une unité ennemie.",filter:x=>x.owner!==s,ai:c=>bestKill(s,2,c)?.[0]||strongestOf(c)});if(t){spellDamage(t,2);checkDeaths();}}));};
-  XH.unitOptions=(s,k,src,opts,okCost)=>{X.unitOptions(s,k,src,opts,okCost);const c=C[k];
+  });
+  RULES.layer("XH.fromHidden",{id:"unleashed:463",order:20,file:"legacy/unleashed.js",note:""},__suivante=>(s,k)=>{__suivante(s,k);unitsOf(s).filter(u=>u.k==="u023").forEach(()=>later(async()=>{const t=await chooseUnit(s,{prompt:"Katarina : 2 dégâts à une unité ennemie.",filter:x=>x.owner!==s,ai:c=>bestKill(s,2,c)?.[0]||strongestOf(c)});if(t){spellDamage(t,2);checkDeaths();}}));});
+  RULES.layer("XH.unitOptions",{id:"unleashed:464",order:30,file:"legacy/unleashed.js",note:""},__suivante=>(s,k,src,opts,okCost)=>{__suivante(s,k,src,opts,okCost);const c=C[k];
     if(c.extraCond&&!c.extraCond(s)) for(let i=opts.length-1;i>=0;i--) if(opts[i].label.startsWith(c.extraLabel)) opts.splice(i,1);
     if(mainOK(s)){const b=costOf(k,s);
       const arach=k==="u117"||unitsOf(s).some(u=>u.k==="u117");
       if(arach&&okCost(b,false)) G.bfs.forEach((bf,i)=>{if(bf.key!=="rockfall"&&enemyAlone(s,i)&&!bf.units.some(u=>u.owner===s)&&!opts.some(o=>o.label.includes("sur "+bf.name)))opts.push({label:`Jouer sur ${bf.name} (ennemi isolé) (${costLabel(b)})`,go:()=>playCard(s,k,{...src,at:i})});});
       if(k==="u147"&&okCost(b,false)) opts.push({label:`Jouer sur le Baron Pit (${costLabel(b)})`,go:()=>playCard(s,k,{...src,baron:true})});
-    }};
-  XH.altCost=async(s,k,alt)=>{if(alt.xp&&!spendXP(s,alt.xp))return false;if(alt.atakhan){const t=allUnits().find(x=>x.uid===alt.atakhan);if(!t)return false;kill(t);}return X.altCost(s,k,alt);};
-  XH.moved=async(s,moved,dest)=>{await X.moved(s,moved,dest);};
+    }});
+  RULES.layer("XH.altCost",{id:"unleashed:471",order:10,file:"legacy/unleashed.js",note:""},__suivante=>async(s,k,alt)=>{if(alt.xp&&!spendXP(s,alt.xp))return false;if(alt.atakhan){const t=allUnits().find(x=>x.uid===alt.atakhan);if(!t)return false;kill(t);}return __suivante(s,k,alt);});
+  RULES.layer("XH.moved",{id:"unleashed:472",order:30,file:"legacy/unleashed.js",note:""},__suivante=>async(s,moved,dest)=>{await __suivante(s,moved,dest);});
 })();
 // Coûts : Jhin (1 Esprit), Atakhan, XP de Poppy, Gauntlets
 (function(){
@@ -479,40 +479,40 @@ let UNL_REPEAT=0;
     const r=_co(k,s,o);
     if(o.alt&&o.alt.atakhan){const t=allUnits().find(x=>x.uid===o.alt.atakhan);if(t){r.e=Math.max(0,r.e-C[t.k].e);let n=powerCount(C[t.k].p);while(n>0&&(r.p.Or||0)>0){r.p.Or--;n--;}}}
     return r;};
-  const _ec=equipCostOf; equipCostOf=function(gk,s,t){const c=C[gk];if(c.eqCostFn)return c.eqCostFn(s,t);return _ec(gk,s);};
+   RULES.layer("equipCostOf",{id:"unleashed:482",order:10,file:"legacy/unleashed.js",note:""},_ec=>function(gk,s,t){const c=C[gk];if(c.eqCostFn)return c.eqCostFn(s,t);return _ec(gk,s);});
   // Coût de sort réellement payé (sorts à 4 énergie ou plus)
-  const _ap=applyPayment; applyPayment=function(s,modes,useLeg,cost,label){_ap(s,modes,useLeg,cost,label);if(G.payingSpell&&G.payingSpell.s===s&&label===nm(G.payingSpell.k))G[s].lastSpellE=cost.e;};
-  const _pc=playCard;
-  playCard=async function(s,k,o={}){const c=C[k];
+   RULES.layer("applyPayment",{id:"unleashed:484",order:20,file:"legacy/unleashed.js",note:"Coût de sort réellement payé (sorts à 4 énergie ou plus)"},_ap=>function(s,modes,useLeg,cost,label){_ap(s,modes,useLeg,cost,label);if(G.payingSpell&&G.payingSpell.s===s&&label===nm(G.payingSpell.k))G[s].lastSpellE=cost.e;});
+  
+  RULES.layer("playCard",{id:"unleashed:486",order:30,file:"legacy/unleashed.js",note:""},_pc=>async function(s,k,o={}){const c=C[k];
     if(c&&c.type==="spell"){if(G[s].noSpells){if(s==="P")toast("Lilting Lullaby : tu ne peux plus jouer de sort ce tour-ci.");return false;}G.payingSpell={s,k};try{return await _pc(s,k,o);}finally{G.payingSpell=null;}}
     if(c&&c.type==="unit"&&o.baron){return baronPlay(s,k,o);}
-    return _pc(s,k,o);};
-  const _po=playOptionsS;
-  playOptionsS=function(s,k,src){let o=_po(s,k,src);const c=C[k];
+    return _pc(s,k,o);});
+  
+  RULES.layer("playOptionsS",{id:"unleashed:491",order:40,file:"legacy/unleashed.js",note:""},_po=>function(s,k,src){let o=_po(s,k,src);const c=C[k];
     if(c.type==="spell"&&G[s].noSpells) o=[];
     if(c.type==="gear"&&c.reactGear&&!mainOK(s)&&reactOK(s)){const b=costOf(k,s);if(canPay(s,b,false))o.push({label:`Jouer en réaction (${costLabel(b)})`,go:()=>playCard(s,k,{...src})});}
-    return o;};
+    return o;});
   // Repeat : Syndra en combat
-  const _rc=repCostOf; repCostOf=function(s,k,f){let c=_rc(s,k,f);if(!c&&G.combat&&unitsOf(s).some(u=>u.k==="u146"&&inCombat(u))){c={e:2,p:{Ch:1}};if(G.bfs.some(b=>b.key==="marai"&&b.ctrl===s))c.e=1;}return c;};
+   RULES.layer("repCostOf",{id:"unleashed:496",order:10,file:"legacy/unleashed.js",note:"Repeat : Syndra en combat"},_rc=>function(s,k,f){let c=_rc(s,k,f);if(!c&&G.combat&&unitsOf(s).some(u=>u.k==="u146"&&inCombat(u))){c={e:2,p:{Ch:1}};if(G.bfs.some(b=>b.key==="marai"&&b.ctrl===s))c.e=1;}return c;});
   // Dégâts : Lotus Trap (doublés), Smite (bannie), Elder Dragon
-  const _sd=spellDamage; spellDamage=function(u,n){if(u.tmp&&u.tmp.double)n*=2;return _sd(u,n);};
+   RULES.layer("spellDamage",{id:"unleashed:498",order:20,file:"legacy/unleashed.js",note:"Dégâts : Lotus Trap (doublés), Smite (bannie), Elder Dragon"},_sd=>function(u,n){if(u.tmp&&u.tmp.double)n*=2;return _sd(u,n);});
   // Lotus Trap en combat : géré directement dans assign() (doublement pris en compte à l'assignation)
-  const _le=lethal; lethal=function(u){if(u.dmg>0&&!XH.immune(u)&&unitsOf(ENEMY(u.owner)).some(x=>x.k==="u118"))return true;return _le(u);};
-  const _k=kill; kill=function(u){if(u.tmp&&u.tmp.smite&&locate(u.uid)&&!(u.tmp&&u.tmp.retreat)){removeUnit(u);log(`Smite : ${nm(u.k)} est bannie au lieu de mourir.`,"S");return;}return _k(u);};
+   RULES.layer("lethal",{id:"unleashed:500",order:10,file:"legacy/unleashed.js",note:"Lotus Trap en combat : géré directement dans assign() (doublement pris en compte à l'assignation)"},_le=>function(u){if(u.dmg>0&&!XH.immune(u)&&unitsOf(ENEMY(u.owner)).some(x=>x.k==="u118"))return true;return _le(u);});
+   RULES.layer("kill",{id:"unleashed:501",order:30,file:"legacy/unleashed.js",note:""},_k=>function(u){if(u.tmp&&u.tmp.smite&&locate(u.uid)&&!(u.tmp&&u.tmp.retreat)){removeUnit(u);log(`Smite : ${nm(u.k)} est bannie au lieu de mourir.`,"S");return;}return _k(u);});
   // Jetons : Lillia (calme) et Zilean
-  const _at=addToken;
-  addToken=function(s,k,where=-1,ready=false){const u=_at(s,k,where,ready);
+  
+  RULES.layer("addToken",{id:"unleashed:504",order:20,file:"legacy/unleashed.js",note:""},_at=>function(s,k,where=-1,ready=false){const u=_at(s,k,where,ready);
     unitsOf(s).filter(x=>x.k==="u058"&&x!==u).forEach(x=>{x.mods.push(1);});
     if(!G[s].zileanUsed&&unitsOf(s).some(x=>x.k==="u086"&&atBF(x))){G[s].zileanUsed=true;const tw=_at(s,k,where,ready);log(`Zilean : un 2ᵉ jeton ${nm(k)} arrive.`,s);Promise.resolve().then(()=>{tw.temp=u.temp;tw.mods=[...u.mods];});}
-    return u;};
+    return u;});
   // Vex (calme) : se déplace vers l'unité étourdie
-  const _st=stunBy; stunBy=function(s,u){_st(s,u);if(u.owner!==s&&atBF(u)){const b=bfOf(u);unitsOf(s).filter(x=>x.k==="u055"&&bfOf(x)!==b).forEach(v=>later(async()=>{if(await yesNo(s,"Vex, Mocking",`Déplacer Vex sur ${G.bfs[b].name} ?`,true))await moveFx(s,v,b,"Vex");}));}};
+   RULES.layer("stunBy",{id:"unleashed:509",order:10,file:"legacy/unleashed.js",note:"Vex (calme) : se déplace vers l'unité étourdie"},_st=>function(s,u){_st(s,u);if(u.owner!==s&&atBF(u)){const b=bfOf(u);unitsOf(s).filter(x=>x.k==="u055"&&bfOf(x)!==b).forEach(v=>later(async()=>{if(await yesNo(s,"Vex, Mocking",`Déplacer Vex sur ${G.bfs[b].name} ?`,true))await moveFx(s,v,b,"Vex");}));}});
   // Katarina : cacher une carte la redresse
-  const _hc=hideCard; hideCard=async function(s,k,b,idx){const r=await _hc(s,k,b,idx);if(r)unitsOf(s).filter(u=>u.k==="u023"&&!u.ready).forEach(u=>{u.ready=true;log("Katarina se redresse.",s);});return r;};
+   RULES.layer("hideCard",{id:"unleashed:511",order:10,file:"legacy/unleashed.js",note:"Katarina : cacher une carte la redresse"},_hc=>async function(s,k,b,idx){const r=await _hc(s,k,b,idx);if(r)unitsOf(s).filter(u=>u.k==="u023"&&!u.ready).forEach(u=>{u.ready=true;log("Katarina se redresse.",s);});return r;});
   // Ripper's Bay
-  const _bo=bounce; bounce=function(u){const b=bfOf(u);_bo(u);if(b>=0&&G.bfs[b].key==="rippers"){const p=u.owner;later(async()=>{if(await payMaybe(p,{e:1,p:{}},"Ripper's Bay","Payer 1 énergie pour canaliser 1 rune épuisée ?",true))channelN(p,1,"Ripper's Bay");});}};
+   RULES.layer("bounce",{id:"unleashed:513",order:10,file:"legacy/unleashed.js",note:"Ripper's Bay"},_bo=>function(u){const b=bfOf(u);_bo(u);if(b>=0&&G.bfs[b].key==="rippers"){const p=u.owner;later(async()=>{if(await payMaybe(p,{e:1,p:{}},"Ripper's Bay","Payer 1 énergie pour canaliser 1 rune épuisée ?",true))channelN(p,1,"Ripper's Bay");});}});
   // Pioche : Frigid Jewel (2ᵉ carte du tour)
-  const _dr=draw; draw=function(s,silent){const n=G[s].deck.length+G[s].trash.length;_dr(s,silent);if(!G||!G[s])return;G[s].drawsTurn=(G[s].drawsTurn||0)+1;if(G[s].drawsTurn===2)gearOf(s).filter(g=>g.k==="u074").forEach(()=>later(async()=>{const t=await chooseUnit(s,{prompt:"Frigid Jewel : +2 Might à une unité alliée.",filter:x=>x.owner===s,ai:c=>strongestOf(c.filter(atBF))||c[0]});if(t){t.mods.push(2);log(`Frigid Jewel : ${nm(t.k)} +2 Might.`,s);}}));};
+   RULES.layer("draw",{id:"unleashed:515",order:10,file:"legacy/unleashed.js",note:"Pioche : Frigid Jewel (2ᵉ carte du tour)"},_dr=>function(s,silent){const n=G[s].deck.length+G[s].trash.length;_dr(s,silent);if(!G||!G[s])return;G[s].drawsTurn=(G[s].drawsTurn||0)+1;if(G[s].drawsTurn===2)gearOf(s).filter(g=>g.k==="u074").forEach(()=>later(async()=>{const t=await chooseUnit(s,{prompt:"Frigid Jewel : +2 Might à une unité alliée.",filter:x=>x.owner===s,ai:c=>strongestOf(c.filter(atBF))||c[0]});if(t){t.mods.push(2);log(`Frigid Jewel : ${nm(t.k)} +2 Might.`,s);}}));});
   // Déplacements : Mageseeker Investigator, Baron Pit
   const _mu=moveUnits;
   moveUnits=async function(s,units,dest){
@@ -521,8 +521,8 @@ let UNL_REPEAT=0;
       if(!(await payMaybe(s,{e:0,p:{A:n}},"Mageseeker Investigator",`Payer ${n} Puissance pour déplacer ${units.length} unités ensemble ?`,true))){units=units.slice(0,1);log("Mageseeker Investigator : une seule unité se déplace.",s);}}
     return _mu(s,units,dest);};
   // Combat : Vilemaw, victoire (Grim Resolve, Légende Kha'Zix), énergie de Diana
-  const _rco=resolveCombat;
-  resolveCombat=async function(){
+  
+  RULES.layer("resolveCombat",{id:"unleashed:525",order:20,file:"legacy/unleashed.js",note:""},_rco=>async function(){
     const C0=G.combat; if(!C0) return _rco();
     const b=C0.b, att=C0.att, before=[...G.bfs[b].units];
     const vm=before.filter(u=>u.k==="u060");const sil=before.filter(u=>!u.stun&&vm.some(v=>v.owner!==u.owner&&might(u,u.owner===att)<might(v,v.owner===att)));sil.forEach(u=>u.stun=true);
@@ -534,15 +534,15 @@ let UNL_REPEAT=0;
     if(hasLeg(w,"khazix")) gainXP(w,1,"Légende Kha'Zix");
     (w===att?aA:dA).filter(u=>u.tmp&&u.tmp.grim).forEach(()=>gainXP(w,2,"Grim Resolve"));
     render();
-  };
+  });
   // Score : Brush (retour au champ d'origine), Sumpworks Map
-  const _sb=scoreBF;
-  scoreBF=function(s,b,how){const before=G[s].score;_sb(s,b,how);const bf=G.bfs[b];
+  
+  RULES.layer("scoreBF",{id:"unleashed:540",order:20,file:"legacy/unleashed.js",note:""},_sb=>function(s,b,how){const before=G[s].score;_sb(s,b,how);const bf=G.bfs[b];
     if(G[s].score>before){gearOf(ENEMY(s)).filter(g=>g.k==="u085").forEach(()=>drawN(ENEMY(s),1,"Sumpworks Map"));
-      if(bf.key==="brush"&&bf.orig){const o=bf.orig;later(async()=>{if(bf.key!=="brush"||bf.orig!==o)return;if(!(await yesNo(s,"Brush",`Tu as marqué ici : remplacer le Brush par ${o.name} ?`,()=>!hasLeg(s,"ivern"))))return;bf.key=o.key;bf.name=o.name;bf.eff=o.eff;bf.orig=null;log(`Le Brush redevient ${o.name}.`,s);render();});}}};
-  const _tg=tgFilter; tgFilter=function(spec,s,picks,ctx){const f=_tg(spec,s,picks,ctx);return u=>f(u)&&!protectedFrom(u,s);};
-  const _cu=chooseUnit; chooseUnit=async function(s,o){const f=o.filter;if(o.noChoose)return _cu(s,o);return _cu(s,{...o,filter:x=>f(x)&&!(protectedFrom(x,s)&&!/tu dois|tue une de tes|choisis une de tes/i.test(o.prompt||""))});};
-  const _ru=readyU; readyU=function(u,s){if(C[u.k].noReady)return;return _ru(u,s);};
+      if(bf.key==="brush"&&bf.orig){const o=bf.orig;later(async()=>{if(bf.key!=="brush"||bf.orig!==o)return;if(!(await yesNo(s,"Brush",`Tu as marqué ici : remplacer le Brush par ${o.name} ?`,()=>!hasLeg(s,"ivern"))))return;bf.key=o.key;bf.name=o.name;bf.eff=o.eff;bf.orig=null;log(`Le Brush redevient ${o.name}.`,s);render();});}}});
+   RULES.layer("tgFilter",{id:"unleashed:543",order:30,file:"legacy/unleashed.js",note:""},_tg=>function(spec,s,picks,ctx){const f=_tg(spec,s,picks,ctx);return u=>f(u)&&!protectedFrom(u,s);});
+   RULES.layer("chooseUnit",{id:"unleashed:544",order:20,file:"legacy/unleashed.js",note:""},_cu=>async function(s,o){const f=o.filter;if(o.noChoose)return _cu(s,o);return _cu(s,{...o,filter:x=>f(x)&&!(protectedFrom(x,s)&&!/tu dois|tue une de tes|choisis une de tes/i.test(o.prompt||""))});});
+   RULES.layer("readyU",{id:"unleashed:545",order:10,file:"legacy/unleashed.js",note:""},_ru=>function(u,s){if(C[u.k].noReady)return;return _ru(u,s);});
 })();
 // Baron Nashor : ajoute le champ Baron Pit
 async function baronPlay(s,k,o){
@@ -571,7 +571,7 @@ async function unlCounter(ck,caster,k,T){
   if(d==="O") toast(`${nm(ck)} ! L'adversaire contre ${nm(k)}.`);
   return true;
 }
-(function(){const _cw=counterWindow;counterWindow=async function(caster,k,T){const d=ENEMY(caster);for(const ck of ["u131","u190","u106","u044"])if(G[d].hand.includes(ck)&&await unlCounter(ck,caster,k,T))return true;return _cw(caster,k,T);};})();
+(function(){RULES.layer("counterWindow",{id:"unleashed:574",order:30,file:"legacy/unleashed.js",note:""},_cw=>async function(caster,k,T){const d=ENEMY(caster);for(const ck of ["u131","u190","u106","u044"])if(G[d].hand.includes(ck)&&await unlCounter(ck,caster,k,T))return true;return _cw(caster,k,T);});})();
 // Square Up : Repeat en défaussant 1 carte
 function fixSquareUp(){const f=FX.u017;if(!f)return;const run=f.run;f.__rep=true;f.run=async(s,T,ctx)=>{await run(s,T,ctx);let i=0;while(G[s].hand.length&&i++<5){const y=await yesNo(s,"Square Up : Repeat","Défausser 1 carte pour répéter l'effet ?",()=>G[s].hand.length>=4);if(!y)break;const t=await chooseUnit(s,{prompt:"(Repeat) Square Up : Assault 4 ce tour-ci.",filter:()=>true,optional:true,ai:c=>strongestOf(c.filter(x=>x.owner===s&&isAttacking(x)))});if(!t)break;await discardN(s,1,"Square Up");await run(s,[t],ctx);}};}
 // Cartes jouables depuis la défausse (Undying Legion, Death from Below)
@@ -598,16 +598,16 @@ async function gxAct(s,uid,i){const u=allUnits().find(x=>x.uid===uid);if(!u||u.o
     if(t.dataset.trp){const k=t.dataset.trp;if(NET.on&&NET.role==="guest"){guestAct({cmd:"trp",k});return;}runP(()=>playFromTrash("P",k));}
     else{const [uid,i]=t.dataset.gx.split(":").map(Number);if(NET.on&&NET.role==="guest"){guestAct({cmd:"gx",uid,i});return;}runP(()=>gxAct("P",uid,i));}},true);
   const _ex=execGuestAction; execGuestAction=async function(cmd,w){if(cmd&&cmd.cmd==="trp")return await playFromTrash("O",cmd.k);if(cmd&&cmd.cmd==="gx")return await gxAct("O",cmd.uid,cmd.i);return _ex(cmd,w);};
-  const _ai=XH.aiTurn; XH.aiTurn=async()=>{await _ai();const s="O";
+   RULES.layer("XH.aiTurn",{id:"unleashed:601",order:40,file:"legacy/unleashed.js",note:""},_ai=>async()=>{await _ai();const s="O";
     for(const o of trashOpts(s)){if(o.k==="u186"&&!(FX.u186.aiMain&&FX.u186.aiMain(s)))continue;await playFromTrash(s,o.k);await wait(300);}
     for(const u of unitsOf(s)) if(extraActs(u,s).length&&u.ready&&!G.combat&&bfOf(u)>=0&&G.bfs[bfOf(u)].ctrl===s) await gxAct(s,u.uid,0);
     if(hasLeg(s,"lillia")&&G[s].legendReady&&canPay(s,actCost(LEGS.lillia.act,s),false)&&actCost(LEGS.lillia.act,s).e<=readyE(s)-1) await useLegend(s,0);
-  };
+  });
   // Sumpworks Map / jetons Gold de Pyke : rien à afficher de plus
 })();
 (function(){
-  const _up=XH.unitPlayed; XH.unitPlayed=async(u,s)=>{if(C[u.k].tempUnit)u.temp=true;await _up(u,s);};
-  gearBonus=function(u){return u.gear.reduce((n,g)=>n+((C[g.k].bonus||0)+(g.k==="u039"&&lvl(u.owner,3)?1:0))*(u.k==="s068"?2:1)+(C[g.k].brutal&&g.turn===G.turnNo?2:0),0);};
+   RULES.layer("XH.unitPlayed",{id:"unleashed:609",order:30,file:"legacy/unleashed.js",note:""},_up=>async(u,s)=>{if(C[u.k].tempUnit)u.temp=true;await _up(u,s);});
+  RULES.layer("gearBonus",{id:"unleashed:610",order:20,file:"legacy/unleashed.js",note:""},()=>function(u){return u.gear.reduce((n,g)=>n+((C[g.k].bonus||0)+(g.k==="u039"&&lvl(u.owner,3)?1:0))*(u.k==="s068"?2:1)+(C[g.k].brutal&&g.turn===G.turnNo?2:0),0);});
 })();
 
 // ---------- Chargement ----------
@@ -664,8 +664,8 @@ async function gxAct(s,uid,i){const u=allUnits().find(x=>x.uid===uid);if(!u||u.o
   for(const k of ["vex","rengar"]){const id=k==="vex"?"193":"183";if(UDATA[id]&&!LEGEND_IMG[k])LEGEND_IMG[k]=UDATA[id].img;}
   for(const [k,id] of Object.entries(UNL_BF)){const d=UDATA[id];if(!d)continue;BFS[k]={name:d.n,eff:UNL_BF_FR[k]};BF_IMG[k]=d.img;}
 })();
-(function(){const _kg=killGearRef;killGearRef=function(ref,label){_kg(ref,label);if(ref.k==="u078")sprites(ref.s,1,-1,"Sprite Fountain (Deathknell)");};})();
-(function(){const _ma=moveAny;moveAny=async function(s,u,label){await _ma(s,u,label);if(u.owner!==s&&locate(u.uid))await enemyMoved(s,u);};})();
+(function(){RULES.layer("killGearRef",{id:"unleashed:667",order:20,file:"legacy/unleashed.js",note:""},_kg=>function(ref,label){_kg(ref,label);if(ref.k==="u078")sprites(ref.s,1,-1,"Sprite Fountain (Deathknell)");});})();
+(function(){RULES.layer("moveAny",{id:"unleashed:668",order:10,file:"legacy/unleashed.js",note:""},_ma=>async function(s,u,label){await _ma(s,u,label);if(u.owner!==s&&locate(u.uid))await enemyMoved(s,u);});})();
 
 // Jetons Reflection créés dynamiquement chez l'hôte : les recréer côté invité
 {const _ga=guestApply;guestApply=function(t){try{(String(t).match(/"rfl_[^"]+"/g)||[]).forEach(q=>{const rk=q.slice(1,-1),k=rk.slice(4);if(!C[rk]&&C[k])reflectionOf(k);});}catch(e){}return _ga.apply(this,arguments);};}

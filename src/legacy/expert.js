@@ -200,8 +200,8 @@ moveUnits=async function(s,units,dest){
   if(s==="O"&&EXP_LOCK&&G.active==="O"&&!G.combat) return [];
   return _moveUnitsLock.apply(this,arguments);
 };
-const _aiTurnPlan=XH.aiTurn;
-XH.aiTurn=async()=>{
+
+RULES.layer("XH.aiTurn",{id:"expert:204",order:110,file:"legacy/expert.js",note:""},_aiTurnPlan=>async()=>{
   EXP_LOCK=false;
   if(AI_LEVEL===4&&aiOn()&&EXP_DEPTH===0&&!G.over&&!G.puzzle&&["plan","both"].includes(window.EXP_MODE||"plan")){
     let ind=null;if(!SIM){ind=document.createElement("div");ind.className="expthink";ind.textContent="Le bot Expert réfléchit à ses attaques…";document.body.appendChild(ind);await new Promise(r=>setTimeout(r,60));}
@@ -219,9 +219,9 @@ XH.aiTurn=async()=>{
     }
   }
   return _aiTurnPlan();
-};
-const _aiEndPlan=XH.aiEnd;
-XH.aiEnd=async()=>{EXP_LOCK=false;if(_aiEndPlan&&!(AI_LEVEL===4&&["plan","both"].includes(window.EXP_MODE||"plan")))await _aiEndPlan();};
+});
+
+RULES.layer("XH.aiEnd",{id:"expert:224",order:20,file:"legacy/expert.js",note:""},_aiEndPlan=>async()=>{EXP_LOCK=false;if(_aiEndPlan&&!(AI_LEVEL===4&&["plan","both"].includes(window.EXP_MODE||"plan")))await _aiEndPlan();});
 // Expert : pas d'unité à 1 Might seule sur Frozen Fortress (elle mourrait avant de marquer)
 (function(){const _m=moveUnits;moveUnits=async function(s,units,dest){
  if(s==="O"&&EXP()&&G.active==="O"&&dest>=0&&!G.combat&&units.length){const bf=G.bfs[dest];

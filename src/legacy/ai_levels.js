@@ -10,31 +10,31 @@ const aiOn=()=>!(typeof NET!=="undefined"&&NET.on);
 const rnd=()=>Math.random();
 
 // --- Réserve d'énergie (Facile : joue moins de cartes par tour)
-const _aiReserveL=aiReserve;
-aiReserve=function(){const r=_aiReserveL();return aiOn()&&AI_LEVEL===1&&G.O.runes.length>=3?Math.max(r,1):r;};
+
+RULES.layer("aiReserve",{id:"ai_levels:14",order:10,file:"legacy/ai_levels.js",note:""},_aiReserveL=>function(){const r=_aiReserveL();return aiOn()&&AI_LEVEL===1&&G.O.runes.length>=3?Math.max(r,1):r;});
 
 // --- Réactions en combat
-const _aiCombatResponseL=aiCombatResponse;
-aiCombatResponse=async function(){
+
+RULES.layer("aiCombatResponse",{id:"ai_levels:18",order:10,file:"legacy/ai_levels.js",note:""},_aiCombatResponseL=>async function(){
   if(aiOn()&&AI_LEVEL===1&&rnd()<0.6) return false;
   return _aiCombatResponseL();
-};
+});
 
 // --- Contres (Defy et assimilés)
-const _aiWantsCounterL=aiWantsCounter;
-aiWantsCounter=function(caster,k,T){
+
+RULES.layer("aiWantsCounter",{id:"ai_levels:25",order:10,file:"legacy/ai_levels.js",note:""},_aiWantsCounterL=>function(caster,k,T){
   if(!aiOn()) return _aiWantsCounterL(caster,k,T);
   if(AI_LEVEL===1) return rnd()<0.3&&_aiWantsCounterL(caster,k,T);
   if(AI_LEVEL===3){const c=C[k];return _aiWantsCounterL(caster,k,T)||c.type==="spell"&&(c.e>=2||T.some(u=>u.owner==="O"))||["arise","sabotage","guards"].includes(k);}
   return _aiWantsCounterL(caster,k,T);
-};
+});
 
 // --- Cartes cachées (Facile : en cache moins souvent)
-const _hideCardL=hideCard;
-hideCard=async function(s,k,b,idx){
+
+RULES.layer("hideCard",{id:"ai_levels:34",order:30,file:"legacy/ai_levels.js",note:""},_hideCardL=>async function(s,k,b,idx){
   if(s==="O"&&aiOn()&&AI_LEVEL===1&&rnd()<0.6) return false;
   return _hideCardL(s,k,b,idx);
-};
+});
 
 // --- Attaques
 const _moveUnitsL=moveUnits;
@@ -49,8 +49,8 @@ moveUnits=async function(s,units,dest){
   return _moveUnitsL(s,units,dest);
 };
 // Difficile : avant les déplacements habituels, cherche les attaques qui conquièrent à coup sûr
-const _aiTurnL=XH.aiTurn;
-XH.aiTurn=async()=>{
+
+RULES.layer("XH.aiTurn",{id:"ai_levels:53",order:90,file:"legacy/ai_levels.js",note:""},_aiTurnL=>async()=>{
   await _aiTurnL();
   if(!aiOn()||AI_LEVEL!==3||G.over) return;
   const O=G.O;
@@ -73,7 +73,7 @@ XH.aiTurn=async()=>{
       if(sum-defSum>margin||team.length===avail.length){await moveUnits("O",team,b);await wait(300);}
     }
   }
-};
+});
 
 // --- Main de départ (Difficile : renvoie jusqu'à 2 cartes chères)
 const _newGameL=newGame;
@@ -120,8 +120,8 @@ function expThreat(b){
 }
 function expDef(b){const bf=G.bfs[b];return bf.units.filter(u=>u.owner==="O").reduce((n,u)=>n+(u.stun?0:might(u)),0);}
 // 1) réserve d'énergie pour les réactions en combat
-const _aiReserveX=aiReserve;
-aiReserve=function(){
+
+RULES.layer("aiReserve",{id:"ai_levels:124",order:20,file:"legacy/ai_levels.js",note:""},_aiReserveX=>function(){
   const r=_aiReserveX();
   if(!EXP()||!EXPF.reserve) return r;
   const O=G.O; if(!G.P.base.length&&!unitsOf("P").length) return r;
@@ -130,7 +130,7 @@ aiReserve=function(){
   // seulement si on garde quand même de quoi développer (sinon on joue normalement)
   const keep=Math.min(reac[0],Math.max(0,O.runes.length-2));
   return Math.max(r,keep);
-};
+});
 // 2) attaques : pas d'échange perdant, sauf pour empêcher l'adversaire de gagner
 const _moveUnitsX=moveUnits;
 moveUnits=async function(s,units,dest){
@@ -149,13 +149,13 @@ moveUnits=async function(s,units,dest){
   return _moveUnitsX.apply(this,arguments);
 };
 // 3) passe de début de déplacements : victoire d'abord, puis conquêtes sûres (comme Difficile)
-const _aiTurnX=XH.aiTurn;
-XH.aiTurn=async()=>{
+
+RULES.layer("XH.aiTurn",{id:"ai_levels:153",order:100,file:"legacy/ai_levels.js",note:""},_aiTurnX=>async()=>{
   if(EXP()){const lv=AI_LEVEL;AI_LEVEL=3;try{await _aiTurnX();}finally{AI_LEVEL=lv;}}
   else await _aiTurnX();
-};
+});
 // 4) fin de tour : renforcer les champs menacés avec les unités restées à la base
-XH.aiEnd=async()=>{
+RULES.layer("XH.aiEnd",{id:"ai_levels:158",order:10,file:"legacy/ai_levels.js",note:"4) fin de tour : renforcer les champs menacés avec les unités restées à la base"},()=>async()=>{
   if(!EXP()) return;
   const O=G.O;
   if(EXPF.extra){
@@ -184,7 +184,7 @@ XH.aiEnd=async()=>{
     await _moveUnitsX("O",[u],best); await wait(200);
   }
   if(EXPF.allin){for(const u of O.base.filter(u=>u.ready&&!u.noMove)){const b=G.bfs.findIndex(bf=>bf.ctrl==="O");if(b<0)break;await _moveUnitsX("O",[u],b);}}
-};
+});
 // 5) main de départ : renvoie les cartes chères et cherche une carte jouable tôt
 const _newGameX=newGame;
 newGame=function(pk,ok){
@@ -199,8 +199,8 @@ function expMulligan(S){
   if(n<2&&!S.hand.some(k=>C[k]&&C[k].e<=2)){let hi=-1,he=-1;S.hand.forEach((k,i)=>{if(C[k].e>he){he=C[k].e;hi=i;}});if(hi>=0&&he>=3&&S.deck.length){S.deck.push(S.hand.splice(hi,1)[0]);S.hand.push(S.deck.shift());}}
 }
 // Contres et réactions : comme Difficile
-const _aiWantsCounterX=aiWantsCounter;
-aiWantsCounter=function(caster,k,T){if(EXP()){const lv=AI_LEVEL;AI_LEVEL=3;try{return _aiWantsCounterX(caster,k,T);}finally{AI_LEVEL=lv;}}return _aiWantsCounterX(caster,k,T);};
+
+RULES.layer("aiWantsCounter",{id:"ai_levels:203",order:20,file:"legacy/ai_levels.js",note:""},_aiWantsCounterX=>function(caster,k,T){if(EXP()){const lv=AI_LEVEL;AI_LEVEL=3;try{return _aiWantsCounterX(caster,k,T);}finally{AI_LEVEL=lv;}}return _aiWantsCounterX(caster,k,T);});
 
 // Expert : sur un champ libre, envoie une unité capable de le garder si possible
 const _moveUnitsG=moveUnits;

@@ -236,8 +236,8 @@ const SND=(()=>{
       }
       cur.game=G;prev=cur;}}catch(e){}
     return r;};
-  const _pc=playCard;
-  playCard=async function(s,k,o){const r=await _pc.apply(this,arguments);if(r!==false&&C[k]){lastCard=Date.now();SND.play(C[k].type==="unit"?"unit":"card");}return r;};
+  
+  RULES.layer("playCard",{id:"fx_audio:240",order:90,file:"legacy/fx_audio.js",note:""},_pc=>async function(s,k,o){const r=await _pc.apply(this,arguments);if(r!==false&&C[k]){lastCard=Date.now();SND.play(C[k].type==="unit"?"unit":"card");}return r;});
   document.addEventListener("click",e=>{const t=e.target.closest&&e.target;if(!t)return;
     const pr=t.closest("[data-pr]");
     if(pr){lastRune=Date.now();const m=/\bm1\b/.test(pr.className)?2:/\bm2\b/.test(pr.className)?0:1;const ready=!pr.querySelector(".rune.ex");SND.play(!ready?(m?"rune":"click"):m===1?"rune":m===2?"recycle":"click");return;}
@@ -287,15 +287,15 @@ const SND=(()=>{
     [...aEl,...dEl].forEach(e=>e.classList.remove("fxhit"));
     ov.classList.add("out");setTimeout(()=>ov.remove(),400);sec.classList.remove("fxclash");
   }
-  const _rc=resolveCombat;
+  
   let resolving=null;
-  resolveCombat=async function(){
+  RULES.layer("resolveCombat",{id:"fx_audio:292",order:50,file:"legacy/fx_audio.js",note:""},_rc=>async function(){
     if(resolving&&G&&resolving===G.combat) return; // déjà en cours (animation) : on ne résout pas deux fois
     const C0=G&&G.combat; resolving=C0;
     try{if(!off()&&C0&&!(typeof SIM!=="undefined"&&SIM)){try{await combatShow();}catch(e){}}
       if(!G||!G.combat||G.combat!==C0) return;
       return await _rc.apply(this,arguments);}
-    finally{if(resolving===C0)resolving=null;}};
+    finally{if(resolving===C0)resolving=null;}});
   // les unités qui meurent éclatent
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains("fxghost")){const r=n.getBoundingClientRect();spark(r.left+r.width/2,r.top+r.height/2,14,"#ff7a5c");}}))).observe($("fxlayer")||document.body,{childList:true});
 

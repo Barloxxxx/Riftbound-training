@@ -56,13 +56,13 @@ function useSource(s,g){g.ready=false;const a=ADD_GEAR[g.k];for(const [d,n] of O
     const S=G[s], saved={...S.pool}; addSources(s).forEach(g=>{for(const [d,n] of Object.entries(ADD_GEAR[g.k]))S.pool[d]=(S.pool[d]||0)+n;});
     const r2=_plan(s,cost,isSpell); S.pool=saved; if(r2) r2.needGear=true; return r2;
   };
-  const _aiPay=aiPay;
-  aiPay=function(cost,isSpell,label){
+  
+  RULES.layer("aiPay",{id:"origins2:60",order:10,file:"legacy/origins2.js",note:""},_aiPay=>function(cost,isSpell,label){
     if(isFree(cost)) return true;
     let plan=planPay("O",cost,isSpell);
     if(plan&&plan.needGear){for(const g of addSources("O")){useSource("O",g);const p=_plan("O",cost,isSpell);if(p)break;}}
     return _aiPay(cost,isSpell,label);
-  };
+  });
   const _rp=remotePay;
   remotePay=async function(cost,isSpell,label){
     const p=planPay("O",cost,isSpell);
@@ -249,42 +249,42 @@ Object.assign(XH,{
 // Hooks existants complétés
 (function(){
   const X={...XH};
-  XH.might=(u,asAtt,m)=>X.might(u,asAtt,m);
+  RULES.layer("XH.might",{id:"origins2:252",order:10,file:"legacy/origins2.js",note:""},__suivante=>(u,asAtt,m)=>__suivante(u,asAtt,m));
   // Mask of Foresight : déclenché quand l'unité devient attaquante/défenseuse seule (valeur figée, +1 par Mask)
-  {const _at=XH.attack;XH.attack=async(att,b,A,D)=>{for(const [side,L] of [[att,A],[ENEMY(att),D]]){const n=gearOf(side).filter(g=>g.k==="o060").length;if(n&&L&&L.length===1&&locate(L[0].uid)){L[0].mods.push(n);log(`Mask of Foresight : ${nm(L[0].k)} est seule, +${n} Might ce tour-ci.`,side);}}return _at(att,b,A,D);};}
-  XH.deflect=u=>{const n=X.deflect(u);return n||(u.buff&&gearOf(u.owner).some(g=>g.k==="o063")?1:0);};
-  XH.died=(u,lb)=>{X.died(u,lb);const s=u.owner;
+  {RULES.layer("XH.attack",{id:"origins2:254",order:10,file:"legacy/origins2.js",note:"Mask of Foresight : déclenché quand l'unité devient attaquante/défenseuse seule (valeur figée, +1 pa"},_at=>async(att,b,A,D)=>{for(const [side,L] of [[att,A],[ENEMY(att),D]]){const n=gearOf(side).filter(g=>g.k==="o060").length;if(n&&L&&L.length===1&&locate(L[0].uid)){L[0].mods.push(n);log(`Mask of Foresight : ${nm(L[0].k)} est seule, +${n} Might ce tour-ci.`,side);}}return _at(att,b,A,D);});}
+  RULES.layer("XH.deflect",{id:"origins2:255",order:10,file:"legacy/origins2.js",note:""},__suivante=>u=>{const n=__suivante(u);return n||(u.buff&&gearOf(u.owner).some(g=>g.k==="o063")?1:0);});
+  RULES.layer("XH.died",{id:"origins2:256",order:10,file:"legacy/origins2.js",note:""},__suivante=>(u,lb)=>{__suivante(u,lb);const s=u.owner;
     if(G.casting) G.spellKills=(G.spellKills||0)+1; // tuer sa propre unité avec son propre sort compte aussi (Immortal Phoenix)
     if(u.buff&&gearOf(s).some(g=>g.k==="o228")){const t=strongestOf(unitsOf(s).filter(x=>!x.buff));if(t)buffUnit(t,"Vanguard Helm");}
-    if(u.stun){const e=ENEMY(s),g=gearOf(e).find(x=>x.k==="o072"&&x.ready);if(g){g.ready=false;drawN(e,1,"Solari Shrine");}}};
-  XH.beginning=async s=>{await X.beginning(s);if(gearOf(s).some(g=>g.k==="o101")&&G.bfs.some(b=>b.hidden&&b.hidden.owner===s))drawN(s,1,"Mushroom Pouch");};
-  XH.conquer=async(s,b)=>{await X.conquer(s,b);if(hasLeg(s,"sett")&&!G[s].legendReady){G[s].legendReady=true;log("Légende Sett : elle se redresse.",s);}
+    if(u.stun){const e=ENEMY(s),g=gearOf(e).find(x=>x.k==="o072"&&x.ready);if(g){g.ready=false;drawN(e,1,"Solari Shrine");}}});
+  RULES.layer("XH.beginning",{id:"origins2:260",order:10,file:"legacy/origins2.js",note:""},__suivante=>async s=>{await __suivante(s);if(gearOf(s).some(g=>g.k==="o101")&&G.bfs.some(b=>b.hidden&&b.hidden.owner===s))drawN(s,1,"Mushroom Pouch");});
+  RULES.layer("XH.conquer",{id:"origins2:261",order:10,file:"legacy/origins2.js",note:""},__suivante=>async(s,b)=>{await __suivante(s,b);if(hasLeg(s,"sett")&&!G[s].legendReady){G[s].legendReady=true;log("Légende Sett : elle se redresse.",s);}
     const bf=G.bfs[b];
-    if(bf.key==="candlelit"&&G[s].deck.length){const S=G[s];const top=S.deck.slice(0,2);for(const k of top){const y=await chooseOpt(s,{title:"The Candlelit Sanctum",body:`Recycler ${nm(k)} (dessus de ton deck) ?`,options:[{label:"Le garder",value:false},{label:"Le recycler",value:true}],ai:()=>C[k].e>=7});if(y){S.deck.splice(S.deck.indexOf(k),1);S.deck.push(k);recycled(s);}}}};
-  XH.hold=async(s,b)=>{await X.hold(s,b);const bf=G.bfs[b];
+    if(bf.key==="candlelit"&&G[s].deck.length){const S=G[s];const top=S.deck.slice(0,2);for(const k of top){const y=await chooseOpt(s,{title:"The Candlelit Sanctum",body:`Recycler ${nm(k)} (dessus de ton deck) ?`,options:[{label:"Le garder",value:false},{label:"Le recycler",value:true}],ai:()=>C[k].e>=7});if(y){S.deck.splice(S.deck.indexOf(k),1);S.deck.push(k);recycled(s);}}}});
+  RULES.layer("XH.hold",{id:"origins2:264",order:10,file:"legacy/origins2.js",note:""},__suivante=>async(s,b)=>{await __suivante(s,b);const bf=G.bfs[b];
     if(bf.key==="reckoner") for(const u of bf.units.filter(x=>x.owner===s)){if(!locate(u.uid))continue;if(FX[u.k]&&FX[u.k].onConquer) await FX[u.k].onConquer(u,s,b);if(typeof eqHook==="function")for(const f of eqHook(u,"onConquer"))await f(u,s,b);}
-    if(bf.key==="tomb"){const S=G[s],ck=DECKS[S.deckKey].champ;const i=S.trash.indexOf(ck);if(i>=0&&!S.champ){S.trash.splice(i,1);S.champ=ck;log(`Hallowed Tomb : ${nm(ck)} retourne dans ta zone de champion.`,s);}}};
-  XH.entersReady=(s,u)=>{if(G[s].nextReady){G[s].nextReady=false;return true;}return X.entersReady(s,u);};
-  XH.cost=(k,s,e)=>{e=X.cost(k,s,e);if(k==="o014")e=Math.max(0,e-Math.max(0,...unitsOf(s).map(u=>might(u))));return e;};
-  XH.unitOptions=(s,k,src,opts,okCost)=>{X.unitOptions(s,k,src,opts,okCost);const c=C[k];
+    if(bf.key==="tomb"){const S=G[s],ck=DECKS[S.deckKey].champ;const i=S.trash.indexOf(ck);if(i>=0&&!S.champ){S.trash.splice(i,1);S.champ=ck;log(`Hallowed Tomb : ${nm(ck)} retourne dans ta zone de champion.`,s);}}});
+  RULES.layer("XH.entersReady",{id:"origins2:267",order:10,file:"legacy/origins2.js",note:""},__suivante=>(s,u)=>{if(G[s].nextReady){G[s].nextReady=false;return true;}return __suivante(s,u);});
+  RULES.layer("XH.cost",{id:"origins2:268",order:10,file:"legacy/origins2.js",note:""},__suivante=>(k,s,e)=>{e=__suivante(k,s,e);if(k==="o014")e=Math.max(0,e-Math.max(0,...unitsOf(s).map(u=>might(u))));return e;});
+  RULES.layer("XH.unitOptions",{id:"origins2:269",order:10,file:"legacy/origins2.js",note:""},__suivante=>(s,k,src,opts,okCost)=>{__suivante(s,k,src,opts,okCost);const c=C[k];
     if(c.altCosts&&mainOK(s))for(const a of c.altCosts(s)){const b=costOf(k,s,{alt:a.alt});if(okCost(b,false))opts.push({label:`${a.label} (${costLabel(b)})`,go:()=>playCard(s,k,{...src,alt:a.alt})});}
     // Mageseeker Warden : l'adversaire ne peut jouer ses unités que dans sa base
-    if(unitsOf(ENEMY(s)).some(u=>u.k==="o070"&&atBF(u))){for(let i=opts.length-1;i>=0;i--)if(!/dans ta base/.test(opts[i].label))opts.splice(i,1);}};
-  XH.played=(s,k)=>{X.played(s,k);};
-  XH.endTurn=s=>{X.endTurn(s);["P","O"].forEach(x=>{G[x].freeHide=false;G[x].tome=false;});};
+    if(unitsOf(ENEMY(s)).some(u=>u.k==="o070"&&atBF(u))){for(let i=opts.length-1;i>=0;i--)if(!/dans ta base/.test(opts[i].label))opts.splice(i,1);}});
+  RULES.layer("XH.played",{id:"origins2:273",order:10,file:"legacy/origins2.js",note:""},__suivante=>(s,k)=>{__suivante(s,k);});
+  RULES.layer("XH.endTurn",{id:"origins2:274",order:10,file:"legacy/origins2.js",note:""},__suivante=>s=>{__suivante(s);["P","O"].forEach(x=>{G[x].freeHide=false;G[x].tome=false;});});
   // Combat : dégâts en excès (Tryndamere)
-  const _assign=assign;
-  assign=function(dmg,targets,asAtt){const need0=targets.reduce((n,t)=>n+Math.max(0,Math.max(1,might(t,asAtt))-t.dmg),0);_assign(dmg,targets,asAtt);
-    if(!asAtt&&G.combat){const ex=Math.max(0,dmg-need0);allUnits().filter(u=>u.owner===G.combat.att&&bfOf(u)===G.combat.b&&u.k==="o034").forEach(u=>u.tmp.excess=ex);}};
+  
+  RULES.layer("assign",{id:"origins2:277",order:10,file:"legacy/origins2.js",note:""},_assign=>function(dmg,targets,asAtt){const need0=targets.reduce((n,t)=>n+Math.max(0,Math.max(1,might(t,asAtt))-t.dmg),0);_assign(dmg,targets,asAtt);
+    if(!asAtt&&G.combat){const ex=Math.max(0,dmg-need0);allUnits().filter(u=>u.owner===G.combat.att&&bfOf(u)===G.combat.b&&u.k==="o034").forEach(u=>u.tmp.excess=ex);}});
   // Mistfall : redresser une unité buffée
-  const _buff=buffUnit;
-  buffUnit=function(u,label){const r=_buff(u,label);if(r&&!u.ready){const s=u.owner,g=gearOf(s).find(x=>x.k==="o152"&&x.ready);if(g)later(async()=>{if(u.ready||!locate(u.uid)||!g.ready||!canPay(s,{e:0,p:{B:1}},false))return;const y=await chooseOpt(s,{title:"Mistfall",body:`Payer 1 Corps et épuiser Mistfall pour redresser ${nm(u.k)} ?`,options:[{label:"Oui",value:true},{label:"Non",value:false}],ai:()=>true});if(y&&await pay(s,{e:0,p:{B:1}},false,"Mistfall")){g.ready=false;readyU(u,s);}});}return r;};
+  
+  RULES.layer("buffUnit",{id:"origins2:281",order:10,file:"legacy/origins2.js",note:""},_buff=>function(u,label){const r=_buff(u,label);if(r&&!u.ready){const s=u.owner,g=gearOf(s).find(x=>x.k==="o152"&&x.ready);if(g)later(async()=>{if(u.ready||!locate(u.uid)||!g.ready||!canPay(s,{e:0,p:{B:1}},false))return;const y=await chooseOpt(s,{title:"Mistfall",body:`Payer 1 Corps et épuiser Mistfall pour redresser ${nm(u.k)} ?`,options:[{label:"Oui",value:true},{label:"Non",value:false}],ai:()=>true});if(y&&await pay(s,{e:0,p:{B:1}},false,"Mistfall")){g.ready=false;readyU(u,s);}});}return r;});
   // Options de jeu : sorts gratuits en dépensant un buff
-  const _po=playOptionsS;
-  playOptionsS=function(s,k,src){const o=_po(s,k,src);const c=C[k];
+  
+  RULES.layer("playOptionsS",{id:"origins2:284",order:10,file:"legacy/origins2.js",note:""},_po=>function(s,k,src){const o=_po(s,k,src);const c=C[k];
     if(c.type==="spell"&&c.buffFree&&unitsOf(s).some(u=>u.buff>0)){const ok=c.speed==="normal"?mainOK(s):reactOK(s);if(ok&&hasTargets(k,s,{}))o.push({label:"Dépenser un buff : gratuit",go:()=>playCard(s,k,{...src,free:true,spendBuff:true})});}
     if(c.type==="gear"&&!c.equip&&mainOK(s)){/* déjà géré : « Jouer » */}
-    return o;};
+    return o;});
   // Unités : capacités sous forme de fonction (Udyr) + Heimerdinger
   const actsOf=(u,s)=>{const a=FX[u.k]&&FX[u.k].acts;let l=typeof a==="function"?a(u,s):(a||[]);
     if(u.k==="o111"){
@@ -295,19 +295,19 @@ Object.assign(XH,{
     }
     return l;};
   window.__actsOf=actsOf;
-  unitAct=async function(s,uid,i){const u=allUnits().find(x=>x.uid===uid);if(!u||u.owner!==s)return false;const a=actsOf(u,s)[i];if(!a||!a.can(u,s))return false;await a.run(u,s);checkDeaths();await flushLater();render();return true;};
+  RULES.layer("unitAct",{id:"origins2:298",order:10,file:"legacy/origins2.js",note:""},()=>async function(s,uid,i){const u=allUnits().find(x=>x.uid===uid);if(!u||u.owner!==s)return false;const a=actsOf(u,s)[i];if(!a||!a.can(u,s))return false;await a.run(u,s);checkDeaths();await flushLater();render();return true;});
   const _uh=unitHTML;
   unitHTML=function(u){
     let h=_uh(u).replace(/<span class="ubtn" data-uact="[^"]*">[^<]*<\/span>/g,"");
     if(u.owner==="P"&&(mainOK()||reactOK())){const btns=actsOf(u,"P").map((x,i)=>x.can(u,"P")&&((x.speed==="action"||x.speed==="reaction")?(mainOK()||reactOK()):mainOK())?`<span class="ubtn" data-uact="${u.uid}:${i}">${x.label}</span>`:"").join("");if(btns)h=h.replace(/<\/div>$/,btns+"</div>");}
     return h;};
-  const _ul=useLegend; useLegend=async s=>{const r=await _ul(s);await flushLater();render();return r;};
+   RULES.layer("useLegend",{id:"origins2:304",order:10,file:"legacy/origins2.js",note:""},_ul=>async s=>{const r=await _ul(s);await flushLater();render();return r;});
   // bot : activations d'unités (fonction) et d'équipements
-  const _ai=XH.aiTurn;
-  XH.aiTurn=async()=>{await _ai();const s="O";
+  
+  RULES.layer("XH.aiTurn",{id:"origins2:307",order:10,file:"legacy/origins2.js",note:""},_ai=>async()=>{await _ai();const s="O";
     for(const g of [...gearOf(s)]){const a=FX[g.k]&&FX[g.k].gact;if(a&&a.can(g,s)&&a.ai&&a.ai(g,s)&&(!a.cost||canPay(s,a.cost,false))){await gearAct(s,g.gid);await wait(300);}}
     for(const u of unitsOf(s)){const a=FX[u.k]&&FX[u.k].acts;if(typeof a!=="function")continue;const l=a(u,s);for(let i=0;i<l.length;i++)if(l[i].ai&&l[i].ai()&&l[i].can()){await l[i].run();checkDeaths();render();await wait(300);break;}}
-  };
+  });
 })();
 
 // ---------- Affichage des équipements posés ----------

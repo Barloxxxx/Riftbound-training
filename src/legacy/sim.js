@@ -11,7 +11,7 @@ const _showMullSIM=showMulligan; showMulligan=function(){if(SIM)return;return _s
 const _pickOptSIM=pickOptionP; pickOptionP=function(t,b,opts){if(SIM){const o=opts.find(x=>!x.disabled)||opts[0];return Promise.resolve(o&&o.value);}return _pickOptSIM.apply(this,arguments);};
 const _pickUnitSIM=pickUnitP; pickUnitP=function(p,f,opt){if(SIM){const c=allUnits().filter(f);return Promise.resolve(c[0]||null);}return _pickUnitSIM.apply(this,arguments);};
 const _pickBFSIM=pickBFP; pickBFP=function(p,f,opt){if(SIM){const c=G.bfs.map((_,i)=>i).filter(f);return Promise.resolve(c.length?c[0]:null);}return _pickBFSIM.apply(this,arguments);};
-const _paySIM=pay; pay=function(s,cost,isSpell,label){if(SIM&&s==="P")return Promise.resolve(isFree(cost));return _paySIM.apply(this,arguments);};
+ RULES.layer("pay",{id:"sim:14",order:10,file:"legacy/sim.js",note:""},_paySIM=>function(s,cost,isSpell,label){if(SIM&&s==="P")return Promise.resolve(isFree(cost));return _paySIM.apply(this,arguments);});
 const _toastSIM=toast; toast=function(){if(SIM)return;return _toastSIM.apply(this,arguments);};
 function simSwap(){
   const t=G.P;G.P=G.O;G.O=t;
@@ -23,13 +23,13 @@ function simSwap(){
   SIM.flip=!SIM.flip;
   if(typeof AI_LEVEL!=="undefined"&&SIM.lvA) AI_LEVEL=SIM.flip?SIM.lvA:SIM.lvB;
 }
-const _startTurnSIM=startTurn;
-startTurn=async function(s){
+
+RULES.layer("startTurn",{id:"sim:27",order:30,file:"legacy/sim.js",note:""},_startTurnSIM=>async function(s){
   if(SIM&&s==="P"&&!G.over){ if(G.turnNo>=SIM.maxTurns){G.over=true;G.winner=null;SIM.draw=true;return;} simSwap(); return _startTurnSIM.call(this,"O"); }
   return _startTurnSIM.apply(this,arguments);
-};
-const _startCombatSIM=startCombat;
-startCombat=async function(b,att){return _startCombatSIM.apply(this,arguments);};
+});
+
+RULES.layer("startCombat",{id:"sim:32",order:10,file:"legacy/sim.js",note:""},_startCombatSIM=>async function(b,att){return _startCombatSIM.apply(this,arguments);});
 // une partie : renvoie {win:"A"|"B"|null, turns, first:"A"|"B", score:[a,b]}
 function simOneGame(dA,dB){
   return new Promise(res=>{

@@ -75,5 +75,5 @@ export default [
   // Texte imprimé « [Repeat] 1 énergie + 1 Esprit » : la correction du 27/11 (tricky.js) remplaçait l'effet après la
   // mise en place de Repeat et le supprimait ; corrigé en phase 3 (correction ramenée dans la définition de la carte).
   { card: "Bellows Breath", rule: "garde son Repeat imprimé après la correction FAQ 168",
-    js: "G.P.runes=Array.from({length:6},()=>({dom:'M',ready:true}));const e=mkUnit('o210','O',true);G.bfs[0].units.push(e);let asked=null;chooseUnit=async(s,o)=>allUnits().filter(o.filter)[0]||null;chooseOpt=async(s,o)=>{asked=o.title;return false;};await FX.s080.run('P',[],{});return [[e.dmg,/Repeat/.test(asked||'')],[1,true]];" },
+    js: "G.P.runes=Array.from({length:6},()=>({dom:'M',ready:true}));const e=mkUnit('o210','O',true);G.bfs[0].units.push(e);let asked=null;chooseUnit=async(s,o)=>allUnits().filter(o.filter)[0]||null;chooseOpt=async(s,o)=>{asked=o.title;return false;};await FX.s080.run('P',[],{});return [[e.dmg>=1,/Repeat/.test(asked||'')],[true,true]];" }, // >= 1 : le champ tiré au sort (ex. Frozen Fortress) peut ajouter ses propres dégâts
 ];

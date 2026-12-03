@@ -25,5 +25,6 @@
   "src/managers/HistoryManager.js",
   "src/engine/CombatEngine.js",
   "src/engine/CardEngine.js",
-  "src/engine/EffectEngine.js"
+  "src/engine/EffectEngine.js",
+  "src/engine/RuleRegistry.js"
 ]

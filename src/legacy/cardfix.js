@@ -3,7 +3,7 @@
   Object.assign(IMG,{usprite:"1a90578f055e01515ebfb069dc3dbdba08d24da0-744x1039.png",bird:"949a2e43263a9fe0d957595325c7e2ebe06bf85f-744x1039.png",
     gold:IMG.gold||"e878c39b562a4e870e93b819c6d85cdf3fdc5238-744x1039.png"});
   if(typeof BF_IMG!=="undefined"){BF_IMG.baronpit=BF_IMG.baronpit||"e44f173629322a4e0c32d3f8902c294d4482ef42-1039x744.png";BF_IMG.brush=BF_IMG.brush||"fad09d6bd9bf38e376f430ecb0b400762420d061-1039x744.png";}
-  if(typeof reflectionOf==="function"){const _r=reflectionOf;reflectionOf=function(k){const rk=_r(k);try{if(!IMG[rk])IMG[rk]="80327b196c59841a67a65327974a93223a3c541a-744x1039.png";}catch(e){}return rk;};}
+  if(typeof reflectionOf==="function"){RULES.layer("reflectionOf",{id:"cardfix:6",order:10,file:"legacy/cardfix.js",note:""},_r=>function(k){const rk=_r(k);try{if(!IMG[rk])IMG[rk]="80327b196c59841a67a65327974a93223a3c541a-744x1039.png";}catch(e){}return rk;});}
 }catch(e){console.warn("tokimg",e);}})();
 // ===== Défausse jouable : la mention « Défausse » brille quand une carte peut en être jouée
 (function(){try{const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(G&&G.P&&typeof trashOpts==="function"){const on=!G.over&&G.active==="P"&&mainOK()&&trashOpts("P").length>0;
