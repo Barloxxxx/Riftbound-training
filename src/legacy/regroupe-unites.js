@@ -51,5 +51,5 @@ body.marena .unit .rb-stackn{min-width:40px;height:40px;border-radius:20px;font-
   const onBadge=e=>{const b=e.target.closest&&e.target.closest("[data-stack]");if(!b)return;e.stopPropagation();
     if(e.type!=="click")return;e.preventDefault();const k=b.dataset.stack;if(open.has(k))open.delete(k);else open.add(k);try{render();}catch(x){stack();}};
   ["click","pointerdown","touchstart","mousedown"].forEach(t=>document.addEventListener(t,onBadge,{capture:true,passive:false}));
-  VIEW.layer("render",{id:"regroupe-unites:52",order:960,file:"legacy/regroupe-unites.js",note:"Unités identiques regroupées"},_r=>function(){const r=_r.apply(this,arguments);try{stack();}catch(e){}return r;});
+  VIEW.layer("render",{id:"regroupe-unites:52",order:960,file:"legacy/regroupe-unites.js",note:"Unités identiques regroupées"},_r=>function(){const r=_r.apply(this,arguments);if((typeof SIM!=="undefined"&&SIM)||(typeof EXP_DEPTH!=="undefined"&&EXP_DEPTH))return r;try{stack();}catch(e){}return r;});
 })();

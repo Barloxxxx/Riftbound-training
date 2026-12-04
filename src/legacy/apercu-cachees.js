@@ -13,5 +13,5 @@
       else if(el.classList.contains("rb-hidpeek")){delete el.dataset.zoom;el.classList.remove("rb-hidpeek");}
     });
   }
-  VIEW.layer("render",{id:"apercu-cachees:15",order:900,file:"legacy/apercu-cachees.js",note:"Aperçu de ses propres cartes cachées"},_r=>function(){const r=_r.apply(this,arguments);try{decorate();}catch(e){}return r;});
+  VIEW.layer("render",{id:"apercu-cachees:15",order:900,file:"legacy/apercu-cachees.js",note:"Aperçu de ses propres cartes cachées"},_r=>function(){const r=_r.apply(this,arguments);if((typeof SIM!=="undefined"&&SIM)||(typeof EXP_DEPTH!=="undefined"&&EXP_DEPTH))return r;try{decorate();}catch(e){}return r;});
 })();
