@@ -141,7 +141,7 @@ async function expRolloutPlan(realG,plan,seed){
   setGameState(structuredClone(realG)); G.gid=null; G.shownEnd=true; G.combat=null; G.choose=null; G.pay=null;
   const rnd=expSeeded(seed); expDeterminize(G,rnd);
   if(typeof REPLAY!=="undefined")REPLAY=null;
-  SIM={flip:false,maxTurns:G.turnNo+(window.EXP_HOR||2),timeout:4000,cancel:false,lvA:3,lvB:3,rollout:true};
+  SIM={flip:false,maxTurns:G.turnNo+(window.EXP_HOR||2),timeout:EXP_MDEADLINE?Math.max(600,Math.min(4000,EXP_MDEADLINE-performance.now())):4000,cancel:false,lvA:3,lvB:3,rollout:true};
   AI_LEVEL=3;
   Math.random=expSeeded(seed^0x5bd1e995);
   let finished=false;
@@ -170,6 +170,7 @@ async function expRolloutPlan(realG,plan,seed){
   finished=true;
   return sc;
 }
+let EXP_MDEADLINE=0;
 async function expMovePlan(){
   const realG=G;
   let plans=expPlansFor(realG); if(plans.length<=1) return null;
@@ -178,19 +179,24 @@ async function expMovePlan(){
   if(!top.some(p=>!p.moves.length)) top.push(plans.find(p=>!p.moves.length)); // toujours tester « ne rien bouger »
   top.unshift({def:true,moves:[]}); // et le jeu habituel du bot
   const saved={SIM,lvl:AI_LEVEL,rep:typeof REPLAY!=="undefined"?REPLAY:null,st:window.setTimeout,rand:Math.random,undo:APP_RUNTIME.history.snapshotStack()};
-  const dets=window.EXP_DETS||(lite?1:3), score=top.map(()=>0);
+  const dets=window.EXP_DETS||(lite?1:3), score=top.map(()=>0), cnt=top.map(()=>0);
+  // Temps de réflexion maximum : sur un téléphone, les 24 simulations pouvaient durer plus d'une minute (écran figé).
+  // Quand le temps suffit (ordinateur), le choix est exactement le même qu'avant.
+  EXP_MDEADLINE=performance.now()+(window.EXP_BUDGET||(matchMedia("(max-width:700px)").matches?5000:12000));
   EXP_DEPTH=1; SIM_PAUSE=true;
   const st0=saved.st; window.setTimeout=(f,ms,...a)=>st0(f,0,...a);
   try{
-    for(let d=0;d<dets;d++){const seed=Math.floor(saved.rand()*4294967295);
-      for(let i=0;i<top.length;i++){try{score[i]+=await expRolloutPlan(realG,top[i],seed);}catch(e){score[i]-=50;}}}
-  }finally{
+    out: for(let d=0;d<dets;d++){const seed=Math.floor(saved.rand()*4294967295);
+      for(let i=0;i<top.length;i++){if((d>0||i>0)&&performance.now()>EXP_MDEADLINE)break out;
+        try{score[i]+=await expRolloutPlan(realG,top[i],seed);}catch(e){score[i]-=50;}cnt[i]++;}}
+  }finally{ EXP_MDEADLINE=0;
     setGameState(realG); SIM=saved.SIM; AI_LEVEL=saved.lvl; if(typeof REPLAY!=="undefined")REPLAY=saved.rep;
     window.setTimeout=saved.st; Math.random=saved.rand;
     if(saved.undo){APP_RUNTIME.history.restoreStack(saved.undo);}
     EXP_DEPTH=0; SIM_PAUSE=false;
   }
-  let best=0; score.forEach((s,i)=>{if(s>score[best]+(i>0?0:0)+(best===0?dets*(window.EXP_BIAS??1.5):0))best=i;});
+  const avg=score.map((s,i)=>cnt[i]?s/cnt[i]:-Infinity);
+  let best=0; avg.forEach((s,i)=>{if(s>avg[best]+(best===0?(window.EXP_BIAS??1.5):0))best=i;});
   if(window.EXP_DBG)EXP_DBG.push({t:realG.turnNo,n:top.length,sc:score.map(x=>Math.round(x/dets)),best,mv:top[best].moves&&top[best].moves.length});
   return top[best];
 }
