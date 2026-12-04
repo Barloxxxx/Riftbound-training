@@ -120,7 +120,8 @@ body.mcbon #sndbtn{display:none!important}
       ${dies?`<div class="mcskull">💀</div>`:""}</div>`;}
   function draw(){
     ensure();
-    const show=mob()&&G&&G.combat&&!G.over&&!inGuide()&&!(typeof SIM!=="undefined"&&SIM);
+    // Écran de combat plein écran retiré (décembre 2026) : sur téléphone, le combat se joue sur le plateau avec les mêmes animations que sur ordinateur (combat-fx.js).
+    const show=false&&mob()&&G&&G.combat&&!G.over&&!inGuide()&&!(typeof SIM!=="undefined"&&SIM);
     const key=combatKey();
     if(!show){
       if(host.classList.contains("on")&&lastKey&&!G.combat&&Date.now()>endT&&lastSnap){endAnim();return;}

@@ -105,7 +105,7 @@ function setAnim(v){ANIM=v;try{APP_RUNTIME.storage.setItem("rb_anim",v);}catch(e
       // conquêtes
       const ctrl=G.bfs.map(b=>b.ctrl);
       if(prevCtrl){const secs=document.querySelectorAll("#bfs .bf");ctrl.forEach((c,i)=>{if(c&&c!==prevCtrl[i]&&secs[i]){secs[i].classList.remove("fxconq-P","fxconq-O");void secs[i].offsetWidth;secs[i].classList.add("fxconq-"+c);
-        if(full()){const rr=secs[i].getBoundingClientRect();float(rr.left+rr.width/2,rr.top+30,c==="P"?"Conquis !":"Conquis par l'adversaire",c==="P"?"gold":"bad");}}});}
+        if(full()&&!(window.rbCombatResultT&&Date.now()-window.rbCombatResultT<3000)){const rr=secs[i].getBoundingClientRect();float(rr.left+rr.width/2,rr.top+30,c==="P"?"Conquis !":"Conquis par l'adversaire",c==="P"?"gold":"bad");}}});}
       prevCtrl=ctrl;
       // début de combat
       const cb=G.combat?G.combat.b:null;

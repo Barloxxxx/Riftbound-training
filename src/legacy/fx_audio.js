@@ -292,7 +292,7 @@ const SND=(()=>{
   RULES.layer("resolveCombat",{id:"fx_audio:292",order:50,file:"legacy/fx_audio.js",note:""},_rc=>async function(){
     if(resolving&&G&&resolving===G.combat) return; // déjà en cours (animation) : on ne résout pas deux fois
     const C0=G&&G.combat; resolving=C0;
-    try{if(!off()&&C0&&!(typeof SIM!=="undefined"&&SIM)){try{await combatShow();}catch(e){}}
+    try{if(!off()&&C0&&!(typeof SIM!=="undefined"&&SIM)){try{await (window.rbCombatShow||combatShow)();}catch(e){}}
       if(!G||!G.combat||G.combat!==C0) return;
       return await _rc.apply(this,arguments);}
     finally{if(resolving===C0)resolving=null;}});
