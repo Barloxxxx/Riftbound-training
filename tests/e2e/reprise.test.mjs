@@ -20,7 +20,8 @@ for (const lvl of [2, 4]) test(`partie reprise après rechargement (niveau ${lvl
   assert.equal(resumed, true, "la fenêtre « Reprendre ta partie ? » doit s'ouvrir");
   const t0 = await page.eval(`G.turnNo`);
   await page.eval(`(async()=>{await new Promise(r=>setTimeout(r,500));[...document.querySelectorAll("button")].find(b=>/Finir mon tour/.test(b.textContent)).click();return 1})()`);
-  const back = await page.eval(until(`G&&G.turnNo>${t0}+1&&G.active==="P"&&G.phase==="action"`, 60000), { timeout: 65000 });
+  // pendant le tour du bot, on répond comme un joueur (« J'ai fini : passer la main » en cas de combat ou de showdown)
+  const back = await page.eval(until(`(()=>{const p=document.getElementById("resolve");if(p&&p.offsetParent&&!p.disabled)p.click();return G&&G.turnNo>${t0}+1&&G.active==="P"&&G.phase==="action";})()`, 60000), { timeout: 65000 });
   assert.equal(back, true, "le bot doit finir son tour après la reprise : " + JSON.stringify(await page.eval(`({t:G.turnNo,a:G.active,p:G.phase,busy:G.busy,prio:G.prio,log:G.log.slice(0,3).map(x=>x.t)})`)));
 });
 
