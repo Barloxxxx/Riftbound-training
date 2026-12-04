@@ -32,9 +32,10 @@
   function stuckBox(){
     const el=document.createElement("div");el.id="rb-stuck";
     const info=(()=>{try{return `Tour ${G.turnNo} · ${G.active==="O"?"bot":"toi"} · phase ${G.phase}${G.busy?" · occupé":""}${G.combat?" · combat":""}${G.choose?" · choix en attente ("+G.choose.kind+(G.choose.s?"/"+G.choose.s:"")+")":""}${G.pay?" · paiement en attente":""}${G.prio?" · priorité "+G.prio:""}${typeof EXP_DEPTH!=="undefined"&&EXP_DEPTH?" · réflexion Expert":""}${typeof SIM!=="undefined"&&SIM?" · simulation":""}`;}catch(e){return "";}})();
-    el.innerHTML=`<b>Le bot ne bouge plus depuis 25 secondes.</b><small></small><small class="tr"></small><div><button class="btn primary" id="rb-unstick">Débloquer</button><button class="btn" id="rb-stuck-x">Attendre</button></div>`;
+    el.innerHTML=`<b>Le bot ne bouge plus depuis 25 secondes.</b><small></small><small class="tr"></small><div><button class="btn primary" id="rb-unstick">Débloquer</button><button class="btn" id="rb-stuck-fix">Réparer le site</button><button class="btn" id="rb-stuck-x">Attendre</button></div>`;
     el.querySelector("small").textContent=info;el.querySelector(".tr").textContent="Dernières étapes : "+trail.slice(-6).join(" → ");
     document.body.appendChild(el);
+    el.querySelector("#rb-stuck-fix").onclick=()=>rbRepair();
     el.querySelector("#rb-stuck-x").onclick=()=>{el.remove();shown=false;lastT=Date.now();};
     el.querySelector("#rb-unstick").onclick=async()=>{el.remove();shown=false;lastT=Date.now();report("tour du bot débloqué à la main ("+info+")","garde-fou");
       try{document.querySelectorAll(".rbc-stage,.rbc-svg,.cfx-res,.cfx-vs,#mcb.on").forEach(x=>x.remove());}catch(e){}
@@ -53,6 +54,23 @@
   }catch(e){}},1000);
   const st2=document.createElement("style");st2.textContent=`#rb-stuck{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:95;width:min(92vw,460px);padding:14px 16px;border-radius:14px;background:#1b1420;border:1.5px solid #e2554f;color:#f4e9e6;box-shadow:0 16px 40px rgba(0,0,0,.6);display:grid;gap:6px;font:500 13.5px/1.4 var(--body-font,system-ui),sans-serif}
 #rb-stuck b{font-size:15px}#rb-stuck small{color:#cdbfc6;font-size:12px}#rb-stuck div{display:flex;gap:8px;margin-top:6px}`;document.head.appendChild(st2);
+
+  // 4. « Réparer le site » : vide les fichiers gardés par le navigateur (cache hors ligne) et la partie sauvegardée,
+  //    puis recharge. Le profil, les decks, les amis et les réglages sont gardés.
+  window.rbRepair=async function(){
+    try{if(navigator.serviceWorker){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()));}}catch(e){}
+    try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
+    try{["rb_save","rb_save_rep","rb_guestgame"].forEach(k=>APP_RUNTIME.storage.removeItem(k));}catch(e){}
+    const u=new URL(location.href);u.searchParams.set("repare",Date.now().toString(36));location.replace(u.toString());
+  };
+  try{const u=new URL(location.href);if(u.searchParams.has("repare")){u.searchParams.delete("repare");history.replaceState(null,"",u.toString());setTimeout(()=>{try{toast("Site réparé : fichiers rechargés.");}catch(e){}},1500);}}catch(e){}
+  // enregistré après le chargement de tous les fichiers (VIEW et l'accueil n'existent pas encore ici)
+  setTimeout(()=>{if(typeof VIEW==="undefined")return;
+    VIEW.layer("homeTab",{id:"garde-fou:repare",order:45,file:"legacy/garde-fou.js",note:"Bouton Réparer le site dans Options"},_ht=>function(t){let h=_ht.apply(this,arguments);
+      if(t==="options")h=h.replace('<div class="hrow">','<h3>Le site bloque ou se comporte bizarrement ?</h3><p class="sum">« Réparer le site » recharge tous les fichiers du jeu et oublie la partie en cours sauvegardée. Ton profil, tes decks, tes amis et tes réglages sont gardés.</p><div class="hrow"><button class="btn" id="hrepair">Réparer le site</button></div><div class="hrow">');
+      return h;});
+    VIEW.layer("bindHome",{id:"garde-fou:repare2",order:45,file:"legacy/garde-fou.js",note:""},_bh=>function(){const r=_bh.apply(this,arguments);const b=document.getElementById("hrepair");if(b)b.onclick=()=>{b.disabled=true;b.textContent="Réparation…";rbRepair();};return r;});
+  },0);
 
   // 2. animations coincées : retirées
   const born=new WeakMap();
