@@ -85,5 +85,6 @@
   "legacy/bot-avance.js",
   "legacy/rules-verify.js",
   "legacy/barre-mobile.js",
-  "legacy/apercu-cachees.js"
+  "legacy/apercu-cachees.js",
+  "legacy/themes-essai.js"
 ]
