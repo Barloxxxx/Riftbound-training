@@ -29,4 +29,30 @@ body.marena .unit .rb-geartab{height:24px;font-size:15px;padding:0 5px;border-wi
       return open;
     }).replace(/<\/button>(?![\s\S]*<\/button>)/,stack+"</button>");
   });
+
+  // Survol (ordinateur) : l'aperçu de l'unité liste aussi ses équipements — image, nom, bonus et effet.
+  const st2=document.createElement("style");st2.textContent=`
+#cardzoom.rb-gz{width:340px}
+#cardzoom.rb-gz>img{max-height:46vh;width:auto;max-width:100%;display:block;margin:0 auto}
+#cardzoom .rb-gzl{margin-top:8px;background:rgba(14,15,26,.97);border:1px solid var(--gold,#d9b45f);border-radius:12px;padding:8px 10px;box-shadow:0 12px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:8px}
+#cardzoom .rb-gzh{font:800 11px/1 var(--body-font,system-ui),sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold,#d9b45f)}
+#cardzoom .rb-gzi{display:grid;grid-template-columns:44px 1fr;gap:9px;align-items:start}
+#cardzoom .rb-gzi img{width:44px;height:61px;object-fit:cover;border-radius:5px;border:1px solid var(--gold,#d9b45f)}
+#cardzoom .rb-gzi b{display:block;font-family:var(--display);font-size:14.5px;color:var(--ink,#ece8df);line-height:1.2}
+#cardzoom .rb-gzi em{font-style:normal;color:var(--gold,#d9b45f);font-weight:800;margin-left:4px;font-family:var(--body-font,system-ui),sans-serif;font-size:13px}
+#cardzoom .rb-gzi p{margin:2px 0 0;font-size:12.5px;line-height:1.38;color:var(--muted,#a9a6b5)}
+`;document.head.appendChild(st2);
+  const unitOf=el=>{const b=el&&el.closest&&el.closest(".unit[data-u]");if(!b||typeof allUnits!=="function")return null;try{return allUnits().find(x=>String(x.uid)===b.dataset.u)||null;}catch(e){return null;}};
+  const gearHTML=u=>`<div class="rb-gzl"><span class="rb-gzh">Équipement${u.gear.length>1?"s":""} (${u.gear.length})</span>${u.gear.map(g=>{const c=C[g.k]||{},b=bonusOf(g),src=img(g.k);
+    return `<div class="rb-gzi">${src?`<img src="${esc(src)}" alt="">`:"<span></span>"}<div><b>${esc(nm(g.k))}${b?`<em>+${b} Might</em>`:""}</b><p>${esc(c.text||"Pas d'effet particulier.")}</p></div></div>`;}).join("")}</div>`;
+  document.addEventListener("mouseover",e=>{
+    const z=document.getElementById("cardzoom");if(!z)return;
+    const u=unitOf(e.target), old=z.querySelector(".rb-gzl");
+    if(!u||!u.gear||!u.gear.length||!matchMedia("(hover:hover)").matches){if(old){old.remove();z.classList.remove("rb-gz");}return;}
+    if(old&&old.dataset.u===String(u.uid))return;
+    if(old)old.remove();
+    z.classList.add("rb-gz");z.insertAdjacentHTML("beforeend",gearHTML(u));z.querySelector(".rb-gzl").dataset.u=String(u.uid);
+    // garder l'aperçu entier à l'écran
+    requestAnimationFrame(()=>{const r=z.getBoundingClientRect();if(r.bottom>innerHeight-8)z.style.top=Math.max(8,innerHeight-8-r.height)+"px";});
+  });
 })();

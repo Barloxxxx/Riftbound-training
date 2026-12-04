@@ -27,5 +27,15 @@ for (const [name, w, h, mobile] of [["telephone", 375, 812, true], ["ordinateur"
   const file = path.join(OUT, `equipements-${name}.png`);
   fs.writeFileSync(file, Buffer.from(shot.data, "base64"));
   console.log(name, n, "onglets d'équipement ->", file);
+  if (!mobile) {
+    // survol de l'unité équipée de deux objets : l'aperçu doit lister les équipements
+    const g = await page.eval(`(async()=>{const b=[...document.querySelectorAll('.unit.rb-g2')][0];b.scrollIntoView({block:'center'});
+      await new Promise(r=>setTimeout(r,300));b.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));await new Promise(r=>setTimeout(r,900));
+      return document.querySelectorAll('#cardzoom .rb-gzi').length;})()`);
+    const s2 = await page.send("Page.captureScreenshot", { format: "png" });
+    const f2 = path.join(OUT, "equipements-survol.png");
+    fs.writeFileSync(f2, Buffer.from(s2.data, "base64"));
+    console.log("survol", g, "équipements dans l'aperçu ->", f2);
+  }
 }
 await browser.close(); await server.close();
