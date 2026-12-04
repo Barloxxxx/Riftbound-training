@@ -29,11 +29,13 @@
   // 5. enregistreur : chaque seconde, l'état de la partie est noté. Si l'écran se fige complètement (plus rien ne tourne),
   //    la dernière note reste et s'affiche au prochain chargement, pour savoir où le jeu s'est arrêté.
   const HB="rb_hb";
-  function hb(){try{if(typeof G==="undefined"||!G||G.over)return;const sim=typeof SIM!=="undefined"&&SIM;
+  function hb(){try{if(typeof G==="undefined"||!G||G.over||G.phase==="mulligan"||document.hidden)return;const sim=typeof SIM!=="undefined"&&SIM;
     APP_RUNTIME.storage.setItem(HB,JSON.stringify({t:Date.now(),v:(document.querySelector('script[src*="app."]')||{}).src?.split("/").pop()||"",
       i:`Tour ${G.turnNo} · ${G.active==="O"?"bot":"toi"} · phase ${G.phase}${G.busy?" · occupé":""}${G.combat?" · combat":""}${G.choose?" · choix "+G.choose.kind:""}${sim?" · simulation":""}${document.querySelector(".expthink")?" · réflexion":""}`,
       s:window.rbStep||"",tr:trail.slice(-5).join(" → "),idle:Math.round((Date.now()-lastT)/1000)}));}catch(e){}}
-  window.addEventListener("pagehide",()=>{try{APP_RUNTIME.storage.removeItem(HB);}catch(e){}});
+  // page fermée ou passée en arrière-plan (appli balayée, onglet changé) : ce n'est pas un blocage. Une page figée ne passe jamais ici.
+  const clearHb=()=>{try{APP_RUNTIME.storage.removeItem(HB);}catch(e){}};
+  window.addEventListener("pagehide",clearHb);document.addEventListener("visibilitychange",()=>{if(document.hidden)clearHb();});
   setTimeout(()=>{try{const raw=APP_RUNTIME.storage.getItem(HB);if(!raw)return;APP_RUNTIME.storage.removeItem(HB);const h=JSON.parse(raw);
     if(Date.now()-h.t>30*60000)return;
     report("la partie précédente s'est arrêtée net ("+h.i+(h.s?" · "+h.s:"")+" · sans bouger depuis "+h.idle+" s · "+h.v+") Dernières étapes : "+h.tr,"enregistreur");}catch(e){}},2500);

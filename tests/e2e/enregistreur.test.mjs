@@ -9,7 +9,7 @@ after(async () => { await game?.close(); });
 
 test("partie arrêtée net : le diagnostic s'affiche au chargement suivant", async () => {
   // une page figée ne passe pas par « pagehide » : la note est remise juste après le nettoyage normal
-  await page.eval(`(()=>{addEventListener("pagehide",()=>localStorage.setItem("rb_hb",JSON.stringify({t:Date.now(),v:"app.x.js",i:"Tour 5 · bot · phase action",s:"réflexion attaques 1/3 plan 2/8",tr:"O:action",idle:40})));return 1})()`);
+  await page.eval(`(()=>{const put=()=>localStorage.setItem("rb_hb",JSON.stringify({t:Date.now(),v:"app.x.js",i:"Tour 5 · bot · phase action",s:"réflexion attaques 1/3 plan 2/8",tr:"O:action",idle:40}));addEventListener("pagehide",put);document.addEventListener("visibilitychange",put);return 1})()`);
   await page.send("Page.reload", {});
   await new Promise(r => setTimeout(r, 4500));
   const txt = await page.eval(`(document.getElementById("rb-err")||{}).textContent||""`);

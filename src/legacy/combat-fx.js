@@ -9,7 +9,7 @@
   const sim=()=>(typeof SIM!=="undefined"&&SIM)||(typeof EXP_DEPTH!=="undefined"&&EXP_DEPTH);
   const animOff=()=>typeof ANIM!=="undefined"&&ANIM==="off";
   const full=()=>!(typeof ANIM!=="undefined"&&ANIM!=="full")&&!reduced();
-  const SLOW=1.35; // animations ralenties (retour de Timo : trop rapides)
+  const SLOW=1.6; // animations ralenties (retour de Timo : trop rapides)
   const baseSpeed=()=>{try{if(G&&G.active==="O"&&!(typeof NET!=="undefined"&&NET.on))return ({1:1,2:.75,4:.55})[APP_RUNTIME.preferences.botSpeed()]||1;}catch(e){}return 1;};
   const speed=()=>SLOW*baseSpeed();
   const sleep=ms=>new Promise(r=>setTimeout(r,Math.round(ms*speed())));

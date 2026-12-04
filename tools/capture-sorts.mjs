@@ -24,11 +24,11 @@ const info = await page.eval(`(async()=>{try{localStorage.setItem('rb_toss','0')
   const pick=Object.keys(C).filter(k=>C[k].type==="spell"&&C[k].set&&!C[k].token&&FX[k]&&FX[k].tg&&FX[k].tg.length===1&&(FX[k].tg[0].who==="any"||FX[k].tg[0].who===(want==="buff"?"friendly":"enemy")));
   const k=({dmg:"hextech",stun:"backoff",buff:"disc",debuff:"smoke"})[want];
   if(!k)return {err:"pas de carte",n:pick.length};
-  G.active='O';G.O.hand.push(k);G.O.runes=Array.from({length:6},()=>({dom:C[k].dom,ready:true}));G.O.pool={e:0,p:{}};const T=[want==="buff"?e1:t];
+  G.P.hand=G.P.hand.filter(x=>C[x].speed!=='counter');G.active='O';G.O.hand.push(k);G.O.runes=Array.from({length:6},()=>({dom:C[k].dom,ready:true}));G.O.pool={e:0,p:{}};const T=[want==="buff"?e1:t];
   window.__p=playCard('O',k,{from:'hand',T});return {k,name:nm(k),text:C[k].text};})()`);
 console.log(info);
 const t0 = Date.now();
-for (const ms of [150, 380, 700, 1100, 1500, 1750, 2000, 2400]) {
+for (const ms of (process.env.FRAMES || "150,380,700,1100,1500,1750,2000,2400").split(",").map(Number)) {
   const wait = ms - (Date.now() - t0); if (wait > 0) await new Promise(r => setTimeout(r, wait));
   const s = await page.send("Page.captureScreenshot", { format: "jpeg", quality: 70 });
   fs.writeFileSync(path.join(OUT, `sort-${FX}-${DEV}-${String(ms).padStart(4, "0")}.jpg`), Buffer.from(s.data, "base64"));
