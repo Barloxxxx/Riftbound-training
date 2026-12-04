@@ -187,7 +187,7 @@ async function expMovePlan(){
   const st0=saved.st; window.setTimeout=(f,ms,...a)=>st0(f,0,...a);
   try{
     out: for(let d=0;d<dets;d++){const seed=Math.floor(saved.rand()*4294967295);
-      for(let i=0;i<top.length;i++){if((d>0||i>0)&&performance.now()>EXP_MDEADLINE)break out;
+      for(let i=0;i<top.length;i++){if((d>0||i>0)&&performance.now()>EXP_MDEADLINE)break out;window.rbStep="réflexion attaques "+(d+1)+"/"+dets+" plan "+(i+1)+"/"+top.length;
         try{score[i]+=await expRolloutPlan(realG,top[i],seed);}catch(e){score[i]-=50;}cnt[i]++;}}
   }finally{ EXP_MDEADLINE=0;
     setGameState(realG); SIM=saved.SIM; AI_LEVEL=saved.lvl; if(typeof REPLAY!=="undefined")REPLAY=saved.rep;
@@ -210,7 +210,9 @@ moveUnits=async function(s,units,dest){
 
 RULES.layer("XH.aiTurn",{id:"expert:204",order:110,file:"legacy/expert.js",note:""},_aiTurnPlan=>async()=>{
   EXP_LOCK=false;
-  if((AI_LEVEL===4||(AI_LEVEL===3&&L3F("search")))&&aiOn()&&EXP_DEPTH===0&&!G.over&&!G.puzzle&&["plan","both"].includes(window.EXP_MODE||"plan")){
+  // Téléphone : pas de plan d'attaque simulé (ajouté le 3/12, il figeait l'écran) ; le bot attaque comme avant.
+  const phoneOff=!window.EXP_PHONE&&matchMedia("(max-width:700px)").matches;
+  if(!phoneOff&&(AI_LEVEL===4||(AI_LEVEL===3&&L3F("search")))&&aiOn()&&EXP_DEPTH===0&&!G.over&&!G.puzzle&&["plan","both"].includes(window.EXP_MODE||"plan")){
     let ind=null;if(!SIM){ind=document.createElement("div");ind.className="expthink";ind.textContent=AI_LEVEL===4?"Le bot Expert réfléchit à ses attaques…":"Le bot réfléchit à ses attaques…";document.body.appendChild(ind);await new Promise(r=>setTimeout(r,60));}
     let plan=null; try{plan=await expMovePlan();}catch(e){console.warn("expMovePlan",e);}
     if(ind)ind.remove();

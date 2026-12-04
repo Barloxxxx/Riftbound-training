@@ -18,14 +18,25 @@
   // 1. erreurs visibles
   const seen=new Set();
   function report(msg,where){
-    msg=String(msg||"Erreur inconnue").slice(0,180);const key=msg+"|"+(where||"");if(seen.has(key))return;seen.add(key);
+    msg=String(msg||"Erreur inconnue").slice(0,where==="enregistreur"?420:180);const key=msg+"|"+(where||"");if(seen.has(key))return;seen.add(key);
     try{const S=APP_RUNTIME.storage;const L=JSON.parse(S.getItem("rb_errs")||"[]");L.unshift({t:Date.now(),msg,where:where||""});S.setItem("rb_errs",JSON.stringify(L.slice(0,15)));}catch(e){}
     let b=document.getElementById("rb-err");if(!b){b=document.createElement("div");b.id="rb-err";b.setAttribute("role","alert");document.body.appendChild(b);}
     b.innerHTML="";const t=document.createElement("div");t.textContent="Un souci technique est survenu : "+msg;const s=document.createElement("small");s.textContent="Fais une capture et envoie-la. Touche ce message pour le fermer.";
-    b.append(t,s);b.onclick=()=>b.remove();clearTimeout(b._t);b._t=setTimeout(()=>b.remove(),12000);
+    b.append(t,s);b.onclick=()=>b.remove();clearTimeout(b._t);b._t=setTimeout(()=>b.remove(),where==="enregistreur"?60000:12000);
   }
   window.addEventListener("error",e=>{if(e&&e.message&&!/ResizeObserver|Script error/.test(e.message))report(e.message,(e.filename||"").split("/").pop()+":"+(e.lineno||""));});
   window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;const m=r&&(r.message||String(r));if(m&&!/AbortError|NotAllowedError|play\(\)/.test(m))report(m,"promesse");});
+  // 5. enregistreur : chaque seconde, l'état de la partie est noté. Si l'écran se fige complètement (plus rien ne tourne),
+  //    la dernière note reste et s'affiche au prochain chargement, pour savoir où le jeu s'est arrêté.
+  const HB="rb_hb";
+  function hb(){try{if(typeof G==="undefined"||!G||G.over)return;const sim=typeof SIM!=="undefined"&&SIM;
+    APP_RUNTIME.storage.setItem(HB,JSON.stringify({t:Date.now(),v:(document.querySelector('script[src*="app."]')||{}).src?.split("/").pop()||"",
+      i:`Tour ${G.turnNo} · ${G.active==="O"?"bot":"toi"} · phase ${G.phase}${G.busy?" · occupé":""}${G.combat?" · combat":""}${G.choose?" · choix "+G.choose.kind:""}${sim?" · simulation":""}${document.querySelector(".expthink")?" · réflexion":""}`,
+      s:window.rbStep||"",tr:trail.slice(-5).join(" → "),idle:Math.round((Date.now()-lastT)/1000)}));}catch(e){}}
+  window.addEventListener("pagehide",()=>{try{APP_RUNTIME.storage.removeItem(HB);}catch(e){}});
+  setTimeout(()=>{try{const raw=APP_RUNTIME.storage.getItem(HB);if(!raw)return;APP_RUNTIME.storage.removeItem(HB);const h=JSON.parse(raw);
+    if(Date.now()-h.t>30*60000)return;
+    report("la partie précédente s'est arrêtée net ("+h.i+(h.s?" · "+h.s:"")+" · sans bouger depuis "+h.idle+" s · "+h.v+") Dernières étapes : "+h.tr,"enregistreur");}catch(e){}},2500);
   // 3. tour du bot bloqué : diagnostic visible + bouton « Débloquer »
   const trail=[];let lastKey="",lastT=Date.now(),shown=false;
   const keyOf=()=>{try{return [G.turnNo,G.active,G.phase,G.log.length,!!G.busy,!!G.combat,!!G.choose,!!G.pay,G.prio].join("|");}catch(e){return "";}};
@@ -49,7 +60,7 @@
   }
   setInterval(()=>{try{
     if(typeof G==="undefined"||!G||G.over||document.body.classList.contains("athome")||(typeof SIM!=="undefined"&&SIM&&!EXP_DEPTH))return;
-    const k=keyOf();if(k!==lastKey){lastKey=k;lastT=Date.now();trail.push(`${G.active}:${G.phase}`+(G.log[0]?" « "+String(G.log[0].t).slice(0,40)+" »":""));if(trail.length>12)trail.shift();return;}
+    hb();const k=keyOf();if(k!==lastKey){lastKey=k;lastT=Date.now();trail.push(`${G.active}:${G.phase}`+(G.log[0]?" « "+String(G.log[0].t).slice(0,40)+" »":""));if(trail.length>12)trail.shift();return;}
     if(!shown&&G.active==="O"&&Date.now()-lastT>25000){shown=true;stuckBox();}
   }catch(e){}},1000);
   const st2=document.createElement("style");st2.textContent=`#rb-stuck{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:95;width:min(92vw,460px);padding:14px 16px;border-radius:14px;background:#1b1420;border:1.5px solid #e2554f;color:#f4e9e6;box-shadow:0 16px 40px rgba(0,0,0,.6);display:grid;gap:6px;font:500 13.5px/1.4 var(--body-font,system-ui),sans-serif}
