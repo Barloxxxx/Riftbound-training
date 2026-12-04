@@ -55,10 +55,12 @@ body.th-grim .cfx-res{background:linear-gradient(90deg,transparent,rgba(40,26,14
 @media (max-width:700px){.cfx-res{padding:12px 26px 10px}.cfx-vs{font-size:18px}
   /* téléphone : le combat se joue sur le plateau ; le panneau de combat prend la place de la barre du bas pour ne pas cacher la main */
   body.arena .panel.combatbox{position:fixed!important;left:8px;right:70px;bottom:calc(8px + env(safe-area-inset-bottom,0px));top:auto!important;z-index:45!important;margin:0!important;
-    padding:6px 8px!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;max-height:none!important;border-radius:14px!important;box-shadow:0 -6px 20px rgba(0,0,0,.5)}
+    padding:6px 8px!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;max-height:none!important;border-radius:14px!important;box-shadow:0 -6px 20px rgba(0,0,0,.5)}
+  body.arena .panel.combatbox:not([style*="none"]){display:grid!important}
+  body.arena .panel.combatbox[style*="none"]{display:none!important}
   body.arena .panel.combatbox>h3{display:none!important}
   body.arena .panel.combatbox>p:not(:first-of-type),body.arena .panel.combatbox>.runekey{display:none!important}
-  body.arena .panel.combatbox>p:first-of-type{grid-column:1;margin:0!important;font-size:12px!important;line-height:1.2}
+  body.arena .panel.combatbox>p:first-of-type{grid-column:1;margin:0!important;font-size:12px!important;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   body.arena .panel.combatbox>button,body.arena .panel.combatbox>.btn{grid-column:2;grid-row:1/span 2;margin:0!important;min-height:48px;white-space:nowrap;font-size:14px!important;padding:0 14px!important}
   body.arena .panel.combatbox .hkey{display:none}}
 `;document.head.appendChild(st);

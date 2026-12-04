@@ -31,6 +31,37 @@ body.marena .unit .rb-geartab{height:24px;font-size:15px;padding:0 5px;border-wi
     }).replace(/<\/button>(?![\s\S]*<\/button>)/,stack+"</button>");
   });
 
+  // Téléphone : appui long sur une unité équipée → ses équipements en haut de l'aperçu (image, nom, bonus, effet).
+  const st3=document.createElement("style");st3.textContent=`
+#mzoom .rb-mzg{width:min(520px,92vw);display:flex;flex-direction:column;gap:6px;background:rgba(14,15,26,.96);border:1px solid var(--gold,#d9b45f);border-radius:12px;padding:8px 10px}
+#mzoom .rb-mzg>b{font:800 11px/1 var(--body-font,system-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--gold,#d9b45f)}
+#mzoom .rb-mzgi{display:grid;grid-template-columns:40px 1fr;gap:9px;align-items:start;text-align:left}
+#mzoom .rb-mzgi img{width:40px!important;max-height:none!important;height:56px;object-fit:cover;border-radius:5px;border:1px solid var(--gold,#d9b45f)}
+#mzoom .rb-mzgi strong{display:block;font-size:14px;color:var(--ink,#ece8df)}#mzoom .rb-mzgi strong em{font-style:normal;color:var(--gold,#d9b45f);margin-left:5px}
+#mzoom .rb-mzgi span{display:block;font-size:12.5px;line-height:1.35;color:var(--muted,#a9a6b5)}
+#mzoom.rb-hasgear>img{max-height:38vh!important}
+#mzoom.rb-hasgear .mzt{max-height:18vh!important}
+/* sur le plateau du téléphone : image de l'équipement + bonus, sans nom coupé */
+body.marena .unit .rb-geartab{justify-content:center;background-size:cover!important}
+body.marena .unit .rb-geartab::before{background:linear-gradient(90deg,rgba(14,10,2,.75),rgba(14,10,2,.35))}
+body.marena .unit .rb-geartab span{display:none}
+body.marena .unit .rb-geartab:not(:has(b))::after{content:"⚙";position:relative;color:var(--gold,#d9b45f)}
+`;document.head.appendChild(st3);
+  let lastUid=null,lastT=0;
+  document.addEventListener("touchstart",e=>{const u=e.target.closest&&e.target.closest(".unit[data-u]");lastUid=u?u.dataset.u:null;lastT=Date.now();},{passive:true,capture:true});
+  const mz=()=>document.getElementById("mzoom");
+  function decorate(z){
+    z.classList.remove("rb-hasgear");const old=z.querySelector(".rb-mzg");if(old)old.remove();
+    if(!z.classList.contains("show")||!lastUid||Date.now()-lastT>3000||typeof allUnits!=="function")return;
+    const u=allUnits().find(x=>String(x.uid)===lastUid);if(!u||!u.gear||!u.gear.length)return;
+    const box=document.createElement("div");box.className="rb-mzg";
+    box.innerHTML=`<b>Équipement${u.gear.length>1?"s":""}</b>`+u.gear.map(g=>{const c=C[g.k]||{},b=bonusOf(g),src=img(g.k);
+      return `<div class="rb-mzgi">${src?`<img src="${esc(src)}" alt="">`:"<span></span>"}<div><strong>${esc(nm(g.k))}${b?`<em>+${b} Might</em>`:""}</strong><span>${esc(c.text||"Pas d'effet particulier.")}</span></div></div>`;}).join("");
+    z.prepend(box);z.classList.add("rb-hasgear");
+  }
+  const watch=z=>new MutationObserver(()=>{if(z.classList.contains("show")&&!z.querySelector(".rb-mzg"))decorate(z);}).observe(z,{attributes:true,attributeFilter:["class"],childList:true});
+  if(mz())watch(mz());else new MutationObserver((ms,o)=>{if(mz()){o.disconnect();watch(mz());}}).observe(document.body,{childList:true});
+
   // Survol (ordinateur) : l'aperçu de l'unité liste aussi ses équipements — image, nom, bonus et effet.
   const st2=document.createElement("style");st2.textContent=`
 #cardzoom.rb-gz{width:340px}
