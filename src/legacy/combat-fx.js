@@ -128,7 +128,8 @@ body.cfx-on .fxfloat.bad{animation-duration:1.5s}
     const base=g.cloneNode(true);base.className=g.className.replace(/\bfxghost\b|\bgo\b/g,"").trim();base.style.cssText="position:absolute;inset:0;margin:0;width:100%;height:100%;transform:none;transition:none";
     crack.prepend(base);L.appendChild(crack);
     setTimeout(()=>{crack.remove();
-      SHARDS.forEach((poly,i)=>{const s=document.createElement("div");s.className="cfx-shard";s.style.cssText=`${Z}left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;clip-path:polygon(${poly.map(([x,y])=>x+"% "+y+"%").join(",")})`;
+      const Q=[[[0,0],[52,0],[46,48],[0,52]],[[52,0],[100,0],[100,46],[46,48]],[[0,52],[46,48],[56,100],[0,100]],[[46,48],[100,46],[100,100],[56,100]]];
+      (window.rbLight&&rbLight()?Q:SHARDS).forEach((poly,i)=>{const s=document.createElement("div");s.className="cfx-shard";s.style.cssText=`${Z}left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;clip-path:polygon(${poly.map(([x,y])=>x+"% "+y+"%").join(",")})`;
         const c=base.cloneNode(true);s.appendChild(c);L.appendChild(s);
         const cx=poly.reduce((a,p)=>a+p[0],0)/poly.length-50,cy=poly.reduce((a,p)=>a+p[1],0)/poly.length-50;
         const dx=cx*(1.6+Math.random())+(Math.random()-.5)*20,dy=cy*(1.2+Math.random())-20,rot=(Math.random()-.5)*70;

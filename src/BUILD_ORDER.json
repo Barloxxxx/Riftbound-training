@@ -1,5 +1,6 @@
 [
   "legacy/frame.js",
+  "legacy/garde-fou.js",
   "legacy/engine2.js",
   "legacy/bot.js",
   "legacy/rules.js",

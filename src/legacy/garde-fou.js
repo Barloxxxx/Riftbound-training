@@ -1,0 +1,35 @@
+// Garde-fou :
+//  - une erreur de script s'affiche dans un petit message (et reste dans le navigateur : rb_errs), pour pouvoir la signaler ;
+//  - un affichage d'animation resté coincé à l'écran (carte au centre, bannière) est retiré au bout de quelques secondes,
+//    pour ne jamais bloquer les touches ;
+//  - téléphone : effets allégés (moins d'éclats et d'étincelles, pas de flou d'arrière-plan en Néon).
+(function(){
+  const mob=()=>matchMedia("(max-width:700px)").matches;
+  window.rbLight=mob;
+  const st=document.createElement("style");st.textContent=`
+@media (max-width:700px){
+  body.th-neon :is(#home .hhero,#home .hcardx,#home .hpanel,.panel,.mbox,.az,#bfs .bf,.top,.scores,#home .hhead){backdrop-filter:none!important}
+  .cfx-spark:nth-child(3n),.cfx-ring.b{display:none}
+}
+#rb-err{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;max-width:min(92vw,520px);padding:8px 12px;border-radius:10px;
+  background:#3a1414;border:1px solid #e2554f;color:#ffd9d4;font:600 12.5px/1.35 var(--body-font,system-ui),sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#rb-err small{display:block;opacity:.75;font-weight:500;margin-top:2px}
+`;document.head.appendChild(st);
+  // 1. erreurs visibles
+  const seen=new Set();
+  function report(msg,where){
+    msg=String(msg||"Erreur inconnue").slice(0,180);const key=msg+"|"+(where||"");if(seen.has(key))return;seen.add(key);
+    try{const S=APP_RUNTIME.storage;const L=JSON.parse(S.getItem("rb_errs")||"[]");L.unshift({t:Date.now(),msg,where:where||""});S.setItem("rb_errs",JSON.stringify(L.slice(0,15)));}catch(e){}
+    let b=document.getElementById("rb-err");if(!b){b=document.createElement("div");b.id="rb-err";b.setAttribute("role","alert");document.body.appendChild(b);}
+    b.innerHTML="";const t=document.createElement("div");t.textContent="Un souci technique est survenu : "+msg;const s=document.createElement("small");s.textContent="Fais une capture et envoie-la. Touche ce message pour le fermer.";
+    b.append(t,s);b.onclick=()=>b.remove();clearTimeout(b._t);b._t=setTimeout(()=>b.remove(),12000);
+  }
+  window.addEventListener("error",e=>{if(e&&e.message&&!/ResizeObserver|Script error/.test(e.message))report(e.message,(e.filename||"").split("/").pop()+":"+(e.lineno||""));});
+  window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;const m=r&&(r.message||String(r));if(m&&!/AbortError|NotAllowedError|play\(\)/.test(m))report(m,"promesse");});
+  // 2. animations coincées : retirées
+  const born=new WeakMap();
+  setInterval(()=>{const now=Date.now();
+    document.querySelectorAll(".rbc-stage,.rbc-svg,.cfx-res,.cfx-vs,.cfx-crack,.cfx-shard,.cfx-orb").forEach(el=>{if(!born.has(el))born.set(el,now);
+      const max=el.classList.contains("rbc-stage")?7000:5000;if(now-born.get(el)>max)el.remove();});
+  },1500);
+})();
