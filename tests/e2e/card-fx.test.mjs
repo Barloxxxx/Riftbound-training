@@ -30,7 +30,7 @@ test("Defy du bot : la carte s'affiche au centre avec « CONTRÉ », le sort est
     G.active="P";G.phase="action";G.P.hand.push("backoff");G.P.runes=Array.from({length:4},()=>({dom:C.backoff.dom,ready:true}));G.P.pool={e:0,p:{}};
     G.O.hand.push("defy");G.O.runes=Array.from({length:3},()=>({dom:"Ca",ready:true}));G.O.pool={e:0,p:{}};window.aiWantsCounter=()=>true;
     const seen={side:false,x:false,cv:false,label:""};const obs=setInterval(()=>{const st=document.querySelector(".rbc-stage.rbc-side");if(st){seen.side=true;seen.label=st.querySelector(".rbc-stamp")?.textContent||seen.label;}
-      if(document.querySelector(".rbc-x"))seen.x=true;if(document.querySelector(".rbc-cv"))seen.cv=true;if(G.choose&&G.choose.kind==="unit"&&G.choose.res){const rr=G.choose.res;G.choose=null;rr(t);}if(G.pay&&!G.pay._t){G.pay._t=1;setTimeout(()=>{document.getElementById("payAuto")?.click();setTimeout(()=>document.getElementById("payOk")?.click(),100);},100);}},40);
+      if(document.querySelector(".rbc-x"))seen.x=true;if(document.querySelector(".rbc-pl i"))seen.cv=true;if(G.choose&&G.choose.kind==="unit"&&G.choose.res){const rr=G.choose.res;G.choose=null;rr(t);}if(G.pay&&!G.pay._t){G.pay._t=1;setTimeout(()=>{document.getElementById("payAuto")?.click();setTimeout(()=>document.getElementById("payOk")?.click(),100);},100);}},40);
     const p=playCard("P","backoff",{from:"hand",T:[t]});
     await new Promise(r=>setTimeout(r,3000));seen.dbg={pay:!!G.pay,choose:G.choose&&G.choose.kind,btn:[...document.querySelectorAll("button")].filter(b=>b.offsetParent).map(b=>b.textContent.trim().slice(0,25)).slice(0,12),log:G.log.slice(0,3).map(x=>x.t)};
     const ok=await Promise.race([p.then(()=>1),new Promise(r=>setTimeout(()=>r(0),12000))]);

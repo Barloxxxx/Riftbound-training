@@ -36,7 +36,10 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
 .rbc-ring{position:fixed;left:50%;top:44%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px solid var(--rbc,#d9b45f);pointer-events:none;animation:rbcRing .55s ease-out forwards}
 @keyframes rbcRing{to{transform:scale(9);opacity:0;border-width:1px}}
 /* flèche de ciblage */
-.rbc-cv{position:fixed;inset:0;width:100vw;height:100vh;z-index:43;pointer-events:none}
+.rbc-pl{position:fixed;inset:0;z-index:43;pointer-events:none;overflow:hidden;contain:strict}
+.rbc-pl i{position:absolute;left:0;top:0;will-change:transform,opacity;pointer-events:none}
+.rbc-pg{background-size:100% 100%}
+.rbc-pk{border-radius:99px;background:linear-gradient(90deg,transparent,var(--c) 45%,#fff)}
 .rbc-x{position:fixed;left:50%;top:44%;width:min(260px,58vw);aspect-ratio:1;transform:translate(-50%,-50%);z-index:44;pointer-events:none}
 .rbc-x::before,.rbc-x::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:12px;margin:-6px 0 0 -50%;border-radius:6px;background:#ff4d4d;box-shadow:0 0 18px #ff2b2b,0 0 40px #ff2b2b;transform:rotate(45deg) scaleX(0);animation:rbcX .45s ease-out forwards}
 .rbc-x::after{transform:rotate(-45deg) scaleX(0);animation-name:rbcX2;animation-delay:.12s}
@@ -49,7 +52,7 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
 /* effets */
 .rbc-beam{position:fixed;height:8px;margin-top:-4px;transform-origin:0 50%;border-radius:4px;pointer-events:none;z-index:41;background:linear-gradient(90deg,transparent,#fff 30%,var(--rbc) 70%,#fff);box-shadow:0 0 18px var(--rbc),0 0 36px var(--rbc);animation:rbcBeam .5s ease-out forwards}
 @keyframes rbcBeam{0%{transform:rotate(var(--a)) scaleX(0);opacity:1}40%{transform:rotate(var(--a)) scaleX(1);opacity:1}100%{transform:rotate(var(--a)) scaleX(1);opacity:0;height:2px}}
-.rbc-burn{position:fixed;pointer-events:none;z-index:40;border-radius:10px;background:radial-gradient(circle at 50% 55%,rgba(255,120,40,.65),rgba(120,30,0,.45) 45%,transparent 70%);mix-blend-mode:screen;animation:rbcBurn 1.4s ease-out forwards}
+.rbc-burn{position:fixed;pointer-events:none;z-index:40;border-radius:10px;background:radial-gradient(circle at 50% 55%,rgba(255,120,40,.65),rgba(120,30,0,.45) 45%,transparent 70%);animation:rbcBurn 1.4s ease-out forwards}
 @keyframes rbcBurn{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
 .rbc-ember{position:fixed;width:5px;height:5px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px #ff7a1a;pointer-events:none;z-index:41;animation:rbcEmber 1s ease-out forwards}
 @keyframes rbcEmber{to{transform:translate(var(--dx),var(--dy));opacity:0}}
@@ -107,25 +110,33 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
     if(path.animate)path.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:260*speed(),easing:"ease-out",fill:"forwards"});
     setTimeout(()=>svg.animate?svg.animate([{opacity:1},{opacity:0}],{duration:250,fill:"forwards"}):0,520*speed());setTimeout(()=>svg.remove(),820*speed());}
 
-  // ---- particules : une seule toile au-dessus du plateau, animée seulement quand il y a quelque chose à dessiner
-  const PT=[];let cv=null,cx=null,raf=0;const SPR=new Map();
+  // ---- particules : petits éléments animés par la carte graphique (transform et opacité seulement).
+  //      Avant : dessin image par image sur une toile plein écran, ce qui saccadait (Hextech Ray…).
+  let PL=null,live=0;
   const lite=()=>!!(window.rbLight&&rbLight());
-  function sprite(col){if(SPR.has(col))return SPR.get(col);const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d"),gr=g.createRadialGradient(32,32,0,32,32,32);
-    gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.25,col);gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(0,0,64,64);SPR.set(col,c);return c;}
-  function ensureCv(){if(cv&&cv.isConnected)return;cv=document.createElement("canvas");cv.className="rbc-cv";layer().appendChild(cv);cx=cv.getContext("2d");}
-  function sizeCv(){const d=Math.min(2,devicePixelRatio||1);const w=innerWidth,h=innerHeight;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}cx.setTransform(d,0,0,d,0,0);}
-  function frame(t){raf=0;if(!cv)return;sizeCv();cx.clearRect(0,0,innerWidth,innerHeight);cx.globalCompositeOperation="lighter";
-    const now=performance.now();
-    for(let i=PT.length-1;i>=0;i--){const q=PT[i];const a=(now-q.t0)/q.life;if(a<0)continue;if(a>=1){PT.splice(i,1);continue;}
-      if(q.tw){q.x=q.x0+(q.x1-q.x0)*q.tw(a);q.y=q.y0+(q.y1-q.y0)*q.tw(a);if(q.onMove)q.onMove(q);}
-      else{q.vx*=q.drag;q.vy=q.vy*q.drag+q.g;q.px=q.x;q.py=q.y;q.x+=q.vx;q.y+=q.vy;}
-      const fade=q.fadeIn?Math.min(1,a/q.fadeIn)*(1-a):(1-a);const sz=q.size*(q.grow?1+a*q.grow:1-a*(q.shrink||0));
-      cx.globalAlpha=Math.max(0,fade*(q.alpha||1));
-      if(q.kind==="streak"&&q.px!=null){cx.strokeStyle=q.col;cx.lineWidth=Math.max(1,sz*.35);cx.lineCap="round";cx.beginPath();cx.moveTo(q.px-q.vx*2,q.py-q.vy*2);cx.lineTo(q.x,q.y);cx.stroke();}
-      else{const sp=sprite(q.col);cx.drawImage(sp,q.x-sz,q.y-sz,sz*2,sz*2);}}
-    cx.globalAlpha=1;
-    if(PT.length)raf=requestAnimationFrame(frame);else{cv.remove();cv=null;}}
-  function add(q){if(!full())return;ensureCv();q.t0=performance.now()+(q.delay||0);q.drag=q.drag??.95;q.g=q.g??0;q.vx=q.vx||0;q.vy=q.vy||0;PT.push(q);if(PT.length>420)PT.splice(0,PT.length-420);if(!raf)raf=requestAnimationFrame(frame);}
+  const MAXP=()=>lite()?90:180;
+  // lueur : petite image préparée une fois par couleur (un dégradé CSS recalculé à chaque fois saccadait)
+  const SPR=new Map();function sprite(col){if(SPR.has(col))return SPR.get(col);const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d"),gr=g.createRadialGradient(32,32,0,32,32,32);
+    gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.28,col);gr.addColorStop(.55,col.startsWith("#")&&col.length===7?col+"55":col);gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(0,0,64,64);const u="url("+c.toDataURL()+")";SPR.set(col,u);return u;}
+  function plLayer(){if(PL&&PL.isConnected)return PL;PL=document.createElement("div");PL.className="rbc-pl";layer().appendChild(PL);return PL;}
+  // q : x,y, vx,vy (px par image de 16 ms), drag, g, col, size, life (ms), delay, alpha, grow, shrink, fadeIn, kind ("streak" = trait)
+  //     ou x0,y0,x1,y1 + tw (trajet suivi d'un point à un autre)
+  function add(q){if(!full()||live>=MAXP())return;
+    const streak=q.kind==="streak",s=q.size,life=Math.max(60,q.life),steps=8;
+    const el=document.createElement("i");el.className=streak?"rbc-pk":"rbc-pg";
+    const w=streak?s*4:s*2,h=streak?Math.max(1.5,s*.5):s*2;el.style.cssText=`width:${w}px;height:${h}px;--c:${q.col}`+(streak?"":`;background-image:${sprite(q.col)}`);
+    // positions calculées d'avance (même physique qu'avant), puis confiées au navigateur
+    const pts=[];let f=0,x=q.x,y=q.y,vx=q.vx||0,vy=q.vy||0,drag=q.drag??.95,g=q.g??0;const nF=Math.max(1,Math.round(life/16));
+    for(let k=0;k<=steps;k++){const a=k/steps;
+      if(q.tw){const e=q.tw(a);pts.push([q.x0+(q.x1-q.x0)*e,q.y0+(q.y1-q.y0)*e,0]);}
+      else{const target=Math.round(a*nF);while(f<target){vx*=drag;vy=vy*drag+g;x+=vx;y+=vy;f++;}pts.push([x,y,Math.atan2(vy,vx)]);}}
+    const al=q.alpha??1;
+    const kf=pts.map(([px,py,ang],k)=>{const a=k/steps;const sc=q.grow?1+a*q.grow:Math.max(.05,1-a*(q.shrink||(streak?.5:0)));
+      const fade=q.fadeIn?Math.min(1,a/q.fadeIn)*(1-a):(1-a);
+      return {transform:`translate(${(px-w/2).toFixed(1)}px,${(py-h/2).toFixed(1)}px)${streak?` rotate(${ang.toFixed(3)}rad)`:""} scale(${sc.toFixed(3)})`,opacity:Math.max(0,fade*al),offset:a};});
+    plLayer().appendChild(el);live++;
+    const an=el.animate(kf,{duration:life,delay:q.delay||0,easing:"linear",fill:"backwards"});
+    const done=()=>{if(el.isConnected){el.remove();live--;}};an.onfinish=done;an.oncancel=done;setTimeout(done,life+(q.delay||0)+500);}
   const R=(a,b)=>a+Math.random()*(b-a);const N=n=>Math.max(1,Math.round(n*(lite()?.5:1)));
   // gerbe d'étincelles
   function sparks(p,col,n,sp,o={}){for(let i=0;i<N(n);i++){const a=o.dir!=null?o.dir+R(-o.cone,o.cone):R(0,Math.PI*2),v=R(sp*.35,sp);
@@ -137,11 +148,11 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
     col,size:R(o.s0??3,o.s1??7),life:R(700,1300)*speed(),drag:.985,g:o.g??-.01,fadeIn:.2,alpha:o.alpha??.8,delay:R(0,o.spread??350)*speed()});}}
   // projectile : une boule lumineuse qui voyage avec une traînée, puis éclate
   function bolt(o,q,col,ms,onHit){const life=ms*speed();const ease=a=>a<.5?2*a*a:1-Math.pow(-2*a+2,2)/2;
-    add({x0:o.x,y0:o.y,x1:q.x,y1:q.y,x:o.x,y:o.y,tw:ease,col:"#ffffff",size:15,life,alpha:1,
-      onMove:m=>{if(Math.random()<(lite()?.5:.9)){add({x:m.x,y:m.y,vx:R(-.8,.8),vy:R(-.8,.8),col,size:R(8,15),life:R(300,550)*speed(),drag:.9,alpha:.85});}}});
+    add({x0:o.x,y0:o.y,x1:q.x,y1:q.y,x:o.x,y:o.y,tw:ease,col:"#ffffff",size:15,life,alpha:1});
     add({x0:o.x,y0:o.y,x1:q.x,y1:q.y,x:o.x,y:o.y,tw:ease,col,size:30,life,alpha:.9});
+    // traînée : des lueurs semées le long du trajet, chacune au moment où la boule passe
+    const n=N(14);for(let i=1;i<=n;i++){const a=i/(n+1),e=ease(a);add({x:o.x+(q.x-o.x)*e+R(-4,4),y:o.y+(q.y-o.y)*e+R(-4,4),vx:R(-.8,.8),vy:R(-.8,.8),col,size:R(8,15),life:R(300,550)*speed(),drag:.9,alpha:.85,delay:a*life});}
     setTimeout(onHit,life);}
-
   // ---- effets
   function box(el,cls,extra){const r=el.getBoundingClientRect();const d=document.createElement("div");d.className=cls;d.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;${extra||""}`;layer().appendChild(d);return {d,r};}
   function particles(cls,p,n,spread,up){for(let i=0;i<n;i++){const e=document.createElement("i");e.className=cls;const a=Math.random()*Math.PI*2,r=Math.random()*spread;
