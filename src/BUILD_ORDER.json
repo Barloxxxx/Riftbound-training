@@ -84,5 +84,6 @@
   "legacy/regle-attaquant-tardif.js",
   "legacy/bot-avance.js",
   "legacy/rules-verify.js",
-  "legacy/barre-mobile.js"
+  "legacy/barre-mobile.js",
+  "legacy/apercu-cachees.js"
 ]
