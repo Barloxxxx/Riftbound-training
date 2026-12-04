@@ -26,6 +26,34 @@
   }
   window.addEventListener("error",e=>{if(e&&e.message&&!/ResizeObserver|Script error/.test(e.message))report(e.message,(e.filename||"").split("/").pop()+":"+(e.lineno||""));});
   window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;const m=r&&(r.message||String(r));if(m&&!/AbortError|NotAllowedError|play\(\)/.test(m))report(m,"promesse");});
+  // 3. tour du bot bloqué : diagnostic visible + bouton « Débloquer »
+  const trail=[];let lastKey="",lastT=Date.now(),shown=false;
+  const keyOf=()=>{try{return [G.turnNo,G.active,G.phase,G.log.length,!!G.busy,!!G.combat,!!G.choose,!!G.pay,G.prio].join("|");}catch(e){return "";}};
+  function stuckBox(){
+    const el=document.createElement("div");el.id="rb-stuck";
+    const info=(()=>{try{return `Tour ${G.turnNo} · ${G.active==="O"?"bot":"toi"} · phase ${G.phase}${G.busy?" · occupé":""}${G.combat?" · combat":""}${G.choose?" · choix en attente ("+G.choose.kind+(G.choose.s?"/"+G.choose.s:"")+")":""}${G.pay?" · paiement en attente":""}${G.prio?" · priorité "+G.prio:""}${typeof EXP_DEPTH!=="undefined"&&EXP_DEPTH?" · réflexion Expert":""}${typeof SIM!=="undefined"&&SIM?" · simulation":""}`;}catch(e){return "";}})();
+    el.innerHTML=`<b>Le bot ne bouge plus depuis 25 secondes.</b><small></small><small class="tr"></small><div><button class="btn primary" id="rb-unstick">Débloquer</button><button class="btn" id="rb-stuck-x">Attendre</button></div>`;
+    el.querySelector("small").textContent=info;el.querySelector(".tr").textContent="Dernières étapes : "+trail.slice(-6).join(" → ");
+    document.body.appendChild(el);
+    el.querySelector("#rb-stuck-x").onclick=()=>{el.remove();shown=false;lastT=Date.now();};
+    el.querySelector("#rb-unstick").onclick=async()=>{el.remove();shown=false;lastT=Date.now();report("tour du bot débloqué à la main ("+info+")","garde-fou");
+      try{document.querySelectorAll(".rbc-stage,.rbc-svg,.cfx-res,.cfx-vs,#mcb.on").forEach(x=>x.remove());}catch(e){}
+      try{if(G.choose&&G.choose.res){const r=G.choose.res;G.choose=null;r(null);}}catch(e){}
+      try{if(G.pay&&G.pay.res){const r=G.pay.res;G.pay=null;r(false);}}catch(e){}
+      try{if(typeof EXP_DEPTH!=="undefined"&&EXP_DEPTH){EXP_DEPTH=0;SIM_PAUSE=false;}}catch(e){}
+      try{if(G.combat&&!G.busy&&typeof onResolveClick==="function")onResolveClick();}catch(e){}
+      await new Promise(r=>setTimeout(r,2500));
+      if(keyOf()===lastKey&&G&&!G.over&&G.active==="O"){try{G.busy=false;G.combat=null;G.choose=null;G.pay=null;endTurn("O");await startTurn(nextAfter("O"));}catch(e){report(e&&e.message,"déblocage");}}
+      try{render();}catch(e){}};
+  }
+  setInterval(()=>{try{
+    if(typeof G==="undefined"||!G||G.over||document.body.classList.contains("athome")||(typeof SIM!=="undefined"&&SIM&&!EXP_DEPTH))return;
+    const k=keyOf();if(k!==lastKey){lastKey=k;lastT=Date.now();trail.push(`${G.active}:${G.phase}`+(G.log[0]?" « "+String(G.log[0].t).slice(0,40)+" »":""));if(trail.length>12)trail.shift();return;}
+    if(!shown&&G.active==="O"&&Date.now()-lastT>25000){shown=true;stuckBox();}
+  }catch(e){}},1000);
+  const st2=document.createElement("style");st2.textContent=`#rb-stuck{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:95;width:min(92vw,460px);padding:14px 16px;border-radius:14px;background:#1b1420;border:1.5px solid #e2554f;color:#f4e9e6;box-shadow:0 16px 40px rgba(0,0,0,.6);display:grid;gap:6px;font:500 13.5px/1.4 var(--body-font,system-ui),sans-serif}
+#rb-stuck b{font-size:15px}#rb-stuck small{color:#cdbfc6;font-size:12px}#rb-stuck div{display:flex;gap:8px;margin-top:6px}`;document.head.appendChild(st2);
+
   // 2. animations coincées : retirées
   const born=new WeakMap();
   setInterval(()=>{const now=Date.now();

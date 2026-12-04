@@ -11,6 +11,7 @@ const browser = await launch({ blockNetwork: false });
 const { page } = browser;
 await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 await page.send("Emulation.setCPUThrottlingRate", { rate: CPU });
+if (process.env.RM) await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 await page.goto(server.url + "index.html");
 await page.eval(`(async()=>{try{localStorage.setItem('rb_toss','0');localStorage.setItem('rb_tuto_seen','1')}catch(e){};try{closeModal()}catch(e){};AI_LEVEL=${LVL};newGame('m_kaisa','m_evelynn');return 1})()`);
 const t0 = Date.now(); let botStart = null, n = 0, lastTurn = -1;
