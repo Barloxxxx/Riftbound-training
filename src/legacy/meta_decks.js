@@ -387,7 +387,7 @@ for(const [lk,R] of Object.entries(META_RAW)){
   const L=LEGS[lk], Gd=META_GUIDES[lk]||{}; if(!L||!C[R.champ]) continue;
   DECKS["m_"+lk]={name:L.name.split(",")[0],title:L.name.split(",")[0],legend:lk,legendName:L.name,legendText:L.text||"",champ:R.champ,
     runes:R.runes,bfs:R.bfs,list:R.list,neeko:[],meta:true,arch:Gd.arch||"",metaRank:R.rank!=null?R.rank:null,
-    style:(R.url?(Gd.style||"").split(/(?<=\.)\s+/).filter(x=>!/Sacramento|Regional/i.test(x)).join(" "):Gd.style)||"Liste de tournoi.",source:`Source : ${R.src}.`,removed:R.notes.length?"Adaptations : "+R.notes.join(" · "):"",
+    style:(Gd.style||"").split(/(?<=\.)\s+/).filter(x=>!/Sacramento|Regional|tournoi|top \d|victoires|joueurs/i.test(x)).join(" "),source:"",removed:R.notes.length?"Adaptations : "+R.notes.join(" · "):"",
     howTo:Gd.howTo||[],vs:[],strong:Gd.strong||[],weak:Gd.weak||[],good:Gd.good||[],bad:Gd.bad||[]};
 }
 // les 4 anciens decks préconstruits sont retirés : seuls restent les decks des Légendes (+ le deck d'entraînement)
@@ -401,8 +401,7 @@ VIEW.layer("showDecklist",{id:"meta_decks:398",order:10,file:"legacy/meta_decks.
   const box=$("mbox"); if(!box) return;
   [...box.querySelectorAll("h3")].forEach(h=>{if(h.textContent==="Comment le battre"){const n=h.nextElementSibling;if(n&&n.tagName==="UL")n.remove();h.remove();}});
   const sec=(t,a,cls)=>a.length?`<h3>${t}</h3><ul class="${cls||""}">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:"";
-  const html=`<p><b>Style de jeu :</b> ${D.style}</p>`+sec("Points forts",D.strong)+sec("Points faibles",D.weak)+sec("Matchups favorables",D.good)+sec("Matchups difficiles",D.bad)+
-    `<p class="runekey">Les matchups sont des tendances déduites de l'archétype des decks et des résultats de Sacramento (Riven et Kennen y étaient les decks les plus joués et les plus gagnants), pas des taux de victoire mesurés. Les bans du 23 novembre peuvent les faire évoluer.</p>`;
+  const html=(D.style?`<p><b>Style de jeu :</b> ${D.style}</p>`:"")+sec("Points forts",D.strong)+sec("Points faibles",D.weak)+sec("Matchups favorables",D.good)+sec("Matchups difficiles",D.bad);
   const anchor=[...box.querySelectorAll("h3")].find(h=>h.textContent==="Comment jouer ce deck")||[...box.querySelectorAll("h3")].find(h=>/Unités|Sorts|Équipements/.test(h.textContent));
   if(anchor) anchor.insertAdjacentHTML("beforebegin",html); else box.insertAdjacentHTML("beforeend",html);
 });
@@ -413,7 +412,7 @@ VIEW.layer("showDeckPicker",{id:"meta_decks:411",order:10,file:"legacy/meta_deck
   const box=$("mbox"); if(!box) return;
   const fix=()=>{
     if(!box.querySelector('#startgame')) return;
-    const p=box.querySelector("p"); if(p&&!p.dataset.m){p.dataset.m=1;p.innerHTML="54 decks de tournoi, un par Légende : d'abord les meilleures listes récentes (riftdecks.com, novembre 2026), puis celles de Sacramento pour les Légendes sans résultat récent. Clique sur un deck puis « Voir la fiche » pour son plan de jeu et ses matchups.";}
+    const p=box.querySelector("p"); if(p&&!p.dataset.m){p.dataset.m=1;p.innerHTML="Un deck par Légende. « Voir la fiche » montre son plan de jeu et ses matchups.";}
     box.querySelectorAll(".oppgrid").forEach(g=>{g.classList.add("metagrid");g.querySelectorAll("button.oppcard").forEach(b=>{const k=b.dataset.pp||b.dataset.po;const D=DECKS[k];if(b.querySelector(".mthumb"))return;if(D&&D.meta&&!b.dataset.m){b.dataset.m=1;b.querySelector("span").textContent=D.arch;b.title=D.style;const u=LEGEND_IMG[D.legend]?imgURL(LEGEND_IMG[D.legend]):"";const t=document.createElement("span");t.className="mthumb";t.innerHTML=u?`<img src="${u}" alt="" loading="lazy" onerror="this.parentElement.classList.add('noimg');this.remove()">`:"";if(!u)t.classList.add("noimg");const w=document.createElement("span");w.className="mtxt";while(b.firstChild)w.appendChild(b.firstChild);b.append(t,w);}
         else if(!b.dataset.m){b.dataset.m=1;const u=D&&D.legend&&LEGEND_IMG[D.legend]?imgURL(LEGEND_IMG[D.legend]):"";const t=document.createElement("span");t.className="mthumb"+(u?"":" noimg");if(u)t.innerHTML=`<img src="${u}" alt="" loading="lazy" onerror="this.parentElement.classList.add('noimg');this.remove()">`;else t.textContent=k==="random"?"?":k==="train"?"":"";const w=document.createElement("span");w.className="mtxt";while(b.firstChild)w.appendChild(b.firstChild);b.append(t,w);}});});
     if(!box.querySelector("#dclose")){const hc=document.createElement("button");hc.id="dclose";hc.style.display="none";hc.onclick=()=>closeModal();box.appendChild(hc);}

@@ -97,7 +97,7 @@ VIEW.layer("newGame",{id:"ai_levels:80",order:30,file:"legacy/ai_levels.js",note
   const add=()=>{
     const st=box.querySelector("#startgame"); if(!st||box.querySelector("#ailevel")) return;
     const d=document.createElement("div"); d.id="ailevel"; d.className="ailevel";
-    const draw=()=>{d.innerHTML=`<h3>Niveau du bot</h3><div class="ailvl">${[1,2,3,4].map(n=>`<button class="btn small ${n===AI_LEVEL?"primary":""}" data-ailvl="${n}">${AI_LEVELS[n].name}</button>`).join("")}</div><p class="sum">${AI_LEVELS[AI_LEVEL].desc}</p>`;
+    const draw=()=>{d.innerHTML=`<h3>Niveau du bot</h3><div class="ailvl">${[1,2,3,4].map(n=>`<button class="btn small ${n===AI_LEVEL?"primary":""}" data-ailvl="${n}">${AI_LEVELS[n].name}</button>`).join("")}</div>`;
       d.querySelectorAll("[data-ailvl]").forEach(el=>el.onclick=()=>{setAILevel(+el.dataset.ailvl);draw();});};
     draw(); st.parentElement.before(d);
   };
@@ -109,7 +109,7 @@ VIEW.layer("newGame",{id:"ai_levels:80",order:30,file:"legacy/ai_levels.js",note
 // Niveau 4 : Expert — planifie le tour : garde de quoi réagir, renforce les champs menacés,
 // évite les échanges perdants, cherche la victoire et refuse celle de l'adversaire.
 // =====================================================================
-AI_LEVELS[4]={name:"Expert (expérimental)",desc:"Avant chaque tour, elle essaie plusieurs plans (attaque, défense, garder ses réactions…) sur des copies de la partie, joue ta réponse probable, et garde le meilleur. Elle ne voit pas ta main : elle l'imagine à partir des cartes restantes. Elle réfléchit 1 à 3 secondes par tour. Expérimental : en simulation, elle fait jeu égal avec Difficile (~51 %), elle n'est pas encore nettement plus forte. Expérimental : en simulation elle fait jeu égal avec Difficile (~51 %), elle n'est pas encore nettement plus forte."};
+AI_LEVELS[4]={name:"Expert",desc:"Avant chaque tour, elle essaie plusieurs plans (attaque, défense, garder ses réactions…) sur des copies de la partie, joue ta réponse probable, et garde le meilleur. Elle ne voit pas ta main : elle l'imagine à partir des cartes restantes. Elle réfléchit 1 à 3 secondes par tour. Expérimental : en simulation, elle fait jeu égal avec Difficile (~51 %), elle n'est pas encore nettement plus forte. Expérimental : en simulation elle fait jeu égal avec Difficile (~51 %), elle n'est pas encore nettement plus forte."};
 const EXP=()=>aiOn()&&AI_LEVEL===4;
 window.EXPF={reserve:false,block:false,reinforce:true,mull:true,extra:true,guard:true,allin:false,thrHand:false};
 // menace adverse sur un champ au prochain tour : unités de sa base (prêtes au réveil) + marge pour une réaction

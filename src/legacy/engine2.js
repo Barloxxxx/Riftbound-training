@@ -181,7 +181,7 @@ function deckGridHTML(attr,sel,more){
   const thumb=k=>{const D=DECKS[k];let u="";try{u=D&&D.legend&&LEGEND_IMG[D.legend]?imgURL(LEGEND_IMG[D.legend]):"";}catch(e){}return `<span class="mthumb${u?"":" noimg"}">${u?`<img src="${u}" alt="" loading="lazy" onerror="this.parentElement.classList.add('noimg');this.remove()">`:""}</span>`;};
   const btn=k=>{const d=DECKS[k];const r=deckRank(k);const sub=d.meta?(d.arch||d.style):k.startsWith("u_")?`Mon deck · ${(d.legendName||"").split(",")[0]}`:d.style;
     const off=!shown.includes(k)&&!mine.includes(k)?" rb-dextra rb-off":"";
-    return `<button class="oppcard ${k===sel?"on":""}${off}" data-${attr}="${k}" data-find="${esc(deckFindText(d.title+" "+(d.legendName||"")+" "+(d.arch||"")))}" title="${esc(d.style||"")}${r<500?` · ${r<12?"top "+Math.round(r)+" à Sacramento":"vainqueur de Regional"}`:""}">${thumb(k)}<span class="mtxt"><b>${d.title}</b><span>${esc(sub||"")}</span></span></button>`;};
+    return `<button class="oppcard ${k===sel?"on":""}${off}" data-${attr}="${k}" data-find="${esc(deckFindText(d.title+" "+(d.legendName||"")+" "+(d.arch||"")))}" title="${esc(d.style||"")}">${thumb(k)}<span class="mtxt"><b>${d.title}</b><span>${esc(sub||"")}</span></span></button>`;};
   const order=more?all:[...shown,...all.filter(k=>!shown.includes(k))];
   return `<input class="rb-decksearch" type="search" placeholder="Chercher un deck (ex. Rek'Sai, Ziggs…)" aria-label="Chercher un deck">
   <div class="oppgrid metagrid">
@@ -202,7 +202,6 @@ function showDeckPicker(){
   const pick={P:APP_RUNTIME.preferences.deck("P"),O:APP_RUNTIME.preferences.deck("O")};
   const draw_=()=>{
     $("mbox").innerHTML=`<h2>Nouvelle partie</h2>
-    <p>Les decks viennent de listes de tournoi récentes, sans aucune carte bannie (y compris la vague du 23 novembre 2026).</p>
     <h3>Ton deck</h3>${deckGridHTML("pp",pick.P,pick.moreP)}
     <h3>Ton adversaire</h3>${deckGridHTML("po",pick.O,pick.moreO)}
     <div style="margin-top:12px"><button class="btn primary" id="startgame">Lancer la partie</button></div>`;
@@ -964,7 +963,7 @@ function showDecklist(dk,mine){
   <p><b>Légende :</b> ${D.legendName}. ${D.legendText}</p>
   ${D.champ?`<p><b>Champion choisi :</b> ${nm(D.champ)}. ${C[D.champ].text}</p>`:""}
   <p><b>Champs de bataille :</b> ${D.bfs.map(b=>`${BFS[b].name} (${BFS[b].eff})`).join(" · ")}</p>
-  ${D.removed?`<p class="runekey">${D.removed}</p>`:""}${D.source?`<p class="runekey">${D.source} Coûts (énergie + Puissance) et Might vérifiés sur riftboundfrance.fr ; seuls les bonus des équipements marqués « approx. » et quelques effets complexes sont simplifiés.</p>`:""}
+  ${D.removed?`<p class="runekey">${D.removed.split(" · ").filter(x=>!/Sacramento|Best-Of|tournoi/i.test(x)).join(" · ")}</p>`:""}
   <p class="runekey"><b>Hidden :</b> pendant ton tour, paie 1 Puissance pour poser une carte Hidden face cachée sur un champ de bataille que tu contrôles (une seule par champ). À partir du tour suivant, joue-la gratuitement en réaction : une unité arrive sur ce champ, et les effets ne visent que ce champ. Si tu perds le contrôle du champ, la carte part à la défausse.</p>
   ${D.howTo.length?`<h3>Comment jouer ce deck</h3><ul>${D.howTo.map(t=>`<li>${t}</li>`).join("")}</ul>`:""}
   <h3>Comment le battre</h3><ul>${D.vs.map(t=>`<li>${t}</li>`).join("")}</ul>
