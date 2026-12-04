@@ -61,6 +61,8 @@ function buildDist() {
   modules.forEach((m, i) => writeFile(m, moduleSources[i]));
   for (const f of fs.readdirSync(path.join(ROOT, "pwa/icons"))) writeFile(`icons/${f}`, fs.readFileSync(path.join(ROOT, "pwa/icons", f)));
   writeFile("manifest.webmanifest", read("pwa/manifest.webmanifest"));
+  // sons enregistrés (tools/prepare-sons.mjs) : chargés à la demande, mis en cache par le service worker au premier usage
+  if (fs.existsSync(path.join(ROOT, "pwa/sons"))) for (const f of fs.readdirSync(path.join(ROOT, "pwa/sons"))) writeFile(`sons/${f}`, fs.readFileSync(path.join(ROOT, "pwa/sons", f)));
   // pas de "./index.html" : Cloudflare Pages le redirige vers "./" (une redirection en cache casserait le hors-ligne)
   const precache = ["./", ...modules.map(m => `./${moduleUrl(m)}`), `./${appFile}`, "./manifest.webmanifest",
     ...["icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png", "favicon-64.png"].map(f => `./icons/${f}`)];

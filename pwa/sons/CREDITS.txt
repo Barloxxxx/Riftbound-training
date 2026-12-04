@@ -1,0 +1,8 @@
+Sons d'effets du jeu (licence CC0 — domaine public, aucune obligation de crédit) :
+- lentikula, « Basic Spell Impacts [Free/CC0] » : https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx
+  burn1-3 (feu), zap1-3 (foudre), shield1-3 (glace), debuff1-2 (eau)
+- lentikula, « Healing Spell Impacts [Free/CC0] » : https://lentikula.itch.io/healing-spell-impacts
+  heal1-3, buff1-3
+- Kenney, « Interface Sounds » (CC0) : https://kenney.nl/assets/interface-sounds
+  click1-2, pickup1-2, draw1-2, pay1, place1-2
+Convertis en Opus mono par tools/prepare-sons.mjs (silence retiré au chargement, fin en fondu, volume harmonisé).

@@ -157,15 +157,16 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
   function box(el,cls,extra){const r=el.getBoundingClientRect();const d=document.createElement("div");d.className=cls;d.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;${extra||""}`;layer().appendChild(d);return {d,r};}
   function particles(cls,p,n,spread,up){for(let i=0;i<n;i++){const e=document.createElement("i");e.className=cls;const a=Math.random()*Math.PI*2,r=Math.random()*spread;
     e.style.cssText=`left:${p.x+(Math.random()-.5)*30}px;top:${p.y+(Math.random()-.5)*30}px;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-(up||0)}px;animation-delay:${Math.random()*150}ms`;layer().appendChild(e);setTimeout(()=>e.remove(),1800);}}
-  function fxDamage(o,el,col){if(full()){const q=center(el.getBoundingClientRect());sfx("beam");
-      bolt(o,q,col,420,()=>{sfx("burn");glow(q,"#ffffff",60,420,{grow:1.6});glow(q,col,110,750,{grow:.8,alpha:.8});sparks(q,col,40,11);sparks(q,"#ffb347",18,6,{g:.05});
+  const sfxHit=(k,ms)=>{try{if(typeof SND!=="undefined")(SND.hit||((k)=>SND.play(k)))(k,ms);}catch(e){}};
+  function fxDamage(o,el,col){if(full()){const q=center(el.getBoundingClientRect());sfx("beam");sfxHit("burn",420*speed());
+      bolt(o,q,col,420,()=>{glow(q,"#ffffff",60,420,{grow:1.6});glow(q,col,110,750,{grow:.8,alpha:.8});sparks(q,col,40,11);sparks(q,"#ffb347",18,6,{g:.05});
         motes(el.getBoundingClientRect(),"#ff8a2a",14,{vy:-1.6});motes(el.getBoundingClientRect(),"rgba(90,60,60,1)",6,{vy:-.8,s0:8,s1:14,alpha:.35});
         const {d}=box(el,"rbc-burn");setTimeout(()=>d.remove(),2100*speed());el.classList.remove("rbc-hit");void el.offsetWidth;el.classList.add("rbc-hit");});return 420*speed();}
     sfx("beam");setTimeout(()=>sfx("burn"),260*speed());const r=el.getBoundingClientRect(),q=center(r),a=Math.atan2(q.y-o.y,q.x-o.x),len=Math.hypot(q.x-o.x,q.y-o.y);
     const b=document.createElement("div");b.className="rbc-beam";b.style.cssText=`left:${o.x}px;top:${o.y}px;width:${len}px;--a:${a}rad;--rbc:${col}`;layer().appendChild(b);setTimeout(()=>b.remove(),900);
     setTimeout(()=>{const {d}=box(el,"rbc-burn");setTimeout(()=>d.remove(),2100);particles("rbc-ember",q,16,60,40);el.classList.remove("rbc-hit");void el.offsetWidth;el.classList.add("rbc-hit");},200);}
   function fxStun(el){if(full()){const q=center(el.getBoundingClientRect());setTimeout(()=>{glow(q,"#bfe6ff",70,260,{grow:1.2});sparks(q,"#7cc4ff",22,6,{g:.02});glow(q,"#5aa8ff",40,900,{grow:.3,alpha:.5});},120*speed());}
-    sfx("zap");const r=el.getBoundingClientRect(),q=center(r);const h=Math.min(260,r.top+r.height/2);
+    sfxHit("zap",120*speed());const r=el.getBoundingClientRect(),q=center(r);const h=Math.min(260,r.top+r.height/2);
     const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","rbc-bolt");svg.style.cssText=`left:${q.x-40}px;top:${q.y-h}px;width:80px;height:${h}px`;svg.setAttribute("viewBox",`0 0 80 ${h}`);
     let pts=[[40,0]];for(let y=h/6;y<h;y+=h/6)pts.push([40+(Math.random()-.5)*44,y]);pts.push([40,h]);
     svg.innerHTML=`<path d="M${pts.map(p=>p.join(" ")).join(" L")}"/>`;layer().appendChild(svg);setTimeout(()=>svg.remove(),900);

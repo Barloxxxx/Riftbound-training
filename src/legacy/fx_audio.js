@@ -15,6 +15,7 @@ const SND=(()=>{
     const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;comp.connect(S.master);
     S.mG=c.createGain();S.mG.gain.value=S.musicOn?S.music*.5:0;S.mG.connect(comp);
     S.sG=c.createGain();S.sG.gain.value=S.sfx;S.sG.connect(comp);
+    try{loadSamples(c);}catch(e){}
     // réverbe (impulsion de bruit qui décroît)
     const len=c.sampleRate*2.6,ir=c.createBuffer(2,len,c.sampleRate);
     for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
@@ -187,7 +188,28 @@ const SND=(()=>{
     shatter:()=>{const t=now();noise(t,.35,{type:"highpass",f:3800,vol:.35});for(let i=0;i<6;i++)tone(rnd(95,110),t+rnd(0,.15),.25,{type:"triangle",vol:.025});noise(t,.25,{type:"lowpass",f:900,vol:.2});},
     impact:()=>{const t=now();kick(t,.7,S.sG);noise(t,.6,{type:"lowpass",f:1200,f2:90,vol:.5});noise(t,.18,{type:"highpass",f:3000,vol:.25});tom(t+.05,70,.35,S.sG);},
   };
-  const LAST={};let LASTANY=0;const FREE={rune:1,clash:1,charge:1,win:1,lose:1,endturn:1,slam:1,beam:1,burn:1,zap:1,buff:1,debuff:1,shield:1,heal:1,shatter:1,impact:1};function play(k){try{if(!S.ctx||S.muted||!S.sfx||!S.sfxOn)return;if(typeof SIM!=="undefined"&&SIM)return;const n=performance.now();if(!FREE[k]&&n-LASTANY<110)return;if(k!=="rune"&&LAST[k]&&n-LAST[k]<(k==="move"?900:220))return;LAST[k]=n;LASTANY=n;if(S.ctx.state==="suspended")S.ctx.resume();FX[k]&&FX[k]();}catch(e){}}
+  // Vrais sons enregistrés (packs CC0 : lentikula « Basic/Healing Spell Impacts », Kenney « Interface Sounds »),
+  // convertis par tools/prepare-sons.mjs dans pwa/sons/. Plusieurs variantes par effet, jouées au hasard.
+  // S'ils ne chargent pas, les sons synthétisés d'avant restent.
+  const SMP_LIST={burn:3,zap:3,shield:3,heal:3,buff:3,debuff:2,click:2,pickup:2,draw:2,pay:1,place:2};
+  const SMP={},SMP_LAST={};
+  function loadSamples(c){Object.entries(SMP_LIST).forEach(([k,n])=>{for(let i=1;i<=n;i++){
+    fetch("sons/"+k+i+".webm").then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(ab=>new Promise((ok,ko)=>c.decodeAudioData(ab,ok,ko))).then(buf=>{
+      // début réel du son (le fichier commence par un court silence) et instant du choc
+      const d=buf.getChannelData(0);let pk=0,pi=0;for(let j=0;j<d.length;j++){const a=Math.abs(d[j]);if(a>pk){pk=a;pi=j;}}
+      let s0=0;while(s0<d.length&&Math.abs(d[s0])<pk*.02)s0++;s0=Math.max(0,s0-Math.round(.004*buf.sampleRate));
+      (SMP[k]=SMP[k]||[]).push({buf,off:s0/buf.sampleRate,peak:Math.max(0,(pi-s0)/buf.sampleRate)});}).catch(()=>{});}});}
+  function sample(k,delay){const L=SMP[k];if(!L||!L.length)return false;const c=S.ctx;
+    let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===SMP_LAST[k])i=(i+1)%L.length;SMP_LAST[k]=i;const v=L[i];
+    const src=c.createBufferSource();src.buffer=v.buf;src.playbackRate.value=.96+Math.random()*.08;const g=c.createGain();g.gain.value=1;
+    src.connect(g);g.connect(S.sG);
+    // delay = millisecondes avant le choc visuel : le son démarre plus tôt pour que son choc tombe pile dessus
+    let when=c.currentTime,off=v.off;if(delay!=null){const lead=delay/1000-v.peak;if(lead>=0)when+=lead;else off+=Math.min(v.peak,-lead);}
+    src.start(when,off);return true;}
+  const LAST={};let LASTANY=0;const FREE={rune:1,clash:1,charge:1,win:1,lose:1,endturn:1,slam:1,beam:1,burn:1,zap:1,buff:1,debuff:1,shield:1,heal:1,shatter:1,impact:1};function play(k){try{if(!S.ctx||S.muted||!S.sfx||!S.sfxOn)return;if(typeof SIM!=="undefined"&&SIM)return;const n=performance.now();if(!FREE[k]&&n-LASTANY<110)return;if(k!=="rune"&&LAST[k]&&n-LAST[k]<(k==="move"?900:220))return;LAST[k]=n;LASTANY=n;if(S.ctx.state==="suspended")S.ctx.resume();if(!sample(k))FX[k]&&FX[k]();}catch(e){}}
+  // son calé sur un choc visuel qui arrivera dans « ms » millisecondes (projectile, éclair)
+  function hit(k,ms){try{if(!S.ctx||S.muted||!S.sfx||!S.sfxOn)return;if(typeof SIM!=="undefined"&&SIM)return;if(S.ctx.state==="suspended")S.ctx.resume();
+    if(!sample(k,ms))setTimeout(()=>{try{FX[k]&&FX[k]();}catch(e){}},ms);}catch(e){}}
   function musicOn(on){S.musicOn=on;try{APP_RUNTIME.storage.setItem("rb_music_on",on?1:0);}catch(e){}if(S.ctx){S.mG.gain.setTargetAtTime(on?S.music*.5:0,S.ctx.currentTime,.08);S.nextT=now()+.1;}}
   function vol(kind,v){S[kind]=v;try{APP_RUNTIME.storage.setItem(kind==="music"?"rb_music":"rb_sfx",v);}catch(e){}if(S.ctx){if(kind==="music")S.mG.gain.value=S.musicOn?v*.5:0;else S.sG.gain.value=v;}}
   function mute(m){S.muted=m;try{APP_RUNTIME.storage.setItem("rb_mute",m?1:0);}catch(e){}if(S.master)S.master.gain.setTargetAtTime(m?0:1,S.ctx.currentTime,.05);const b=$("sndbtn");if(b){b.innerHTML=m?SNDI_OFF:SNDI_ON;b.title=m?"Remettre le son":"Couper le son";}}
@@ -195,7 +217,8 @@ const SND=(()=>{
   const unlock=()=>{const first=!S.ctx;const c=init();if(!c)return;if(c.state==="suspended")c.resume();if(first){const sc=S.scene;S.scene=null;setScene(sc||"home");}};
   ["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,unlock,{once:false,passive:true}));
   function sfxOn(on){S.sfxOn=on;try{APP_RUNTIME.storage.setItem("rb_sfx_on",on?1:0);}catch(e){}}
-  return {S,play,setScene,setCombat,vol,mute,init,musicOn,sfxOn};
+  const samples=()=>Object.fromEntries(Object.entries(SMP).map(([k,v])=>[k,v.length]));
+  return {S,play,hit,samples,setScene,setCombat,vol,mute,init,musicOn,sfxOn};
 })();
 
 (function(){

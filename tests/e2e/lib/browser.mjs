@@ -83,13 +83,13 @@ class Page {
  * Lance Chrome sans interface et renvoie { page, close }.
  * Les images et mqtt (CDN) sont bloqués : tests rapides, sans réseau.
  */
-export async function launch({ blockNetwork = true } = {}) {
+export async function launch({ blockNetwork = true, args = [] } = {}) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "rb-e2e-"));
   const proc = spawn(findChrome(), [
     "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`,
     "--no-first-run", "--no-default-browser-check", "--disable-extensions",
     "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
-    "--window-size=1300,850", "about:blank"
+    "--window-size=1300,850", ...args, "about:blank"
   ], { stdio: ["ignore", "ignore", "pipe"] });
   const wsUrl = await new Promise((resolve, reject) => {
     let buf = "";
