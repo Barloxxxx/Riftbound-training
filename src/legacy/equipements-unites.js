@@ -40,7 +40,7 @@ body.th-neon .unit .rb-gearbadge2{border-color:#3be3ff;color:#3be3ff}
   document.addEventListener("touchstart",e=>{const u=e.target.closest&&e.target.closest(".unit[data-u]");lastUid=u?u.dataset.u:null;lastT=Date.now();},{passive:true,capture:true});
   const mz=()=>document.getElementById("mzoom");
   function decorate(z){
-    z.classList.remove("rb-hasgear");const old=z.querySelector(".rb-mzg");if(old)old.remove();
+    if(z.classList.contains("rb-hasgear"))z.classList.remove("rb-hasgear");const old=z.querySelector(".rb-mzg");if(old)old.remove();
     if(!z.classList.contains("show")||!lastUid||Date.now()-lastT>3000||typeof allUnits!=="function")return;
     const u=allUnits().find(x=>String(x.uid)===lastUid);if(!u||!u.gear||!u.gear.length)return;
     const box=document.createElement("div");box.className="rb-mzg";
@@ -48,7 +48,12 @@ body.th-neon .unit .rb-gearbadge2{border-color:#3be3ff;color:#3be3ff}
       return `<div class="rb-mzgi">${src?`<img src="${esc(src)}" alt="">`:"<span></span>"}<div><strong>${esc(nm(g.k))}${b?`<em>+${b} Might</em>`:""}</strong><span>${esc(c.text||"Pas d'effet particulier.")}</span></div></div>`;}).join("");
     z.prepend(box);z.classList.add("rb-hasgear");
   }
-  const watch=z=>new MutationObserver(()=>{if(z.classList.contains("show")&&!z.querySelector(".rb-mzg"))decorate(z);}).observe(z,{attributes:true,attributeFilter:["class"],childList:true});
+  // Ne jamais réagir à ses propres retouches : avant, un appui long sur une carte sans équipement (ou un champ)
+  // retouchait l'aperçu, ce qui relançait la surveillance sans fin et figeait le téléphone.
+  const watch=z=>{let lastKey="";const mo=new MutationObserver(()=>{
+      const key=z.classList.contains("show")?(lastUid||"")+"|"+lastT:"";if(key===lastKey)return;lastKey=key;
+      mo.disconnect();try{decorate(z);}finally{mo.takeRecords();mo.observe(z,{attributes:true,attributeFilter:["class"],childList:true});}});
+    mo.observe(z,{attributes:true,attributeFilter:["class"],childList:true});};
   if(mz())watch(mz());else new MutationObserver((ms,o)=>{if(mz()){o.disconnect();watch(mz());}}).observe(document.body,{childList:true});
 
   // Survol (ordinateur) : l'aperçu de l'unité liste aussi ses équipements — image, nom, bonus et effet.
