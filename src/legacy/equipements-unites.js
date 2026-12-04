@@ -1,34 +1,28 @@
-// Équipements attachés à une unité : chaque équipement apparaît comme une carte glissée sous l'unité
-// (image, bonus de Might et nom), comme sur une vraie table. La liste détaillée reste dans l'aperçu
-// (appui long sur téléphone, voir mobile.js : rbGearText) et dans l'infobulle.
+// Équipements attachés à une unité : petite pastille bouclier + nombre en haut à gauche de la carte (comme au départ),
+// pour ne rien cacher (dégâts, Might). Le détail s'affiche au survol (ordinateur) et à l'appui long
+// (téléphone, en haut de l'aperçu) : image, nom, bonus et effet de chaque équipement.
 (function(){
   const st=document.createElement("style");st.textContent=`
 .unit.rb-geared{overflow:visible!important;box-shadow:0 0 0 1.5px var(--gold,#d9b45f),0 0 10px rgba(217,180,95,.35)!important}
-.unit .rb-gearstack{position:absolute;left:6px;right:auto;width:64%;box-sizing:border-box;bottom:4px;z-index:2;display:flex;flex-direction:column;gap:2px;pointer-events:none}
-.unit .rb-geartab{position:relative;display:flex;align-items:center;gap:3px;min-width:0;height:17px;padding:0 4px;border:1px solid var(--gold,#d9b45f);border-radius:5px;
-  overflow:hidden;background:#1d1708 center 35%/cover no-repeat;box-shadow:0 2px 4px rgba(0,0,0,.55);color:#fff3d6;font:700 10.5px/1 var(--body-font,system-ui),sans-serif;text-align:left}
-.unit .rb-geartab::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,10,2,.92) 0%,rgba(14,10,2,.78) 60%,rgba(14,10,2,.45) 100%)}
-.unit .rb-geartab>*{position:relative}
-.unit .rb-geartab b{flex:none;color:var(--gold,#d9b45f);font-weight:800}
-.unit .rb-geartab span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.marena .unit .rb-geartab{height:24px;font-size:15px;padding:0 5px;border-width:1.5px}body.marena .unit .rb-gearstack{gap:3px}
+.unit .rb-gearbadge2{position:absolute!important;left:2px!important;top:2px!important;right:auto!important;bottom:auto!important;font-style:normal;z-index:5;display:inline-flex!important;align-items:center;gap:2px;
+  padding:1px 6px 1px 4px;border-radius:999px;background:rgba(20,16,36,.94);border:1px solid var(--gold,#d9b45f);color:var(--gold,#d9b45f);font:800 11px/1.15 var(--body-font,system-ui),sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
+.unit .rb-gearbadge2 svg{width:11px;height:11px;flex:none}
+body.marena .unit .rb-gearbadge2{font-size:19px;padding:2px 9px 2px 6px;border-width:2px;left:3px!important;top:3px!important}
+body.marena .unit .rb-gearbadge2 svg{width:19px;height:19px}
+body.th-neon .unit .rb-gearbadge2{border-color:#3be3ff;color:#3be3ff}
 .unit .gear{display:none}
-.unit.rb-geared .m{z-index:4}
 `;document.head.appendChild(st);
   const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const bonusOf=g=>(C[g.k]&&C[g.k].bonus)||0;
   window.rbGearText=u=>u&&u.gear&&u.gear.length?"Équipements : "+u.gear.map(g=>nm(g.k)+(bonusOf(g)?` (+${bonusOf(g)})`:"")).join(", "):"";
   const img=k=>{try{const s=typeof cardImg==="function"?cardImg(k):"";return s&&!(typeof IMG_FAIL!=="undefined"&&IMG_FAIL.has(s))?s:"";}catch(e){return "";}};
-  VIEW.layer("unitHTML",{id:"equipements-unites:13",order:90,file:"legacy/equipements-unites.js",note:"Équipements attachés visibles sous l'unité"},_uh=>function(u){
+  const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/></svg>';
+  VIEW.layer("unitHTML",{id:"equipements-unites:13",order:90,file:"legacy/equipements-unites.js",note:"Petit bouclier des équipements attachés"},_uh=>function(u){
     const h=_uh(u); if(!u||!u.gear||!u.gear.length) return h;
-    const txt=esc(rbGearText(u));
-    const tabs=u.gear.map(g=>{const b=bonusOf(g),src=img(g.k);
-      return `<span class="rb-geartab"${src?` style="background-image:url('${esc(src)}')"`:""}>${b?`<b>+${b}</b>`:""}<span>${esc(nm(g.k))}</span></span>`;}).join("");
-    const stack=`<span class="rb-gearstack" aria-hidden="true">${tabs}</span>`;
-    return h.replace(/(<button[^>]*class="unit)([^"]*")([^>]*>)/,(m,a,b,c)=>{
-      let open=a+" rb-geared rb-g"+Math.min(3,u.gear.length)+b+c.replace(/ title="([^"]*)"/,(t,v)=>` title="${v}\n${txt}"`);
-      return open;
-    }).replace(/<\/button>(?![\s\S]*<\/button>)/,stack+"</button>");
+    const txt=esc(rbGearText(u)),tot=u.gear.reduce((t,g)=>t+bonusOf(g),0);
+    const badge=`<i class="rb-gearbadge2" aria-hidden="true">${ICON}${u.gear.length}</i>`;
+    return h.replace(/(<button[^>]*class="unit)([^"]*")([^>]*>)/,(m,a,b,c)=>a+" rb-geared"+b+c.replace(/ title="([^"]*)"/,(t,v)=>` title="${v}\n${txt}"`))
+      .replace(/<\/button>(?![\s\S]*<\/button>)/,badge+"</button>");
   });
 
   // Téléphone : appui long sur une unité équipée → ses équipements en haut de l'aperçu (image, nom, bonus, effet).
@@ -41,11 +35,6 @@ body.marena .unit .rb-geartab{height:24px;font-size:15px;padding:0 5px;border-wi
 #mzoom .rb-mzgi span{display:block;font-size:12.5px;line-height:1.35;color:var(--muted,#a9a6b5)}
 #mzoom.rb-hasgear>img{max-height:38vh!important}
 #mzoom.rb-hasgear .mzt{max-height:18vh!important}
-/* sur le plateau du téléphone : image de l'équipement + bonus, sans nom coupé */
-body.marena .unit .rb-geartab{justify-content:center;background-size:cover!important}
-body.marena .unit .rb-geartab::before{background:linear-gradient(90deg,rgba(14,10,2,.75),rgba(14,10,2,.35))}
-body.marena .unit .rb-geartab span{display:none}
-body.marena .unit .rb-geartab:not(:has(b))::after{content:"⚙";position:relative;color:var(--gold,#d9b45f)}
 `;document.head.appendChild(st3);
   let lastUid=null,lastT=0;
   document.addEventListener("touchstart",e=>{const u=e.target.closest&&e.target.closest(".unit[data-u]");lastUid=u?u.dataset.u:null;lastT=Date.now();},{passive:true,capture:true});

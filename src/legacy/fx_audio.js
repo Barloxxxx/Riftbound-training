@@ -169,8 +169,19 @@ const SND=(()=>{
     draw:()=>{const t=now();slide(t,.18,.18,1800,3400);},
     win:()=>{const t=now();[60,64,67,72,76,79,84].forEach((n,i)=>tone(n,t+i*.11,.9,{type:"triangle",vol:.1}));pad([48,55,60,64],t+.6,3,.06,1500);},
     lose:()=>{const t=now();[57,53,50,45].forEach((n,i)=>tone(n,t+i*.3,1.1,{type:"sawtooth",vol:.05}));},
+    // familles d'effets des sorts (card-fx.js) et combats (combat-fx.js)
+    slam:()=>{const t=now();slide(t,.3,.22,700,2800);kick(t+.28,.5,S.sG);noise(t+.28,.35,{type:"lowpass",f:700,f2:120,vol:.35});tone(55,t+.28,.5,{type:"triangle",vol:.06,slide:-5});},
+    beam:()=>{const t=now();tone(100,t,.55,{type:"sawtooth",vol:.045,slide:-34});tone(107,t+.01,.5,{type:"square",vol:.025,slide:-40});noise(t,.5,{type:"highpass",f:5200,vol:.12});},
+    burn:()=>{const t=now();for(let i=0;i<9;i++)noise(t+i*.06+rnd(0,.03),.05,{type:"bandpass",f:rnd(1500,4200),q:3,vol:.16});noise(t,.7,{type:"lowpass",f:900,f2:200,vol:.18});},
+    zap:()=>{const t=now();noise(t,.12,{type:"highpass",f:3000,vol:.45});noise(t+.03,.25,{type:"bandpass",f:1800,f2:400,q:1.5,vol:.3});kick(t,.35,S.sG);noise(t+.1,.9,{type:"lowpass",f:260,f2:60,vol:.4});},
+    buff:()=>{const t=now();[72,76,79,84].forEach((n,i)=>tone(n,t+i*.07,.45,{type:"triangle",vol:.07}));bell(91,t+.3,.04,1.4);},
+    debuff:()=>{const t=now();[66,62,58].forEach((n,i)=>tone(n,t+i*.1,.5,{type:"sawtooth",vol:.04,slide:-2}));noise(t,.5,{type:"lowpass",f:600,f2:150,vol:.15});},
+    shield:()=>{const t=now();bell(84,t,.06,1.6);bell(91,t+.05,.04,1.6);noise(t,.3,{type:"highpass",f:6000,vol:.06});},
+    heal:()=>{const t=now();[79,83,86,91].forEach((n,i)=>bell(n,t+i*.08,.035,1.2));},
+    shatter:()=>{const t=now();noise(t,.35,{type:"highpass",f:3800,vol:.35});for(let i=0;i<6;i++)tone(rnd(95,110),t+rnd(0,.15),.25,{type:"triangle",vol:.025});noise(t,.25,{type:"lowpass",f:900,vol:.2});},
+    impact:()=>{const t=now();kick(t,.7,S.sG);noise(t,.6,{type:"lowpass",f:1200,f2:90,vol:.5});noise(t,.18,{type:"highpass",f:3000,vol:.25});tom(t+.05,70,.35,S.sG);},
   };
-  const LAST={};let LASTANY=0;const FREE={rune:1,clash:1,charge:1,win:1,lose:1,endturn:1};function play(k){try{if(!S.ctx||S.muted||!S.sfx||!S.sfxOn)return;if(typeof SIM!=="undefined"&&SIM)return;const n=performance.now();if(!FREE[k]&&n-LASTANY<110)return;if(k!=="rune"&&LAST[k]&&n-LAST[k]<(k==="move"?900:220))return;LAST[k]=n;LASTANY=n;if(S.ctx.state==="suspended")S.ctx.resume();FX[k]&&FX[k]();}catch(e){}}
+  const LAST={};let LASTANY=0;const FREE={rune:1,clash:1,charge:1,win:1,lose:1,endturn:1,slam:1,beam:1,burn:1,zap:1,buff:1,debuff:1,shield:1,heal:1,shatter:1,impact:1};function play(k){try{if(!S.ctx||S.muted||!S.sfx||!S.sfxOn)return;if(typeof SIM!=="undefined"&&SIM)return;const n=performance.now();if(!FREE[k]&&n-LASTANY<110)return;if(k!=="rune"&&LAST[k]&&n-LAST[k]<(k==="move"?900:220))return;LAST[k]=n;LASTANY=n;if(S.ctx.state==="suspended")S.ctx.resume();FX[k]&&FX[k]();}catch(e){}}
   function musicOn(on){S.musicOn=on;try{APP_RUNTIME.storage.setItem("rb_music_on",on?1:0);}catch(e){}if(S.ctx){S.mG.gain.setTargetAtTime(on?S.music*.5:0,S.ctx.currentTime,.08);S.nextT=now()+.1;}}
   function vol(kind,v){S[kind]=v;try{APP_RUNTIME.storage.setItem(kind==="music"?"rb_music":"rb_sfx",v);}catch(e){}if(S.ctx){if(kind==="music")S.mG.gain.value=S.musicOn?v*.5:0;else S.sG.gain.value=v;}}
   function mute(m){S.muted=m;try{APP_RUNTIME.storage.setItem("rb_mute",m?1:0);}catch(e){}if(S.master)S.master.gain.setTargetAtTime(m?0:1,S.ctx.currentTime,.05);const b=$("sndbtn");if(b){b.innerHTML=m?SNDI_OFF:SNDI_ON;b.title=m?"Remettre le son":"Couper le son";}}

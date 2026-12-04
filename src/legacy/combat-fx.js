@@ -9,7 +9,9 @@
   const sim=()=>(typeof SIM!=="undefined"&&SIM)||(typeof EXP_DEPTH!=="undefined"&&EXP_DEPTH);
   const animOff=()=>typeof ANIM!=="undefined"&&ANIM==="off";
   const full=()=>!(typeof ANIM!=="undefined"&&ANIM!=="full")&&!reduced();
-  const speed=()=>{try{if(G&&G.active==="O"&&!(typeof NET!=="undefined"&&NET.on))return ({1:1,2:.75,4:.55})[APP_RUNTIME.preferences.botSpeed()]||1;}catch(e){}return 1;};
+  const SLOW=1.35; // animations ralenties (retour de Timo : trop rapides)
+  const baseSpeed=()=>{try{if(G&&G.active==="O"&&!(typeof NET!=="undefined"&&NET.on))return ({1:1,2:.75,4:.55})[APP_RUNTIME.preferences.botSpeed()]||1;}catch(e){}return 1;};
+  const speed=()=>SLOW*baseSpeed();
   const sleep=ms=>new Promise(r=>setTimeout(r,Math.round(ms*speed())));
   const layer=()=>document.getElementById("fxlayer")||document.body;
   const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
@@ -52,6 +54,8 @@ body.th-neon .cfx-res{background:linear-gradient(90deg,transparent,rgba(6,7,22,.
 body.th-neon .cfx-res.good{--cfx-c:#3be3ff;color:#bff6ff}
 body.th-neon .cfx-orb{background:radial-gradient(circle at 35% 30%,#fff,#3be3ff 55%,#2a6cff);color:#060716}
 body.th-grim .cfx-res{background:linear-gradient(90deg,transparent,rgba(40,26,14,.94) 14%,rgba(40,26,14,.94) 86%,transparent)}
+.cfx-flash{animation-duration:.55s}.cfx-ring{animation-duration:.8s}.cfx-spark{animation-duration:.85s}.cfx-vs{animation-duration:1.5s}.cfx-res{animation-duration:2.1s}
+body.cfx-on .fxfloat.bad{animation-duration:1.5s}
 @media (max-width:700px){.cfx-res{padding:12px 26px 10px}.cfx-vs{font-size:18px}
   /* téléphone : le combat se joue sur le plateau ; le panneau de combat prend la place de la barre du bas pour ne pas cacher la main */
   body.arena .panel.combatbox{position:fixed!important;left:8px;right:70px;bottom:calc(8px + env(safe-area-inset-bottom,0px));top:auto!important;z-index:45!important;margin:0!important;
@@ -101,7 +105,7 @@ body.th-grim .cfx-res{background:linear-gradient(90deg,transparent,rgba(40,26,14
     if(typeof SND!=="undefined")try{SND.play("charge");}catch(e){}
     move(aEl,aC,hit);move(dEl,dC,hit);
     await sleep(f?510:330);
-    if(typeof SND!=="undefined")try{SND.play("clash");}catch(e){}
+    if(typeof SND!=="undefined")try{SND.play("clash");SND.play("impact");}catch(e){}
     const close=Math.abs(aSum-dSum)<=1;
     if(f){impact(hit,close||aSum+dSum>=10);shake(close?1.25:1);}else impact(hit,false);
     [...aEl,...dEl].forEach(e=>e.classList.add("fxhit"));
@@ -117,6 +121,7 @@ body.th-grim .cfx-res{background:linear-gradient(90deg,transparent,rgba(40,26,14
   function shatter(g,top){
     const r=g.getBoundingClientRect();if(!r.width)return;
     g.style.visibility="hidden";
+    try{if(typeof SND!=="undefined")SND.play("shatter");}catch(e){}
     const L=top?document.body:layer(),Z=top?"z-index:46;":"";
     const crack=document.createElement("div");crack.className="cfx-crack";crack.style.cssText=`${Z}left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
     crack.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M46 0 L38 34 L30 70 L44 100"/><path d="M0 42 L38 34 L62 40 L100 30"/><path d="M62 40 L66 72 L72 100"/><path d="M0 78 L30 70 L66 72 L100 68"/></svg>`;
@@ -127,9 +132,9 @@ body.th-grim .cfx-res{background:linear-gradient(90deg,transparent,rgba(40,26,14
         const c=base.cloneNode(true);s.appendChild(c);L.appendChild(s);
         const cx=poly.reduce((a,p)=>a+p[0],0)/poly.length-50,cy=poly.reduce((a,p)=>a+p[1],0)/poly.length-50;
         const dx=cx*(1.6+Math.random())+(Math.random()-.5)*20,dy=cy*(1.2+Math.random())-20,rot=(Math.random()-.5)*70;
-        s.animate([{transform:"none",opacity:1,filter:"brightness(1.4)"},{transform:`translate(${dx*.6}px,${dy*.6}px) rotate(${rot*.6}deg)`,opacity:1,offset:.35},{transform:`translate(${dx}px,${dy+70}px) rotate(${rot}deg) scale(.85)`,opacity:0,filter:"brightness(.6) grayscale(.6)"}],{duration:760+i*25,easing:"cubic-bezier(.2,.6,.4,1)",fill:"forwards"});
-        setTimeout(()=>s.remove(),900+i*25);});
-    },150);
+        s.animate([{transform:"none",opacity:1,filter:"brightness(1.4)"},{transform:`translate(${dx*.6}px,${dy*.6}px) rotate(${rot*.6}deg)`,opacity:1,offset:.35},{transform:`translate(${dx}px,${dy+70}px) rotate(${rot}deg) scale(.85)`,opacity:0,filter:"brightness(.6) grayscale(.6)"}],{duration:1050+i*30,easing:"cubic-bezier(.2,.6,.4,1)",fill:"forwards"});
+        setTimeout(()=>s.remove(),1200+i*30);});
+    },220);
   }
   const fl=document.getElementById("fxlayer");
   // Pendant un sort (card-fx.js), l'unité tuée reste affichée jusqu'à l'impact du rayon, puis éclate.
@@ -149,7 +154,7 @@ body.th-grim .cfx-res{background:linear-gradient(90deg,transparent,rgba(40,26,14
     const dx=t.x-from.x,dy=t.y-from.y;
     o.animate([{transform:"scale(.3)",opacity:0},{transform:"scale(1.25)",opacity:1,offset:.18},{transform:`translate(${dx*.5}px,${dy*.5-60}px) scale(1)`,offset:.6},{transform:`translate(${dx}px,${dy}px) scale(.5)`,opacity:.2}],{duration:900*speed(),easing:"cubic-bezier(.5,0,.3,1)",fill:"forwards"});
     setTimeout(()=>o.remove(),950*speed());}
-  function banner(txt,sub,cls){const d=document.createElement("div");d.className="cfx-res "+cls;d.innerHTML=esc(txt)+(sub?`<small>${esc(sub)}</small>`:"");layer().appendChild(d);setTimeout(()=>d.remove(),1600*speed());}
+  function banner(txt,sub,cls){const d=document.createElement("div");d.className="cfx-res "+cls;d.innerHTML=esc(txt)+(sub?`<small>${esc(sub)}</small>`:"");layer().appendChild(d);setTimeout(()=>d.remove(),2200*speed());}
   const names=us=>us.map(u=>nm(u.k)+(u.owner==="O"?" (adverse)":"")).join(", ");
 
   RULES.layer("resolveCombat",{id:"combat-fx:120",order:61,file:"legacy/combat-fx.js",note:"Bannière de fin de combat et récapitulatif dans le journal"},_rc=>async function(){

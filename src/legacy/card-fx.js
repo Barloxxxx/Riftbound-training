@@ -11,7 +11,10 @@
   const mode=()=>typeof ANIM!=="undefined"?ANIM:"full";
   const on=()=>mode()!=="off"&&!sim()&&!!G&&!document.body.classList.contains("athome");
   const full=()=>mode()==="full"&&!reduced();
-  const speed=()=>{try{if(G&&G.active==="O"&&!(typeof NET!=="undefined"&&NET.on))return ({1:1,2:.7,4:.45})[APP_RUNTIME.preferences.botSpeed()]||1;}catch(e){}return 1;};
+  const SLOW=1.45; // animations ralenties (retour de Timo : trop rapides)
+  const sfx=k=>{try{if(typeof SND!=="undefined")SND.play(k);}catch(e){}};
+  const baseSpeed=()=>{try{if(G&&G.active==="O"&&!(typeof NET!=="undefined"&&NET.on))return ({1:1,2:.7,4:.45})[APP_RUNTIME.preferences.botSpeed()]||1;}catch(e){}return 1;};
+  const speed=()=>SLOW*baseSpeed();
   const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const DOMC={F:"--fury",M:"--mind",Ca:"--calm",Ch:"--chaos",Or:"--order",B:"--body"};
   const domColor=k=>{const c=C[k]||{};const d=String(c.dom||"").split(/\s+/).find(x=>DOMC[x]);const v=d?getComputedStyle(document.body).getPropertyValue(DOMC[d]).trim():"";return v||getComputedStyle(document.body).getPropertyValue("--gold").trim()||"#d9b45f";};
@@ -58,6 +61,8 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
 .rbc-heal{position:fixed;width:6px;height:6px;border-radius:50%;background:#7dffb0;box-shadow:0 0 8px #3bff8f;pointer-events:none;z-index:41;animation:rbcEmber 1s ease-out forwards}
 .unit.rbc-hit{animation:rbcHit .45s ease-out}
 @keyframes rbcHit{0%{filter:brightness(2.4) saturate(.4)}30%{transform:translateX(-3px)}60%{transform:translateX(3px)}100%{filter:none;transform:none}}
+.rbc-ring{animation-duration:.8s}.rbc-beam{animation-duration:.75s}.rbc-burn{animation-duration:2s}.rbc-ember,.rbc-heal{animation-duration:1.4s}
+.rbc-bolt path{animation-duration:.75s}.rbc-stars{animation-duration:1.7s}.rbc-up,.rbc-down{animation-duration:1.3s}.rbc-bubble{animation-duration:1.6s}.unit.rbc-hit{animation-duration:.6s}
 @media (max-width:700px){.rbc-card{top:40%;width:min(190px,50vw)}.rbc-ring{top:40%}}
 `;document.head.appendChild(st);
 
@@ -79,7 +84,7 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
       {transform:"translate(-50%,-50%) scale(1.18) rotate(-6deg)",opacity:1,offset:.62},{transform:"translate(-50%,-50%) scale(1) rotate(0)",opacity:1}],{duration:(f?420:260)*k2,easing:"cubic-bezier(.3,.9,.3,1.1)"});
     let skipped=false;const done=new Promise(res=>{stage.onclick=()=>{skipped=true;res();};setTimeout(res,((f?420:260)+(long?(f?900:600):(f?250:150)))*k2);});
     setTimeout(()=>{if(skipped||!stage.isConnected)return;if(f){const g=document.createElement("i");g.className="rbc-ring";g.style.setProperty("--rbc",col);stage.appendChild(g);
-      try{if(typeof SND!=="undefined")SND.play(long?"clash":"card");}catch(e){}}},(f?380:220)*k2);
+      try{if(typeof SND!=="undefined")SND.play("slam");}catch(e){}}},(f?380:220)*k2);
     await done;
     const end=card.animate?card.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:"translate(-50%,-50%) scale(.35)",opacity:0}],{duration:200*k2,easing:"ease-in",fill:"forwards"}):null;
     await new Promise(r=>setTimeout(r,180*k2));stage.remove();
@@ -97,20 +102,20 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
   // ---- effets
   function box(el,cls,extra){const r=el.getBoundingClientRect();const d=document.createElement("div");d.className=cls;d.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;${extra||""}`;layer().appendChild(d);return {d,r};}
   function particles(cls,p,n,spread,up){for(let i=0;i<n;i++){const e=document.createElement("i");e.className=cls;const a=Math.random()*Math.PI*2,r=Math.random()*spread;
-    e.style.cssText=`left:${p.x+(Math.random()-.5)*30}px;top:${p.y+(Math.random()-.5)*30}px;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-(up||0)}px;animation-delay:${Math.random()*150}ms`;layer().appendChild(e);setTimeout(()=>e.remove(),1300);}}
-  function fxDamage(o,el,col){const r=el.getBoundingClientRect(),q=center(r),a=Math.atan2(q.y-o.y,q.x-o.x),len=Math.hypot(q.x-o.x,q.y-o.y);
-    const b=document.createElement("div");b.className="rbc-beam";b.style.cssText=`left:${o.x}px;top:${o.y}px;width:${len}px;--a:${a}rad;--rbc:${col}`;layer().appendChild(b);setTimeout(()=>b.remove(),600);
-    setTimeout(()=>{const {d}=box(el,"rbc-burn");setTimeout(()=>d.remove(),1500);particles("rbc-ember",q,16,60,40);el.classList.remove("rbc-hit");void el.offsetWidth;el.classList.add("rbc-hit");},200);}
-  function fxStun(el){const r=el.getBoundingClientRect(),q=center(r);const h=Math.min(260,r.top+r.height/2);
+    e.style.cssText=`left:${p.x+(Math.random()-.5)*30}px;top:${p.y+(Math.random()-.5)*30}px;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-(up||0)}px;animation-delay:${Math.random()*150}ms`;layer().appendChild(e);setTimeout(()=>e.remove(),1800);}}
+  function fxDamage(o,el,col){sfx("beam");setTimeout(()=>sfx("burn"),260*speed());const r=el.getBoundingClientRect(),q=center(r),a=Math.atan2(q.y-o.y,q.x-o.x),len=Math.hypot(q.x-o.x,q.y-o.y);
+    const b=document.createElement("div");b.className="rbc-beam";b.style.cssText=`left:${o.x}px;top:${o.y}px;width:${len}px;--a:${a}rad;--rbc:${col}`;layer().appendChild(b);setTimeout(()=>b.remove(),900);
+    setTimeout(()=>{const {d}=box(el,"rbc-burn");setTimeout(()=>d.remove(),2100);particles("rbc-ember",q,16,60,40);el.classList.remove("rbc-hit");void el.offsetWidth;el.classList.add("rbc-hit");},200);}
+  function fxStun(el){sfx("zap");const r=el.getBoundingClientRect(),q=center(r);const h=Math.min(260,r.top+r.height/2);
     const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","rbc-bolt");svg.style.cssText=`left:${q.x-40}px;top:${q.y-h}px;width:80px;height:${h}px`;svg.setAttribute("viewBox",`0 0 80 ${h}`);
     let pts=[[40,0]];for(let y=h/6;y<h;y+=h/6)pts.push([40+(Math.random()-.5)*44,y]);pts.push([40,h]);
-    svg.innerHTML=`<path d="M${pts.map(p=>p.join(" ")).join(" L")}"/>`;layer().appendChild(svg);setTimeout(()=>svg.remove(),600);
-    setTimeout(()=>{const s=document.createElement("div");s.className="rbc-stars";s.style.left=q.x+"px";s.style.top=(r.top+8)+"px";s.innerHTML="<i style='left:0;top:6px'></i><i style='left:24px;top:0'></i><i style='left:48px;top:6px'></i>";layer().appendChild(s);setTimeout(()=>s.remove(),1300);
+    svg.innerHTML=`<path d="M${pts.map(p=>p.join(" ")).join(" L")}"/>`;layer().appendChild(svg);setTimeout(()=>svg.remove(),900);
+    setTimeout(()=>{const s=document.createElement("div");s.className="rbc-stars";s.style.left=q.x+"px";s.style.top=(r.top+8)+"px";s.innerHTML="<i style='left:0;top:6px'></i><i style='left:24px;top:0'></i><i style='left:48px;top:6px'></i>";layer().appendChild(s);setTimeout(()=>s.remove(),1800);
       el.classList.remove("rbc-hit");void el.offsetWidth;el.classList.add("rbc-hit");},180);}
-  function fxBuff(el,col){const {d}=box(el,"rbc-up","--rbc:"+col);setTimeout(()=>d.remove(),1000);}
-  function fxDebuff(el){const {d}=box(el,"rbc-down");setTimeout(()=>d.remove(),1000);el.classList.remove("rbc-hit");void el.offsetWidth;el.classList.add("rbc-hit");}
-  function fxShield(el){const r=el.getBoundingClientRect(),s=Math.max(r.width,r.height)*1.15;const d=document.createElement("div");d.className="rbc-bubble";d.style.cssText=`left:${r.left+r.width/2-s/2}px;top:${r.top+r.height/2-s/2}px;width:${s}px;height:${s}px`;layer().appendChild(d);setTimeout(()=>d.remove(),1200);}
-  function fxHeal(el){const q=center(el.getBoundingClientRect());particles("rbc-heal",q,14,40,50);}
+  function fxBuff(el,col){sfx("buff");const {d}=box(el,"rbc-up","--rbc:"+col);setTimeout(()=>d.remove(),1400);}
+  function fxDebuff(el){sfx("debuff");const {d}=box(el,"rbc-down");setTimeout(()=>d.remove(),1400);el.classList.remove("rbc-hit");void el.offsetWidth;el.classList.add("rbc-hit");}
+  function fxShield(el){sfx("shield");const r=el.getBoundingClientRect(),s=Math.max(r.width,r.height)*1.15;const d=document.createElement("div");d.className="rbc-bubble";d.style.cssText=`left:${r.left+r.width/2-s/2}px;top:${r.top+r.height/2-s/2}px;width:${s}px;height:${s}px`;layer().appendChild(d);setTimeout(()=>d.remove(),1700);}
+  function fxHeal(el){sfx("heal");const q=center(el.getBoundingClientRect());particles("rbc-heal",q,14,40,50);}
 
   function snap(){const m=new Map();try{allUnits().forEach(u=>m.set(u.uid,{dmg:u.dmg||0,stun:!!u.stun,m:might(u),sh:(u.tmp&&u.tmp.shield)||0}));}catch(e){}return m;}
 
