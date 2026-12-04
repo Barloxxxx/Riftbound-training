@@ -90,8 +90,12 @@ const SND=(()=>{
     if(!S.ctx||!S.scene) return;
     if(!S.musicOn||!S.music){S.nextT=now()+.1;return;}
     if(S.nextT<now()-.15) S.nextT=now()+.05; // onglet en arrière-plan : on ne rattrape pas le retard (sinon toutes les notes partent d'un coup)
-    const key=sceneKey(), sg=SONGS[key]; const spb=60/sg.tempo/4; // doubles-croches
-    while(S.nextT<now()+.3){
+    const key=sceneKey(), sg=SONGS[key]; if(!sg||!(sg.tempo>0)) return; const spb=60/sg.tempo/4; // doubles-croches
+    // Au plus 8 doubles-croches par passage, et on saute le retard au lieu de le rattraper : sur un téléphone, préparer
+    // une note pouvait prendre plus de temps que sa durée, et la boucle ne s'arrêtait plus (jeu figé).
+    let guard=0;
+    while(S.nextT<now()+.3&&guard++<8){
+      if(S.nextT<now()-.05){S.nextT=now()+.05;}
       const t=S.nextT, st=S.step%16, bar=Math.floor(S.step/16), bi=bar%8, loop=Math.floor(bar/8), ch=sg.prog[bi], cb=S.combat&&key==="game";
       const barLen=spb*16;
       // intensité : 0 = montée, 1 = thème, 2-3 = plein orchestre (le combat est toujours au maximum)
