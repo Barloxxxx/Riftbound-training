@@ -109,7 +109,7 @@ function setAnim(v){ANIM=v;try{APP_RUNTIME.storage.setItem("rb_anim",v);}catch(e
       prevCtrl=ctrl;
       // début de combat
       const cb=G.combat?G.combat.b:null;
-      if(cb!=null&&prevCombat!==cb) banner("Combat : "+G.bfs[cb].name);
+      if(cb!=null&&prevCombat!==cb&&!window.rbNoCombatBanner) banner("Combat : "+G.bfs[cb].name);
       prevCombat=cb;
       if(prevActive&&G.active!==prevActive&&!G.over&&G.phase!=="mulligan") banner(G.active==="P"?"À toi de jouer":"Tour de l'adversaire","turn");
       prevActive=G.active;

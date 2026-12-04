@@ -130,7 +130,12 @@ body.th-grim .cfx-res{background:linear-gradient(90deg,transparent,rgba(40,26,14
     },150);
   }
   const fl=document.getElementById("fxlayer");
-  if(fl)new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains("fxghost")&&n.classList.contains("unit")&&full()&&!sim())try{shatter(n);}catch(e){}}))).observe(fl,{childList:true});
+  // Pendant un sort (card-fx.js), l'unité tuée reste affichée jusqu'à l'impact du rayon, puis éclate.
+  function hold(n){const keep=n.cloneNode(true);keep.dataset.keep=1;keep.classList.remove("go");keep.style.transition="none";keep.style.filter="none";
+    (document.getElementById("fxlayer")||document.body).appendChild(keep);n.style.visibility="hidden";window.rbShatterHold.push(keep);
+    setTimeout(()=>{if(keep.isConnected&&!keep.dataset.done)keep.remove();},4000);}
+  window.rbShatterRelease=list=>(list||[]).forEach(k=>{k.dataset.done=1;try{shatter(k);}catch(e){}setTimeout(()=>k.remove(),200);});
+  if(fl)new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains("fxghost")&&n.classList.contains("unit")&&!n.dataset.done&&!n.dataset.keep&&full()&&!sim())try{if(Array.isArray(window.rbShatterHold))hold(n);else shatter(n);}catch(e){}}))).observe(fl,{childList:true});
   // écran de combat du téléphone (mobile_combat.js) : les unités tuées éclatent aussi
   const watchMcb=h=>new MutationObserver(ms=>ms.forEach(m=>{const t=m.target;if(t.classList&&t.classList.contains("mcu")&&t.classList.contains("dead")&&!t.dataset.cfx&&full()&&!sim()){t.dataset.cfx=1;try{shatter(t,true);}catch(e){}}})).observe(h,{subtree:true,attributes:true,attributeFilter:["class"]});
   const mcb=document.getElementById("mcb");if(mcb)watchMcb(mcb);else new MutationObserver((ms,o)=>{const h=document.getElementById("mcb");if(h){o.disconnect();watchMcb(h);}}).observe(document.body,{childList:true});

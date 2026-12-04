@@ -143,7 +143,7 @@ test("retire les variables globales tout en gardant les clés de sauvegarde", ()
 test("met les réglages UI à jour via le gestionnaire", () => {
   const main = readPage("index.html");
   assert.match(main, /preferences\.setBotSpeed\(v\)/);
-  assert.equal((main.match(/preferences\.botSpeed\(\)/g) || []).length, 5);
+  assert.equal((main.match(/preferences\.botSpeed\(\)/g) || []).length, 6);
 });
 
 test("charge RuntimePreferences une fois et le précharge hors ligne", () => {
