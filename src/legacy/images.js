@@ -113,6 +113,18 @@ const imgTag=(u,cls)=>u&&!IMG_FAIL.has(u)?`<img class="${cls}" src="${u}" alt=""
   // Aperçu en grand au survol
   const z=document.createElement("div");z.id="cardzoom";z.innerHTML="<img alt=''><div class='zt'></div>";document.body.appendChild(z);
   let ZMAP=null;
+  // Mots-clés de la carte expliqués sous la grande image (repris du Guide des termes).
+  // On n'explique pas un mot-clé déjà suivi de son explication entre parenthèses sur la carte.
+  let ZKW=null;
+  const zkw=(text,esc2)=>{
+    if(!text||typeof GUIDE==="undefined") return "";
+    if(!ZKW) ZKW=GUIDE.filter(g=>g[0]!=="Bases"&&g[1]!=="Équipement"&&g[1]!=="Sort normal").map(g=>{
+      const t=g[1].replace(/[.*+?^${}()|[\]\\]/g,m=>"\\"+m);
+      return {name:g[1],ex:g[3],re:new RegExp("(^|[^\\p{L}])"+t+"(?![\\p{L}])( \\d+)?( \\()?","giu")};});
+    const out=[];
+    for(const k of ZKW){k.re.lastIndex=0;let m,zneed=false;const tx=text.replace(/\([^)]*\)/g,"(…)");while((m=k.re.exec(tx))){if(!m[3]){zneed=true;break;}}if(zneed)out.push(k);if(out.length>=4)break;}
+    return out.length?`<div class="zk">${out.map(k=>`<div><b>${esc2(k.name)}</b> : ${esc2(k.ex)}</div>`).join("")}</div>`:"";
+  };
   const zinfo=u=>{
     if(!ZMAP){ZMAP={};for(const [k,v] of Object.entries(IMG))ZMAP[imgURL(v)]=["c",k];for(const [k,v] of Object.entries(LEGEND_IMG))ZMAP[imgURL(v)]=["l",k];for(const [k,v] of Object.entries(BF_IMG))ZMAP[imgURL(v)]=["b",k];}
     const m=ZMAP[u]; if(!m) return "";
@@ -120,8 +132,8 @@ const imgTag=(u,cls)=>u&&!IMG_FAIL.has(u)?`<img class="${cls}" src="${u}" alt=""
     if(m[0]==="c"){const c=C[m[1]];if(!c)return "";
       const ty=c.type==="unit"?`Unité${c.might!=null?` · ${c.might} Might`:""}`:c.type==="gear"?"Équipement":c.type==="spell"?`Sort${c.speed==="reaction"||c.speed==="counter"?" · Réaction":c.speed==="action"?" · Action":""}`:"";
       const pw=c.p?Object.entries(c.p).map(([d,n])=>`${n} rune${n>1?"s":""} ${d==="A"?"au choix":(DOMLABEL[d]||d)} à recycler`).join(" + "):"";
-      return `<b>${esc2(nm(m[1]))}</b><small>${ty}${c.e!=null?` · ${c.e} énergie`:""}${pw?" + "+pw:""}</small><p>${esc2(c.text||"Pas d'effet particulier.")}</p>`;}
-    if(m[0]==="l"){const L=LEGS[m[1]];return L?`<b>${esc2(L.name)}</b><small>Légende · ${(L.doms||[]).map(d=>DOMLABEL[d]).join(" / ")}</small><p>${esc2(L.text||"")}</p>`:"";}
+      return `<b>${esc2(nm(m[1]))}</b><small>${ty}${c.e!=null?` · ${c.e} énergie`:""}${pw?" + "+pw:""}</small><p>${esc2(c.text||"Pas d'effet particulier.")}</p>${zkw(c.text,esc2)}`;}
+    if(m[0]==="l"){const L=LEGS[m[1]];return L?`<b>${esc2(L.name)}</b><small>Légende · ${(L.doms||[]).map(d=>DOMLABEL[d]).join(" / ")}</small><p>${esc2(L.text||"")}</p>${zkw(L.text,esc2)}`:"";}
     const B=BFS[m[1]];return B?`<b>${esc2(B.name)}</b><small>Champ de bataille</small><p>${esc2(B.eff||B.text||"")}</p>`:"";
   };
   let cur=null;
@@ -140,4 +152,4 @@ const imgTag=(u,cls)=>u&&!IMG_FAIL.has(u)?`<img class="${cls}" src="${u}" alt=""
   document.addEventListener("scroll",()=>{z.classList.remove("show");cur=null;},true);
 })();
 (function(){const s=document.createElement("style");s.textContent=`#cardzoom .zt{margin-top:8px;background:rgba(14,15,26,.96);border:1px solid var(--gold);border-radius:12px;padding:9px 11px;box-shadow:0 12px 40px rgba(0,0,0,.6);font-size:13.5px;line-height:1.4;color:var(--ink)}
-#cardzoom .zt b{display:block;font-family:var(--display);font-size:15px;color:var(--gold)}#cardzoom .zt small{display:block;color:var(--muted);font-size:11.5px;margin:1px 0 4px}#cardzoom .zt p{margin:0}`;document.head.appendChild(s);})();
+#cardzoom .zt b{display:block;font-family:var(--display);font-size:15px;color:var(--gold)}#cardzoom .zt small{display:block;color:var(--muted);font-size:11.5px;margin:1px 0 4px}#cardzoom .zt p{margin:0}#cardzoom .zk{margin-top:7px;padding-top:6px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}#cardzoom .zk div+div{margin-top:3px}#cardzoom .zk b{display:inline;font-family:inherit;font-size:inherit;color:var(--ink)}`;document.head.appendChild(s);})();
