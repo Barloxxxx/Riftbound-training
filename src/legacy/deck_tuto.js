@@ -22,7 +22,7 @@ const DECK_SCENES=[
       [2700,4,()=>{tsC("bz","","dim");["voidgate","zaun","targon"].forEach((k,i)=>tsLater(i*350,()=>{tsBF("b"+i,k,362+i*112,196,104);tsC("b"+i,"pop");}));}]];
   }},
  {id:"d_coul",title:"Les couleurs : ta Légende décide",
-  caps:["Chaque Légende a 2 couleurs. Kai'Sa : Furie et Esprit.","La couleur d'une carte se lit dans son coût en Puissance (les symboles sous le chiffre) et sa bordure.","Ton deck ne peut contenir que des cartes de ces 2 couleurs.","Une carte d'une autre couleur est refusée : le constructeur ne la propose même pas."],
+  caps:["Chaque Légende a 2 couleurs. Kai'Sa : Furie et Esprit.","La couleur d'une carte se lit dans ses runes à recycler (les symboles sous le chiffre) et sa bordure.","Ton deck ne peut contenir que des cartes de ces 2 couleurs.","Une carte d'une autre couleur est refusée : le constructeur ne la propose même pas."],
   build(){
     tsPic("leg",tsLegURL("kaisa"),"Kai'Sa (Légende)",24,40,100);
     tsEl("doms","ts-pool2",`<span class="pp d-F">Furie</span><span class="pp d-M">Esprit</span>`,24,196);tsC("doms","dim");
@@ -55,7 +55,7 @@ const DECK_SCENES=[
       [2900,3,()=>cnt("pg",5)]];
   }},
  {id:"d_runes",title:"Runes et champs de bataille",
-  caps:["Répartis tes 12 runes selon tes cartes : 6/6, ou 7/5 si une couleur domine.","Une carte qui demande 2 Puissance Furie a besoin d'assez de runes Furie.","Choisis 3 champs de bataille qui servent ton plan (bonus en attaque si tu es agressif, pioche si tu contrôles…).","En BO3, garde aussi jusqu'à 10 cartes de sideboard pour t'adapter à l'adversaire."],
+  caps:["Répartis tes 12 runes selon tes cartes : 6/6, ou 7/5 si une couleur domine.","Une carte qui demande 2 runes Furie à recycler a besoin d'assez de runes Furie.","Choisis 3 champs de bataille qui servent ton plan (bonus en attaque si tu es agressif, pioche si tu contrôles…).","En BO3, garde aussi jusqu'à 10 cartes de sideboard pour t'adapter à l'adversaire."],
   build(){
     for(let i=0;i<12;i++)tsRune("r"+i,i<6?"F":"M",48+i*52,14,36);
     tsCard("c","star",48,110,{w:62});tsC("c","dim");
@@ -82,7 +82,7 @@ const DSTEPS=[
  {say:()=>"<b>Ajoute des cartes</b> : un clic = +1 exemplaire (3 max), clic droit = −1. <b>Survole une carte</b> pour lire son effet en français. Ajoute-en au moins 6.",target:".dbgrid",auto:true,check:()=>Object.values(TUD.d.list).reduce((a,b)=>a+b,0)>=6},
  {say:()=>`Tu as <b>${dSum(TUD.d)}/40</b> cartes. Pour un premier deck, vise <b>20-24 unités</b>, <b>10-14 sorts</b>, quelques équipements, surtout des cartes à <b>2-3 énergie</b> et quelques grosses pour finir. Finis à la main, ou laisse-moi compléter selon ces conseils.`,target:()=>document.querySelector(".dbright")||document.querySelector(".dbgrid"),btn:"Compléter pour moi",onBtn:()=>{dAutoFill(TUD.d);dRedraw();},gate:()=>dSum(TUD.d)===40,gateMsg:"Il faut 40 cartes pour continuer."},
  {say:()=>"Passons aux runes : <b>ouvre l'onglet Runes</b>.",target:'[data-dbtab="rune"]',auto:true,check:()=>DB.type==="rune"},
- {say:()=>{const L=LEGS[TUD.d.legend];return `<b>12 runes</b>, réparties entre ${L.doms.map(x=>DOMI[x]+" "+DOMLABEL[x]).join(" et ")}. 6/6 est un bon départ ; mets-en plus de la couleur de tes cartes qui demandent de la Puissance. Clic = +1, clic droit = −1.`;},target:".dbrunegrid",gate:()=>dRunes(TUD.d)===12,gateMsg:"Il faut exactement 12 runes."},
+ {say:()=>{const L=LEGS[TUD.d.legend];return `<b>12 runes</b>, réparties entre ${L.doms.map(x=>DOMI[x]+" "+DOMLABEL[x]).join(" et ")}. 6/6 est un bon départ ; mets-en plus de la couleur de tes cartes qui demandent des runes à recycler. Clic = +1, clic droit = −1.`;},target:".dbrunegrid",gate:()=>dRunes(TUD.d)===12,gateMsg:"Il faut exactement 12 runes."},
  {say:()=>"<b>Onglet Champs de bataille</b> : choisis-en <b>3</b>. En partie, un des tiens est en jeu (tiré au hasard, ou choisi en BO3). Survole-les pour lire leur effet.",target:()=>DB.type==="bf"?document.querySelector(".dbbfgrid"):document.querySelector('[data-dbtab="bf"]'),gate:()=>TUD.d.bfs.length===3,gateMsg:"Choisis 3 champs de bataille."},
  {say:()=>"Dernière étape : <b>donne un nom</b> à ton deck (panneau de droite) puis clique <b>Enregistrer</b>.",target:"#dsave2",auto:true,check:()=>{const o=loadDecks().find(x=>x.id===TUD.d.id);return !!o&&!validateDeck(o).length;}},
  {say:()=>"<b>Ton deck est prêt !</b> Tu le retrouves dans « Nouvelle partie », rubrique <b>Mes decks</b>, pour toi comme pour l'adversaire. Le meilleur test : une partie contre le bot Facile.",target:"#dsave2",last:true}

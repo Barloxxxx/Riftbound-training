@@ -8,7 +8,7 @@ const UNL_EXISTING={"141":"eve","053":"crab","128":"star2","042":"backoff","150"
 const UNL_BF={uhall:"205",ualtar:"206",recital:"207",flamealtar:"208",duskrose:"209",waste:"210",library:"211",fortress:"212",gardens:"213",rippers:"214",uacademy:"216",trapping:"217",idols:"218",helia:"219"};
 const UNL_BF_FR={
   uhall:"Quand un joueur joue un sort, il peut donner +1 Might ce tour-ci à une de ses unités ici.",
-  ualtar:"Si une unité ici devait mourir en combat, son contrôleur peut payer 3 Puissance pour la soigner, l'épuiser et la rappeler à sa base.",
+  ualtar:"Si une unité ici devait mourir en combat, son contrôleur peut recycler 3 runes pour la soigner, l'épuiser et la rappeler à sa base.",
   recital:"Quand tu tiens ce champ, tu peux renvoyer une unité d'un champ de bataille dans sa base.",
   flamealtar:"Les unités Temporary ici ont Shield (+1 Might en défense).",
   duskrose:"Au début de ta phase de début, tu peux tuer une de tes unités ici pour piocher 1.",
@@ -95,10 +95,10 @@ const UDEF={
   "019":{},
   "020":{x:{tg:[{who:"any",prompt:"Dancing Grenade : 2 dégâts à une unité."}],run:async(s,T)=>{let t=T[0],n=0,cur=s;
       while(t&&locate(t.uid)&&n<12){spellDamage(t,2+n);n++;checkDeaths();const nxt=t.owner;if(!canPay(nxt,{e:0,p:{A:1}},true))break;
-        const y=await yesNo(nxt,"Dancing Grenade",`Rejouer Dancing Grenade pour 1 Puissance (${3+n-1} dégâts) ?`,()=>unitsOf(ENEMY(nxt)).some(x=>need(x)<=2+n));if(!y||!(await pay(nxt,{e:0,p:{A:1}},true,"Dancing Grenade")))break;
+        const y=await yesNo(nxt,"Dancing Grenade",`Rejouer Dancing Grenade pour 1 rune à recycler (${3+n-1} dégâts) ?`,()=>unitsOf(ENEMY(nxt)).some(x=>need(x)<=2+n));if(!y||!(await pay(nxt,{e:0,p:{A:1}},true,"Dancing Grenade")))break;
         cur=nxt;t=await chooseUnit(cur,{prompt:`Dancing Grenade : ${2+n} dégâts à une unité.`,filter:()=>true,ai:c=>bestKill(cur,2+n,c.filter(x=>x.owner!==cur))?.[0]||strongestOf(c.filter(x=>x.owner!==cur))});}},
       hyp:(s,T)=>T[0].owner!==s?killHypM(T[0],2):{},aiMain:s=>bestKill(s,2,unitsOf(ENEMY(s)))}},
-  "022":{x:{onMove:async(u,s)=>{G[s].pool.e+=1;G[s].pool.X=(G[s].pool.X||0)+1;log("Jhin : +1 énergie et +1 Puissance.",s);}}},
+  "022":{x:{onMove:async(u,s)=>{G[s].pool.e+=1;G[s].pool.X=(G[s].pool.X||0)+1;log("Jhin : +1 énergie et +1 rune recyclée.",s);}}},
   "023":{},
   "024":{},
   "025":{f:{trashPlay:s=>G[s].played>=1?{e:3,p:{F:1}}:null}},
@@ -170,7 +170,7 @@ const UDEF={
   "084":{x:{onPlay:async(u,s)=>{sprites(s,1,-1,"Sprite Queen");},onBeginning:async(u,s)=>{sprites(s,1,-1,"Sprite Queen");}}},
   "085":{f:{tempGear:true,reactGear:true}},
   "086":{},
-  "087":{x:{onHold:async(u,s)=>{G[s].pool.X=(G[s].pool.X||0)+1;log("Blue Sentinel : +1 Puissance pour ta phase d'action.",s);}}},
+  "087":{x:{onHold:async(u,s)=>{G[s].pool.X=(G[s].pool.X||0)+1;log("Blue Sentinel : +1 rune recyclée pour ta phase d'action.",s);}}},
   "088":{x:{gact:{label:"Défausser 1, épuiser : jeton Bird",can:(g,s)=>g.ready&&G[s].hand.length>0,run:async(g,s)=>{await discardN(s,1,"Gutter Palace");birds(s,1,-1,"Gutter Palace");},ai:(g,s)=>G[s].hand.length>4}}},
   "089":{f:{altCosts:s=>G[s].big4?[{label:"Payer seulement 1 Esprit (4 énergie+ dépensées pour un sort ce tour-ci)",alt:{jhin:true}}]:[]}},
   "090":{},
@@ -278,7 +278,7 @@ const UDEF={
   "177":{x:{onPlay:async(u,s)=>{const miss=PETS.filter(t=>!petTags(s).includes(t));const t=await chooseOpt(s,{title:"Ivern, Friend to All",body:"Choisis le tag que gagne Ivern.",options:PETS.map(x=>({label:x,value:x})),ai:()=>miss[0]||PETS[0]});if(t){u.tag=t;log(`Ivern gagne le tag ${t}.`,s);}},onConquer:async(u,s)=>{ivernScore(u,s);},onHold:async(u,s)=>{ivernScore(u,s);}}},
   "178":{f:{tank:true,ambush:true,altCosts:s=>xpOf(s)>=3?[{label:"Dépenser 3 XP : −3 énergie",alt:{disc:3,xp:3}}]:[]}},
   "179":{x:{onMove:async(u,s,dest)=>{if(dest>=0)await lookTop(s,3,k=>C[k].type==="unit","Rift Herald");},dk:(u,s)=>{later(async()=>{const S=G[s];const L=S.hand.map((k,i)=>[k,i]).filter(([k])=>C[k].type==="unit"&&canPay(s,{e:0,p:C[k].p},false));if(!L.length)return;
-      const i=await chooseOpt(s,{title:"Rift Herald",body:"Jouer une unité de ta main dans ta base sans payer son énergie (tu paies sa Puissance) ?",options:L.map(([k,i])=>({label:nm(k),value:i})).concat([{label:"Non",value:-1}]),ai:o=>o.filter(x=>x.value>=0).sort((a,b)=>C[S.hand[b.value]].e-C[S.hand[a.value]].e)[0]?.value??-1});if(i==null||i<0)return;const k=S.hand[i];
+      const i=await chooseOpt(s,{title:"Rift Herald",body:"Jouer une unité de ta main dans ta base sans payer son énergie (tu recycles ses runes) ?",options:L.map(([k,i])=>({label:nm(k),value:i})).concat([{label:"Non",value:-1}]),ai:o=>o.filter(x=>x.value>=0).sort((a,b)=>C[S.hand[b.value]].e-C[S.hand[a.value]].e)[0]?.value??-1});if(i==null||i<0)return;const k=S.hand[i];
       if(!(await pay(s,{e:0,p:C[k].p},false,nm(k))))return;S.hand.splice(i,1);log(`Rift Herald : ${nm(k)} est jouée gratuitement.`,s);await putUnit(s,k);afterPlayed(s,k);});}}},
   "180":{x:{run:async(s)=>{allUnits().forEach(u=>kill(u));log("The Ruination : toutes les unités meurent.",s);},aiMain:s=>{const v=x=>unitsOf(x).reduce((n,u)=>n+C[u.k].e,0);return v(ENEMY(s))>=v(s)+10?[]:null;}}},
   // ===== SIGNATURES =====
@@ -287,14 +287,14 @@ const UDEF={
         const opts=[{label:"Piocher 1",value:"d"},{label:"2 dégâts à une unité sur un champ",value:"b"},{label:"3 dégâts à une unité dans une base",value:"s"},{label:"−4 Might à une unité sur un champ",value:"m"}].filter(o=>!used.includes(o.value));
         const v=await chooseOpt(s,{title:"Curtain Call",body:"Choisis un effet pas encore choisi.",options:opts,ai:o=>(o.find(x=>x.value==="b"&&bestKill(s,2))||o.find(x=>x.value==="s"&&unitsOf(ENEMY(s)).some(u=>!atBF(u)&&need(u)<=3))||o.find(x=>x.value==="d")||o[0]).value});used.push(v);
         if(v==="d")drawN(s,1,"Curtain Call");else{const at=v!=="s";const t=await chooseUnit(s,{prompt:"Curtain Call : choisis une unité.",filter:u=>at?atBF(u):!atBF(u),ai:c=>bestKill(s,v==="s"?3:2,c.filter(x=>x.owner!==s))?.[0]||strongestOf(c.filter(x=>x.owner!==s))||c[0]});if(t){if(v==="m"){t.mods.push(-4);log(`${nm(t.k)} −4 Might.`,s);}else spellDamage(t,v==="s"?3:2);checkDeaths();}}}},aiMain:s=>[]}},
-  "186":{x:{tg:[{who:"any",at:"bf",prompt:"Death from Below : tue une unité sur un champ de bataille."}],run:async(s,T)=>{const small=might(T[0])<=3;kill(T[0]);if(small){G[s].dfb=true;log("Death from Below pourra être rejoué depuis ta défausse pour 1 Puissance ce tour-ci.",s);}},hyp:(s,T)=>({remove:new Set([T[0].uid])}),
+  "186":{x:{tg:[{who:"any",at:"bf",prompt:"Death from Below : tue une unité sur un champ de bataille."}],run:async(s,T)=>{const small=might(T[0])<=3;kill(T[0]);if(small){G[s].dfb=true;log("Death from Below pourra être rejoué depuis ta défausse pour 1 rune à recycler ce tour-ci.",s);}},hyp:(s,T)=>({remove:new Set([T[0].uid])}),
       aiMain:s=>{const t=strongestOf(noDeflect(enemyAtBF(s),s).filter(u=>might(u)>=4||C[u.k].e>=4))||strongestOf(noDeflect(enemyAtBF(s),s));return t?[t]:null;}},f:{trashPlay:s=>G[s].dfb?{e:0,p:{A:1}}:null}},
   "188":{f:{eqCostFn:(s,t)=>({e:Math.max(0,3-(t?might(t):0)),p:{A:1}})},x:{eq:{onConquer:async(u,s)=>{if(G.lastExcess&&G.lastExcess.s===s&&G.lastExcess.n>=3)drawN(s,1,"Hextech Gauntlets");}}}},
   "190":{f:{speed:"counter"}},
-  "192":{x:{tg:[{who:"friendly",prompt:"Alpha Strike : choisis une unité alliée."}],run:async(s,T)=>{let left=might(T[0]);let kills=0;while(left>0){const t=await chooseUnit(s,{prompt:`Alpha Strike : répartis les dégâts (${left} restants) sur des unités ennemies sur des champs (Deflect : 1 Puissance par unité qui l'a).`,filter:x=>x.owner!==s&&atBF(x)&&(!deflectN(x)||canPay(s,{e:0,p:{A:deflectN(x)}},false)),optional:true,ai:c=>c.filter(x=>need(x)<=left).sort((a,b)=>might(b)-might(a))[0]||strongestOf(c)});if(!t)break;if(deflectN(t)){if(!(await pay(s,{e:0,p:{A:deflectN(t)}},false,`Deflect (${nm(t.k)})`)))break;log(`Deflect : ${deflectN(t)} Puissance payée pour choisir ${nm(t.k)}.`,s);}
+  "192":{x:{tg:[{who:"friendly",prompt:"Alpha Strike : choisis une unité alliée."}],run:async(s,T)=>{let left=might(T[0]);let kills=0;while(left>0){const t=await chooseUnit(s,{prompt:`Alpha Strike : répartis les dégâts (${left} restants) sur des unités ennemies sur des champs (Deflect : 1 rune à recycler par unité qui l'a).`,filter:x=>x.owner!==s&&atBF(x)&&(!deflectN(x)||canPay(s,{e:0,p:{A:deflectN(x)}},false)),optional:true,ai:c=>c.filter(x=>need(x)<=left).sort((a,b)=>might(b)-might(a))[0]||strongestOf(c)});if(!t)break;if(deflectN(t)){if(!(await pay(s,{e:0,p:{A:deflectN(t)}},false,`Deflect (${nm(t.k)})`)))break;log(`Deflect : ${deflectN(t)} rune(s) recyclée(s) pour choisir ${nm(t.k)}.`,s);}
       const n=s==="O"||isRemote(s)?Math.min(left,need(t)):await chooseOpt(s,{title:"Alpha Strike",body:`Combien de dégâts sur ${nm(t.k)} ?`,options:[...Array(left).keys()].map(i=>({label:String(i+1),value:i+1})),ai:o=>o[0].value});left-=n;spellDamage(t,n);if(lethal(t)){kill(t);if(!locate(t.uid))kills++;}}checkDeaths();if(kills)gainXP(s,kills,"Alpha Strike");},
       aiMain:s=>{const m=strongestOf(unitsOf(s));return m&&enemyAtBF(s).some(u=>need(u)<=might(m))?[m]:null;}}},
-  "194":{f:{entersReady:()=>false,playedReady:true},x:{acts:[{label:"1 énergie + 1 Puissance, épuiser : étourdir un attaquant ici",speed:"action",can:(u,s)=>u.ready&&atBF(u)&&G.combat&&G.combat.b===bfOf(u)&&G.combat.att!==s&&canPay(s,{e:1,p:{A:1}},false),run:async(u,s)=>{const t=await chooseUnit(s,{prompt:"Shadow : étourdis un attaquant ici.",filter:x=>x.owner!==s&&isAttacking(x)&&bfOf(x)===bfOf(u),ai:c=>strongestOf(c)});if(!t||!(await pay(s,{e:1,p:{A:1}},false,"Shadow")))return;u.ready=false;stunBy(s,t);log(`Shadow étourdit ${nm(t.k)}.`,s);},ai:()=>false}]}},
+  "194":{f:{entersReady:()=>false,playedReady:true},x:{acts:[{label:"1 énergie + 1 rune à recycler, épuiser : étourdir un attaquant ici",speed:"action",can:(u,s)=>u.ready&&atBF(u)&&G.combat&&G.combat.b===bfOf(u)&&G.combat.att!==s&&canPay(s,{e:1,p:{A:1}},false),run:async(u,s)=>{const t=await chooseUnit(s,{prompt:"Shadow : étourdis un attaquant ici.",filter:x=>x.owner!==s&&isAttacking(x)&&bfOf(x)===bfOf(u),ai:c=>strongestOf(c)});if(!t||!(await pay(s,{e:1,p:{A:1}},false,"Shadow")))return;u.ready=false;stunBy(s,t);log(`Shadow étourdit ${nm(t.k)}.`,s);},ai:()=>false}]}},
   "196":{f:{entersReady:()=>true,costFn:(k,s,e)=>Math.max(0,e-petTags(s).length)},x:{onAttack:async(u,s,b)=>{if(petTags(s).length<4)return;const t=await tgtEnemyHere(u,s,"Daisy!");if(t){stunBy(s,t);log(`${nm(t.k)} est étourdie.`,s);}}}},
   "198":{x:{run:async(s)=>{const b=await chooseBF(s,{prompt:"Moonfall : choisis un champ où tu as des unités.",filter:i=>G.bfs[i].units.some(x=>x.owner===s),ai:c=>c[0]});if(b==null)return;const t=await chooseUnit(s,{prompt:"Moonfall : tu peux déplacer une unité ennemie sur ce champ.",filter:x=>x.owner!==s&&bfOf(x)!==b,optional:true,ai:c=>weakestOf(c)||null});
       if(t)await moveFx(s,t,b,"Moonfall",{combat:false});G.bfs[b].units.filter(x=>x.owner!==s).forEach(x=>x.mods.push(-2));log(`Moonfall : les ennemis sur ${G.bfs[b].name} ont −2 Might.`,s);if(!G.combat)await maybeCombat(b,s);},hyp:s=>{const p={};if(G.combat)G.bfs[G.combat.b].units.filter(x=>x.owner!==s).forEach(x=>p[x.uid]=-2);return {plus:p};}}},
@@ -518,7 +518,7 @@ let UNL_REPEAT=0;
   moveUnits=async function(s,units,dest){
     if(dest>=0&&G.bfs[dest].key==="baronpit") units.forEach(u=>u.tmp.gank=true);
     if(dest>=0&&units.length>1&&unitsOf(ENEMY(s)).some(x=>x.k==="u163"&&bfOf(x)===dest)){const n=units.length-1;
-      if(!(await payMaybe(s,{e:0,p:{A:n}},"Mageseeker Investigator",`Payer ${n} Puissance pour déplacer ${units.length} unités ensemble ?`,true))){units=units.slice(0,1);log("Mageseeker Investigator : une seule unité se déplace.",s);}}
+      if(!(await payMaybe(s,{e:0,p:{A:n}},"Mageseeker Investigator",`Recycler ${n} rune(s) pour déplacer ${units.length} unités ensemble ?`,true))){units=units.slice(0,1);log("Mageseeker Investigator : une seule unité se déplace.",s);}}
     return _mu(s,units,dest);};
   // Combat : Vilemaw, victoire (Grim Resolve, Légende Kha'Zix), énergie de Diana
   

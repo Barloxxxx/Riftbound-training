@@ -119,7 +119,7 @@ const imgTag=(u,cls)=>u&&!IMG_FAIL.has(u)?`<img class="${cls}" src="${u}" alt=""
     const esc2=t=>String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
     if(m[0]==="c"){const c=C[m[1]];if(!c)return "";
       const ty=c.type==="unit"?`Unité${c.might!=null?` · ${c.might} Might`:""}`:c.type==="gear"?"Équipement":c.type==="spell"?`Sort${c.speed==="reaction"||c.speed==="counter"?" · Réaction":c.speed==="action"?" · Action":""}`:"";
-      const pw=c.p?Object.entries(c.p).map(([d,n])=>`${n} ${d==="A"?"Puissance au choix":"Puissance "+(DOMLABEL[d]||d)}`).join(" + "):"";
+      const pw=c.p?Object.entries(c.p).map(([d,n])=>`${n} rune${n>1?"s":""} ${d==="A"?"au choix":(DOMLABEL[d]||d)} à recycler`).join(" + "):"";
       return `<b>${esc2(nm(m[1]))}</b><small>${ty}${c.e!=null?` · ${c.e} énergie`:""}${pw?" + "+pw:""}</small><p>${esc2(c.text||"Pas d'effet particulier.")}</p>`;}
     if(m[0]==="l"){const L=LEGS[m[1]];return L?`<b>${esc2(L.name)}</b><small>Légende · ${(L.doms||[]).map(d=>DOMLABEL[d]).join(" / ")}</small><p>${esc2(L.text||"")}</p>`:"";}
     const B=BFS[m[1]];return B?`<b>${esc2(B.name)}</b><small>Champ de bataille</small><p>${esc2(B.eff||B.text||"")}</p>`:"";

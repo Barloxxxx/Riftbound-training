@@ -83,7 +83,7 @@ test("rend le pool dans l'ordre énergie, domaines et Légende", () => {
   renderer.render(game());
   const pool = elements.get("pool").innerHTML;
   assert.match(pool, /Furie = rouge · Esprit = bleu/);
-  assert.match(pool, /Réserve : 2 énergie · 1 Furie · 1 Puissance Légende/);
+  assert.match(pool, /Réserve : 2 énergie · 1 Furie · 1 rune offerte par la Légende/);
   assert.match(pool, /Couchée et grisée = épuisée/);
 });
 
@@ -104,7 +104,7 @@ test("garde l'ordre des ressources et des domaines défini par le jeu", () => {
   const pool = elements.get("pool").innerHTML;
   assert.ok(pool.indexOf("1 énergie") < pool.indexOf("2 Furie"));
   assert.ok(pool.indexOf("2 Furie") < pool.indexOf("3 Esprit"));
-  assert.ok(pool.indexOf("3 Esprit") < pool.indexOf("4 Puissance Légende"));
+  assert.ok(pool.indexOf("3 Esprit") < pool.indexOf("4 runes offertes par la Légende"));
 });
 
 test("affiche les bonus et le choix d'équipement avec le bon index", () => {

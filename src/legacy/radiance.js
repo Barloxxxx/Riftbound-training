@@ -7,7 +7,7 @@ const RAD_EXISTING={"032":"prep","107":"stranger","129":"captain"};
 const RAD_BF={academy:"157",market:"158",rose:"159",vista:"160",durand:"161",hideout:"162",hunters:"163",amphi:"164",rakel:"165",ruined:"166"};
 const RAD_BF_FR={
   academy:"Quand tu caches une carte ici, tu gagnes un jeton Gold épuisé.",
-  market:"2 Puissance : pioche 1. Chaque joueur peut utiliser cette capacité une fois pendant son tour (même sans contrôler ce champ).",
+  market:"2 runes à recycler : pioche 1. Chaque joueur peut utiliser cette capacité une fois pendant son tour (même sans contrôler ce champ).",
   rose:"Pour chaque joueur, la première fois à chaque tour qu'une de ses unités (pas un jeton) meurt ici, il gagne un jeton Recrue 1 Might dans sa base.",
   vista:"Quand tu tiens ce champ, si ton deck de runes est vide, tu marques 1 point.",
   durand:"Quand tu défends ici, choisis une de tes unités ici : elle gagne Tank pour ce combat.",
@@ -25,7 +25,7 @@ const hasGearAt=(b,s,k)=>b>=0&&gearOf(s).some(g=>g.bf===b&&(!k||g.k===k));
 const ctrlUnits=(s,k)=>unitsOf(s).filter(u=>u.k===k);
 const powSum=k=>Object.values(C[k].p||{}).reduce((a,b)=>a+b,0);
 const radDmgBonus=s=>ctrlUnits(s,"r023").length;
-const anyGain=(s,n,label)=>{G[s].pool.X=(G[s].pool.X||0)+n;log(`${label?label+" : ":""}+${n} Puissance (n'importe quelle couleur).`,s);};
+const anyGain=(s,n,label)=>{G[s].pool.X=(G[s].pool.X||0)+n;log(`${label?label+" : ":""}+${n} rune(s) recyclée(s) (n'importe quelle couleur).`,s);};
 function reduceMight(s,t,n,label){if(!t||!locate(t.uid)||n<=0)return;t.mods.push(-n);log(`${label?label+" : ":""}${nm(t.k)} −${n} Might ce tour-ci.`,s);
   if(t.owner!==s){const b=bfOf(t);for(const a of ctrlUnits(s,"r038"))if(bfOf(a)===b&&b>=0){a.mods.push(1);log("Ahri, Confident +1 Might.",s);}}}
 function shieldOf(u){let n=(C[u.k].shield||0)+((u.tmp&&u.tmp.shield)||0)+u.gear.reduce((a,g)=>a+(C[g.k].shieldGear||0),0);const b=bfOf(u);if(b>=0&&hasGearAt(b,u.owner,"r044"))n+=2;return n;}
@@ -73,7 +73,7 @@ async function playFromBan(s,k){const S=G[s];const i=(S.rban||[]).indexOf(k);if(
 // ---------- Jouer une carte en ignorant son coût ----------
 async function playFree(s,k,label,{where=-1,payPower=false}={}){
   const c=C[k]; if(!c) return false;
-  if(payPower&&powSum(k)>0&&!(await pay(s,{e:0,p:{...c.p}},c.type==="spell",nm(k)))) {log(`${label} : ${nm(k)} n'est pas jouée (Puissance non payée).`,s);G[s].trash.push(k);return false;}
+  if(payPower&&powSum(k)>0&&!(await pay(s,{e:0,p:{...c.p}},c.type==="spell",nm(k)))) {log(`${label} : ${nm(k)} n'est pas jouée (runes non recyclées).`,s);G[s].trash.push(k);return false;}
   if(c.type==="spell"){G[s].hand.push(k);const r=await playCard(s,k,{from:"hand",idx:G[s].hand.length-1,free:true});if(!r){const i=G[s].hand.lastIndexOf(k);if(i>=0)G[s].hand.splice(i,1);G[s].trash.push(k);}return r;}
   log(`${label} : ${SAY(s,"tu joues","l'adversaire joue")} ${nm(k)} sans payer son coût.`,s);
   if(c.type==="unit"){await putUnit(s,k,{where});afterPlayed(s,k);checkDeaths();await flushLater();if(where>=0&&!G.combat)await maybeCombat(where,s);render();return true;}
@@ -88,7 +88,7 @@ async function radDeployPlayed(s,g){
   G[s].playedToBF=true; await radPlayedHere(s,g.bf);
   if(hasLeg(s,"jarvan")&&G[s].legendReady&&canPay(s,{e:0,p:{A:1}},false)){
     const cand=unitsOf(s).filter(u=>bfOf(u)!==g.bf&&!immovableR(u));
-    if(cand.length&&await yesNo(s,"Légende Jarvan IV",`Épuiser la Légende et payer 1 Puissance pour déplacer une unité alliée sur ${G.bfs[g.bf].name} ?`,()=>cand.some(u=>might(u)>=3))){
+    if(cand.length&&await yesNo(s,"Légende Jarvan IV",`Épuiser la Légende et recycler 1 rune pour déplacer une unité alliée sur ${G.bfs[g.bf].name} ?`,()=>cand.some(u=>might(u)>=3))){
       if(await pay(s,{e:0,p:{A:1}},false,"Légende Jarvan IV")){G[s].legendReady=false;const t=await chooseUnit(s,{prompt:"Légende Jarvan IV : quelle unité déplacer ?",filter:x=>cand.includes(x),ai:c=>strongestOf(c)});if(t)await moveFx(s,t,g.bf,"Légende Jarvan IV");}}
   }
 }
@@ -308,7 +308,7 @@ const RDEF={
   "138":{f:{mightFn:u=>unitsOf(u.owner).filter(x=>x!==u&&!x.ready).length},x:{onPlay:async(u,s)=>{recruits(s,1,-1,"Seraphine, Not Alone");},onExhaust:async(u,s)=>{recruits(s,1,-1,"Seraphine, Not Alone");}}},
   // ===== Signatures =====
   "140":{x:{run:async(s)=>{const L=unitsOf(s).filter(u=>!C[u.k].token);let max=0;while(max<L.length&&canPay(s,{e:0,p:{A:max+1}},true))max++;if(!max)return;
-      const n=await chooseOpt(s,{title:"Chronobreak",body:"Payer combien de Puissance (une unité bannie puis rejouée par Puissance) ?",options:[...Array(max+1).keys()].map(i=>({label:`${i}`,value:i})),ai:o=>o[o.length-1].value});if(!n)return;
+      const n=await chooseOpt(s,{title:"Chronobreak",body:"Recycler combien de runes (une unité bannie puis rejouée par rune recyclée) ?",options:[...Array(max+1).keys()].map(i=>({label:`${i}`,value:i})),ai:o=>o[o.length-1].value});if(!n)return;
       if(!(await pay(s,{e:0,p:{A:n}},true,"Chronobreak")))return;
       for(let i=0;i<n;i++){const t=await pickFriend(s,`Chronobreak : unité à bannir puis rejouer (${i+1}/${n}).`,x=>L.includes(x)&&locate(x.uid),c=>strongestOf(c.filter(x=>!x.ready))||strongestOf(c));if(!t)break;const b=bfOf(t);removeUnit(t);log(`Chronobreak : ${nm(t.k)} est bannie puis rejouée.`,s);const w=b<0?-1:await chooseOpt(t.owner,{title:"Chronobreak",body:`Où rejouer ${nm(t.k)} ?`,options:[{label:`Au même endroit (${G.bfs[b].name})`,value:b},{label:"Dans ta base",value:-1}],ai:o=>o[0].value});await putUnit(t.owner,t.k,{where:w});afterPlayed(s,t.k);}
       checkDeaths();},aiMain:s=>unitsOf(s).filter(u=>!u.ready&&!C[u.k].token).length>=2&&canPay(s,{e:2,p:{A:2}},true)?[]:null}},
@@ -364,20 +364,20 @@ async function ladyChoose(s){
 }
 function ladyRevert(u){const L=locate(u.uid);if(!L)return;const b=L.bf;L.arr.splice(L.arr.indexOf(u),1);const g={...u.ugear,ready:u.ready,bf:b>=0?b:(C[u.k].deploy?u.ugear.bf:undefined)};G[u.owner].gear.push(g);log(`${nm(u.k)} redevient un équipement.`,u.owner);}
 Object.assign(LEGS,{
-  ekko:{id:"rad-139",name:"Ekko, Boy Who Shattered Time",champ:"Ekko",sig:"r140",doms:["F","M"],text:"Empower : 1 énergie, épuiser. Disempower, épuiser : la prochaine unité que tu joues ce tour-ci coûte 2 énergie et 1 Puissance de moins, et meurt à la fin du tour.",
+  ekko:{id:"rad-139",name:"Ekko, Boy Who Shattered Time",champ:"Ekko",sig:"r140",doms:["F","M"],text:"Empower : 1 énergie, épuiser. Disempower, épuiser : la prochaine unité que tu joues ce tour-ci coûte 2 énergie et 1 rune à recycler de moins, et meurt à la fin du tour.",
     act:{label:"Légende (1 énergie) : Empower",cost:{e:1,p:{}},can:s=>!G[s].lpw,run:s=>{empowerLegend(s,"Légende Ekko");},ai:s=>readyE(s)>=4&&!G[s].lpw},
-    acts:[{label:"Légende : disempower, prochaine unité moins chère",cost:{e:0,p:{}},can:s=>!!G[s].lpw,run:s=>{G[s].lpw=0;G[s].ekkoNext=G.turnNo;log("Légende Ekko : la prochaine unité jouée ce tour-ci coûte 2 énergie + 1 Puissance de moins (elle mourra en fin de tour).",s);},ai:s=>false}]},
-  ziggs:{id:"rad-141",name:"Ziggs, Hexplosives Expert",champ:"Ziggs",sig:"r142",doms:["F","Ch"],text:"1 énergie + 1 Puissance, épuiser : pose un jeton Bomb sur un champ de bataille.",
-    act:{label:"Légende (1 énergie + 1 Puissance) : jeton Bomb",cost:{e:1,p:{A:1}},can:()=>true,run:async s=>{await bombs(s,1,"Légende Ziggs");},ai:s=>readyE(s)>=3}},
-  morde:{id:"rad-143",name:"Mordekaiser, Iron Revenant",champ:"Mordekaiser",sig:"r144",doms:["F","Or"],text:"Réaction : bannis une unité ou un équipement de ta défausse, épuiser : +1 Puissance de n'importe quelle couleur, seulement pour jouer des unités ou des équipements.",
-    act:{label:"Légende : bannir de la défausse, +1 Puissance (unités/équipements)",reaction:true,cost:{e:0,p:{}},can:s=>G[s].trash.some(k=>C[k].type==="unit"||C[k].type==="gear"),run:async s=>{const S=G[s];const L=[...new Set(S.trash)].filter(k=>C[k].type==="unit"||C[k].type==="gear");const k=L.length===1?L[0]:await chooseOpt(s,{title:"Légende Mordekaiser",body:"Quelle carte bannir de ta défausse ?",options:L.map(x=>({label:nm(x),value:x})),ai:o=>o[0].value});if(!k)return;S.trash.splice(S.trash.lastIndexOf(k),1);(S.banished=S.banished||[]).push(k);S.pool.X=(S.pool.X||0)+1;S.mordeX=(S.mordeX||0)+1;log(`Légende Mordekaiser : ${nm(k)} est bannie, +1 Puissance (unités/équipements).`,s);},ai:s=>false}},
+    acts:[{label:"Légende : disempower, prochaine unité moins chère",cost:{e:0,p:{}},can:s=>!!G[s].lpw,run:s=>{G[s].lpw=0;G[s].ekkoNext=G.turnNo;log("Légende Ekko : la prochaine unité jouée ce tour-ci coûte 2 énergie + 1 rune à recycler de moins (elle mourra en fin de tour).",s);},ai:s=>false}]},
+  ziggs:{id:"rad-141",name:"Ziggs, Hexplosives Expert",champ:"Ziggs",sig:"r142",doms:["F","Ch"],text:"1 énergie + 1 rune à recycler, épuiser : pose un jeton Bomb sur un champ de bataille.",
+    act:{label:"Légende (1 énergie + 1 rune à recycler) : jeton Bomb",cost:{e:1,p:{A:1}},can:()=>true,run:async s=>{await bombs(s,1,"Légende Ziggs");},ai:s=>readyE(s)>=3}},
+  morde:{id:"rad-143",name:"Mordekaiser, Iron Revenant",champ:"Mordekaiser",sig:"r144",doms:["F","Or"],text:"Réaction : bannis une unité ou un équipement de ta défausse, épuiser : +1 rune recyclée de n'importe quelle couleur, seulement pour jouer des unités ou des équipements.",
+    act:{label:"Légende : bannir de la défausse, +1 rune recyclée (unités/équipements)",reaction:true,cost:{e:0,p:{}},can:s=>G[s].trash.some(k=>C[k].type==="unit"||C[k].type==="gear"),run:async s=>{const S=G[s];const L=[...new Set(S.trash)].filter(k=>C[k].type==="unit"||C[k].type==="gear");const k=L.length===1?L[0]:await chooseOpt(s,{title:"Légende Mordekaiser",body:"Quelle carte bannir de ta défausse ?",options:L.map(x=>({label:nm(x),value:x})),ai:o=>o[0].value});if(!k)return;S.trash.splice(S.trash.lastIndexOf(k),1);(S.banished=S.banished||[]).push(k);S.pool.X=(S.pool.X||0)+1;S.mordeX=(S.mordeX||0)+1;log(`Légende Mordekaiser : ${nm(k)} est bannie, +1 rune recyclée (unités/équipements).`,s);},ai:s=>false}},
   orianna:{id:"rad-145",name:"Orianna, Lady of Clockwork",champ:"Orianna",sig:"r146",doms:["Ca","M"],text:"Au début de ta phase principale, tu peux payer 1 énergie pour choisir un de tes équipements : il devient une unité dont la Might est égale à son coût en énergie, jusqu'à ce que tu en choisisses un autre."},
   ksante:{id:"rad-147",name:"K'Sante, Pride of Nazumah",champ:"K'Sante",sig:"r148",doms:["Ca","B"],text:"1 énergie, épuiser : une unité alliée a Assault égal à son Shield ce tour-ci.",
     act:{label:"Légende (1 énergie) : Assault = Shield",cost:{e:1,p:{}},can:s=>unitsOf(s).length>0,run:async s=>{const t=await pickFriend(s,"Légende K'Sante : Assault égal à son Shield ce tour-ci.",()=>true,c=>[...c].sort((a,b)=>(b.ready&&bfOf(b)<0?1:0)-(a.ready&&bfOf(a)<0?1:0)||shieldOf(b)-shieldOf(a))[0]);if(t){t.tmp.asSh=true;log(`Légende K'Sante : ${nm(t.k)} a Assault égal à son Shield.`,s);}},ai:s=>botOn()&&readyE(s)>=2&&G[s].base.some(u=>u.ready&&!u.noMove&&shieldOf(u)>0)}},
   riven:{id:"rad-149",name:"Riven, The Exile",champ:"Riven",sig:"r150",doms:["Ca","Ch"],text:"Les unités que tu joues sur des champs que tu contrôles entrent prêtes."},
   seraphine:{id:"rad-151",name:"Seraphine, Starry-Eyed Songstress",champ:"Seraphine",sig:"r152",doms:["M","Or"],text:"En coût supplémentaire d'un sort, tu peux épuiser ta Légende et trois unités alliées pour réduire son coût de 2 énergie."},
   evelynn:{id:"rad-153",name:"Evelynn, Agony's Embrace",champ:"Evelynn",sig:"r154",doms:["B","Ch"],text:"Une fois par tour, quand tu joues une carte depuis la face cachée, pioche 1. Ensuite, si ce n'est pas ton tour, défausse 1."},
-  jarvan:{id:"rad-155",name:"Jarvan IV, Exemplar of Demacia",champ:"Jarvan IV",sig:"r156",doms:["B","Or"],text:"Quand tu joues un équipement Deploy, tu peux épuiser ta Légende et payer 1 Puissance pour déplacer une unité alliée sur ce champ."},
+  jarvan:{id:"rad-155",name:"Jarvan IV, Exemplar of Demacia",champ:"Jarvan IV",sig:"r156",doms:["B","Or"],text:"Quand tu joues un équipement Deploy, tu peux épuiser ta Légende et recycler 1 rune pour déplacer une unité alliée sur ce champ."},
 });
 Object.assign(LEG_CHAMPS,{ekko:["r021","r061"],ziggs:["r023","r112"],morde:["r020","r137"],orianna:["r042","r068"],ksante:["r045","r086"],riven:["r114"],seraphine:["r065","r138"],evelynn:["r090","r109"],jarvan:["r091","r133"]});
 
@@ -514,7 +514,7 @@ async function hushCounter(caster,k,T){const d=ENEMY(caster),ck="r041";if(!G[d].
   // Déplacements : Gravity Field (coût), déclencheurs onMove, The Ball, Lady
   const _mu=moveUnits; moveUnits=async function(s,units,dest){
     if(dest>=0&&gearOf(ENEMY(s)).some(g=>g.k==="r062"&&g.bf===dest)){const cost={e:1,p:{A:1}};
-      if(!canPay(s,cost,false)){if(s==="P")toast("Gravity Field : il faut payer 1 énergie + 1 Puissance pour aller sur ce champ.");return;}
+      if(!canPay(s,cost,false)){if(s==="P")toast("Gravity Field : il faut payer 1 énergie + 1 rune à recycler pour aller sur ce champ.");return;}
       if(!(await pay(s,cost,false,"Gravity Field")))return;}
     const r=await _mu(s,units,dest);await flushLater();render();return r;};
    RULES.layer("XH.moved",{id:"radiance:520",order:40,file:"legacy/radiance.js",note:""},_mv=>async(s,moved,dest)=>{await _mv(s,moved,dest);
@@ -588,7 +588,7 @@ function radRender(){
     if(!el){el=document.createElement("div");el.className="rdeploy bgear";const h=sec.querySelector(".bfhead");h.after(el);}
     const chips=L.map(g=>{const s=gearOf("P").includes(g)?"P":"O";const acts=s==="P"?gearActs(g).map((a,j)=>a.can(g,"P")&&mainOK()&&(!a.cost||canPay("P",a.cost,false))?` <button class="btn small" ${j===0?`data-gact="${g.gid}"`:`data-gacti="${g.gid}:${j}"`}>${a.label}</button>`:"").join(""):"";
       return `<span class="gchip ${g.ready?"":"ex"} ${s==="P"?"mine":"theirs"}" data-gk="${g.k}" data-zoom="${cardImg(g.k)||""}">${nm(g.k)}${s==="P"?"":" (adverse)"}${g.lock?" ("+nm(g.lock)+")":""}${acts}</span>`;}).join(" ");
-    const mk=G.bfs[i].key==="market"&&mainOK()&&G.P.bmktT!==G.turnNo&&canPay("P",{e:0,p:{A:2}},false)?` <button class="btn small" data-bmkt="1">Black Market : 2 Puissance → piocher 1</button>`:"";
+    const mk=G.bfs[i].key==="market"&&mainOK()&&G.P.bmktT!==G.turnNo&&canPay("P",{e:0,p:{A:2}},false)?` <button class="btn small" data-bmkt="1">Black Market : 2 runes à recycler → piocher 1</button>`:"";
     el.innerHTML=(L.length?`<span class="sum">Équipements Deploy :</span> ${chips}`:"")+mk;});
   for(const s of ["P","O"]){const el=document.getElementById("bgear"+s);if(!el)continue;el.querySelectorAll(".gchip").forEach(ch=>{});}
   const host=$("gearfree");if(!host)return;let el=$("rbanplay");const L=rbanOpts("P");
@@ -704,7 +704,7 @@ async function neekoAct(s,i=0){const N=neekoOn(s);if(!N)return;const a=neekoActs
     if(r.k!=="r150"||o.free)return _ef(s,r,t,o);
     const canP=canPay(s,{e:0,p:{A:1}},false),canX=unitsOf(s).some(u=>u.ready);
     if(!canP&&!canX)return false;
-    const m=canP&&canX?await chooseOpt(s,{title:"Blade of the Exile",body:"Coût d'Équiper ?",options:[{label:"Payer 1 Puissance",value:"p"},{label:"Épuiser une unité alliée",value:"x"}],ai:o=>unitsOf(s).some(u=>u.ready&&!atBF(u)&&u!==t)?"x":"p"}):(canP?"p":"x");
+    const m=canP&&canX?await chooseOpt(s,{title:"Blade of the Exile",body:"Coût d'Équiper ?",options:[{label:"Recycler 1 rune",value:"p"},{label:"Épuiser une unité alliée",value:"x"}],ai:o=>unitsOf(s).some(u=>u.ready&&!atBF(u)&&u!==t)?"x":"p"}):(canP?"p":"x");
     if(!m)return false;
     if(m==="x"){const u=await pickFriend(s,"Blade of the Exile (coût) : épuise une unité alliée.",x=>x.ready,c=>weakestOf(c.filter(x=>x!==t))||weakestOf(c));if(!u)return false;u.ready=false;return _ef(s,r,t,{...o,free:true});}
     const sv=C.r150.eqCost;C.r150.eqCost={e:0,p:{A:1}};try{return await _ef(s,r,t,o);}finally{C.r150.eqCost=sv;}});

@@ -116,7 +116,7 @@
   // --- Appui long : lecture d'une carte en grand
   const z=document.createElement("div"); z.id="mzoom"; document.body.appendChild(z);
   z.onclick=()=>{z.classList.remove("show");setTimeout(()=>{fired=false;},0);};
-  const descK=k=>{const c=C[k];if(!c)return "";const cost=c.e!=null?` · coût ${c.e}${c.p&&Object.keys(c.p).length?" + "+Object.values(c.p).reduce((a,b)=>a+b,0)+" Puissance":""}`:"";
+  const descK=k=>{const c=C[k];if(!c)return "";const cost=c.e!=null?` · coût ${c.e}${c.p&&Object.keys(c.p).length?" + "+(n=>n+" rune"+(n>1?"s":"")+" à recycler")(Object.values(c.p).reduce((a,b)=>a+b,0)):""}`:"";
     const typ={unit:"Unité",spell:"Sort",gear:"Équipement",legend:"Légende",champion:"Champion"}[c.type]||"";
     return `${nm(k)}${typ?` — ${typ}`:""}${cost}${c.might!=null?` · ${c.might} Might`:""}\n${c.text||""}`;};
   function cardInfo(el){

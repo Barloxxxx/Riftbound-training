@@ -27,7 +27,7 @@
         .map(domain => domain === "e"
           ? `${pool.e} énergie`
           : domain === "L"
-            ? `${pool.L} Puissance Légende`
+            ? `${pool.L} rune${pool.L>1?"s":""} offerte${pool.L>1?"s":""} par la Légende`
             : `${pool[domain]} ${deps.domainLabels[domain]}`)
         .join(" · ");
       const domainLegend = domains.map(domain =>

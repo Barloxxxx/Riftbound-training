@@ -133,20 +133,20 @@ const SCENES=[
       [2600,5,()=>{tsPhase(5);tsPop("Finir mon tour ▶",600,96,"ctr btn long");}]];
   }},
  {id:"runes",title:"Les runes : payer tes cartes",
-  caps:["Regarde le coin de la carte : le chiffre est le coût en énergie, de n'importe quelle couleur.","En dessous, les symboles colorés : la Puissance, qui doit venir de runes de CETTE couleur.","Épuiser une rune (la coucher) donne 1 énergie. Elle se redressera à ton prochain tour.","Recycler une rune donne 1 Puissance de sa couleur, mais elle repart sous ton paquet de runes.","Falling Star est payée : 2 énergie + 2 Puissance Furie."],
+  caps:["Regarde le coin de la carte : le chiffre est le coût en énergie, de n'importe quelle couleur.","En dessous, les symboles colorés : les runes à recycler, qui doivent être de CETTE couleur.","Épuiser une rune (la coucher) donne 1 énergie. Elle se redressera à ton prochain tour.","Recycler une rune paie 1 symbole de sa couleur, mais elle repart sous ton paquet de runes.","Falling Star est payée : 2 énergie + 2 runes Furie à recycler."],
   build(){
     tsLens("L","star",30,30,160);
     tsZone("rz","Tes runes",404,150,230,116,"me");for(let i=0;i<4;i++)tsRuneAt("r"+i,"F","rz",i,4,{w:40});
     tsPile("rd","Paquet de runes",650,164,8,50);
     tsPool("pool",404,66);
     return [[600,0,()=>{tsRing("L","cost","Coût : <b>2 énergie</b>",{maxw:190});}],
-      [2800,1,()=>{tsRing("L","power","+ <b>2 Puissance Furie</b>",{cls:"red",maxw:190});}],
+      [2800,1,()=>{tsRing("L","power","+ <b>2 runes Furie à recycler</b>",{cls:"red",maxw:190});}],
       [2800,2,()=>{tsC("r0","glow");tsPop("Épuiser = coucher la rune",519,282,"ctr long");}],
       [700,null,()=>{tsC("r0","ex","glow");tsPopOn("r0","+1 énergie","good",-8);tsPoolSet("pool",1);}],
       [1100,null,()=>{tsC("r1","ex");tsPopOn("r1","+1 énergie","good",-8);tsPoolSet("pool",2,{},"✓ les 2 énergie sont payées");tsC("L","okc");}],
       [2300,3,()=>{tsC("r2","glow lift");tsPop("Recycler = la remettre sous le paquet",519,282,"ctr long");}],
       [900,null,()=>{const p=tsXY("rd");tsC("r2","under","glow lift");tsMv("r2",p.x+7,p.y+4);tsPopOn("r2","+1 Furie","red",-10);tsPoolSet("pool",2,{F:1});tsLater(700,()=>{tsDel("r2");tsPileN("rd",9);});}],
-      [1500,null,()=>{const p=tsXY("rd");tsC("r3","under");tsMv("r3",p.x+7,p.y+4);tsPopOn("r3","+1 Furie","red",-10);tsPoolSet("pool",2,{F:2},"✓ la Puissance aussi");tsLater(700,()=>{tsDel("r3");tsPileN("rd",10);});}],
+      [1500,null,()=>{const p=tsXY("rd");tsC("r3","under");tsMv("r3",p.x+7,p.y+4);tsPopOn("r3","+1 Furie","red",-10);tsPoolSet("pool",2,{F:2},"✓ les runes aussi");tsLater(700,()=>{tsDel("r3");tsPileN("rd",10);});}],
       [2000,4,()=>{tsRingsOff("L");tsC("L","cast");tsPop("✓ Payée !",110,120,"ctr big");tsPoolSet("pool",0,{},"2 runes couchées (prêtes au prochain tour), 2 parties sous le paquet");}]];
   }},
  {id:"unite",title:"Jouer une unité",
@@ -222,7 +222,7 @@ const SCENES=[
       [2600,3,()=>{on(3);grow(3,384);tsLater(700,()=>tsPop("Sort adverse contré !",492,312,"ctr bad"));}]];
   }},
  {id:"legende",title:"Ta Légende et ton champion",
-  caps:["Ta Légende est posée à côté de toi dès le début : elle a une capacité spéciale, souvent une fois par tour.","Ton champion attend dans sa zone : tu peux le jouer comme une unité quand tu veux.","Exemple : Kai'Sa (Légende) donne +1 Puissance de n'importe quelle couleur pour payer un sort.","Ton deck est construit autour d'eux : leurs couleurs fixent les cartes que tu peux jouer."],
+  caps:["Ta Légende est posée à côté de toi dès le début : elle a une capacité spéciale, souvent une fois par tour.","Ton champion attend dans sa zone : tu peux le jouer comme une unité quand tu veux.","Exemple : Kai'Sa (Légende) donne +1 rune recyclée de n'importe quelle couleur pour payer un sort.","Ton deck est construit autour d'eux : leurs couleurs fixent les cartes que tu peux jouer."],
   build(){
     tsPic("leg",tsLegURL("kaisa"),"Kai'Sa (Légende)",40,20,118);
     tsCard("ch","kaisa",210,20,{w:118});
@@ -231,11 +231,11 @@ const SCENES=[
     return [[500,0,()=>{tsC("leg","glow");tsPopOn("leg","Ta Légende","gold",-14);}],
       [2600,1,()=>{tsC("leg","","glow");tsC("ch","glow");tsPopOn("ch","Ton champion","gold",-14);}],
       [1900,null,()=>{tsC("ch","","glow");tsArrowEl("ch","mb");tsLater(300,()=>{const p=tsSlot("mb",0,1,{w:58});tsMv("ch",p.x,p.y);const e=tsE("ch");if(e){e.style.width="58px";e.style.height=tsH(58)+"px";e.style.fontSize="9.5px";}});}],
-      [2400,2,()=>{tsC("leg","glow");tsC("sp","glow","dim");tsArrowEl("leg","sp","gold");tsLater(600,()=>tsPopOn("sp","+1 Puissance (n'importe quelle couleur)","red",-14));}],
+      [2400,2,()=>{tsC("leg","glow");tsC("sp","glow","dim");tsArrowEl("leg","sp","gold");tsLater(600,()=>tsPopOn("sp","+1 rune recyclée (n'importe quelle couleur)","red",-14));}],
       [3000,3,()=>{tsC("leg","","glow");tsC("sp","","glow");tsPop("Couleurs du deck = couleurs de la Légende",360,170,"ctr gold long");}]];
   }},
  {id:"cachees",title:"Les cartes cachées (Hidden)",
-  caps:["Certaines cartes ont « Hidden » : tu peux les poser face cachée sur un champ que tu contrôles, pour 1 Puissance.","L'adversaire ne sait pas ce que c'est : c'est un piège.","À partir de ton prochain tour, tu peux la révéler gratuitement, même pendant son tour (en réaction).","Attention : si tu perds le champ, la carte cachée est perdue."],
+  caps:["Certaines cartes ont « Hidden » : tu peux les poser face cachée sur un champ que tu contrôles, pour 1 rune à recycler.","L'adversaire ne sait pas ce que c'est : c'est un piège.","À partir de ton prochain tour, tu peux la révéler gratuitement, même pendant son tour (en réaction).","Attention : si tu perds le champ, la carte cachée est perdue."],
   build(){
     const w=56;
     tsZone("bf","Nord (à toi)",250,16,300,170,"zbf mine");tsCard("u","s113",290,66,{w});
@@ -476,7 +476,7 @@ function showTutoHub(){
   $("tugloss").onclick=showGlossary;
   $("tuclose").onclick=()=>closeModal();
 }
-const GLOSSARY=[["Might","La force d'une unité : les dégâts qu'elle inflige et ceux qu'elle encaisse avant de mourir."],["Épuisée / prête","Une carte couchée et grisée est épuisée : une unité ne peut plus bouger, une rune ne peut plus donner d'énergie. Tout se redresse au début de ton tour."],["Énergie","Ce qu'on obtient en épuisant une rune. Le chiffre en haut à gauche d'une carte."],["Puissance","Ce qu'on obtient en recyclant une rune : de la couleur de cette rune. Certaines cartes en demandent en plus de l'énergie."],["Canaliser","Poser de nouvelles runes depuis ton paquet de runes (2 par tour)."],["Conquête","Prendre le contrôle d'un champ de bataille : 1 point."],["Tenir (Hold)","Contrôler un champ au début de ton tour : 1 point."],["Combat","Quand des unités ennemies se retrouvent sur le même champ. Chaque camp inflige sa Might totale."],["Tank","Une unité Tank doit recevoir les dégâts en premier."],["Assault","Bonus de Might quand l'unité attaque."],["Accelerate","Payer un coût en plus pour que l'unité arrive prête."],["Ambush","Unité qu'on peut jouer pendant un combat, directement sur le champ."],["Hidden","Carte qu'on peut poser face cachée sur un champ à soi, puis révéler gratuitement plus tard."],["Deflect","Les sorts qui ciblent cette unité coûtent plus cher."],["Légende","Ta carte de base, avec une capacité spéciale. Elle fixe les couleurs de ton deck."],["Champion","Une unité spéciale liée à ta Légende, jouable depuis sa zone."],["Action / Réaction","Vitesses de sort : jouables aussi pendant les combats, même au tour adverse."],["Sideboard","Cartes de réserve échangées 1 pour 1 entre les manches d'un BO3."]];
+const GLOSSARY=[["Might","La force d'une unité : les dégâts qu'elle inflige et ceux qu'elle encaisse avant de mourir."],["Épuisée / prête","Une carte couchée et grisée est épuisée : une unité ne peut plus bouger, une rune ne peut plus donner d'énergie. Tout se redresse au début de ton tour."],["Énergie","Ce qu'on obtient en épuisant une rune. Le chiffre en haut à gauche d'une carte."],["Recycler","Renvoyer une rune sous ton paquet de runes : elle donne 1 énergie et paie 1 symbole de sa couleur. Certaines cartes demandent des runes à recycler en plus de l'énergie."],["Canaliser","Poser de nouvelles runes depuis ton paquet de runes (2 par tour)."],["Conquête","Prendre le contrôle d'un champ de bataille : 1 point."],["Tenir (Hold)","Contrôler un champ au début de ton tour : 1 point."],["Combat","Quand des unités ennemies se retrouvent sur le même champ. Chaque camp inflige sa Might totale."],["Tank","Une unité Tank doit recevoir les dégâts en premier."],["Assault","Bonus de Might quand l'unité attaque."],["Accelerate","Payer un coût en plus pour que l'unité arrive prête."],["Ambush","Unité qu'on peut jouer pendant un combat, directement sur le champ."],["Hidden","Carte qu'on peut poser face cachée sur un champ à soi, puis révéler gratuitement plus tard."],["Deflect","Les sorts qui ciblent cette unité coûtent plus cher."],["Légende","Ta carte de base, avec une capacité spéciale. Elle fixe les couleurs de ton deck."],["Champion","Une unité spéciale liée à ta Légende, jouable depuis sa zone."],["Action / Réaction","Vitesses de sort : jouables aussi pendant les combats, même au tour adverse."],["Sideboard","Cartes de réserve échangées 1 pour 1 entre les manches d'un BO3."]];
 function showGlossary(){
   openModal(`<h2>Guide des termes</h2><div class="tugl">${GLOSSARY.map(([k,v])=>`<div><b>${k}</b><span>${v}</span></div>`).join("")}</div><div class="b3row"><button class="btn" id="tuglb">◀ Didacticiel</button><button class="btn" id="tuglc">Fermer</button></div>`);
   $("tuglb").onclick=showTutoHub; $("tuglc").onclick=()=>closeModal();

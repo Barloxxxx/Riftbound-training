@@ -13,7 +13,7 @@ const SFD_BF_FR={
   marai:"Tant que tu contrôles ce champ, tes coûts de Repeat coûtent 1 énergie de moins.",
   minefield:"Quand tu conquiers ici, les 2 cartes du dessus de ton deck vont dans ta défausse.",
   ornnforge:"Tant que tu contrôles ce champ, ton premier équipement (non-jeton) de chaque tour coûte 1 énergie de moins.",
-  nexus:"Quand tu tiens ce champ, tu peux payer 4 Puissance (toutes couleurs) pour marquer 1 point.",
+  nexus:"Quand tu tiens ce champ, tu peux recycler 4 runes (toutes couleurs) pour marquer 1 point.",
   ravenbloom:"Quand tu défends ici, révèle le dessus de ton deck : un sort va dans ta main, sinon il est recyclé.",
   rockfall:"Aucune unité ne peut être jouée ici.",
   sunken:"Quand tu conquiers ici avec une unité Mighty (5+), tu peux payer 1 énergie pour piocher 1.",
@@ -23,7 +23,7 @@ const SFD_BF_FR={
 };
 
 // ---------- Jetons ----------
-C.gold={name:"Gold",type:"gear",dom:"A",e:0,p:{},token:true,text:"Jeton équipement. Épuiser et détruire : +1 Puissance de n'importe quelle couleur (utilisable en payant)."};
+C.gold={name:"Gold",type:"gear",dom:"A",e:0,p:{},token:true,text:"Jeton équipement. Épuiser et détruire : +1 rune recyclée de n'importe quelle couleur (utilisable en payant)."};
 C.mech={name:"Mech",type:"unit",dom:"M",e:0,p:{},might:3,token:true,tags:["Mech"],text:"Jeton Mech 3 Might."};
 ADD_GEAR.gold={X:1};
 function addGold(s,n=1,label){for(let i=0;i<n;i++)gearOf(s).push({gid:APP_RUNTIME.state.ids.next(),k:"gold",ready:false});log(`${label?label+" : ":""}${n} jeton(s) Gold épuisé(s) ${SAY(s,"pour toi","pour l'adversaire")}.`,s);}
@@ -33,7 +33,7 @@ function sands(s,n,where=-1,label){for(let i=0;i<n;i++){const u=addToken(s,"sand
   
   RULES.layer("useSource",{id:"spiritforged:34",order:10,file:"legacy/spiritforged.js",note:""},_use=>function(s,g){
     if(g.k!=="gold") return _use(s,g);
-    {const L=gearOf(s);L.splice(L.indexOf(g),1);G[s].pool.X=(G[s].pool.X||0)+1;log("Gold : +1 Puissance (toutes couleurs), le jeton est détruit.",s);
+    {const L=gearOf(s);L.splice(L.indexOf(g),1);G[s].pool.X=(G[s].pool.X||0)+1;log("Gold : +1 rune recyclée (toutes couleurs), le jeton est détruit.",s);
       if(hasLeg(s,"renata")&&G[s].score>=5){G[s].pool.e+=1;log("Légende Renata : le Gold donne aussi +1 énergie.",s);}}
   });
   
@@ -142,7 +142,7 @@ async function weaponmasterSFD(u,s){
   const refs=equipRefs(s).filter(r=>!(r.kind==="att"&&r.u===u)); if(!refs.length) return;
   const can=refs.filter(r=>canPay(s,reducePower(equipCostOf(r.k,s,u),1),false)&&(!C[r.k].eqExtra||C[r.k].eqExtra(s,true)));
   if(!can.length){log(`Weaponmaster (${nm(u.k)}) : aucun équipement ne peut être payé maintenant.`,s);return;}
-  const i=await chooseOpt(s,{title:`Weaponmaster (${nm(u.k)})`,body:"Équiper un de tes équipements sur cette unité (1 Puissance de moins, même s'il est déjà attaché) ?",
+  const i=await chooseOpt(s,{title:`Weaponmaster (${nm(u.k)})`,body:"Équiper un de tes équipements sur cette unité (1 rune à recycler de moins, même s'il est déjà attaché) ?",
     options:can.map((r,i)=>({label:`${nm(r.k)} (+${C[r.k].bonus||0})${r.kind==="att"?" — sur "+nm(r.u.k):" — libre"} : ${costLabel(reducePower(equipCostOf(r.k,s,u),1))}`,value:i})).concat([{label:"Non",value:-1}]),
     ai:o=>{const f=o.filter(x=>x.value>=0&&can[x.value].kind==="free");return f.length?f.sort((a,b)=>(C[can[b.value].k].bonus||0)-(C[can[a.value].k].bonus||0))[0].value:-1;}});
   if(i==null||i<0) return;
@@ -279,7 +279,7 @@ const SDEF={
       const v=await chooseOpt(s,{title:"Rocket Barrage",body:"Choisis un effet.",options:opts,ai:o=>(o.find(x=>x.value==="d"&&inBase.some(u=>u.owner!==s))||o[0]).value});
       if(v==="d"){const t=await chooseUnit(s,{prompt:"Rocket Barrage : 4 dégâts à une unité dans une base.",filter:u=>!atBF(u),ai:c=>bestKill(s,4,c.filter(x=>x.owner!==s))?.[0]||strongestOf(c.filter(x=>x.owner!==s))||c[0]});if(t)spellDamage(t,4);}
       else{const r=await gearTarget(s,"Rocket Barrage : détruire un équipement");if(r)killGearRef(r,"Rocket Barrage");}},aiMain:s=>unitsOf(ENEMY(s)).some(u=>!atBF(u)&&need(u)<=4)||allGearRefs().some(r=>r.s!==s&&!C[r.k].token)?[]:null}},
-  "078":{f:{type:"gear",equip:false},x:{gact:{label:"1 Puissance, épuiser : ton prochain sort ce tour-ci a Repeat (égal à son coût)",cost:{e:0,p:{A:1}},can:g=>g.ready,run:async(g,s)=>{G[s].portal=true;log("Temporal Portal : ton prochain sort pourra être répété.",s);},ai:()=>false}}},
+  "078":{f:{type:"gear",equip:false},x:{gact:{label:"1 rune à recycler, épuiser : ton prochain sort ce tour-ci a Repeat (égal à son coût)",cost:{e:0,p:{A:1}},can:g=>g.ready,run:async(g,s)=>{G[s].portal=true;log("Temporal Portal : ton prochain sort pourra être répété.",s);},ai:()=>false}}},
   "079":{f:{bardExtra:true}},
   "080":{rep:{e:1,p:{M:1}},x:{run:/* FAQ 168, ruling 8879 : trois unités DIFFÉRENTES au même endroit */async(s,T,ctx)=>{const got=[];
   for(let i=0;i<3;i++){const t=await chooseUnit(s,{prompt:`Bellows Breath : 1 dégât (${i+1}/3, unités différentes au même endroit).`,optional:i>0,
@@ -292,7 +292,7 @@ const SDEF={
   "082":{f:{noCombatDmg:true},x:{onAttack:async(u,s,b)=>{await eqDmg(u,s,b,might(u,true),"Ezreal, Dashing");},onDefend:async(u,s,b)=>{await eqDmg(u,s,b,might(u),"Ezreal, Dashing");},
       acts:[{label:"1 Esprit : retourner à la base",speed:"action",can:(u,s)=>atBF(u)&&!G.combat&&canPay(s,{e:0,p:{M:1}},false),run:async(u,s)=>{if(await pay(s,{e:0,p:{M:1}},false,"Ezreal"))recallU(u,"Ezreal, Dashing");},ai:()=>false}]}},
   "083":{x:{gact:{label:"Épuiser : convertir des runes en énergie",speed:"reaction",can:g=>g.ready,run:async(g,s)=>{let max=0;while(max<12&&canPay(s,{e:0,p:{A:max+1}},false))max++;if(!max)return;
-      const n=await chooseOpt(s,{title:"Hextech Anomaly",body:"Combien de Puissance payer (autant d'énergie ajoutée) ?",options:[...Array(max).keys()].map(i=>({label:String(i+1),value:i+1})),ai:o=>o[0].value});
+      const n=await chooseOpt(s,{title:"Hextech Anomaly",body:"Combien de runes recycler (autant d'énergie ajoutée) ?",options:[...Array(max).keys()].map(i=>({label:String(i+1),value:i+1})),ai:o=>o[0].value});
       if(await pay(s,{e:0,p:{A:n}},false,"Hextech Anomaly")){G[s].pool.e+=n;log(`Hextech Anomaly : +${n} énergie.`,s);}},ai:()=>false}}},
   "084":{x:{onPlay:async(u,s)=>{const r=await chooseGear(s,x=>x.s===s,"Jayce : détruire un de tes équipements ? (tu pourras jouer un équipement à 7 énergie max sans payer l'énergie ce tour-ci)");if(!r)return;killGearRef(r,"Jayce");G[s].jayceFree=true;log("Jayce : ton prochain équipement (7 énergie max) ce tour-ci ignore son coût en énergie.",s);}}},
   "085":{f:{mightFn:u=>gearCount(u.owner)}},
@@ -335,9 +335,9 @@ const SDEF={
       aiMain:s=>{const m=strongestOf(unitsOf(s));if(!m)return null;const t=noDeflect(enemyAtBF(s),s).filter(x=>need(x)<=might(m)&&might(x)<need(m)).sort((a,b)=>might(b)-might(a))[0];return t?[m,t]:null;}}},
   "115":{x:{eq:{onHold:async(u,s)=>{if(G.over)return;G[s].score++;log(`Trinity Force : ${SAY(s,"tu marques","l'adversaire marque")} 1 point de plus !`,s);checkWin();}}}},
   "116":{x:{onConquer:async(u,s,b)=>{if(G.prevCtrl&&G.prevCtrl[b])return;const t=await chooseUnit(s,{prompt:"Yone : inflige sa Might à une unité ennemie dans une base.",filter:x=>x.owner!==s&&!atBF(x),ai:c=>bestKill(s,might(u),c)?.[0]||strongestOf(c)});if(t){spellDamage(t,might(u));checkDeaths();}}}},
-  "117":{x:{gact:{label:"Épuiser : convertir de l'énergie en Puissance",speed:"reaction",can:g=>g.ready,run:async(g,s)=>{const max=readyE(s)+G[s].pool.e;if(!max)return;
-      const n=await chooseOpt(s,{title:"Ancient Henge",body:"Combien d'énergie payer (autant de Puissance de n'importe quelle couleur ajoutée) ?",options:[...Array(Math.min(max,12)).keys()].map(i=>({label:String(i+1),value:i+1})),ai:o=>o[0].value});
-      if(await pay(s,{e:n,p:{}},false,"Ancient Henge")){G[s].pool.X=(G[s].pool.X||0)+n;log(`Ancient Henge : +${n} Puissance.`,s);}},ai:()=>false}}},
+  "117":{x:{gact:{label:"Épuiser : convertir de l'énergie en runes recyclées",speed:"reaction",can:g=>g.ready,run:async(g,s)=>{const max=readyE(s)+G[s].pool.e;if(!max)return;
+      const n=await chooseOpt(s,{title:"Ancient Henge",body:"Combien d'énergie payer (autant de runes recyclées de n'importe quelle couleur) ?",options:[...Array(Math.min(max,12)).keys()].map(i=>({label:String(i+1),value:i+1})),ai:o=>o[0].value});
+      if(await pay(s,{e:n,p:{}},false,"Ancient Henge")){G[s].pool.X=(G[s].pool.X||0)+n;log(`Ancient Henge : +${n} rune(s) recyclée(s).`,s);}},ai:()=>false}}},
   "118":{x:{eq:{onConquer:async(u,s)=>{channelN(s,1,"Boneshiver");}}}},
   "119":{},
   "120":{x:{onConquer:async(u,s)=>{const ex=G.lastExcess&&G.lastExcess.s===s?G.lastExcess.n:0;if(ex<5)return;const t=await chooseUnit(s,{prompt:`Sivir, Ambitious : ${ex} dégâts à une unité ennemie ?`,filter:x=>x.owner!==s,optional:true,ai:c=>strongestOf(c)});if(t){spellDamage(t,ex);checkDeaths();}}}},
@@ -448,7 +448,7 @@ Object.assign(LEGS,{
   lucian:{id:"sfd-183",name:"Lucian, Purifier",champ:"Lucian",sig:"s184",doms:["F","B"],text:"Chacun de tes équipements donne Assault à l'unité équipée (+1 Might en attaque par équipement)."},
   draven:{id:"sfd-185",name:"Draven, Glorious Executioner",champ:"Draven",sig:"s186",doms:["F","Ch"],text:"Quand tu gagnes un combat (seules tes unités restent), pioche 1."},
   reksai:{id:"sfd-187",name:"Rek'Sai, Void Burrower",champ:"Rek'Sai",sig:"s188",doms:["F","Or"],text:"Quand tu conquiers, tu peux épuiser ta Légende : révèle les 2 cartes du dessus de ton deck, tu peux en jouer une (en payant son coût), recycle le reste."},
-  ornn:{id:"sfd-189",name:"Ornn, Fire Below the Mountain",champ:"Ornn",doms:["Ca","M"],text:"Épuiser : +1 Puissance de n'importe quelle couleur, seulement pour jouer un équipement, l'équiper ou utiliser ses capacités (utilisée automatiquement quand il te manque 1 Puissance pour ça).",
+  ornn:{id:"sfd-189",name:"Ornn, Fire Below the Mountain",champ:"Ornn",doms:["Ca","M"],text:"Épuiser : +1 rune recyclée de n'importe quelle couleur, seulement pour jouer un équipement, l'équiper ou utiliser ses capacités (utilisée automatiquement quand il te manque 1 rune à recycler pour ça).",
 },
   jax:{id:"sfd-193",name:"Jax, Grandmaster at Arms",champ:"Jax",sig:"s194",doms:["Ca","B"],text:"1 énergie, épuiser : attache un de tes équipements détachés à une de tes unités. Épuiser : attache un de tes équipements déjà attachés à une autre de tes unités.",
     act:{label:"Légende (1 énergie) : attacher un équipement détaché",cost:{e:1,p:{}},can:s=>unitsOf(s).length>0&&G[s].gearFree.some(k=>C[k].equip),
@@ -458,7 +458,7 @@ Object.assign(LEGS,{
     acts:[{label:"Légende : déplacer un équipement attaché",cost:{e:0,p:{}},can:s=>unitsOf(s).length>1&&equipRefs(s).some(r=>r.kind==="att"),
       run:async s=>{const r=await chooseGear(s,x=>x.s===s&&C[x.k].equip&&x.kind==="att","Légende Jax : quel équipement attaché ?",false);if(!r)return;
         const t=await chooseUnit(s,{prompt:`Légende Jax : à quelle autre unité attacher ${nm(r.k)} ?`,filter:x=>x.owner===s&&x!==r.u,ai:c=>bestHolder(c)});if(!t)return;detachRef(r);await attachGear(t,r.k,s,"Légende Jax");},ai:()=>false}]},
-  irelia:{id:"sfd-195",name:"Irelia, Blade Dancer",champ:"Irelia",sig:"s196",doms:["Ca","Ch"],text:"Quand un de tes sorts choisit une de tes unités, tu peux épuiser ta Légende et payer 1 Puissance pour la redresser. Quand tu conquiers, tu peux payer 1 énergie pour redresser ta Légende."},
+  irelia:{id:"sfd-195",name:"Irelia, Blade Dancer",champ:"Irelia",sig:"s196",doms:["Ca","Ch"],text:"Quand un de tes sorts choisit une de tes unités, tu peux épuiser ta Légende et recycler 1 rune pour la redresser. Quand tu conquiers, tu peux payer 1 énergie pour redresser ta Légende."},
   ezreal:{id:"sfd-199",name:"Ezreal, Prodigal Explorer",champ:"Ezreal",sig:"s200",doms:["M","Ch"],text:"Épuiser (Réaction) : pioche 1. Seulement si tes sorts ou capacités d'unités ont choisi des unités ou équipements ennemis au moins 2 fois ce tour-ci.",
     act:{label:"Légende : piocher 1",reaction:true,cost:{e:0,p:{}},can:s=>(G[s].chosenEnemy||0)>=2,run:s=>{drawN(s,1,"Légende Ezreal");},ai:()=>true}},
   renata:{id:"sfd-201",name:"Renata Glasc, Chem-Baroness",champ:"Renata",sig:"s202",doms:["M","Or"],text:"Quand tu tiens un champ, tu peux épuiser ta Légende pour un jeton Gold épuisé. À 5 points ou plus, tes Gold donnent aussi +1 énergie."},
@@ -490,7 +490,7 @@ async function chooseTriggers(caster,k,T,ability){
     if(u.k==="irelia"){u.mods.push(1);log("Irelia, Fervent +1 Might (choisie).",caster);}
     if(u.k==="s142"&&(!ability||G.casting===caster)) drawN(caster,1,"Jae Medarda");
     if(hasLeg(caster,"irelia")&&G[caster].legendReady&&!u.ready&&canPay(caster,{e:0,p:{A:1}},false)){
-      if(await payMaybe(caster,{e:0,p:{A:1}},"Légende Irelia",`Épuiser ta Légende et payer 1 Puissance pour redresser ${nm(u.k)} ?`,()=>bfOf(u)<0)){G[caster].legendReady=false;log(`Légende Irelia : ${nm(u.k)} se redresse.`,caster);readyU(u,caster);}}
+      if(await payMaybe(caster,{e:0,p:{A:1}},"Légende Irelia",`Épuiser ta Légende et recycler 1 rune pour redresser ${nm(u.k)} ?`,()=>bfOf(u)<0)){G[caster].legendReady=false;log(`Légende Irelia : ${nm(u.k)} se redresse.`,caster);readyU(u,caster);}}
     const wheel=gearOf(caster).find(g=>g.k==="s144"&&g.ready);
     if(wheel&&canPay(caster,{e:1,p:{}},false)&&await payMaybe(caster,{e:1,p:{}},"Spirit Wheel","Payer 1 énergie et épuiser Spirit Wheel pour piocher 1 ?",()=>G[caster].hand.length<=3)){wheel.ready=false;drawN(caster,1,"Spirit Wheel");}
   }
@@ -608,7 +608,7 @@ function mightyScan(){
       await lastRites(u,s);
     }
     if(bf.key==="papertree"){channelN(s,1,"The Papertree");channelN(ENEMY(s),1,"The Papertree");}
-    if(bf.key==="nexus"&&!G.over&&await payMaybe(s,{e:0,p:{A:4}},"Power Nexus","Payer 4 Puissance pour marquer 1 point ?",true)){G[s].score++;log(`Power Nexus : ${SAY(s,"tu marques","l'adversaire marque")} 1 point !`,s);checkWin();}
+    if(bf.key==="nexus"&&!G.over&&await payMaybe(s,{e:0,p:{A:4}},"Power Nexus","Recycler 4 runes pour marquer 1 point ?",true)){G[s].score++;log(`Power Nexus : ${SAY(s,"tu marques","l'adversaire marque")} 1 point !`,s);checkWin();}
     if(hasLeg(s,"renata")&&G[s].legendReady&&await yesNo(s,"Légende Renata","Épuiser ta Légende pour un jeton Gold ?",true)){G[s].legendReady=false;addGold(s,1,"Légende Renata");}
   });
   RULES.layer("XH.died",{id:"spiritforged:614",order:20,file:"legacy/spiritforged.js",note:""},__suivante=>(u,lb)=>{__suivante(u,lb); const s=u.owner, e=ENEMY(s);
@@ -797,7 +797,7 @@ function mightyScan(){
   for(const k of ["rumble","lucian","draven","reksai","ornn","jax","irelia","ezreal","renata","sivir","fiora","azir"]){const L=LEGS[k]||{};const id=k==="azir"?"197":L.id.slice(4);const d=SDATA[id];if(d){LEGEND_IMG[k]=LEGEND_IMG[k]||d.img;if(L.sig&&C[L.sig])C[L.sig].sigOf=k;}}
   for(const [k,id] of Object.entries(SFD_BF)){const d=SDATA[id];if(!d)continue;BFS[k]=BFS[k]||{name:d.n,eff:SFD_BF_FR[k]};BFS[k].name=d.n;if(!BF_IMG[k])BF_IMG[k]=d.img;}
 })();
-(function(){VIEW.layer("renderPay",{id:"spiritforged:800",order:30,file:"legacy/spiritforged.js",note:""},_rp=>function(){_rp();document.querySelectorAll("[data-paygear]").forEach(el=>{el.textContent=el.textContent.replace("undefined","Puissance (toutes couleurs)");});});})();
+(function(){VIEW.layer("renderPay",{id:"spiritforged:800",order:30,file:"legacy/spiritforged.js",note:""},_rp=>function(){_rp();document.querySelectorAll("[data-paygear]").forEach(el=>{el.textContent=el.textContent.replace("undefined","rune à recycler (toutes couleurs)");});});})();
 
 // =====================================================================
 // Règles complètes (remplacent les simplifications de la 1ʳᵉ version)
@@ -806,7 +806,7 @@ function mightyScan(){
 function ornnCan(s,cost){if(!hasLeg(s,"ornn")||!G[s].legendReady||!powerCount(cost.p))return false;const S=G[s];S.pool.X=(S.pool.X||0)+1;const ok=canPay(s,cost,false);S.pool.X--;return ok;}
 async function payGear(s,cost,label){
   if(!canPay(s,cost,false)&&ornnCan(s,cost)){
-    const S=G[s],x0=S.pool.X||0;S.legendReady=false;S.pool.X=x0+1;log("Légende Ornn : +1 Puissance pour cet équipement.",s);
+    const S=G[s],x0=S.pool.X||0;S.legendReady=false;S.pool.X=x0+1;log("Légende Ornn : +1 rune recyclée pour cet équipement.",s);
     const ok=await pay(s,cost,false,label);if((S.pool.X||0)>x0)S.pool.X=x0;if(!ok)S.legendReady=true;return ok;
   }
   return pay(s,cost,false,label);

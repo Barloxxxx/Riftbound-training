@@ -17,7 +17,7 @@ function noMoveLog(u){log(`${nm(u.k)} ne peut pas bouger ce tour-ci.`,u.owner);}
   if(G.spellTargeting||!o||o.noChoose||typeof o.filter!=="function")return _cu.apply(this,arguments);
   const tax=x=>x&&x.owner!==s?deflectN(x):0,f=o.filter;
   const u=await _cu(s,{...o,filter:x=>f(x)&&(!tax(x)||canPay(s,{e:0,p:{A:tax(x)}},false))});
-  if(u&&tax(u)){const n=tax(u);const ok=await pay(s,{e:0,p:{A:n}},false,`Deflect (${nm(u.k)})`);if(!ok)return null;log(`Deflect : ${n} Puissance payée pour choisir ${nm(u.k)}.`,s);}
+  if(u&&tax(u)){const n=tax(u);const ok=await pay(s,{e:0,p:{A:n}},false,`Deflect (${nm(u.k)})`);if(!ok)return null;log(`Deflect : ${n} rune(s) recyclée(s) pour choisir ${nm(u.k)}.`,s);}
   return u;});})();
 // Morts simultanées : on mémorise qui était présent au moment des morts (Lonely Poro « mort seule », règle historique)
 (function(){RULES.layer("checkDeaths",{id:"regles:29",order:20,file:"legacy/regles.js",note:"Morts simultanées : on mémorise qui était présent au moment des morts (Lonely Poro « mort seule », r"},_cd=>function(){

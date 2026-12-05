@@ -18,7 +18,7 @@ const C = {
   kaisa:{name:"Kai'Sa, Survivor",type:"unit",dom:"F",e:4,p:{},might:4,acc:"F",text:"Accelerate (+1 énergie +1 Furie : arrive prête). Quand elle conquiert, pioche 1."},
   yordle:{name:"Lecturing Yordle",type:"unit",dom:"M",e:3,p:{},might:2,tank:true,text:"Tank. Quand tu le joues, pioche 1."},
   hopeful:{name:"Noxus Hopeful",type:"unit",dom:"F",e:4,p:{},might:4,legion:true,text:"Legion : coûte 2 de moins si tu as déjà joué une carte ce tour."},
-  poro:{name:"Pouty Poro",type:"unit",dom:"F",e:2,p:{},might:2,deflect:true,text:"Deflect : l'adversaire paie 1 Puissance de plus pour le cibler."},
+  poro:{name:"Pouty Poro",type:"unit",dom:"F",e:2,p:{},might:2,deflect:true,text:"Deflect : l'adversaire recycle 1 rune de plus pour le cibler."},
   raven:{name:"Ravenbloom Student",type:"unit",dom:"M",e:2,p:{},might:2,text:"Quand tu joues un sort, +1 Might ce tour-ci."},
   retreat:{name:"Retreat",type:"spell",dom:"M",e:1,p:{},speed:"reaction",text:"Réaction. Renvoie une unité alliée dans ta main. Tu canalises 1 rune épuisée."},
   smoke:{name:"Smoke Screen",type:"spell",dom:"M",e:2,p:{M:1},speed:"reaction",text:"Réaction. Une unité ennemie a −4 Might ce tour-ci (minimum 1)."},
@@ -47,9 +47,9 @@ const C = {
   blitz:{name:"Blitzcrank, Impassive",type:"unit",dom:"Ca",e:5,p:{Ca:1},might:5,tank:true,text:"Tank. Quand tu me joues sur un champ de bataille, tu peux y déplacer une unité ennemie. Quand je tiens un champ, je retourne dans la main de mon propriétaire."},
   irelia:{name:"Irelia, Fervent",type:"unit",dom:"Ca",e:5,p:{},might:4,deflect:true,text:"Deflect. Quand elle se redresse, +1 Might ce tour-ci."},
   heron:{name:"Astral Heron",type:"unit",dom:"Ca",e:7,p:{},might:7,text:"Quand tu joues ta 1re carte du tour, si je suis sur un champ de bataille, la prochaine carte que tu joues ce tour-ci coûte 2 de moins."},
-  boots:{name:"Boots of Swiftness",type:"gear",dom:"Ch",e:3,p:{},bonus:2,gankGear:true,text:"Équipement : +2 Might et Ganking (l\'unité peut aller d\'un champ de bataille à un autre). Équiper : 1 Puissance Chaos."},
+  boots:{name:"Boots of Swiftness",type:"gear",dom:"Ch",e:3,p:{},bonus:2,gankGear:true,text:"Équipement : +2 Might et Ganking (l\'unité peut aller d\'un champ de bataille à un autre). Équiper : 1 rune Chaos à recycler."},
   edge:{name:"Edge of Night",type:"gear",dom:"Ch",e:3,p:{},bonus:2,hidden:true,text:"Hidden. Équipement : +2 Might. Révélé depuis la face cachée : s'attache gratuitement à une unité alliée sur ce champ."},
-  defy:{name:"Defy",type:"spell",dom:"Ca",e:1,p:{Ca:1},speed:"counter",text:"Réaction. Contre un sort qui coûte au plus 4 énergie et au plus 1 Puissance. (Proposé automatiquement quand l'adversaire lance un sort.)"},
+  defy:{name:"Defy",type:"spell",dom:"Ca",e:1,p:{Ca:1},speed:"counter",text:"Réaction. Contre un sort qui coûte au plus 4 énergie et au plus 1 rune à recycler. (Proposé automatiquement quand l'adversaire lance un sort.)"},
   disc:{name:"Discipline",type:"spell",dom:"Ca",e:2,p:{},speed:"reaction",text:"Réaction. +2 Might à une unité alliée ce tour-ci. Pioche 1."},
   rebuke:{name:"Rebuke",type:"spell",dom:"Ch",e:2,p:{Ch:2},speed:"action",text:"Action. Renvoie une unité d'un champ de bataille dans la main de son propriétaire."},
   switch:{name:"Switcheroo",type:"spell",dom:"Ch",e:2,p:{Ch:2},speed:"action",hidden:true,text:"Hidden. Action. Échange la Might de deux unités sur le même champ de bataille ce tour-ci."},
@@ -62,11 +62,11 @@ const C = {
   vi:{name:"Vi, Peacekeeper",type:"unit",dom:"Or",e:5,p:{Or:1},might:5,ambush:true,text:"Ambush : peut arriver en Réaction sur un champ où tu as des unités. Quand elle attaque, étourdit une unité ennemie ici."},
   sand:{name:"Sand Soldier",type:"unit",dom:"Or",e:0,p:{},might:2,token:true,text:"Jeton 2 Might. Weaponmaster : en arrivant, s'équipe gratuitement d'un de tes équipements libres."},
   recruit:{name:"Recruit",type:"unit",dom:"Or",e:0,p:{},might:1,token:true,text:"Jeton 1 Might."},
-  doran:{name:"Doran's Shield",type:"gear",dom:"Ca",e:1,p:{},bonus:1,tankGear:true,text:"Équipement : +1 Might et Tank. Équiper : 1 Puissance Calme."},
+  doran:{name:"Doran's Shield",type:"gear",dom:"Ca",e:1,p:{},bonus:1,tankGear:true,text:"Équipement : +1 Might et Tank. Équiper : 1 rune Calme à recycler."},
   eye:{name:"Eye of the Herald",type:"gear",dom:"Or",e:1,p:{},bonus:0,text:"Équipement (Équiper : 1 Ordre). Quand l'unité équipée se déplace, un jeton Recrue 1 Might arrive au même endroit."},
-  brutal:{name:"Brutalizer",type:"gear",dom:"Ca",e:2,p:{},bonus:1,brutal:true,text:"Équipement : +1 Might, et +2 de plus le tour où il est attaché. Équiper : 1 Puissance Calme."},
-  hammer:{name:"Hand Hammer",type:"gear",dom:"Ca",e:2,p:{},bonus:1,text:"Équipement : +1 Might. Équiper : 1 Puissance Calme."},
-  bfsword:{name:"B.F. Sword",type:"gear",dom:"Or",e:4,p:{},bonus:3,text:"Équipement : +3 Might. Équiper : 1 Puissance Ordre."},
+  brutal:{name:"Brutalizer",type:"gear",dom:"Ca",e:2,p:{},bonus:1,brutal:true,text:"Équipement : +1 Might, et +2 de plus le tour où il est attaché. Équiper : 1 rune Calme à recycler."},
+  hammer:{name:"Hand Hammer",type:"gear",dom:"Ca",e:2,p:{},bonus:1,text:"Équipement : +1 Might. Équiper : 1 rune Calme à recycler."},
+  bfsword:{name:"B.F. Sword",type:"gear",dom:"Or",e:4,p:{},bonus:3,text:"Équipement : +3 Might. Équiper : 1 rune Ordre à recycler."},
   prep:{name:"Battle Preparations",type:"spell",dom:"Ca",e:2,p:{},speed:"reaction",text:"Réaction. +2 Might à une unité alliée ce tour-ci. Si tu as un équipement, redresse 2 runes."},
   deathgrip:{name:"Deathgrip",type:"spell",dom:"Or",e:2,p:{},speed:"reaction",text:"Réaction. Tue une unité alliée et donne sa Might à une autre unité alliée ce tour-ci. Pioche 1."},
   blade:{name:"Hidden Blade",type:"spell",dom:"Or",e:2,p:{Or:1},speed:"action",hidden:true,text:"Hidden. Action. Tue une unité sur un champ de bataille. Son propriétaire pioche 2."},
@@ -102,10 +102,10 @@ const BFS={
 };
 const DECKS={
   kaisa:{name:"Kai'Sa",title:"Kai'Sa, Daughter of the Void (Furie / Esprit)",legend:"kaisa",legendName:"Kai'Sa, Daughter of the Void",
-    legendText:"Une fois par tour, même pendant le tour adverse : +1 Puissance de n'importe quelle couleur, uniquement pour payer un sort.",champ:"kaisa",runes:{F:6,M:6},bfs:["voidgate","targon","zaun"],
+    legendText:"Une fois par tour, même pendant le tour adverse : +1 rune recyclée de n'importe quelle couleur, uniquement pour payer un sort.",champ:"kaisa",runes:{F:6,M:6},bfs:["voidgate","targon","zaun"],
     list:{cleave:2,darius:2,mundo:1,star:3,hextech:3,kaisa:1,yordle:2,hopeful:3,poro:1,raven:3,retreat:2,smoke:2,sprite:2,stupefy:3,watcher:3,seeker:3,sentry:3},
     style:"Ton deck : contrôle avec beaucoup de sorts qui retirent les unités adverses.",source:"Ta liste.",
-    howTo:["Ta Légende paie la Puissance d'un sort par tour : utilise-la à chaque tour.","Hextech Ray, Void Seeker et Falling Star nettoient les champs avant d'attaquer.","Joue une carte pas chère avant Noxus Hopeful (Legion) ou Darius (2ᵉ carte).","Kai'Sa, Survivor pioche une carte à chaque conquête."],
+    howTo:["Ta Légende paie une rune à recycler d'un sort par tour : utilise-la à chaque tour.","Hextech Ray, Void Seeker et Falling Star nettoient les champs avant d'attaquer.","Joue une carte pas chère avant Noxus Hopeful (Legion) ou Darius (2ᵉ carte).","Kai'Sa, Survivor pioche une carte à chaque conquête."],
     vs:["Ses sorts de retrait (Hextech Ray, Void Seeker, Falling Star) tuent les petites unités : attaque avec plusieurs unités à la fois.","Smoke Screen (−4) et Stupefy (−1) se jouent en réaction pendant tes combats.","Thousand-Tailed Watcher donne −3 Might à toutes tes unités le tour où il arrive."]},
   vex:{name:"Vex",title:"Vex, Gloomist (Calme / Chaos)",legend:"vex",legendName:"Vex, Gloomist",
     legendText:"Quand tu tiens un champ de bataille (Hold), tu peux épuiser ta Légende pour piocher 1.",champ:"vexA",runes:{Ca:5,Ch:7},bfs:["startipped","fortified","targon"],
@@ -113,14 +113,14 @@ const DECKS={
     style:"Contrôle : contres, renvois en main, étourdissements, grosses menaces tardives.",
     removed:"3 Zhonya's Hourglass retirés (bannis à partir du 23 novembre 2026), remplacés par 2 Back Off et 1 Vex, Apathetic.",
     source:"Base : liste Vex, Gloomist jouée en novembre 2026 (riftdecks.com).",
-    howTo:["Pose Vex, Apathetic sur un champ de bataille : chaque unité que l'adversaire joue sera étourdie et immobile ce tour-là.","Cache Back Off, Switcheroo ou Evelynn sur les champs que tu tiens : tu pourras les jouer gratuitement en réaction.","Garde Defy pour contrer un sort important (4 énergie et 1 Puissance max).","Tenir des champs fait piocher grâce à ta Légende."],
-    vs:["Vex, Apathetic sur un champ étourdit chaque unité que tu joues : retire-la en priorité (Deflect : 1 Puissance de plus pour la cibler).","Defy contre les sorts à 4 énergie et 1 Puissance max : un sort à 2 Puissance (Falling Star) ne peut pas être contré.","Ses petites unités (Steel Paws et Scuttle Crab à 0 Might) meurent facilement, mais Steel Paws peut devenir 7 avec Empower."]},
+    howTo:["Pose Vex, Apathetic sur un champ de bataille : chaque unité que l'adversaire joue sera étourdie et immobile ce tour-là.","Cache Back Off, Switcheroo ou Evelynn sur les champs que tu tiens : tu pourras les jouer gratuitement en réaction.","Garde Defy pour contrer un sort important (4 énergie et 1 rune à recycler max).","Tenir des champs fait piocher grâce à ta Légende."],
+    vs:["Vex, Apathetic sur un champ étourdit chaque unité que tu joues : retire-la en priorité (Deflect : 1 rune à recycler de plus pour la cibler).","Defy contre les sorts à 4 énergie et 1 rune à recycler max : un sort à 2 runes à recycler (Falling Star) ne peut pas être contré.","Ses petites unités (Steel Paws et Scuttle Crab à 0 Might) meurent facilement, mais Steel Paws peut devenir 7 avec Empower."]},
   azir:{name:"Azir",title:"Azir, Emperor of the Sands (Calme / Ordre)",legend:"azir",legendName:"Azir, Emperor of the Sands",
     legendText:"Tes Sand Soldiers ont Weaponmaster. 1 énergie + épuiser : crée un Sand Soldier 2 Might dans ta base, seulement si tu as joué un équipement ce tour-ci.",champ:"azirS",runes:{Ca:6,Or:6},bfs:["warcamp","hall","seat"],
     list:{captain:3,kennen:1,vi:1,doran:3,eye:3,brutal:3,hammer:3,bfsword:3,defy:3,prep:1,deathgrip:1,disc:3,blade:3,backoff:2,guards:3,arise:3},
     style:"Jetons Sand Soldier équipés ; les équipements restent en jeu quand l'unité meurt.",
     source:"Base : liste Azir, Emperor of the Sands jouée début novembre 2026 (riftdecks.com).",
-    howTo:["Tour 1-2 : joue un équipement à 1 énergie puis active ta Légende (1 énergie) : le Sand Soldier s'équipe gratuitement.","Les équipements libres restent dans ta base : équipe-les (1 Puissance de leur couleur) sur tes unités.","Arise! crée un Sand Soldier par équipement : garde-le pour quand tu en as 3 ou plus.","Quand Azir attaque, tes jetons peuvent le rejoindre."],
+    howTo:["Tour 1-2 : joue un équipement à 1 énergie puis active ta Légende (1 énergie) : le Sand Soldier s'équipe gratuitement.","Les équipements libres restent dans ta base : équipe-les (1 rune à recycler de leur couleur) sur tes unités.","Arise! crée un Sand Soldier par équipement : garde-le pour quand tu en as 3 ou plus.","Quand Azir attaque, tes jetons peuvent le rejoindre."],
     vs:["Quand une de ses unités équipées meurt, l'équipement reste en jeu et passe sur une autre unité : vise celles qui portent B.F. Sword (+3).","Hidden Blade tue ton unité mais te fait piocher 2.","Trifarian War Camp donne +1 Might aux unités qui s'y trouvent, dans les deux camps.","Arise! crée beaucoup de jetons en fin de partie."]},
   rengar:{name:"Rengar",title:"Rengar, Pridestalker (Furie / Corps)",legend:"rengar",legendName:"Rengar, Pridestalker",
     legendText:"Chaque fois que tu joues une unité, une unité gagne +1 Might ce tour-ci.",champ:"rengarTH",runes:{F:4,B:8},bfs:["seat","warcamp","targon"],
@@ -497,7 +497,7 @@ const FX={
       if(b==null) return; removeUnit(u); log(`Thrill of the Hunt : ${nm(u.k)} est bannie puis rejouée sur ${G.bfs[b].name}.`,s);
       await putUnit(s,u.k,{where:b}); await maybeCombat(b,s);}},
   guards:{run:async(s,T,ctx)=>{const u=await putUnit(s,"sand",{where:ctx.bf!=null?ctx.bf:-1,isCard:false});log(`Guards! : un Sand Soldier arrive${ctx.bf!=null?" sur "+G.bfs[ctx.bf].name:""}.`,s);
-      const c={e:0,p:{Or:1}}; if(canPay(s,c,false)){const y=await chooseOpt(s,{title:"Guards!",body:"Payer 1 Puissance Ordre pour redresser le Sand Soldier ?",options:[{label:"Oui, le redresser",value:true},{label:"Non",value:false}],ai:()=>true});if(y&&await pay(s,c,false,"Guards! (redresser)")){u.ready=true;}}},
+      const c={e:0,p:{Or:1}}; if(canPay(s,c,false)){const y=await chooseOpt(s,{title:"Guards!",body:"Recycler 1 rune Ordre pour redresser le Sand Soldier ?",options:[{label:"Oui, le redresser",value:true},{label:"Non",value:false}],ai:()=>true});if(y&&await pay(s,c,false,"Guards! (redresser)")){u.ready=true;}}},
     hypAdd:(s,b)=>2+(G.bfs[b].key==="warcamp"?1:0)},
   arise:{run:async(s)=>{const n=sideEquipCount(s);log(`Arise! : ${n} Sand Soldier(s).`,s);for(let i=0;i<n;i++){const u=await putUnit(s,"sand",{isCard:false});if(i<2)u.ready=true;}}},
   sabotage:{run:async(s)=>{if(s==="P")undoClear("la main adverse a été révélée");const e=ENEMY(s),H=G[e].hand;log(`Sabotage : ${e==="P"?"tu révèles ta main":"l'adversaire révèle sa main"} (${H.map(nm).join(", ")||"vide"}).`,s);
@@ -813,10 +813,10 @@ function reviewHTML(){
   // Légende / Hidden
   const lg=legendOf("P");
   if(lg&&lg!=="rengar"){ if(st.legend>=Math.max(2,st.turns*0.4)) good.push(`Légende utilisée ${st.legend} fois : tu en tires bien profit.`);
-    else if(st.turns>=4) bad.push(`${st.legend?`Légende utilisée seulement ${st.legend} fois en ${st.turns} tours.`:`Tu n'as jamais profité de ta Légende en ${st.turns} tours.`} ${lg==="kaisa"?"Elle paie la Puissance d'un sort par tour : pense au bouton Légende dans la fenêtre de paiement.":lg==="azir"?"Après avoir joué un équipement, active-la (1 énergie) pour créer un Sand Soldier.":lg==="rengar"?"Elle donne +1 Might à chaque unité jouée.":"Elle te fait piocher quand tu tiens un champ : garde des unités sur tes champs."}`);}
+    else if(st.turns>=4) bad.push(`${st.legend?`Légende utilisée seulement ${st.legend} fois en ${st.turns} tours.`:`Tu n'as jamais profité de ta Légende en ${st.turns} tours.`} ${lg==="kaisa"?"Elle paie une rune à recycler d'un sort par tour : pense au bouton Légende dans la fenêtre de paiement.":lg==="azir"?"Après avoir joué un équipement, active-la (1 énergie) pour créer un Sand Soldier.":lg==="rengar"?"Elle donne +1 Might à chaque unité jouée.":"Elle te fait piocher quand tu tiens un champ : garde des unités sur tes champs."}`);}
   if(st.hidePlaced){ if(st.hideFlip) good.push(`Cartes cachées : ${st.hidePlaced} posée(s), ${st.hideFlip} révélée(s) au bon moment.`);
     if(st.hideLost) bad.push(`${pl(st.hideLost,"carte cachée")} perdue(s) parce que tu as perdu le contrôle du champ. Ne cache une carte que sur un champ que tu peux garder.`);}
-  else if(Object.keys(D.list).some(k=>C[k].hidden)&&st.turns>=4) tips.push("Ton deck a des cartes Hidden et tu n'en as caché aucune : pour 1 Puissance, elles deviennent gratuites et jouables en réaction au tour suivant.");
+  else if(Object.keys(D.list).some(k=>C[k].hidden)&&st.turns>=4) tips.push("Ton deck a des cartes Hidden et tu n'en as caché aucune : pour 1 rune à recycler, elles deviennent gratuites et jouables en réaction au tour suivant.");
   if(st.burn) bad.push(`Tu as vidé ton deck ${pl(st.burn,"fois")} : 1 point offert à l'adversaire à chaque fois.`);
   if(st.maxBehind>=3&&won) good.push(`Belle remontée : tu as été mené de ${st.maxBehind} points avant de gagner.`);
   if(!good.length) good.push("Tu as terminé la partie : chaque game fait progresser ! Rejoue le même matchup pour appliquer les conseils ci-dessous.");
@@ -964,7 +964,7 @@ function showDecklist(dk,mine){
   ${D.champ?`<p><b>Champion choisi :</b> ${nm(D.champ)}. ${C[D.champ].text}</p>`:""}
   <p><b>Champs de bataille :</b> ${D.bfs.map(b=>`${BFS[b].name} (${BFS[b].eff})`).join(" · ")}</p>
   ${D.removed?`<p class="runekey">${D.removed.split(" · ").filter(x=>!/Sacramento|Best-Of|tournoi/i.test(x)).join(" · ")}</p>`:""}
-  <p class="runekey"><b>Hidden :</b> pendant ton tour, paie 1 Puissance pour poser une carte Hidden face cachée sur un champ de bataille que tu contrôles (une seule par champ). À partir du tour suivant, joue-la gratuitement en réaction : une unité arrive sur ce champ, et les effets ne visent que ce champ. Si tu perds le contrôle du champ, la carte part à la défausse.</p>
+  <p class="runekey"><b>Hidden :</b> pendant ton tour, recycle 1 rune pour poser une carte Hidden face cachée sur un champ de bataille que tu contrôles (une seule par champ). À partir du tour suivant, joue-la gratuitement en réaction : une unité arrive sur ce champ, et les effets ne visent que ce champ. Si tu perds le contrôle du champ, la carte part à la défausse.</p>
   ${D.howTo.length?`<h3>Comment jouer ce deck</h3><ul>${D.howTo.map(t=>`<li>${t}</li>`).join("")}</ul>`:""}
   <h3>Comment le battre</h3><ul>${D.vs.map(t=>`<li>${t}</li>`).join("")}</ul>
   ${Object.entries(groups).map(([t,l])=>rows(t)?`<h3>${l}</h3><table class="dl"><thead><tr><th>Nb</th><th>Carte</th><th>Coût</th><th>Might</th></tr></thead><tbody>${rows(t)}</tbody></table>`:"").join("")}
@@ -992,7 +992,7 @@ function hints(){
   if(hasLeg("P","kaisa")&&P.legendReady&&P.hand.some(k=>C[k].type==="spell"&&powerCount(C[k].p))) h.push("Ta Légende est prête : quand tu paies un sort avec un coût de couleur, clique « Utiliser la Légende ».");
   if(hasLeg("P","azir")&&P.legendReady&&P.hand.some(k=>C[k].type==="gear")) h.push("Joue un équipement, puis active ta Légende (1 énergie) : le Sand Soldier s'équipera gratuitement.");
   if(hasLeg("P","azir")&&P.legendReady&&P.playedGear) h.push("Tu as joué un équipement ce tour-ci : clique « Activer » sur ta Légende pour créer un Sand Soldier.");
-  if(P.gearFree.length&&unitsOf("P").length) h.push("Tu as des équipements libres : clique « Équiper » (1 Puissance de leur couleur).");
+  if(P.gearFree.length&&unitsOf("P").length) h.push("Tu as des équipements libres : clique « Équiper » (1 rune à recycler de leur couleur).");
   const hidable=P.hand.filter(k=>C[k].hidden);
   if(hidable.length&&G.bfs.some(bf=>bf.ctrl==="P"&&!bf.hidden)) h.push(`Tu peux cacher ${nm(hidable[0])} sur un champ que tu contrôles (clique la carte → « Cacher »).`);
   if(P.played===0&&(P.hand.includes("hopeful")||P.hand.includes("darius"))) h.push("Joue d'abord une carte pas chère : Noxus Hopeful coûtera 2 de moins et Darius se redressera avec +2 Might s'il est ta 2ᵉ carte.");

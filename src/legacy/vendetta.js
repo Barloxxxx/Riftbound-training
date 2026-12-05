@@ -6,14 +6,14 @@
 const VEN_EXISTING={"043":"paws","044":"heron","099":"tornado"};
 const VEN_BF={roost:"157",heisho:"158",kinkou:"159",vortex:"160",pforge:"161",psands:"162",raltar:"163",stomb:"164",stemple:"165",threshold:"166"};
 const VEN_BF_FR={
-  roost:"Tout joueur peut payer 2 Puissance en plus pour jouer un Dragon directement sur ce champ.",
+  roost:"Tout joueur peut recycler 2 runes en plus pour jouer un Dragon directement sur ce champ.",
   heisho:"On ignore Deflect en payant les sorts et capacités qui choisissent quelque chose ici.",
   kinkou:"Les unités avec Tank ici ont +1 Might.",
-  vortex:"Pendant un combat ici, les cartes jouées en réaction coûtent 1 Puissance de plus.",
+  vortex:"Pendant un combat ici, les cartes jouées en réaction coûtent 1 rune à recycler de plus.",
   pforge:"Tant que tu contrôles ce champ, la première capacité d'équipement que tu actives chaque tour coûte 1 énergie de moins.",
   psands:"Quand tu conquiers ici, si tu contrôles 4 runes ou moins, tu peux payer 1 énergie pour piocher 1.",
-  raltar:"Les coûts d'Empower de tes unités ici coûtent 1 énergie (ou 1 Puissance) de moins.",
-  stomb:"Un sort qui choisit une ou plusieurs de tes unités ici coûte 1 Puissance de moins.",
+  raltar:"Les coûts d'Empower de tes unités ici coûtent 1 énergie (ou 1 rune à recycler) de moins.",
+  stomb:"Un sort qui choisit une ou plusieurs de tes unités ici coûte 1 rune à recycler de moins.",
   stemple:"Quand tu tiens ce champ : Burn 3 (les 3 cartes du dessus de ton deck vont à la défausse).",
   threshold:"Quand un combat commence ici, l'attaquant et le défenseur gagnent chacun 1 énergie.",
 };
@@ -235,7 +235,7 @@ const VDEF={
   // ===== SIGNATURES =====
   "140":{f:{flow:{e:3,p:{A:1}}},x:{run:async(s)=>{const t=await chooseUnit(s,{prompt:"Shuriken Flip : 2 dégâts à jusqu'à une unité ennemie sur un champ.",filter:x=>x.owner!==s&&atBF(x),optional:true,ai:c=>bestKill(s,2,c)?.[0]||strongestOf(c)||null});if(t){spellDamage(t,2);checkDeaths();}
       const u=await chooseUnit(s,{prompt:"Shuriken Flip : déplace une unité alliée.",filter:x=>x.owner===s,optional:true,ai:c=>strongestOf(c.filter(x=>!atBF(x)&&x.ready))||null});if(u){const b=await pickMoveDest(s,u,"Shuriken Flip");await moveFx(s,u,b,"Shuriken Flip");}},aiMain:s=>bestKill(s,2)?[]:null}},
-  "142":{x:{tg:[{who:"any",prompt:"Dominus : double la Might d'une unité ce tour-ci."}],run:async(s,T)=>{const u=T[0];u.mods.push(might(u));u.tmp.dominus=true;log(`Dominus : ${nm(u.k)} double sa Might (${might(u)}) et peut se redresser pour 2 Puissance.`,s);},hyp:(s,T)=>({plus:{[T[0].uid]:might(T[0])}})}},
+  "142":{x:{tg:[{who:"any",prompt:"Dominus : double la Might d'une unité ce tour-ci."}],run:async(s,T)=>{const u=T[0];u.mods.push(might(u));u.tmp.dominus=true;log(`Dominus : ${nm(u.k)} double sa Might (${might(u)}) et peut se redresser pour 2 runes à recycler.`,s);},hyp:(s,T)=>({plus:{[T[0].uid]:might(T[0])}})}},
   "144":{f:{flow:{e:1,p:{A:2}}},x:{run:async(s)=>{burn(s,3,"Death Mark");clones(s,1,-1,"Death Mark");},aiMain:s=>[]}},
   "146":{x:{tg:[{who:"any",at:"bf",prompt:"Siphoning Strike : 4 dégâts (7 avec 7 runes ou plus)."}],run:async(s,T)=>{T[0].tmp.siphon=s;spellDamage(T[0],runesOf(s)>=7?7:4);},hyp:(s,T)=>T[0].owner!==s?killHypM(T[0],runesOf(s)>=7?7:4):{},aiMain:s=>bestKill(s,runesOf(s)>=7?7:4)}},
   "148":{f:{flow:{e:5,p:{A:2}}},x:{tg:[{who:"enemy",prompt:"Shadow Dash : déplace une unité ennemie vers un champ où tu as des unités."}],run:async(s,T)=>{const u=T[0];if(immovable(u,s))return;const b=await chooseBF(s,{prompt:"Shadow Dash : vers quel champ ?",filter:i=>G.bfs[i].units.some(x=>x.owner===s)&&i!==bfOf(u),ai:c=>c[0]});if(b==null)return;await moveFx(s,u,b,"Shadow Dash",{combat:false});
@@ -259,23 +259,23 @@ VDEF["108"].x.onBeginningGear=true;
 const legEmpAct=(cost)=>({label:`Empower la Légende (${costLabel(cost)})`,noExhaust:true,cost,can:s=>!G[s].lpw,run:s=>{empowerLegend(s,"Empower");},ai:s=>readyE(s)>=cost.e+2});
 const actionOK=()=>mainOK()||(G.combat&&reactOK());
 Object.assign(LEGS,{
-  akali:{id:"ven-139",name:"Akali, Rogue Assassin",champ:"Akali",sig:"v140",doms:["F","Ca"],text:"Empower : 3 énergie + 1 Puissance. Action, épuiser : pendant ton tour, ramène une unité alliée d'un combat à ta base ; si la Légende est Empowered, elle se redresse.",
+  akali:{id:"ven-139",name:"Akali, Rogue Assassin",champ:"Akali",sig:"v140",doms:["F","Ca"],text:"Empower : 3 énergie + 1 rune à recycler. Action, épuiser : pendant ton tour, ramène une unité alliée d'un combat à ta base ; si la Légende est Empowered, elle se redresse.",
     act:{label:"Légende : sortir une unité du combat",reaction:true,cost:{e:0,p:{}},can:s=>!!G.combat&&G.active===s&&unitsOf(s).some(inCombat),run:async s=>{const t=await chooseUnit(s,{prompt:"Légende Akali : ramène une unité alliée du combat à ta base.",filter:x=>x.owner===s&&inCombat(x),ai:c=>c.find(lethal)||c[0]});if(!t)return;await moveFx(s,t,-1,"Légende Akali",{combat:false});if(G[s].lpw&&locate(t.uid)&&bfOf(t)<0){t.ready=true;log(`Légende Akali (Empowered) : ${nm(t.k)} se redresse.`,s);}},ai:()=>false},
     acts:[legEmpAct({e:3,p:{A:1}})]},
-  renekton:{id:"ven-141",name:"Renekton, Butcher of the Sands",champ:"Renekton",sig:"v142",doms:["F","B"],text:"Réaction, 2 Puissance, épuiser : +2 énergie, utilisable seulement pour jouer des unités ou activer des capacités d'unités.",
-    act:{label:"Légende (2 Puissance) : +2 énergie (unités)",reaction:true,cost:{e:0,p:{A:2}},can:()=>true,run:s=>{G[s].pool.e+=2;G[s].butcherE=(G[s].butcherE||0)+2;log("Légende Renekton : +2 énergie pour des unités.",s);},ai:s=>G[s].hand.some(k=>C[k].type==="unit"&&C[k].e>readyE(s)&&C[k].e<=readyE(s)+2)}},
+  renekton:{id:"ven-141",name:"Renekton, Butcher of the Sands",champ:"Renekton",sig:"v142",doms:["F","B"],text:"Réaction, 2 runes à recycler, épuiser : +2 énergie, utilisable seulement pour jouer des unités ou activer des capacités d'unités.",
+    act:{label:"Légende (2 runes à recycler) : +2 énergie (unités)",reaction:true,cost:{e:0,p:{A:2}},can:()=>true,run:s=>{G[s].pool.e+=2;G[s].butcherE=(G[s].butcherE||0)+2;log("Légende Renekton : +2 énergie pour des unités.",s);},ai:s=>G[s].hand.some(k=>C[k].type==="unit"&&C[k].e>readyE(s)&&C[k].e<=readyE(s)+2)}},
   zed:{id:"ven-143",name:"Zed, Master of Shadows",champ:"Zed",sig:"v144",doms:["F","Ch"],text:"Quand tu bannis une de tes cartes, ta Légende devient Empowered. Action, disempower, épuiser : défausse 1, puis pioche 1.",
     act:{label:"Légende : défausser 1, piocher 1",cost:{e:0,p:{}},can:s=>G[s].lpw&&G[s].hand.length>0,run:async s=>{G[s].lpw=0;await discardN(s,1,"Légende Zed");drawN(s,1,"Légende Zed");},ai:()=>true}},
   nasus:{id:"ven-145",name:"Nasus, Curator of the Sands",champ:"Nasus",sig:"v146",doms:["Ca","M"],text:"Quand tu joues une unité, un équipement ou une capacité à 7 énergie ou plus, tu peux épuiser ta Légende pour redresser jusqu'à 2 runes."},
   shen:{id:"ven-147",name:"Shen, Eye of Twilight",champ:"Shen",sig:"v148",doms:["Ca","Or"],text:"Action, épuiser : une unité alliée gagne Tank ce tour-ci.",
     act:{label:"Légende : Tank à une unité",reaction:true,cost:{e:0,p:{}},can:s=>unitsOf(s).length>0&&(G.active===s||!!G.combat),run:async s=>{const t=await chooseUnit(s,{prompt:"Légende Shen : une unité alliée gagne Tank ce tour-ci.",filter:x=>x.owner===s,ai:c=>AIPICK&&c.includes(AIPICK.u)?AIPICK.u:strongestOf(c)});if(t){t.tmp.tank=true;log(`${nm(t.k)} gagne Tank.`,s);}},ai:()=>false}},
-  jayce:{id:"ven-149",name:"Jayce, Defender of Tomorrow",champ:"Jayce",sig:"v150",doms:["M","B"],text:"Empower : 2 énergie + 2 Puissance. 1 énergie, épuiser : redresse un équipement (2 si la Légende est Empowered).",
+  jayce:{id:"ven-149",name:"Jayce, Defender of Tomorrow",champ:"Jayce",sig:"v150",doms:["M","B"],text:"Empower : 2 énergie + 2 runes à recycler. 1 énergie, épuiser : redresse un équipement (2 si la Légende est Empowered).",
     act:{label:"Légende (1 énergie) : redresser un équipement",cost:{e:1,p:{}},can:s=>gearOf(s).some(g=>!g.ready),run:async s=>{const n=G[s].lpw?2:1;gearOf(s).filter(g=>!g.ready).slice(0,n).forEach(g=>{g.ready=true;log(`Légende Jayce : ${nm(g.k)} se redresse.`,s);});},ai:s=>gearOf(s).some(g=>!g.ready&&FX[g.k]&&FX[g.k].gact)},
     acts:[legEmpAct({e:2,p:{A:2}})]},
   mel:{id:"ven-151",name:"Mel, Soul's Reflection",champ:"Mel",sig:"v152",doms:["M","Ch"],text:"Quand tu empowers autre chose, ta Légende devient Empowered. Disempower, épuiser : une unité sur un champ a −2 Might ce tour-ci.",
     act:{label:"Légende : −2 Might à une unité",reaction:true,cost:{e:0,p:{}},can:s=>G[s].lpw&&allUnits().some(atBF),run:async s=>{const t=await chooseUnit(s,{prompt:"Légende Mel : −2 Might à une unité sur un champ.",filter:atBF,ai:c=>AIPICK&&c.includes(AIPICK.u)?AIPICK.u:strongestOf(c.filter(x=>x.owner!==s&&(!G.combat||bfOf(x)===G.combat.b)))||strongestOf(c.filter(x=>x.owner!==s))});if(!t)return;G[s].lpw=0;const n=2+(t.owner!==s&&unitsOf(s).some(u=>u.k==="v069"&&isEmpU(u))?1:0);t.mods.push(-n);log(`${nm(t.k)} −${n} Might.`,s);},ai:()=>!!G.combat}},
-  ambessa:{id:"ven-153",name:"Ambessa, Matriarch of War",champ:"Ambessa",sig:"v154",doms:["B","Or"],text:"Quand tu empowers autre chose, ta Légende devient Empowered. Disempower, 1 Puissance, épuiser : redresse une unité.",
-    act:{label:"Légende (1 Puissance) : redresser une unité",cost:{e:0,p:{A:1}},can:s=>G[s].lpw&&unitsOf(s).some(u=>!u.ready),run:async s=>{const t=await chooseUnit(s,{prompt:"Légende Ambessa : redresse une unité.",filter:x=>!x.ready,ai:c=>strongestOf(c.filter(x=>x.owner===s))});if(t){G[s].lpw=0;readyU(t,s);}},ai:s=>unitsOf(s).some(u=>!u.ready&&might(u)>=4)}},
+  ambessa:{id:"ven-153",name:"Ambessa, Matriarch of War",champ:"Ambessa",sig:"v154",doms:["B","Or"],text:"Quand tu empowers autre chose, ta Légende devient Empowered. Disempower, 1 rune à recycler, épuiser : redresse une unité.",
+    act:{label:"Légende (1 rune à recycler) : redresser une unité",cost:{e:0,p:{A:1}},can:s=>G[s].lpw&&unitsOf(s).some(u=>!u.ready),run:async s=>{const t=await chooseUnit(s,{prompt:"Légende Ambessa : redresse une unité.",filter:x=>!x.ready,ai:c=>strongestOf(c.filter(x=>x.owner===s))});if(t){G[s].lpw=0;readyU(t,s);}},ai:s=>unitsOf(s).some(u=>!u.ready&&might(u)>=4)}},
   kennen:{id:"ven-155",name:"Kennen, Heart of the Tempest",champ:"Kennen",sig:"v156",doms:["Or","Ch"],text:"Quand tu joues une carte depuis ailleurs que ta main, ta Légende devient Empowered. Action, disempower, épuiser : une unité gagne Assault 2 ce tour-ci.",
     act:{label:"Légende : Assault 2 à une unité",reaction:true,cost:{e:0,p:{}},can:s=>G[s].lpw&&allUnits().length>0&&(G.active===s||!!G.combat),run:async s=>{const t=await chooseUnit(s,{prompt:"Légende Kennen : Assault 2 ce tour-ci.",filter:()=>true,ai:c=>strongestOf(c.filter(x=>x.owner===s&&isAttacking(x)))||strongestOf(c.filter(x=>x.owner===s))});if(t){G[s].lpw=0;t.assault+=2;log(`${nm(t.k)} gagne Assault 2.`,s);}},ai:s=>!!G.combat&&G.combat.att===s}},
 });
@@ -399,7 +399,7 @@ RULES.layer("gearAct",{id:"vendetta:320",order:30,file:"legacy/vendetta.js",note
   RULES.layer("XH.unitOptions",{id:"vendetta:399",order:40,file:"legacy/vendetta.js",note:""},__suivante=>(s,k,src,opts,okCost)=>{__suivante(s,k,src,opts,okCost);const c=C[k];
     if(k==="v029"&&G[s].turns<=3){opts.length=0;return;}
     if(!mainOK(s)) return; const b=costOf(k,s);
-    if(hasTag(k,"Dragon")){const r=G.bfs.findIndex(x=>x.key==="roost");if(r>=0){const c2={e:b.e,p:{...b.p,A:(b.p.A||0)+2}};if(okCost(c2,false))opts.push({label:`Jouer sur Dragon Roost (+2 Puissance) (${costLabel(c2)})`,go:()=>playCard(s,k,{...src,at:r,roost:true})});}}
+    if(hasTag(k,"Dragon")){const r=G.bfs.findIndex(x=>x.key==="roost");if(r>=0){const c2={e:b.e,p:{...b.p,A:(b.p.A||0)+2}};if(okCost(c2,false))opts.push({label:`Jouer sur Dragon Roost (+2 runes recyclées) (${costLabel(c2)})`,go:()=>playCard(s,k,{...src,at:r,roost:true})});}}
     if(k==="v115"&&okCost(b,false))G.bfs.forEach((bf,i)=>{if(!bf.units.length&&!opts.some(o=>o.label.includes("sur "+bf.name)))opts.push({label:`Jouer sur ${bf.name} (champ libre) (${costLabel(b)})`,go:()=>playCard(s,k,{...src,at:i})});});
   });
 })();
@@ -485,15 +485,15 @@ async function rebuttal(caster,k,T,stealOnly=false){
   const d=ENEMY(caster),cost=costOf("v152",d);if(!canPay(d,cost,true))return false;
   if(stealOnly){ // le sort ne peut pas être contré, mais Rebuttal peut quand même en prendre le contrôle (ce n'est pas un contre)
     const full={e:cost.e,p:{...cost.p,A:(cost.p.A||0)+1}};if(!canPay(d,full,true))return false;
-    const body=`L'adversaire joue <b>${nm(k)}</b>, qui ne peut pas être contré. Rebuttal peut quand même en prendre le contrôle (1 Puissance de plus).`;
+    const body=`L'adversaire joue <b>${nm(k)}</b>, qui ne peut pas être contré. Rebuttal peut quand même en prendre le contrôle (1 rune à recycler de plus).`;
     const y2=d==="P"?await pickOptionP("Rebuttal ?",body,[{label:"Voler le sort",value:true},{label:"Laisser passer",value:false}]):isRemote(d)?await chooseOpt(d,{title:"Rebuttal",body,options:[{label:"Voler",value:true},{label:"Laisser passer",value:false}]}):(C[k].e||0)>=3;
     if(!y2||!(await pay(d,full,true,"Rebuttal")))return false;
     G[d].hand.splice(G[d].hand.indexOf("v152"),1);G[d].trash.push("v152");afterPlayed(d,"v152");
     log(`${SAY(d,"Tu prends","L'adversaire prend")} le contrôle de ${nm(k)} avec Rebuttal !`,d);await castFree(d,k,{payPower:false});return true;}
-  const y=d==="P"?await pickOptionP("Rebuttal ?",`L'adversaire joue <b>${nm(k)}</b>. Le contrer, ou payer 1 Puissance de plus pour en prendre le contrôle ?`,[{label:"Contrer",value:"c"},{label:"Voler (1 Puissance de plus)",value:"v"},{label:"Laisser passer",value:false}]):isRemote(d)?await chooseOpt(d,{title:"Rebuttal",body:`L'adversaire joue ${nm(k)}.`,options:[{label:"Contrer",value:"c"},{label:"Voler (+1 Puissance)",value:"v"},{label:"Laisser passer",value:false}]}):(T.some(u=>u.owner===d)||C[k].e>=3?"c":false);
+  const y=d==="P"?await pickOptionP("Rebuttal ?",`L'adversaire joue <b>${nm(k)}</b>. Le contrer, ou recycler 1 rune de plus pour en prendre le contrôle ?`,[{label:"Contrer",value:"c"},{label:"Voler (1 rune à recycler de plus)",value:"v"},{label:"Laisser passer",value:false}]):isRemote(d)?await chooseOpt(d,{title:"Rebuttal",body:`L'adversaire joue ${nm(k)}.`,options:[{label:"Contrer",value:"c"},{label:"Voler (+1 rune recyclée)",value:"v"},{label:"Laisser passer",value:false}]}):(T.some(u=>u.owner===d)||C[k].e>=3?"c":false);
   if(!y||!(await pay(d,cost,true,"Rebuttal")))return false;
   G[d].hand.splice(G[d].hand.indexOf("v152"),1);G[d].trash.push("v152");afterPlayed(d,"v152");
-  if(y==="v"&&await payMaybe(d,{e:0,p:{A:1}},"Rebuttal","Payer 1 Puissance pour prendre le contrôle du sort ?",true,true)){log(`${SAY(d,"Tu prends","L'adversaire prend")} le contrôle de ${nm(k)} !`,d);await castFree(d,k,{payPower:false});return true;}
+  if(y==="v"&&await payMaybe(d,{e:0,p:{A:1}},"Rebuttal","Recycler 1 rune pour prendre le contrôle du sort ?",true,true)){log(`${SAY(d,"Tu prends","L'adversaire prend")} le contrôle de ${nm(k)} !`,d);await castFree(d,k,{payPower:false});return true;}
   log(`${SAY(d,"Tu contres","L'adversaire contre")} ${nm(k)} avec Rebuttal !`,d);return true;
 }
 
@@ -556,7 +556,7 @@ async function rebuttal(caster,k,T,stealOnly=false){
 // Dominus : « 2 Puissance : redresse-moi » ce tour-ci
 async function dominusAct(s,uid){const u=allUnits().find(x=>x.uid===uid);if(!u||u.owner!==s||!u.tmp.dominus||u.ready)return;if(await pay(s,{e:0,p:{A:2}},false,"Dominus")){readyU(u,s);render();}}
 (function(){
-   VIEW.layer("unitHTML",{id:"vendetta:559",order:70,file:"legacy/vendetta.js",note:""},_uh=>function(u){let h=_uh(u);if(u.owner==="P"&&u.tmp&&u.tmp.dominus&&!u.ready&&(mainOK()||reactOK())&&canPay("P",{e:0,p:{A:2}},false))h=h.replace(/<\/div>$/,`<span class="ubtn" data-dom="${u.uid}">Dominus : se redresser (2 Puissance)</span></div>`);return h;});
+   VIEW.layer("unitHTML",{id:"vendetta:559",order:70,file:"legacy/vendetta.js",note:""},_uh=>function(u){let h=_uh(u);if(u.owner==="P"&&u.tmp&&u.tmp.dominus&&!u.ready&&(mainOK()||reactOK())&&canPay("P",{e:0,p:{A:2}},false))h=h.replace(/<\/div>$/,`<span class="ubtn" data-dom="${u.uid}">Dominus : se redresser (2 runes à recycler)</span></div>`);return h;});
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dom]");if(!b)return;e.stopPropagation();const uid=+b.dataset.dom;if(NET.on&&NET.role==="guest"){guestAct({cmd:"dom",uid});return;}runP(()=>dominusAct("P",uid));},true);
    VIEW.layer("execGuestAction",{id:"vendetta:561",order:70,file:"legacy/vendetta.js",note:""},_ex=>async function(cmd,w){if(cmd&&cmd.cmd==="dom")return await dominusAct("O",cmd.uid);return _ex(cmd,w);});
   // bot : Empower des unités et des équipements

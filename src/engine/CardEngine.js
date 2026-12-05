@@ -87,12 +87,12 @@
         const cardType = deps.cards[key];
         if (deps.isRemote(side)) {
           if (deps.unitsOf(side).length && deps.canPay(side, { e: 0, p: { [cardType.dom]: 1 } }, false) &&
-            await deps.chooseOption(side, { title: deps.cardName(key), body: `Équiper ${deps.cardName(key)} maintenant ? (coût : 1 Puissance ${deps.powerLabel(cardType.dom)})`, options: [{ label: "Choisir l'unité à équiper", value: true }, { label: "Plus tard", value: false }] })) {
+            await deps.chooseOption(side, { title: deps.cardName(key), body: `Équiper ${deps.cardName(key)} maintenant ? (coût : 1 rune ${deps.powerLabel(cardType.dom)} à recycler)`, options: [{ label: "Choisir l'unité à équiper", value: true }, { label: "Plus tard", value: false }] })) {
             await deps.equipSide(side, deps.getState()[side].gearFree.length - 1);
           }
         } else if (side === "O") await deps.aiEquip();
         else if (deps.unitsOf("P").length && deps.canPay("P", { e: 0, p: { [cardType.dom]: 1 } }, false)) {
-          const equipNow = await deps.pickEquipOption(deps.cardName(key), `Équiper ${deps.cardName(key)} maintenant ? (coût : 1 Puissance ${deps.powerLabel(cardType.dom)})`, [{ label: "Choisir l'unité à équiper", value: true }, { label: "Plus tard", value: false }]);
+          const equipNow = await deps.pickEquipOption(deps.cardName(key), `Équiper ${deps.cardName(key)} maintenant ? (coût : 1 rune ${deps.powerLabel(cardType.dom)} à recycler)`, [{ label: "Choisir l'unité à équiper", value: true }, { label: "Plus tard", value: false }]);
           if (equipNow) await deps.equipPlayer(deps.getState().P.gearFree.length - 1);
         }
       }
