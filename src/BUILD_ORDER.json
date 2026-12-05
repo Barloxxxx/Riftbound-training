@@ -44,6 +44,7 @@
   "legacy/theme_grimoire.js",
   "legacy/refonte_home.js",
   "legacy/refonte_board.js",
+  "legacy/score_track.js",
   "legacy/fixes_ui.js",
   "legacy/drag.js",
   "legacy/fx_audio.js",
