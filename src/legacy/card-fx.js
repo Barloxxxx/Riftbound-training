@@ -77,6 +77,18 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
 `;document.head.appendChild(st);
 
   const layer=()=>document.body;
+  // Effets posés sur une unité (projectile, impact, flèche…) : si la page défile pendant l'effet (molette),
+  // ils suivent le plateau au lieu de rester à l'ancien endroit de l'écran.
+  const boardXY=()=>{const b=document.getElementById("bfs");if(b){const r=b.getBoundingClientRect();if(r.width)return [r.left,r.top];}return [-scrollX,-scrollY];};
+  const FOL=new Map();
+  function stick(el){FOL.set(el,boardXY());return el;}
+  function refollow(){if(!FOL.size)return;const [x,y]=boardXY();
+    for(const [el,[bx,by]] of FOL){if(!el.isConnected){FOL.delete(el);continue;}const dx=x-bx,dy=y-by;el.style.translate=dx||dy?`${dx.toFixed(1)}px ${dy.toFixed(1)}px`:"";}}
+  let folRq=0;const folQ=()=>{if(!folRq&&FOL.size)folRq=requestAnimationFrame(()=>{folRq=0;refollow();});};
+  addEventListener("scroll",folQ,{capture:true,passive:true});addEventListener("resize",folQ,{passive:true});
+  // position actuelle d’une unité (au moment de l’impact, pas au début de l’effet)
+  const here=(el,q)=>{if(el&&el.isConnected){const r=el.getBoundingClientRect();if(r.width)return center(r);}return q;};
+  const flayer={appendChild:el=>{document.body.appendChild(el);return stick(el);}};
   const center=r=>({x:r.left+r.width/2,y:r.top+r.height/2});
   function from(s){const el=s==="O"?document.querySelector(".ohand, #ohand, .arow.op .az.leg, .arow.op"):document.querySelector("#hand");
     if(el){const r=el.getBoundingClientRect();if(r.width)return center(r);}return {x:innerWidth/2,y:s==="O"?60:innerHeight-60};}
@@ -105,7 +117,7 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
   // ---- flèche de ciblage
   function arrow(p,q,col){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","rbc-svg");svg.style.setProperty("--rbc",col);
     const mx=(p.x+q.x)/2,my=Math.min(p.y,q.y)-60;const d=`M${p.x} ${p.y} Q${mx} ${my} ${q.x} ${q.y}`;
-    svg.innerHTML=`<path d="${d}"/><circle cx="${q.x}" cy="${q.y}" r="7"/>`;layer().appendChild(svg);
+    svg.innerHTML=`<path d="${d}"/><circle cx="${q.x}" cy="${q.y}" r="7"/>`;flayer.appendChild(svg);
     const path=svg.querySelector("path"),L=path.getTotalLength?path.getTotalLength():300;path.style.strokeDasharray=L;path.style.strokeDashoffset=L;
     if(path.animate)path.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:260*speed(),easing:"ease-out",fill:"forwards"});
     setTimeout(()=>svg.animate?svg.animate([{opacity:1},{opacity:0}],{duration:250,fill:"forwards"}):0,520*speed());setTimeout(()=>svg.remove(),820*speed());}
@@ -134,7 +146,7 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
     const kf=pts.map(([px,py,ang],k)=>{const a=k/steps;const sc=q.grow?1+a*q.grow:Math.max(.05,1-a*(q.shrink||(streak?.5:0)));
       const fade=q.fadeIn?Math.min(1,a/q.fadeIn)*(1-a):(1-a);
       return {transform:`translate(${(px-w/2).toFixed(1)}px,${(py-h/2).toFixed(1)}px)${streak?` rotate(${ang.toFixed(3)}rad)`:""} scale(${sc.toFixed(3)})`,opacity:Math.max(0,fade*al),offset:a};});
-    plLayer().appendChild(el);live++;
+    plLayer().appendChild(el);stick(el);live++;
     const an=el.animate(kf,{duration:life,delay:q.delay||0,easing:"linear",fill:"backwards"});
     const done=()=>{if(el.isConnected){el.remove();live--;}};an.onfinish=done;an.oncancel=done;setTimeout(done,life+(q.delay||0)+500);}
   const R=(a,b)=>a+Math.random()*(b-a);const N=n=>Math.max(1,Math.round(n*(lite()?.5:1)));
@@ -154,30 +166,30 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
     const n=N(14);for(let i=1;i<=n;i++){const a=i/(n+1),e=ease(a);add({x:o.x+(q.x-o.x)*e+R(-4,4),y:o.y+(q.y-o.y)*e+R(-4,4),vx:R(-.8,.8),vy:R(-.8,.8),col,size:R(8,15),life:R(300,550)*speed(),drag:.9,alpha:.85,delay:a*life});}
     setTimeout(onHit,life);}
   // ---- effets
-  function box(el,cls,extra){const r=el.getBoundingClientRect();const d=document.createElement("div");d.className=cls;d.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;${extra||""}`;layer().appendChild(d);return {d,r};}
+  function box(el,cls,extra){const r=el.getBoundingClientRect();const d=document.createElement("div");d.className=cls;d.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;${extra||""}`;flayer.appendChild(d);return {d,r};}
   function particles(cls,p,n,spread,up){for(let i=0;i<n;i++){const e=document.createElement("i");e.className=cls;const a=Math.random()*Math.PI*2,r=Math.random()*spread;
-    e.style.cssText=`left:${p.x+(Math.random()-.5)*30}px;top:${p.y+(Math.random()-.5)*30}px;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-(up||0)}px;animation-delay:${Math.random()*150}ms`;layer().appendChild(e);setTimeout(()=>e.remove(),1800);}}
+    e.style.cssText=`left:${p.x+(Math.random()-.5)*30}px;top:${p.y+(Math.random()-.5)*30}px;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-(up||0)}px;animation-delay:${Math.random()*150}ms`;flayer.appendChild(e);setTimeout(()=>e.remove(),1800);}}
   const sfxHit=(k,ms)=>{try{if(typeof SND!=="undefined")(SND.hit||((k)=>SND.play(k)))(k,ms);}catch(e){}};
   function fxDamage(o,el,col){if(full()){const q=center(el.getBoundingClientRect());sfx("beam");sfxHit("burn",420*speed());
-      bolt(o,q,col,420,()=>{glow(q,"#ffffff",60,420,{grow:1.6});glow(q,col,110,750,{grow:.8,alpha:.8});sparks(q,col,40,11);sparks(q,"#ffb347",18,6,{g:.05});
+      bolt(o,q,col,420,()=>{const q1=q;{const q=here(el,q1);glow(q,"#ffffff",60,420,{grow:1.6});glow(q,col,110,750,{grow:.8,alpha:.8});sparks(q,col,40,11);sparks(q,"#ffb347",18,6,{g:.05});
         motes(el.getBoundingClientRect(),"#ff8a2a",14,{vy:-1.6});motes(el.getBoundingClientRect(),"rgba(90,60,60,1)",6,{vy:-.8,s0:8,s1:14,alpha:.35});
-        const {d}=box(el,"rbc-burn");setTimeout(()=>d.remove(),2100*speed());el.classList.remove("rbc-hit");void el.offsetWidth;el.classList.add("rbc-hit");});return 420*speed();}
+        const {d}=box(el,"rbc-burn");setTimeout(()=>d.remove(),2100*speed());el.classList.remove("rbc-hit");void el.offsetWidth;el.classList.add("rbc-hit");}});return 420*speed();}
     sfx("beam");setTimeout(()=>sfx("burn"),260*speed());const r=el.getBoundingClientRect(),q=center(r),a=Math.atan2(q.y-o.y,q.x-o.x),len=Math.hypot(q.x-o.x,q.y-o.y);
-    const b=document.createElement("div");b.className="rbc-beam";b.style.cssText=`left:${o.x}px;top:${o.y}px;width:${len}px;--a:${a}rad;--rbc:${col}`;layer().appendChild(b);setTimeout(()=>b.remove(),900);
+    const b=document.createElement("div");b.className="rbc-beam";b.style.cssText=`left:${o.x}px;top:${o.y}px;width:${len}px;--a:${a}rad;--rbc:${col}`;flayer.appendChild(b);setTimeout(()=>b.remove(),900);
     setTimeout(()=>{const {d}=box(el,"rbc-burn");setTimeout(()=>d.remove(),2100);particles("rbc-ember",q,16,60,40);el.classList.remove("rbc-hit");void el.offsetWidth;el.classList.add("rbc-hit");},200);}
-  function fxStun(el){if(full()){const q=center(el.getBoundingClientRect());setTimeout(()=>{glow(q,"#bfe6ff",70,260,{grow:1.2});sparks(q,"#7cc4ff",22,6,{g:.02});glow(q,"#5aa8ff",40,900,{grow:.3,alpha:.5});},120*speed());}
+  function fxStun(el){if(full()){const q=center(el.getBoundingClientRect());setTimeout(()=>{const q1=here(el,q);glow(q1,"#bfe6ff",70,260,{grow:1.2});sparks(q1,"#7cc4ff",22,6,{g:.02});glow(q1,"#5aa8ff",40,900,{grow:.3,alpha:.5});},120*speed());}
     sfxHit("zap",120*speed());const r=el.getBoundingClientRect(),q=center(r);const h=Math.min(260,r.top+r.height/2);
     const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","rbc-bolt");svg.style.cssText=`left:${q.x-40}px;top:${q.y-h}px;width:80px;height:${h}px`;svg.setAttribute("viewBox",`0 0 80 ${h}`);
     let pts=[[40,0]];for(let y=h/6;y<h;y+=h/6)pts.push([40+(Math.random()-.5)*44,y]);pts.push([40,h]);
-    svg.innerHTML=`<path d="M${pts.map(p=>p.join(" ")).join(" L")}"/>`;layer().appendChild(svg);setTimeout(()=>svg.remove(),900);
-    setTimeout(()=>{const s=document.createElement("div");s.className="rbc-stars";s.style.left=q.x+"px";s.style.top=(r.top+8)+"px";s.innerHTML="<i style='left:0;top:6px'></i><i style='left:24px;top:0'></i><i style='left:48px;top:6px'></i>";layer().appendChild(s);setTimeout(()=>s.remove(),1800);
+    svg.innerHTML=`<path d="M${pts.map(p=>p.join(" ")).join(" L")}"/>`;flayer.appendChild(svg);setTimeout(()=>svg.remove(),900);
+    setTimeout(()=>{const s=document.createElement("div");s.className="rbc-stars";s.style.left=q.x+"px";s.style.top=(r.top+8)+"px";s.innerHTML="<i style='left:0;top:6px'></i><i style='left:24px;top:0'></i><i style='left:48px;top:6px'></i>";flayer.appendChild(s);setTimeout(()=>s.remove(),1800);
       el.classList.remove("rbc-hit");void el.offsetWidth;el.classList.add("rbc-hit");},180);}
   function fxBuff(el,col){if(full()){const r=el.getBoundingClientRect();motes(r,"#ffd76a",18,{vy:-1.8,g:-.02});motes(r,col,8,{vy:-1.2});glow(center(r),"#ffd76a",50,700,{grow:.5,alpha:.5});}
     sfx("buff");const {d}=box(el,"rbc-up","--rbc:"+col);setTimeout(()=>d.remove(),1400);}
   function fxDebuff(el){if(full()){const r=el.getBoundingClientRect();motes(r,"#9b5cff",16,{vy:1.1,g:.02,fromTop:true});motes(r,"rgba(70,30,110,1)",8,{vy:.6,s0:9,s1:15,alpha:.45,fromTop:true});}
     sfx("debuff");const {d}=box(el,"rbc-down");setTimeout(()=>d.remove(),1400);el.classList.remove("rbc-hit");void el.offsetWidth;el.classList.add("rbc-hit");}
   function fxShield(el){if(full()){const q=center(el.getBoundingClientRect());for(let i=0;i<N(18);i++){const a=i/18*Math.PI*2;add({x:q.x+Math.cos(a)*14,y:q.y+Math.sin(a)*14,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,col:"#9fe7ff",size:3.5,life:900*speed(),drag:.93,delay:200*speed()});}glow(q,"#9fe7ff",55,800,{grow:.4,alpha:.5});}
-    sfx("shield");const r=el.getBoundingClientRect(),s=Math.max(r.width,r.height)*1.15;const d=document.createElement("div");d.className="rbc-bubble";d.style.cssText=`left:${r.left+r.width/2-s/2}px;top:${r.top+r.height/2-s/2}px;width:${s}px;height:${s}px`;layer().appendChild(d);setTimeout(()=>d.remove(),1700);}
+    sfx("shield");const r=el.getBoundingClientRect(),s=Math.max(r.width,r.height)*1.15;const d=document.createElement("div");d.className="rbc-bubble";d.style.cssText=`left:${r.left+r.width/2-s/2}px;top:${r.top+r.height/2-s/2}px;width:${s}px;height:${s}px`;flayer.appendChild(d);setTimeout(()=>d.remove(),1700);}
   function fxHeal(el){if(full()){motes(el.getBoundingClientRect(),"#7dffb0",20,{vy:-1.3,g:-.015});}
     sfx("heal");const q=center(el.getBoundingClientRect());particles("rbc-heal",q,14,40,50);}
 
@@ -234,7 +246,9 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
   afterPlayed=function(s,k){const r=_ap.apply(this,arguments);
     try{const c=C[k];if(on()&&c&&c.type==="spell"&&!playing.includes(k)&&!document.querySelector(".rbc-stage.rbc-side")){
       const ctr=counterOf(k);const pr=(async()=>{const label=ctr?"Contre":c.speed==="reaction"?"Réaction":"Sort";
-        const p=reveal(s,k,label,true,"rbc-side");if(ctr)setTimeout(()=>{const x=document.createElement("div");x.className="rbc-x";x.innerHTML="<b>CONTRÉ</b>";layer().appendChild(x);sfx("shatter");setTimeout(()=>x.remove(),1400*speed());},900*speed());
+        const p=reveal(s,k,label,true,"rbc-side");if(ctr)setTimeout(()=>{const x=document.createElement("div");x.className="rbc-x";x.innerHTML="<b>CONTRÉ</b>";layer().appendChild(x);sfx("shatter");
+          // la croix part en même temps que la carte (avant : elle restait ~1,5 s de plus)
+          setTimeout(()=>{if(x.animate)x.animate([{opacity:1},{opacity:0,transform:"translate(-50%,-50%) scale(.85)"}],{duration:200*speed(),fill:"forwards"});setTimeout(()=>x.remove(),200*speed());},620*speed());},700*speed());
         await p;})();pending.push(pr);pr.finally(()=>{const i=pending.indexOf(pr);if(i>=0)pending.splice(i,1);});}}catch(e){}
     return r;};
   window.rbFxWait=()=>Promise.race([Promise.all(pending.slice()),new Promise(r=>setTimeout(r,6000))]);

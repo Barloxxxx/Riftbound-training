@@ -74,12 +74,15 @@ function useSource(s,g){g.ready=false;const a=ADD_GEAR[g.k];for(const [d,n] of O
   VIEW.layer("renderPay",{id:"origins2:74",order:20,file:"legacy/origins2.js",note:""},_renderPay=>function(){
     _renderPay();
     if(!G.pay||G.pay.remote) return;
+    // « Annuler » : les équipements utilisés pendant ce paiement sont rendus (prêts, Gold remis) et leurs ressources retirées
+    const pp=G.pay,snap=()=>{if(pp.gearSnap)return;const L=gearOf("P");pp.gearSnap={list:[...L],ready:L.map(g=>g.ready),pool:{...G.P.pool},logLen:G.log.length};};
+    const pc=$("payCancel");if(pc){const oc=pc.onclick;pc.onclick=()=>{const S=pp.gearSnap;if(S){const L=gearOf("P");L.length=0;S.list.forEach((g,i)=>{g.ready=S.ready[i];L.push(g);});G.P.pool=S.pool;if(G.log.length>S.logLen)G.log.splice(0,G.log.length-S.logLen);pp.gearSnap=null;}oc&&oc();};}
     const src=addSources("P"); if(!src.length) return;
     const box=document.createElement("div"); box.className="paygear";
     box.innerHTML=`<span class="sum">Équipements de ressources :</span> `+src.map(g=>`<button class="btn small" data-paygear="${g.gid}">${nm(g.k)} : +${Object.entries(ADD_GEAR[g.k]).map(([d,n])=>n+" "+(d==="e"?"énergie":DOMLABEL[d])).join(", ")}</button>`).join(" ");
     const pr=$("mbox").querySelector(".payrunes"); if(pr) pr.after(box);
-    box.querySelectorAll("[data-paygear]").forEach(el=>el.onclick=()=>{const g=gearOf("P").find(x=>x.gid===+el.dataset.paygear);if(g){useSource("P",g);renderPay();}});
-    const pa=$("payAuto"); if(pa){const old=pa.onclick;pa.onclick=()=>{if(!planPay("P",G.pay.cost,G.pay.isSpell)||_plan("P",G.pay.cost,G.pay.isSpell)===null){for(const g of addSources("P")){useSource("P",g);if(_plan("P",G.pay.cost,G.pay.isSpell))break;}}old();};}
+    box.querySelectorAll("[data-paygear]").forEach(el=>el.onclick=()=>{const g=gearOf("P").find(x=>x.gid===+el.dataset.paygear);if(g){snap();useSource("P",g);renderPay();}});
+    const pa=$("payAuto"); if(pa){const old=pa.onclick;pa.onclick=()=>{snap();if(!planPay("P",G.pay.cost,G.pay.isSpell)||_plan("P",G.pay.cost,G.pay.isSpell)===null){for(const g of addSources("P")){useSource("P",g);if(_plan("P",G.pay.cost,G.pay.isSpell))break;}}old();};}
   });
 })();
 

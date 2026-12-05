@@ -45,10 +45,10 @@
   function stuckBox(){
     const el=document.createElement("div");el.id="rb-stuck";
     const info=(()=>{try{return `Tour ${G.turnNo} · ${G.active==="O"?"bot":"toi"} · phase ${G.phase}${G.busy?" · occupé":""}${G.combat?" · combat":""}${G.choose?" · choix en attente ("+G.choose.kind+(G.choose.s?"/"+G.choose.s:"")+")":""}${G.pay?" · paiement en attente":""}${G.prio?" · priorité "+G.prio:""}${typeof EXP_DEPTH!=="undefined"&&EXP_DEPTH?" · réflexion Expert":""}${typeof SIM!=="undefined"&&SIM?" · simulation":""}`;}catch(e){return "";}})();
-    el.innerHTML=`<b>Le bot ne bouge plus depuis 25 secondes.</b><small></small><small class="tr"></small><div><button class="btn primary" id="rb-unstick">Débloquer</button><button class="btn" id="rb-stuck-fix">Réparer le site</button><button class="btn" id="rb-stuck-x">Attendre</button></div>`;
-    el.querySelector("small").textContent=info;el.querySelector(".tr").textContent="Dernières étapes : "+trail.slice(-6).join(" → ");
+    // petit onglet discret en bas : il ne cache rien du plateau
+    el.innerHTML=`<button id="rb-unstick" title="Le bot ne bouge plus depuis 25 s : touche pour le relancer">Débloquer</button><button id="rb-stuck-x" aria-label="Fermer">×</button>`;
+    el.title=info;
     document.body.appendChild(el);
-    el.querySelector("#rb-stuck-fix").onclick=()=>rbRepair();
     el.querySelector("#rb-stuck-x").onclick=()=>{el.remove();shown=false;lastT=Date.now();};
     el.querySelector("#rb-unstick").onclick=async()=>{el.remove();shown=false;lastT=Date.now();report("tour du bot débloqué à la main ("+info+")","garde-fou");
       try{document.querySelectorAll(".rbc-stage,.rbc-svg,.cfx-res,.cfx-vs,#mcb.on").forEach(x=>x.remove());}catch(e){}
@@ -63,10 +63,12 @@
   setInterval(()=>{try{
     if(typeof G==="undefined"||!G||G.over||document.body.classList.contains("athome")||(typeof SIM!=="undefined"&&SIM&&!EXP_DEPTH))return;
     hb();const k=keyOf();if(k!==lastKey){lastKey=k;lastT=Date.now();trail.push(`${G.active}:${G.phase}`+(G.log[0]?" « "+String(G.log[0].t).slice(0,40)+" »":""));if(trail.length>12)trail.shift();return;}
+    // la main est à toi (priorité, choix ou paiement à faire) : le jeu t'attend, ce n'est pas un blocage
+    if(G.prio==="P"||G.pay||G.choose){lastT=Date.now();return;}
     if(!shown&&G.active==="O"&&Date.now()-lastT>25000){shown=true;stuckBox();}
   }catch(e){}},1000);
-  const st2=document.createElement("style");st2.textContent=`#rb-stuck{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:95;width:min(92vw,460px);padding:14px 16px;border-radius:14px;background:#1b1420;border:1.5px solid #e2554f;color:#f4e9e6;box-shadow:0 16px 40px rgba(0,0,0,.6);display:grid;gap:6px;font:500 13.5px/1.4 var(--body-font,system-ui),sans-serif}
-#rb-stuck b{font-size:15px}#rb-stuck small{color:#cdbfc6;font-size:12px}#rb-stuck div{display:flex;gap:8px;margin-top:6px}`;document.head.appendChild(st2);
+  const st2=document.createElement("style");st2.textContent=`#rb-stuck{position:fixed;left:8px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:95;display:flex;align-items:center;border-radius:8px;background:rgba(27,20,32,.85);border:1px solid rgba(226,85,79,.6);box-shadow:0 4px 12px rgba(0,0,0,.4);font:600 11px/1 var(--body-font,system-ui),sans-serif}
+#rb-stuck button{background:none;border:0;color:#f4d9d4;font:inherit;cursor:pointer;padding:6px 8px;min-height:28px}#rb-stuck #rb-stuck-x{padding:6px 7px;opacity:.6;border-left:1px solid rgba(226,85,79,.35)}#rb-stuck button:hover{color:#fff}`;document.head.appendChild(st2);
 
   // 4. « Réparer le site » : vide les fichiers gardés par le navigateur (cache hors ligne) et la partie sauvegardée,
   //    puis recharge. Le profil, les decks, les amis et les réglages sont gardés.
