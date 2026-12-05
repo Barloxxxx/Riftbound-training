@@ -15,7 +15,7 @@ function build(){
   const row=(s,z)=>{const me=s==="P";const r=mk("div","arow "+(me?"me":"op"));
     const leg=$(me?"legend":"oplegend");
     const base=[$(me?"pbase":"obase")];if(me&&$("toBase"))base.push($("toBase"));
-    const runes=[$(me?"prunes":"orunes")];if(me&&$("pool"))runes.push($("pool"));runes.push(mk("div","actr",`<span>Énergie <b id="arE${s}">0</b></span><span>Puissance <b id="arW${s}">0</b></span>`));
+    const runes=[$(me?"prunes":"orunes")];if(me&&$("pool"))runes.push($("pool"));runes.push(mk("div","actr",`<span>Énergie <b id="arE${s}">0</b></span><span>Runes recyclées <b id="arW${s}">0</b></span>`));
     r.append(cell("leg",me?"Légende · Champion":"Légende · Champion",[leg]),cell("base","Base",base),cell("runes","Runes",runes),
       cell("pile deck","Deck",[mk("div","apile back",`<span>RIFTBOUND</span>`),mk("em","",`<b id="arD${s}">0</b>`)]),
       cell("pile trash","Défausse",[mk("button","apile tr",""),mk("em","",`<b id="arT${s}">0</b>`)]),

@@ -304,7 +304,7 @@ function tally(s="P",pay_=G.pay){
   let e=P.pool.e; const pw={}; DOMS.forEach(d=>pw[d]=P.pool[d]||0); const warn=new Set(); const needA=cost.p.A||0;
   for(const [r,m] of pay_.modes){
     if(m>=1&&r.ready) e++;
-    if(m===2){pw[r.dom]++; if(!(cost.p[r.dom]>0)&&!needA) warn.add(`Tu recycles une rune ${DOMLABEL[r.dom]} (${DOMCOLOR[r.dom]}), mais cette carte ne demande pas de Puissance ${DOMLABEL[r.dom]} : ce recyclage ne sert à rien.`);}
+    if(m===2){pw[r.dom]++; if(!(cost.p[r.dom]>0)&&!needA) warn.add(`Tu recycles une rune ${DOMLABEL[r.dom]} (${DOMCOLOR[r.dom]}), mais cette carte ne demande pas de rune ${DOMLABEL[r.dom]} à recycler : ce recyclage ne sert à rien.`);}
   }
   const anyP=(pay_.isSpell?(P.pool.L||0):0)+(P.pool.X||0)+(pay_.legend?1:0);
   let defSpec=0,surplus=0; const show={};
@@ -324,26 +324,26 @@ function renderPay(){
     const next=m===0?(r.ready?"1 touche → +1 énergie":`1 touche → recycler : +1 ${DL(r.dom)}`):m===1?`Encore 1 touche → recycler : +1 ${DL(r.dom)}`:"Toucher → annuler";
     return `<button class="prune m${m} ${sg?"sug":""}" data-pr="${i}">${sg?`<span class="psug">Conseillé : ${sg===1?"1 touche":"2 touches"}</span>`:""}<span class="rune ${r.dom} ${r.ready?"":"ex"}">${r.dom}</span><span class="st">${now}</span><span class="nx">${next}</span></button>`;}).join("");
   const covered=t.deficit<=t.anyP;
-  const needs=[`<span class="need ${t.e>=cost.e?"ok":""}">${t.e>=cost.e?"✓ ":""}Énergie ${t.e} / ${cost.e}</span>`].concat(Object.keys(cost.p).filter(d=>cost.p[d]>0).map(d=>{const ok=t.show[d]>=cost.p[d]||covered;return `<span class="need ${ok?"ok":""}">${ok?"✓ ":""}${d==="A"?"N'importe quelle couleur":"Puissance "+DL(d)} ${t.show[d]} / ${cost.p[d]}</span>`;}));
-  if(t.anyP) needs.push(`<span class="need ok">+${t.anyP} Puissance Légende</span>`);
+  const needs=[`<span class="need ${t.e>=cost.e?"ok":""}">${t.e>=cost.e?"✓ ":""}Énergie ${t.e} / ${cost.e}</span>`].concat(Object.keys(cost.p).filter(d=>cost.p[d]>0).map(d=>{const ok=t.show[d]>=cost.p[d]||covered;return `<span class="need ${ok?"ok":""}">${ok?"✓ ":""}${d==="A"?"Runes recyclées (toutes couleurs)":"Runes "+DL(d)+" recyclées"} ${t.show[d]} / ${cost.p[d]}</span>`;}));
+  if(t.anyP) needs.push(`<span class="need ok">+${t.anyP} rune offerte par la Légende</span>`);
   // ce qu'il reste à faire, en clair
   const todo=[];const eMiss=Math.max(0,cost.e-t.e);
   const pMiss=[];Object.keys(cost.p).forEach(d=>{if(d==="A")return;const n=Math.max(0,(cost.p[d]||0)-(t.show[d]||0));if(n)pMiss.push([d,n]);});
   let aMiss=0;if(cost.p.A){aMiss=Math.max(0,cost.p.A-(t.show.A||0));}
   const anyLeft=Math.max(0,t.anyP-(pMiss.reduce((x,y)=>x+y[1],0)));
   if(!covered||eMiss){
-    pMiss.forEach(([d,n])=>{if(covered)return;todo.push(`Il te faut <b>${n} Puissance ${DL(d)}</b> (${DOMCOLOR[d]}) : touche <b>2 fois</b> ${n>1?n+" runes":"une rune"} ${DOMCOLOR[d]}${n>1?"s":""}. La 2ᵉ touche la <b>recycle</b> (elle repart sous ton deck de runes).`);});
-    if(aMiss&&!covered)todo.push(`Il te faut <b>${aMiss} Puissance de n'importe quelle couleur</b> : touche <b>2 fois</b> ${aMiss>1?aMiss+" runes":"une rune"} de la couleur que tu veux.`);
+    pMiss.forEach(([d,n])=>{if(covered)return;todo.push(`Il te faut <b>recycler ${n} rune${n>1?"s":""} ${DL(d)}</b> (${DOMCOLOR[d]}) : touche <b>2 fois</b> ${n>1?n+" runes":"une rune"} ${DOMCOLOR[d]}${n>1?"s":""}. La 2ᵉ touche la <b>recycle</b> (elle repart sous ton deck de runes).`);});
+    if(aMiss&&!covered)todo.push(`Il te faut <b>recycler ${aMiss} rune${aMiss>1?"s":""} de n'importe quelle couleur</b> : touche <b>2 fois</b> ${aMiss>1?aMiss+" runes":"une rune"} de la couleur que tu veux.`);
     const rec=covered?0:pMiss.reduce((x,y)=>x+y[1],0)+aMiss;const eAdj=Math.max(0,eMiss-rec);
     if(eAdj)todo.push(`${rec?"Puis il te manquera encore":"Il te manque"} <b>${eAdj} énergie</b> : touche <b>1 fois</b> ${eAdj>1?eAdj+" autres runes":"une autre rune"} (n'importe quelle couleur).`);
     if(rec&&eMiss&&!eAdj)todo.push(`Les runes recyclées donnent aussi leur énergie : pas besoin d'en toucher d'autres.`);
   }
   const step=t.ok?`<div class="paystep ok">✓ C'est payé : touche <b>Payer</b>.</div>`:`<div class="paystep"><b>À faire :</b><ul>${todo.map(x=>`<li>${x}</li>`).join("")||"<li>Touche les runes indiquées.</li>"}</ul>${sug.size?`<span class="sum">Les runes entourées en doré sont celles que le jeu te conseille. « Remplir automatiquement » le fait pour toi.</span>`:""}</div>`;
   const hasP=powerCount(cost.p)>0;
-  const legend=pp.isSpell&&hasP&&hasLeg("P","kaisa")&&P.legendReady?`<button class="legbtn ${pp.legend?"on":""}" id="payLeg">${pp.legend?"✓ Légende Kai'Sa utilisée":"Utiliser la Légende Kai'Sa"} : +1 Puissance de n'importe quelle couleur (sorts uniquement)</button>`:"";
+  const legend=pp.isSpell&&hasP&&hasLeg("P","kaisa")&&P.legendReady?`<button class="legbtn ${pp.legend?"on":""}" id="payLeg">${pp.legend?"✓ Légende Kai'Sa utilisée":"Utiliser la Légende Kai'Sa"} : compte comme 1 rune recyclée de n'importe quelle couleur (sorts uniquement)</button>`:"";
   openModal(`<h2>Payer ${pp.label}</h2>
-  <p>Coût : <b>${cost.e} énergie</b>${Object.entries(cost.p).filter(([,n])=>n>0).map(([d,n])=>` + <b>${n} Puissance ${d==="A"?"de n'importe quelle couleur":DL(d)+" ("+DOMCOLOR[d]+")"}</b>`).join("")}.</p>
-  <div class="runekey2"><span><i class="k1">1×</i> toucher une rune = l'<b>épuiser</b> → +1 énergie</span><span><i class="k2">2×</i> = la <b>recycler</b> → +1 énergie <u>et</u> +1 Puissance de sa couleur</span><span><i class="k3">3×</i> = annuler</span></div>
+  <p>Coût : <b>${cost.e} énergie</b>${Object.entries(cost.p).filter(([,n])=>n>0).map(([d,n])=>` + <b>recycler ${n} rune${n>1?"s":""} ${d==="A"?"de n'importe quelle couleur":DL(d)+" ("+DOMCOLOR[d]+")"}</b>`).join("")}.</p>
+  <div class="runekey2"><span><i class="k1">1×</i> toucher une rune = l'<b>épuiser</b> → +1 énergie</span><span><i class="k2">2×</i> = la <b>recycler</b> → +1 énergie <u>et</u> elle paie 1 rune de sa couleur</span><span><i class="k3">3×</i> = annuler</span></div>
   ${step}
   <div class="payrunes">${runes||'<span class="sum">Aucune rune</span>'}</div>${legend}
   <div class="payline">${needs.join("")}</div>${t.warn.map(w=>`<p class="warn">${w}</p>`).join("")}

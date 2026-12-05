@@ -266,7 +266,7 @@ jax:{plan:"Équipements : Jax rend tes équipements instantanés et la Légende 
   ["Maître d'armes",["s113","s095"],[[0,"Lucian a Weaponmaster."],[1,"Doran's Blade s'attache gratuitement : +2 Might."],[-1,"Résultat : Lucian frappe plus fort sans coût."]]]]},
 renata:{plan:"Économie : les Or et Renata font marquer des points supplémentaires.",
  mull:"Garde Plundering Poro, Pit Crew et Sprite Fountain. Renvoie Time Warp.",
- cb:[["La baronne marque",["L","s088"],[[0,"Tu tiens un champ : épuise la Légende, un Or."],[1,"Renata sur un champ : 1 énergie + 4 Esprit, épuiser : 1 point."],[-1,"Résultat : un point en plus du score normal."]]],
+ cb:[["La baronne marque",["L","s088"],[[0,"Tu tiens un champ : épuise la Légende, un Or."],[1,"Renata sur un champ : 4 énergie + 4 runes Esprit, épuiser : 1 point."],[-1,"Résultat : un point en plus du score normal."]]],
   ["Rachat hostile",["s202"],[[0,"Hostile Takeover : prends le contrôle d'une unité ennemie et redresse-la."],[0,"Attaque avec elle ce tour."],[-1,"Résultat : son unité conquiert pour toi."]]],
   ["L'équipe des stands",["o091","u078"],[[1,"Sprite Fountain (un équipement) : un Sprite 3 Might."],[0,"Pit Crew se redresse."],[-1,"Résultat : deux attaquants pour 2 énergie."]]]]},
 sivir:{plan:"Puissance : recycle des runes pour des Or ; Sivir grossit quand tu dépenses 2 Puissance.",

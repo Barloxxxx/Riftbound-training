@@ -300,7 +300,7 @@ const SDEF={
   "087":{x:SP.draw(3,{label:"Premonition"})},
   "088":{x:{acts:[
       {label:"1 énergie + 1 Esprit : piocher 1",can:(u,s)=>atBF(u)&&canPay(s,{e:1,p:{M:1}},false),run:async(u,s)=>{if(await pay(s,{e:1,p:{M:1}},false,"Renata"))drawN(s,1,"Renata Glasc");},ai:(u,s)=>G[s].hand.length<=2&&readyE(s)>=4},
-      {label:"1 énergie + 4 Esprit, épuiser : marquer 1 point",can:(u,s)=>u.ready&&atBF(u)&&canPay(s,{e:1,p:{M:4}},false),run:async(u,s)=>{if(!(await pay(s,{e:1,p:{M:4}},false,"Renata")))return;u.ready=false;G[s].score++;log(`Renata Glasc : ${SAY(s,"tu marques","l'adversaire marque")} 1 point !`,s);checkWin();},ai:()=>true}]}},
+      {label:"4 énergie + 4 Esprit, épuiser : marquer 1 point",can:(u,s)=>u.ready&&atBF(u)&&canPay(s,{e:4,p:{M:4}},false),run:async(u,s)=>{if(!(await pay(s,{e:4,p:{M:4}},false,"Renata")))return;u.ready=false;G[s].score++;log(`Renata Glasc : ${SAY(s,"tu marques","l'adversaire marque")} 1 point !`,s);checkWin();},ai:()=>true}]}},
   "089":{x:{onHold:async(u,s)=>{mechs(s,1,-1,"Rumble, Scrapper");}}},
   "090":{},
   // ===== BODY =====
