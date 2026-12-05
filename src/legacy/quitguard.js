@@ -54,7 +54,7 @@
   // ---------- Fin de partie : explications des deux decks (forces / faiblesses / le duel) ----------
   const E_=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function deckInfo(key){const D=DECKS[key]||{};const leg=(D.legend&&COMBOS[D.legend])||null;
-    const auto=()=>{const L=D.list||{};let n=0,sum=0,units=0,spells=0,rem=0,react=0;for(const [k,q] of Object.entries(L)){const c=C[k];if(!c)continue;n+=q;sum+=(c.e||0)*q;if(c.type==="unit")units+=q;if(c.type==="spell"){spells+=q;if(/inflige|détrui|tue|kill|damage|dégât/i.test(c.text||""))rem+=q;if(c.speed==="reaction")react+=q;}}
+    const auto=()=>{const L=D.list||{};let n=0,sum=0,units=0,spells=0,rem=0,react=0;for(const [k,q] of Object.entries(L)){const c=C[k];if(!c)continue;n+=q;sum+=(c.e||0)*q;if(c.type==="unit")units+=q;if(c.type==="spell"){spells+=q;if(/inflige|détrui|élimin|tue|kill|damage|dégât/i.test(c.text||""))rem+=q;if(c.speed==="reaction")react+=q;}}
       const avg=n?sum/n:3,st=[],wk=[];
       if(avg<=3)st.push("Courbe basse : il démarre vite et met la pression tôt.");else wk.push("Cartes chères : les premiers tours sont lents.");
       if(rem>=6)st.push("Beaucoup de sorts pour retirer les unités adverses.");else wk.push("Peu de retrait : les grosses unités adverses le gênent.");

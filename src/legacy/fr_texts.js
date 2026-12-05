@@ -1,5 +1,8 @@
 // Applique les textes français (src/data/fr_texts.js) aux cartes et traduit les domaines.
 for(const [k,t] of Object.entries(FR_TXT)) if(C[k]) C[k].text=t;
+// Légendes : texte affiché (LEGS) et texte des decks préconstruits (DECKS.legendText, recopié ensuite par decks.js)
+if(typeof FR_LEG!=="undefined") for(const [k,t] of Object.entries(FR_LEG)){if(LEGS[k])LEGS[k].text=t;if(typeof DECKS!=="undefined"&&DECKS[k]&&DECKS[k].legendText)DECKS[k].legendText=t;}
+if(typeof FR_BF!=="undefined") for(const [k,t] of Object.entries(FR_BF)) if(BFS[k]) BFS[k].eff=t;
 (function(){
   const DOM_FR={Fury:"Furie",Calm:"Calme",Mind:"Esprit",Body:"Corps",Order:"Ordre",Chaos:"Chaos"};
   window.DOM_EN={F:"Fury",M:"Mind",Ca:"Calm",Ch:"Chaos",Or:"Order",B:"Body"};

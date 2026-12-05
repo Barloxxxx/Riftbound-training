@@ -21,10 +21,10 @@ function canAddSide(D,side,k){
   return true;
 }
 function tagsOf(k){
-  const c=C[k]||{}, t=(c.text||"").toLowerCase();
-  return {gearHate:/équipement|gear/.test(t)&&/(détrui|tue|bannis|recycle|renvoie)/.test(t),
+  const c=C[k]||{}, t=(c.text||"").toLowerCase().replace(/recycl\w* (?:autant de |\d+ )?runes?/g,"");
+  return {gearHate:/équipement|gear/.test(t)&&/(détrui|tue|élimin|bannis|recycle|renvoie)/.test(t),
     counter:c.speed==="counter"||/contre (un|le) sort|counter/.test(t),
-    removal:c.type==="spell"&&/(inflige|tue|détrui|bannis|étourdi)/.test(t),
+    removal:c.type==="spell"&&/(inflige|tue|détrui|élimin|bannis|étourdi)/.test(t),
     react:c.speed==="reaction"||c.speed==="counter", cheap:(c.e||0)<=2, unit:c.type==="unit"};
 }
 // sideboard suggéré automatiquement (decks de tournoi sans sideboard publié)
