@@ -31,13 +31,14 @@ test("Annuler un paiement rend le Seal et le Gold utilisés", async () => {
 
 test("un effet sur le plateau suit le défilement de la page", async () => {
   const r = await page.eval(`(async()=>{
+    window.RB_NOFIT=true;render();
     const pad=document.createElement("div");pad.style.height="3000px";document.body.appendChild(pad);
     const bfs=document.getElementById("bfs");const b0=bfs.getBoundingClientRect().top;
     rbFx.glow({x:200,y:300},"#ff0000",60,3000);await new Promise(r=>setTimeout(r,50));
     const el=document.querySelector(".rbc-pl i:last-child");
     document.scrollingElement.scrollTop+=200;await new Promise(r=>setTimeout(r,120));
     const moved=bfs.getBoundingClientRect().top-b0;const tr=el.style.translate;
-    document.scrollingElement.scrollTop=0;pad.remove();return {moved,tr};})()`);
+    document.scrollingElement.scrollTop=0;pad.remove();window.RB_NOFIT=false;render();return {moved,tr};})()`);
   assert.ok(r.moved < 0, "la page a bien défilé : " + r.moved);
   assert.equal(Math.round(parseFloat(r.tr.split(" ")[1])), Math.round(r.moved), "décalage suivi : " + r.tr);
 });

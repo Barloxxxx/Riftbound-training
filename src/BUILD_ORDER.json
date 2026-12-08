@@ -91,5 +91,6 @@
   "legacy/themes-essai.js",
   "legacy/combat-fx.js",
   "legacy/card-fx.js",
-  "legacy/regroupe-unites.js"
+  "legacy/regroupe-unites.js",
+  "legacy/layout_fit.js"
 ]
