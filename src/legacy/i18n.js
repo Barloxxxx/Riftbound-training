@@ -117,7 +117,12 @@ function i18nCardsEN(){
       const nm=Array.isArray(d)?d[0]:d.n, raw=Array.isArray(d)?d[9]:d.txt; if(nm&&raw&&!byName.has(nm)) byName.set(nm,raw);
     }
     for(const b of Object.values(BFS)) if(b&&b.name&&byName.has(b.name)){ b.effFR=b.eff; b.eff=clean(byName.get(b.name)); }
-  }
+    // champs absents des données officielles chargées : traduction de notre texte
+    const BF_EN={voidgate:"Spells deal +1 damage to units here.",targon:"When you conquer here, ready 2 runes at the end of the turn.",
+      zaun:"When you conquer here, discard 1 card, then draw 1.",startipped:"When you hold here, channel 1 exhausted rune.",
+      fortified:"When you defend here, one of your units gains Shield 2 for this combat (+2 Might).",warcamp:"Units here have +1 Might (on both sides).",
+      plaine:"No effect.",blank:"No effect (blank Sealed battlefield)."};
+    for(const [k,t] of Object.entries(BF_EN)) if(BFS[k]&&!BFS[k].effFR){ BFS[k].effFR=BFS[k].eff; BFS[k].eff=t; }  }
   if(typeof LEGS!=="undefined") for(const L of Object.values(LEGS)) if(L&&L.textEN){ L.textFR=L.text; L.text=L.textEN; }
   if(typeof DECKS!=="undefined"&&typeof LEGS!=="undefined") for(const [k,D] of Object.entries(DECKS)) if(D.legendText&&LEGS[D.legend]&&LEGS[D.legend].textEN) D.legendText=LEGS[D.legend].textEN;
   return n;

@@ -99,6 +99,27 @@
  body.rbfit:not(.athome) #bfs .bfart{max-height:none}
  body.rbfit:not(.athome) #bfs .bf .lane{min-height:56px!important;padding-top:8px!important;padding-bottom:8px!important}
 }
+/* rangées des joueurs (base, Légende, runes) plus hautes et runes plus grandes : elles prennent la place
+   qui restait vide sur les champs de bataille (les champs gardent de quoi poser une rangée d'unités de chaque côté) */
+@media ${MQ}{
+ body.rbfit:not(.athome) .arow{zoom:1!important}
+ body.rbfit:not(.athome) #bfs{flex:0 0 auto!important}
+ body.rbfit:not(.athome) #bfs .bf .lane{min-height:clamp(64px,11vh,150px)!important}
+ body.rbfit:not(.athome) #arena>.zone{flex:1 1 0!important;display:flex!important;flex-direction:column!important;min-height:0}
+ /* ta rangée contient aussi la main : même hauteur de rangée que l'adversaire */
+ body.rbfit:not(.athome) #arena>.zone.rfme{flex-basis:132px!important}
+ body.rbfit:not(.athome) #arena>.zone>.arow{flex:1 1 auto;grid-auto-rows:minmax(0,1fr)!important}
+ body.rbfit:not(.athome) .arow .az{min-height:clamp(112px,16vh,260px)!important;height:auto!important}
+ body.rbfit:not(.athome) .az .runes .rune,body.rbfit:not(.athome) .az.runes .rune{--rh:clamp(46px,8.5vh,110px);height:var(--rh)!important;width:calc(var(--rh)*.72)!important}
+ body.rbfit:not(.athome) .az.runes .azb{gap:5px!important;flex-wrap:wrap}
+ /* Légende, champion et unités en base : grandissent avec la rangée */
+ body.rbfit:not(.athome) .arow .legend :is(.lcard,.hcard){--lh:clamp(78px,12.5vh,170px);height:var(--lh)!important;width:calc(var(--lh)*.72)!important}
+ body.rbfit:not(.athome) .arow .az.base .unitwrap,body.rbfit:not(.athome) .arow .az.base .unit{--uh:clamp(77px,11vh,150px);width:var(--uh)!important;height:var(--uh)!important}
+ body.rbfit:not(.athome) .arow .az.base .unit .art{width:100%!important;height:100%!important;object-fit:cover}
+ body.rbfit:not(.athome) .arow{grid-template-columns:minmax(170px,1fr) minmax(0,2.2fr) minmax(260px,1.5fr) 72px 72px!important}
+}
+@media ${MQ} and (min-width:1600px){ body.rbfit:not(.athome) #arena>.zone.rfme{flex-basis:160px!important} }
+@media ${MQ} and (max-height:899px){ body.rbfit:not(.athome) #arena>.zone.rfme{flex-basis:110px!important} }
 `;
   document.head.appendChild(st);
 })();
