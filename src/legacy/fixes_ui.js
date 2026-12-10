@@ -106,7 +106,7 @@ VIEW.layer("render",{id:"fixes_ui:90",order:240,file:"legacy/fixes_ui.js",note:"
       if(t!==m.innerHTML)m.innerHTML=t;});
     document.querySelectorAll("[data-trash]").forEach(b=>b.onclick=e=>{e.stopPropagation();showTrash(b.dataset.trash);});
     // pastilles d'origine (thème Grimoire, sans en-tête refondu)
-    document.querySelectorAll("#opmeta .pill,#mymeta .pill").forEach(p=>{if(/^Défausse/.test(p.textContent)&&!p.dataset.trw){p.dataset.trw=p.closest("#opmeta")?"O":"P";p.classList.add("trpill");p.onclick=()=>showTrash(p.dataset.trw);}});
+    document.querySelectorAll("#opmeta .pill,#mymeta .pill").forEach(p=>{if(/^(Défausse|Trash)/.test(p.textContent)&&!p.dataset.trw){p.dataset.trw=p.closest("#opmeta")?"O":"P";p.classList.add("trpill");p.onclick=()=>showTrash(p.dataset.trw);}});
   }catch(e){console.warn("fixes_ui",e);}
   return r;
 });

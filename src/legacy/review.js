@@ -127,6 +127,6 @@ function showReplay(R,startIdx){
 // Accueil : revoir la dernière partie
 if(typeof drawHome==="function"){VIEW.layer("drawHome",{id:"review:128",order:10,file:"legacy/review.js",note:"Accueil : revoir la dernière partie"},_dhRP=>function(){const r=_dhRP.apply(this,arguments);try{
   const last=REPLAY&&REPLAY.saved?REPLAY:rpLoadLast();
-  const panel=[...document.querySelectorAll("#home .hpanel h3")].find(h=>/Dernières parties|Historique/.test(h.textContent));
+  const panel=[...document.querySelectorAll("#home .hpanel h3")].find(h=>/Dernières parties|Historique|Recent games|History/.test(h.textContent));
   if(last&&last.snaps&&last.snaps.length&&panel&&!$("hrv")){const b=document.createElement("button");b.className="btn small";b.id="hrv";b.textContent="Revoir la dernière partie";b.style.marginLeft="10px";b.onclick=()=>showReplay(last);panel.appendChild(b);}
 }catch(e){}return r;});}

@@ -40,7 +40,7 @@ function build(){
     const bt=mk("div","rfbtns"); bt.append($("toBase"));
     const md2=mk("button","btn small rfmydl2","Ma decklist"); md2.onclick=()=>{const b=$("mydecklist");if(b)b.click();}; bt.append(md2); h.append(bt);
     zp.classList.add("rfzone","rfme");
-    const hs=[...zp.querySelectorAll(":scope>.sum")].find(e=>/Ta main/.test(e.textContent));
+    const hs=[...zp.querySelectorAll(":scope>.sum")].find(e=>/Ta main|Your hand/.test(e.textContent));
     if(hs){hs.className="rfhandhead";hs.innerHTML=`<span id="rfhandn">Ta main</span><span class="rfhandtip">Les cartes jouables brillent en or</span>`;}
   }
   // --- Actions : Annuler + Ma decklist côte à côte, autres boutons en petit

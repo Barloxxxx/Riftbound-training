@@ -74,7 +74,7 @@ function chronoFinish(){
     try{let el=$("chrono");if(!el){const ti=$("turninfo");if(ti){el=document.createElement("div");el.id="chrono";el.className="chrono";ti.after(el);}}
       chronoTick();
       if(G&&G.over&&G.chrono&&G.chrono.result&&$("modal").classList.contains("show")){const h=$("mbox").querySelector("h2");
-        if(h&&!h.dataset.ch&&/Victoire|Défaite/.test(h.textContent)){h.dataset.ch=1;h.textContent=G.draw?"Match nul":G.winner==="P"?"Victoire aux points":"Défaite aux points";
+        if(h&&!h.dataset.ch&&/Victoire|Défaite|Victory|Defeat/.test(h.textContent)){h.dataset.ch=1;h.textContent=G.draw?"Match nul":G.winner==="P"?"Victoire aux points":"Défaite aux points";
           const p=document.createElement("p");p.className="sum";p.textContent=`Temps écoulé après ${G.chrono.min} minutes et ${CH_EXTRA} tours supplémentaires. Il fallait 2 points d'avance pour gagner.`;h.after(p);}}
     }catch(e){}
     return r;});

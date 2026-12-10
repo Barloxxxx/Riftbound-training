@@ -166,7 +166,7 @@ body.rbfull #sndbtn,body.rbfull .sndbtn{opacity:.6}
       let d=$("qgDraw");if(!d&&acts){d=document.createElement("button");d.className="btn";d.id="qgDraw";d.textContent="Proposer une égalité";d.onclick=offerDraw;acts.insertBefore(d,b||null);}
       if(d)d.style.display=live()?"":"none";
       // fin de partie sur égalité : on corrige le titre de l'écran de fin
-      if(G&&G.over&&G.draw){const h=document.querySelector("#mbox h2");if(h&&/Victoire|Défaite/.test(h.textContent)){h.textContent="Égalité";const p0=h.nextElementSibling;if(p0&&!p0.dataset.dr){p0.dataset.dr=1;p0.insertAdjacentHTML("afterbegin","La partie s'arrête d'un commun accord. ");}}}
+      if(G&&G.over&&G.draw){const h=document.querySelector("#mbox h2");if(h&&/Victoire|Défaite|Victory|Defeat/.test(h.textContent)){h.textContent="Égalité";const p0=h.nextElementSibling;if(p0&&!p0.dataset.dr){p0.dataset.dr=1;p0.insertAdjacentHTML("afterbegin","La partie s'arrête d'un commun accord. ");}}}
     }catch(e){}
     return r;});
 })();

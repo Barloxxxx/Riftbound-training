@@ -174,7 +174,7 @@ body.arena.marena .az.leg .legend .lcard.used>*{display:none!important}
     add("↶ Annuler",click("undo"));
     const pz=!!(G&&G.puzzle);
     if(pz)add("Quitter le puzzle",()=>{close();if(typeof pzQuit==="function")pzQuit();},"bad");
-    if(!pz)add("Ma decklist",()=>{close();const b=[...document.querySelectorAll(".actions .btn,.actions button")].find(x=>/Ma decklist/.test(x.textContent));if(b)b.click();else if(G)showDecklist(G.P.deckKey,true);});
+    if(!pz)add("Ma decklist",()=>{close();const b=[...document.querySelectorAll(".actions .btn,.actions button")].find(x=>/Ma decklist|My decklist/.test(x.textContent));if(b)b.click();else if(G)showDecklist(G.P.deckKey,true);});
     if(!pz)add("Cartes de mes couleurs",()=>{close();if(typeof showMyColors==="function")showMyColors();});
     add("Revoir la partie",()=>{close();if(typeof rpReviewNow==="function")rpReviewNow();});
     add("Guide des termes",()=>{close();if(typeof showGlossary==="function")showGlossary();});

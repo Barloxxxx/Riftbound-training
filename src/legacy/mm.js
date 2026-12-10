@@ -131,7 +131,7 @@ window.showMM=showMM;
     const r=_ne.apply(this,arguments);
     if(!NET.mm)return r;
     const box=$("mbox");if(!box)return r;
-    if(NET.mm.mode==="ranked"){["rematch","rematch2"].forEach(id=>{const b=$(id);if(b)b.remove();});box.querySelectorAll(".sum").forEach(s=>{if(/hôte/.test(s.textContent))s.remove();});}
+    if(NET.mm.mode==="ranked"){["rematch","rematch2"].forEach(id=>{const b=$(id);if(b)b.remove();});box.querySelectorAll(".sum").forEach(s=>{if(/hôte|host/.test(s.textContent))s.remove();});}
     const R=rkOf();const d=NET.mm.delta;
     const row=box.querySelector("div");const b=document.createElement("button");b.className="btn primary";b.textContent="Nouvelle recherche";
     b.onclick=()=>{location.replace(location.href.split("#")[0].split("?")[0]+"?mm="+NET.mm.mode);};

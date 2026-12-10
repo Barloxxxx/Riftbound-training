@@ -63,16 +63,76 @@ Ces services, comme tout serveur, voient ton adresse IP le temps de la connexion
 <h4>Outils</h4>
 <p>PeerJS et MQTT.js pour le jeu en ligne, FormSubmit pour l'envoi des retours, Google Fonts pour les polices.</p>`]
   ];
+  // Version anglaise (site en anglais). Les mentions légales restent soumises au droit français.
+  const HOST_EN="Cloudflare, Inc. — 101 Townsend St, San Francisco, CA 94107, USA — cloudflare.com";
+  const TABS_EN=[
+    ["regles","Rules and sources",`
+<h4>What we rely on</h4>
+<p>The simulator follows the <b>official Riftbound rules</b> (Core Rules published by Riot Games), for 1v1 games: two battlefields, first to 8 points wins.</p>
+<p>When an interaction between cards isn't clear in the rules, we follow the <b>judge rulings published on RiftJudge</b>. We don't make up rules: if neither the official rules nor RiftJudge settle it, the card is applied as written.</p>
+<h4>The cards</h4>
+<p>Cards from the released sets are programmed one by one, with their official text. Cards <b>banned</b> in tournament play are not offered.</p>
+<p>The Legend decks use lists from recent tournaments (source: Riftdecks).</p>
+<h4>What is simplified</h4>
+<ul>
+<li>Each spell resolves as soon as it is played. Reactions are played in combat and showdown windows; the "Chain" panel shows, in order, what each player played.</li>
+<li>The bot is a practice opponent: it follows game priorities, it doesn't think like a tournament player.</li>
+</ul>
+<h4>Spotted a difference with the official rules?</h4>
+<p>Let us know: <button type="button" class="btn small" data-retour="regle">Report a misapplied rule</button></p>
+<p class="sum">When in doubt, the official rules and judges always have the final word.</p>`],
+    ["edit","Legal notice",`
+<h4>Publisher</h4>
+<p>Riftbound Training is a personal website, free and ad-free, published by a private individual on a non-professional basis.
+Under article 6, III, 2 of French law no. 2004-575 of 21 June 2004 (LCEN), a non-professional publisher may keep their identity private: it is known to the host.</p>
+<h4>Host</h4>
+<p>${HOST_EN}</p>
+<h4>Liability</h4>
+<p>The simulator is a practice tool. It may contain mistakes in how rules or card effects are applied: when in doubt, the official Riftbound rules and judge rulings have the final word.</p>`],
+    ["data","Privacy",`
+<h4>No account</h4>
+<p>The site never asks for an email or password, and you don't need to create an account. It uses no cookies, no visitor analytics and no advertising.</p>
+<h4>What is kept in your browser</h4>
+<p>Your username, avatar, friend code, friend list, decks, game history, progress (tutorials, puzzles) and settings are stored only in your browser (local storage). They are not sent to the site.</p>
+<p>You can delete everything at any time: <b>Options → Delete all my data</b>, or by clearing this site's data in your browser.</p>
+<h4>When you play online or with friends</h4>
+<p>To connect two players, the site uses public matchmaking services: the HiveMQ and EMQX MQTT relays and the PeerJS service. What goes through them: your username, avatar, friend code, status (online, in a game) and the game actions. These messages are not stored by the site.
+Like any server, these services see your IP address while you are connected. If you don't play online, none of this is sent.</p>
+<h4>Content loaded from other sites</h4>
+<p>Card images come from Riot Games' image server (and, for a few tokens, the League of Legends wiki), fonts from Google Fonts and some libraries from unpkg.com. To display them, your browser contacts these sites, which therefore see your IP address.</p>
+<h4>When you report a bug</h4>
+<p>When you click "Send" in "Report", your message, the contact you choose to give (optional), the game state if you leave it ticked (turn, cards on the board, log) and any image you add are sent to us by email at riftboundtraining@gmail.com, through the FormSubmit service (formsubmit.co). They are only used to fix the problem and reply to you.</p>
+<h4>Your rights</h4>
+<p>Apart from the reports you send us, the site holds no data about you: everything is in your browser and under your control. To have a report you sent deleted, write to riftboundtraining@gmail.com. For questions about the services above, contact them directly. You can also contact the CNIL, the French data protection authority (cnil.fr).</p>`],
+    ["ip","Intellectual property",`
+<h4>Riftbound and Riot Games</h4>
+<p>Riftbound Training isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+<p>Card names, texts and artwork belong to Riot Games and their creators. They are used here as part of a free fan project, with nothing for sale.</p>
+<h4>The rest of the site</h4>
+<p>The simulator code, tutorials, explanations and layout were written for this site.</p>`],
+    ["cred","Credits",`
+<h4>Sources</h4>
+<ul>
+<li><b>Official Riftbound rules</b> (Core Rules, Riot Games).</li>
+<li><b>RiftJudge</b> (app.riftjudge.com): judge rulings on card interactions.</li>
+<li><b>Riftdecks</b> (riftdecks.com): tournament decklists used for the offered decks.</li>
+<li><b>League of Legends wiki</b>: images of some tokens.</li>
+</ul>
+<h4>Tools</h4>
+<p>PeerJS and MQTT.js for online play, FormSubmit for bug reports, Google Fonts for fonts.</p>`]
+  ];
+  const EN=typeof isEN==="function"&&isEN();
+  const T=EN?TABS_EN:TABS;
 
   function open(tab){
     if(typeof openModal!=="function") return;
-    let cur=TABS.some(t=>t[0]===tab)?tab:"regles";
+    let cur=T.some(t=>t[0]===tab)?tab:"regles";
     const draw=()=>{
-      openModal(`<div class="rblegal"><h3>À propos du site</h3>
-<nav role="tablist">${TABS.map(([k,l])=>`<button type="button" role="tab" class="btn small ${k===cur?"primary":""}" aria-selected="${k===cur}" data-lgtab="${k}">${l}</button>`).join("")}</nav>
-<div class="lgbody" role="tabpanel">${TABS.find(t=>t[0]===cur)[2]}</div>
-<p class="lgfoot">Dernière mise à jour : 10 décembre 2026.</p>
-<div class="hrow"><button class="btn primary" id="lgclose" type="button">Fermer</button></div></div>`);
+      openModal(`<div class="rblegal" data-noi18n><h3>${EN?"About this site":"À propos du site"}</h3>
+<nav role="tablist">${T.map(([k,l])=>`<button type="button" role="tab" class="btn small ${k===cur?"primary":""}" aria-selected="${k===cur}" data-lgtab="${k}">${l}</button>`).join("")}</nav>
+<div class="lgbody" role="tabpanel">${T.find(t=>t[0]===cur)[2]}</div>
+<p class="lgfoot">${EN?"Last updated: 10 December 2026.":"Dernière mise à jour : 10 décembre 2026."}</p>
+<div class="hrow"><button class="btn primary" id="lgclose" type="button">${EN?"Close":"Fermer"}</button></div></div>`);
       document.querySelectorAll("[data-lgtab]").forEach(b=>b.onclick=()=>{cur=b.dataset.lgtab;draw();});
       const c=document.getElementById("lgclose"); if(c) c.onclick=()=>{closeModal(); if(/^#(mentions|a-propos)/.test(location.hash)) history.replaceState(null,"",location.pathname+location.search);};
     };

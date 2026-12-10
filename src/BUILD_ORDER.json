@@ -1,5 +1,7 @@
 [
   "legacy/frame.js",
+  "legacy/i18n.js",
+  "data/i18n_en.js",
   "legacy/garde-fou.js",
   "legacy/engine2.js",
   "legacy/bot.js",
@@ -95,5 +97,6 @@
   "legacy/layout_fit.js",
   "legacy/chain_panel.js",
   "legacy/legal.js",
-  "legacy/feedback.js"
+  "legacy/feedback.js",
+  "legacy/lang_switch.js"
 ]
