@@ -332,7 +332,8 @@ function renderPay(){
   let aMiss=0;if(cost.p.A){aMiss=Math.max(0,cost.p.A-(t.show.A||0));}
   const anyLeft=Math.max(0,t.anyP-(pMiss.reduce((x,y)=>x+y[1],0)));
   if(!covered||eMiss){
-    pMiss.forEach(([d,n])=>{if(covered)return;todo.push(`Il te faut <b>recycler ${n} rune${n>1?"s":""} ${DL(d)}</b> (${DOMCOLOR[d]}) : touche <b>2 fois</b> ${n>1?n+" runes":"une rune"} ${DOMCOLOR[d]}${n>1?"s":""}. La 2ᵉ touche la <b>recycle</b> (elle repart sous ton deck de runes).`);});
+    pMiss.forEach(([d,n])=>{if(covered)return;todo.push(tl(`Il te faut <b>recycler ${n} rune${n>1?"s":""} ${DL(d)}</b> (${DOMCOLOR[d]}) : touche <b>2 fois</b> ${n>1?n+" runes":"une rune"} ${DOMCOLOR[d]}${n>1?"s":""}. La 2ᵉ touche la <b>recycle</b> (elle repart sous ton deck de runes).`,
+      `You need to <b>recycle ${n} ${DL(d)} rune${n>1?"s":""}</b> (${({F:"red",M:"blue",Ca:"green",Ch:"purple",Or:"yellow",B:"orange"})[d]||d}): tap ${n>1?n+" runes":"a rune"} of that color <b>twice</b>. The 2nd tap <b>recycles</b> it (it goes back to the bottom of your rune deck).`));});
     if(aMiss&&!covered)todo.push(`Il te faut <b>recycler ${aMiss} rune${aMiss>1?"s":""} de n'importe quelle couleur</b> : touche <b>2 fois</b> ${aMiss>1?aMiss+" runes":"une rune"} de la couleur que tu veux.`);
     const rec=covered?0:pMiss.reduce((x,y)=>x+y[1],0)+aMiss;const eAdj=Math.max(0,eMiss-rec);
     if(eAdj)todo.push(`${rec?"Puis il te manquera encore":"Il te manque"} <b>${eAdj} énergie</b> : touche <b>1 fois</b> ${eAdj>1?eAdj+" autres runes":"une autre rune"} (n'importe quelle couleur).`);
@@ -343,7 +344,7 @@ function renderPay(){
   const legend=pp.isSpell&&hasP&&hasLeg("P","kaisa")&&P.legendReady?`<button class="legbtn ${pp.legend?"on":""}" id="payLeg">${pp.legend?"✓ Légende Kai'Sa utilisée":"Utiliser la Légende Kai'Sa"} : compte comme 1 rune recyclée de n'importe quelle couleur (sorts uniquement)</button>`:"";
   openModal(`<h2>Payer ${pp.label}</h2>
   <p>Coût : <b>${cost.e} énergie</b>${Object.entries(cost.p).filter(([,n])=>n>0).map(([d,n])=>` + <b>recycler ${n} rune${n>1?"s":""} ${d==="A"?"de n'importe quelle couleur":DL(d)+" ("+DOMCOLOR[d]+")"}</b>`).join("")}.</p>
-  <div class="runekey2"><span><i class="k1">1×</i> toucher une rune = l'<b>épuiser</b> → +1 énergie</span><span><i class="k2">2×</i> = la <b>recycler</b> → +1 énergie <u>et</u> elle paie 1 rune de sa couleur</span><span><i class="k3">3×</i> = annuler</span></div>
+  <div class="runekey2">${tl(`<span><i class="k1">1×</i> toucher une rune = l'<b>épuiser</b> → +1 énergie</span><span><i class="k2">2×</i> = la <b>recycler</b> → +1 énergie <u>et</u> elle paie 1 rune de sa couleur</span><span><i class="k3">3×</i> = annuler</span>`,`<span><i class="k1">1×</i> tap a rune = <b>exhaust</b> it → +1 energy</span><span><i class="k2">2×</i> = <b>recycle</b> it → +1 energy <u>and</u> it pays 1 rune of its color</span><span><i class="k3">3×</i> = cancel</span>`)}</div>
   ${step}
   <div class="payrunes">${runes||'<span class="sum">Aucune rune</span>'}</div>${legend}
   <div class="payline">${needs.join("")}</div>${t.warn.map(w=>`<p class="warn">${w}</p>`).join("")}

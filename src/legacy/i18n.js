@@ -30,52 +30,76 @@
       // fenêtres de partie (data/i18n_ui_en.js) : textes exacts, et modèles {0}, {1}… pour les morceaux variables
       // étape 3 (data/i18n_s3_en.js) : textes exacts et modèles
       try{ if(typeof I18N_S3_EN!=="undefined") for(const [fr,en] of Object.entries(I18N_S3_EN)) if(!dict.has(fr)) dict.set(fr,en); }catch(e){}
-      const UI=[...(typeof I18N_UI_EN!=="undefined"?I18N_UI_EN:[]),...(typeof I18N_S3_TPL!=="undefined"?I18N_S3_TPL:[])];
+      // étape 4 (data/i18n_x_en.js) : relevé complet du site ; prioritaire sur les entrées plus anciennes (qui donnaient parfois du franglais)
+      try{ if(typeof I18N_X_EN!=="undefined") for(const [fr,en] of Object.entries(I18N_X_EN)) dict.set(fr,en); }catch(e){}
+      const XT=(typeof I18N_X_TPL!=="undefined"?I18N_X_TPL:[]).slice().sort((x,y)=>y[0].length-x[0].length), nX=XT.length, base=rx; rx=[]; // modèles de l'étape 4 d'abord, les plus longs (plus précis) en tête
+      const UI=[...XT,...(typeof I18N_UI_EN!=="undefined"?I18N_UI_EN:[]),...(typeof I18N_S3_TPL!=="undefined"?I18N_S3_TPL:[])];
       try{ for(const [fr,en] of UI){
         if(!/\{\d\}/.test(fr)){ if(!dict.has(fr)) dict.set(fr,en); continue; }
-        const src="^"+fr.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\\\{(\d)\\\}/g,"(.+?)")+"$";
+        const src="^"+fr.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/(.?)\\\{(\d)\\\}/g,(m,p)=>p+(/[a-zà-ÿ]/i.test(p)?"(.*?)":"(.+?)"))+"$"; // collé à un mot (« carte{1} ») = pluriel, qui peut être vide
         const order=[...fr.matchAll(/\{(\d)\}/g)].map(m=>+m[1]);
         rx.push([new RegExp(src),(...m)=>{ const caps=m.slice(1,1+order.length); const v={}; order.forEach((k,i)=>{ v[k]=caps[i]; });
-          return en.replace(/\{(\d)\}/g,(x,k)=>{ const c=v[k]; if(c==null) return ""; const r=tr(c); return r!=null?r.trim():c; }); }]);
+          let out=en.replace(/\{(\d)\}/g,(x,k)=>{ const c=v[k]; if(c==null) return ""; const r=best(c); return r!=null?r.trim():c; });
+          // pluriels « card(s) » : un seul nombre variable → « 1 card » / « 2 cards »
+          const nums=caps.filter(c=>/^\s*\d+\s*$/.test(c||""));
+          if(nums.length===1){ const one=+nums[0]===1; out=out.replace(/y\(ies\)/g,one?"y":"ies").replace(/(\w)\(s\)/g,one?"$1":"$1s"); }
+          return out; }]);
       } }catch(e){}
+      rx=[...rx.slice(0,nX),...base,...rx.slice(nX)];
       return true; }
     catch(e){ dict=null; return false; } };
   // dernier recours, seulement dans les fenêtres de partie : expressions courantes (voir data/i18n_log_en.js)
   const GAMEBOX="#mbox,#tgtbar,#tgttext,#toast,#combatbox,.rbchain,#log";
-  const fallback=t=>{ try{ if(typeof I18N_LOG_EN!=="function"||!FRCH.test(t)) return null; const r=I18N_LOG_EN(t,"fb"); return r&&r!==t&&!FRCH.test(r)?r:null; }catch(e){ return null; } };
+  // Mots français : ceux des textes français du dictionnaire qui n'apparaissent dans aucune traduction anglaise.
+  // Un résultat « mot à mot » qui en contient encore un (ex. « Quitter the game ») est refusé : mieux vaut le texte français que du franglais.
+  let FRW=null;
+  const frWords=()=>{ if(FRW) return FRW; const en=new Set(), fr=new Set(), W=s=>String(s).toLowerCase().match(/[a-zà-ÿœæ']{3,}/g)||[];
+    for(const [k,v] of dict){ W(k).forEach(w=>fr.add(w)); W(v).forEach(w=>en.add(w)); }
+    FRW=new Set([...fr].filter(w=>!en.has(w))); return FRW; };
+  const stillFR=r=>FRCH.test(r)||(String(r).toLowerCase().match(/[a-zà-ÿœæ']{3,}/g)||[]).some(w=>frWords().has(w));
+  const fallback=t=>{ try{ if(typeof I18N_LOG_EN!=="function"||!FRCH.test(t)) return null; const r=I18N_LOG_EN(t,"fb"); return r&&r!==t&&!stillFR(r)?r:null; }catch(e){ return null; } };
 
   function tr(s){
     if(!s) return null;
     const t=s.trim(); if(!t||t.length<2) return null;
     let en=dict.get(t);
     if(en==null){
-      for(const [re,rep] of rx){ re.lastIndex=0; if(re.test(t)){ re.lastIndex=0; en=t.replace(re,rep); break; } }
+      // première règle qui donne de l'anglais propre ; à défaut, la première qui s'applique
+      for(const [re,rep] of rx){ re.lastIndex=0; if(re.test(t)){ re.lastIndex=0; const c=t.replace(re,rep); if(en==null) en=c; if(!stillFR(c)){ en=c; break; } } }
     }
     if(en==null){ if(miss.size<8000&&(FRCH.test(t)||(window.I18N_ALL&&/[a-zA-Z]{2}/.test(t)))) miss.add(t); return null; }
     if(en===t) return null;
     const a=s.match(/^\s*/)[0], b=s.match(/\s*$/)[0];
     return a+en+b;
   }
-  window.trEN=s=>{ if(!load()) return s; const r=tr(String(s)); return r==null?s:r; };
-  const trBox=s=>{ if(!load()) return s; const t=String(s); const r=tr(t); if(r!=null) return r; const f=t.length<300?fallback(t.trim()):null; return f!=null?f:t; };
+  window.trEN=s=>{ if(!load()) return s; const r=best(String(s)); return r==null?s:r; };
+  const trBox=s=>{ if(!load()) return s; const t=String(s); const r=tr(t); if(r!=null&&!stillFR(r)) return r; if(r!=null){ const f=t.length<300?fallback(t.trim()):null; return f!=null?f:r; } const f=t.length<300?fallback(t.trim()):null; return f!=null?f:t; };
   // journal de partie : traduit à l'affichage (la partie garde ses phrases françaises)
-  window.I18N_LOG=t=>{ try{ return typeof I18N_LOG_EN==="function"?I18N_LOG_EN(t):t; }catch(e){ return t; } };
+  // d'abord les traductions complètes (dictionnaire et modèles), ensuite seulement le traducteur mot à mot du journal
+  window.I18N_LOG=t=>{ try{ let r=null; if(load()){ r=tr(String(t)); if(r!=null&&!stillFR(r)) return r; }
+    const l=typeof I18N_LOG_EN==="function"?I18N_LOG_EN(t):t; return r!=null&&(l===t||stillFR(l))?r:l; }catch(e){ return t; } };
 
   function doText(n){ const p=n.parentNode; if(!p||SKIP.has(p.nodeName)||(p.closest&&p.closest("[data-noi18n]"))) return;
-    let r=tr(n.nodeValue);
-    if(r==null&&n.nodeValue.length<220&&p.closest&&p.closest(GAMEBOX)){ const f=fallback(n.nodeValue.trim()); if(f!=null){ const v=n.nodeValue; r=v.match(/^\s*/)[0]+f+v.match(/\s*$/)[0]; } }
+    const r=best(n.nodeValue);
     if(r!=null&&r!==n.nodeValue) n.nodeValue=r; }
+  // traduction complète si elle ne laisse aucun mot français ; sinon le traducteur mot à mot, gardé seulement s'il donne de l'anglais propre
+  // pseudo par défaut « Joueur 123 » : affiché « Player 123 » (le profil garde son nom)
+  const PN=/\bJoueur (\d{3})\b/g, pn=s=>s==null?s:(PN.test(s)?(PN.lastIndex=0,s.replace(PN,"Player $1")):s);
+  function best(v){
+    const r=tr(v); if(r!=null&&!stillFR(r)) return pn(r);
+    if(v.length<300){ const f=fallback(v.trim()); if(f!=null) return pn(v.match(/^\s*/)[0]+f+v.match(/\s*$/)[0]); }
+    return r!=null?pn(r):(PN.test(v)?(PN.lastIndex=0,pn(v)):null); }
   function doEl(el){
-    if(el.nodeType!==1||SKIP.has(el.nodeName)||(el.closest&&el.closest("[data-noi18n]"))) return;
-    for(const a of ATTRS){ const v=el.getAttribute(a); if(v){ const r=tr(v); if(r!=null&&r!==v) el.setAttribute(a,r); } }
+    if(el.nodeType!==1||(SKIP.has(el.nodeName)&&el.nodeName!=="TEXTAREA")||(el.closest&&el.closest("[data-noi18n]"))) return;
+    for(const a of ATTRS){ const v=el.getAttribute(a); if(v){ const r=best(v); if(r!=null&&r!==v) el.setAttribute(a,r); } }
     if((el.nodeName==="INPUT")&&(el.type==="button"||el.type==="submit")&&el.value){ const r=tr(el.value); if(r!=null) el.value=r; }
   }
   function walk(root){
     if(root.nodeType===3){ doText(root); return; }
     if(root.nodeType!==1&&root.nodeType!==11) return;
     if(root.nodeType===1){ if(SKIP.has(root.nodeName)) return; doEl(root); }
-    const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeType===1&&SKIP.has(n.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
-    let n; while((n=w.nextNode())){ if(n.nodeType===3) doText(n); else doEl(n); }
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeType===1&&SKIP.has(n.nodeName)&&n.nodeName!=="TEXTAREA"?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    let n; while((n=w.nextNode())){ try{ if(n.nodeType===3) doText(n); else doEl(n); }catch(e){ window.I18N_ERR=e; } }
   }
   let titleBusy=false;
   function doTitle(){ if(titleBusy) return; const r=tr(document.title); if(r!=null){ titleBusy=true; document.title=r; titleBusy=false; } }
@@ -85,11 +109,11 @@
     if(!load()){ setTimeout(start,50); return; }
     walk(document.body); doTitle();
     new MutationObserver(ms=>{
-      for(const m of ms){
+      for(const m of ms){ try{
         if(m.type==="childList") m.addedNodes.forEach(walk);
         else if(m.type==="characterData") doText(m.target);
         else if(m.type==="attributes") doEl(m.target);
-      }
+      }catch(e){ window.I18N_ERR=e; } } // une erreur sur un texte ne doit pas empêcher de traduire les suivants
     }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
     const t=document.querySelector("title"); if(t) new MutationObserver(doTitle).observe(t,{childList:true,characterData:true,subtree:true});
   }
@@ -113,6 +137,10 @@ function i18nCardsEN(){
     const raw=Array.isArray(d)?d[9]:d.txt; if(!raw) continue;
     c.textFR=c.text; c.text=clean(raw); n++;
   }
+  // 4 cartes dont les données ont perdu les symboles de coût (« 1, Mind: ») : coûts rétablis tels que le jeu les fait payer
+  const COST={s019:[/^1, Fury, (.*?), Exhaust:/,"[1][Fury], $1, [↷]:"],s046:[/1 Calm, Exhaust, /,"[1][Calm], [↷], "],
+    s088:[/^1, Mind: (.*?) 1,4 Mind, Exhaust:/,"[1][Mind]: $1 [4][Mind][Mind][Mind][Mind], [↷]:"],r115:[/^1 Chaos, exhaust:/,"[1][Chaos], [↷]:"]};
+  for(const [k,[re,rep]] of Object.entries(COST)) if(C[k]){ const was=C[k].text; C[k].text=String(was).replace(re,rep); if(C[k].textFR===was) C[k].textFR=C[k].text; }
   // Champs de bataille : retrouvés par leur nom dans les données officielles
   if(typeof BFS!=="undefined"){
     const byName=new Map();
@@ -126,6 +154,18 @@ function i18nCardsEN(){
       fortified:"When you defend here, one of your units gains Shield 2 for this combat (+2 Might).",warcamp:"Units here have +1 Might (on both sides).",
       plaine:"No effect.",blank:"No effect (blank Sealed battlefield)."};
     for(const [k,t] of Object.entries(BF_EN)) if(BFS[k]&&!BFS[k].effFR){ BFS[k].effFR=BFS[k].eff; BFS[k].eff=t; }  }
+  // Légendes sans texte anglais écrit à la main : texte officiel retrouvé par leur nom (« Champion, Titre » ou le titre seul selon l'extension)
+  if(typeof LEGS!=="undefined"){
+    const leg=new Map(), low=s=>String(s).toLowerCase().replace(/’/g,"'");
+    for(const S of Object.values(src)) if(S) for(const d of Object.values(S)){
+      const a=Array.isArray(d), t=a?d[2]:d.t, raw=a?d[9]:d.txt; if(t!=="legend"||!raw) continue;
+      const nm=low(a?d[0]:d.n); if(!leg.has(nm)) leg.set(nm,raw);
+    }
+    for(const L of Object.values(LEGS)) if(L&&!L.textEN&&L.name){
+      const full=low(L.name), title=full.split(", ").slice(1).join(", ");
+      const raw=leg.get(full)||(title&&leg.get(title)); if(raw) L.textEN=clean(raw);
+    }
+  }
   if(typeof LEGS!=="undefined") for(const L of Object.values(LEGS)) if(L&&L.textEN){ L.textFR=L.text; L.text=L.textEN; }
   if(typeof DECKS!=="undefined"&&typeof LEGS!=="undefined") for(const [k,D] of Object.entries(DECKS)) if(D.legendText&&LEGS[D.legend]&&LEGS[D.legend].textEN) D.legendText=LEGS[D.legend].textEN;
   return n;

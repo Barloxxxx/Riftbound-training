@@ -1,5 +1,5 @@
 // =====================================================================
-// Sélecteur de langue FR / EN : en-tête de l'accueil, page Options et « Plus d'options » en partie.
+// Sélecteur de langue FR / EN : en-tête de l'accueil et page Options de l'accueil seulement (pas en partie).
 // Le changement recharge la page (legacy/i18n.js lit le choix au démarrage).
 // =====================================================================
 (function(){
@@ -16,8 +16,6 @@
     const opt=document.querySelector("#home .hpanel h3");
     if(opt&&/^(Options)$/.test(opt.textContent.trim())&&!opt.parentElement.querySelector(".hlang")){
       const d=document.createElement("div"); d.className="hrow hlangrow"; d.innerHTML=`<span>Langue / Language</span>${html()}`; opt.after(d); }
-    const acts=document.querySelector(".app>aside .mactbar .actions");
-    if(acts&&!acts.querySelector(".hlang")){ const d=document.createElement("div"); d.innerHTML=html("rfmore ingame"); acts.appendChild(d.firstElementChild); }
   }
   const go=()=>{try{inject();}catch(e){}};
   if(document.body){ new MutationObserver(go).observe(document.body,{childList:true,subtree:true}); go(); }
@@ -31,7 +29,6 @@
 .hlang button:not(.on):hover,.hlang button:focus-visible{color:var(--ink,#eee);background:rgba(255,255,255,.06)}
 .hhead .hlang{margin-left:auto;margin-right:10px}
 .hlangrow{align-items:center;gap:12px;margin:6px 0 10px}
-.hlang.ingame{align-self:center;margin-top:4px}
 @media (max-width:980px){.hhead .hlang{display:none}}
 `;
   document.head.appendChild(st);

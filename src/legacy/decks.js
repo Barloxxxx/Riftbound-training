@@ -10,11 +10,13 @@ const OTHER_SETS={stranger:"rad",eve:"unl",crab:"unl",tornado:"ven",irelia:"sfd"
 for(const [k,st] of Object.entries(OTHER_SETS)) if(C[k]) C[k].set=st;
 Object.assign(C.arise||{},{sup:"Signature",sigOf:"azir"}); Object.assign(C.thrill||{},{sup:"Signature",sigOf:"rengar"});
 Object.assign(LEGS,{
-  vex:{name:"Vex, Gloomist",champ:"Vex",doms:["Ca","Ch"],text:DECKS.vex.legendText},
-  azir:{name:"Azir, Emperor of the Sands",champ:"Azir",doms:["Ca","Or"],text:DECKS.azir.legendText},
-  rengar:{name:"Rengar, Pridestalker",champ:"Rengar",doms:["F","B"],text:DECKS.rengar.legendText},
+  vex:{name:"Vex, Gloomist",champ:"Vex",doms:["Ca","Ch"],text:DECKS.vex.legendText,textEN:"When you hold a battlefield, you may exhaust your Legend to draw 1."},
+  azir:{name:"Azir, Emperor of the Sands",champ:"Azir",doms:["Ca","Or"],text:DECKS.azir.legendText,textEN:"Your Sand Soldiers have [Weaponmaster]. [1], [↷]: Play a 2 Might Sand Soldier unit token to your base. Use only if you've played a gear this turn."},
+  rengar:{name:"Rengar, Pridestalker",champ:"Rengar",doms:["F","B"],text:DECKS.rengar.legendText,textEN:"Each time you play a unit, a unit gets +1 Might this turn."},
 });
 LEGS.kaisa.name="Kai'Sa, Daughter of the Void"; LEGS.kaisa.text=DECKS.kaisa.legendText;
+// en anglais : ces 3 Légendes sont ajoutées après la traduction des cartes (legacy/fr_texts.js), on applique leur texte ici
+if(typeof isEN==="function"&&isEN()) for(const k of ["vex","azir","rengar"]){ const L=LEGS[k]; L.textFR=L.text; L.text=L.textEN; if(DECKS[k]) DECKS[k].legendText=L.textEN; }
 for(const [k,L] of Object.entries(LEGS)) if(L.sig&&C[L.sig]) C[L.sig].sigOf=k;
 const cardDoms=k=>C[k].doms||[C[k].dom];
 const BUILD_BFS=()=>Object.keys(BFS).filter(k=>k!=="plaine");
@@ -131,7 +133,7 @@ function editDeck(d){
         <button type="button" class="dbslot ${d.champ?"":"empty"}" data-openpick="1">${champImg?`<img src="${champImg}" alt="" onerror="this.remove()">`:"<span class='dbslotph'></span>"}<span><small>Champion</small><b>${d.champ?nm(d.champ):"À choisir"}</b></span></button>
        </div>
        ${meter("Deck principal",total,40)}${meter("Runes",nRunes,12)}${meter("Champs de bataille",d.bfs.length,3)}
-       <div class="dbsec"><span class="dblab">Courbe de coût</span><div class="dbcurve" role="img" aria-label="Courbe de coût : ${curve.map((n,i)=>(i===7?"7+":i)+" énergie, "+n).join(" ; ")}">${curve.map((n,i)=>`<div><small>${n||""}</small><i style="height:${Math.round(56*n/cmax)}px"></i><span>${i===7?"7+":i}</span></div>`).join("")}</div></div>
+       <div class="dbsec"><span class="dblab">Courbe de coût</span><div class="dbcurve" role="img" aria-label="${tl("Courbe de coût : ","Cost curve: ")}${curve.map((n,i)=>(i===7?"7+":i)+tl(" énergie, "," energy, ")+n).join(tl(" ; ","; "))}">${curve.map((n,i)=>`<div><small>${n||""}</small><i style="height:${Math.round(56*n/cmax)}px"></i><span>${i===7?"7+":i}</span></div>`).join("")}</div></div>
        <div class="dbsec"><span class="dblab">Deck principal</span>
        ${d.champ&&C[d.champ]?`<div class="dline dchamp" data-zoom="${champImg||""}"><span class="dcost">${C[d.champ].e}</span><span class="dstripe" style="background:${dcol(d.champ)}"></span><span class="dnm">${nm(d.champ)}</span><span class="dtag">Champion</span></div>`:""}
        ${[["unit","Unités"],["spell","Sorts"],["gear","Équipements"]].map(([t,lab])=>grp(t).length?`<p class="dgrp">${lab} <span>${grp(t).reduce((a,[,n])=>a+n,0)}</span></p>${grp(t).map(([k,n])=>`<div class="dline" data-zoom="${cardImg(k)||""}"><span class="dcost">${C[k].e}</span><span class="dstripe" style="background:${dcol(k)}"></span><span class="dnm">${nm(k)}</span><b class="dq">×${n}</b><button type="button" class="dbminus2" data-rem="${k}" aria-label="Retirer un exemplaire de ${nm(k).replace(/"/g,"&quot;")}">−</button></div>`).join("")}`:"").join("")||'<p class="sum">Aucune carte pour l\'instant : ajoute-en depuis la grille.</p>'}

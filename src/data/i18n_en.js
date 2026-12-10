@@ -188,7 +188,7 @@ const I18N_DOM={Furie:"Fury",Calme:"Calm",Esprit:"Mind",Corps:"Body",Ordre:"Orde
 const I18N_ARCH={"Contrôle":"Control","Agressif":"Aggro","Milieu de partie":"Midrange","Tempo":"Tempo","Duelliste":"Duelist","Jetons":"Tokens","Dragons":"Dragons","Défensif":"Defensive","Montée en puissance":"Scaling","Ramp":"Ramp","Équipements":"Gear","Bombes":"Bombs"};
 const I18N_EN_RX=[
  [/^(Contrôle|Agressif|Milieu de partie|Tempo|Duelliste|Jetons|Dragons|Défensif|Montée en puissance|Ramp|Équipements|Bombes) (Furie|Calme|Esprit|Corps|Ordre|Chaos)\/(Furie|Calme|Esprit|Corps|Ordre|Chaos)$/,(m,a,b,c)=>`${I18N_ARCH[a]} ${I18N_DOM[b]}/${I18N_DOM[c]}`],
- [/^Bienvenue, (.+) !$/,"Welcome, $1!"],
+ [/^Bienvenue, (.+) !$/,(m,n)=>"Welcome, "+n.replace(/^Joueur (\d+)$/,"Player $1")+"!"],
  [/^(\d+) \/ (\d+) leçons?$/,"$1 / $2 lessons"],
  [/^Un tour pour gagner : trouve la bonne séquence\. (\d+)\/(\d+) résolus\.$/,"One turn to win: find the right sequence. $1/$2 solved."],
  [/^(.+) contre (.+) · tour (\d+) · (\d+)-(\d+)$/,"$1 vs $2 · turn $3 · $4-$5"],

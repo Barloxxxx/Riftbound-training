@@ -68,4 +68,35 @@ test("étape 3 : guides de decks, combos, puzzles, didacticiel et guide des term
   if (r.style) assert.doesNotMatch(r.style, /retire tout/);
 });
 
+test("étape 4 : écrans ouverts en anglais sans texte français ni franglais", async () => {
+  const r = await page.eval(`(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));
+    const FR=/[àâçéèêëîïôûùüœ]|\\b(les|des|une|tu|ton|ta|tes|pour|avec|dans|cette|choisis|carte|cartes|partie|Tous|Domaines|Joueur|Quitter|Continuer|Abandonner|Compris)\\b/;
+    const scan=(root,tag,bad)=>{ if(!root) return; I18N_WALK(); const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+      while((n=w.nextNode())){const p=n.parentNode;if(!p||/SCRIPT|STYLE|PRE|TEXTAREA/.test(p.nodeName)||p.closest("[data-noi18n],pre"))continue;const t=n.nodeValue.trim();if(t.length>1&&FR.test(t))bad.push(tag+": "+t.slice(0,90));}
+      for(const el of root.querySelectorAll("[placeholder],[title],[aria-label]"))for(const a of ["placeholder","title","aria-label"]){const v=el.getAttribute(a);if(v&&v!=="Français"&&FR.test(v))bad.push(tag+" @"+a+": "+v.slice(0,90));} };
+    const bad=[];
+    for(const dk of Object.keys(DECKS)){ showDecklist(dk,true); await W(30); scan(document.getElementById("mbox"),"fiche "+dk,bad); } closeModal();
+    showKeys(); await W(150); scan(document.getElementById("mbox"),"raccourcis",bad); closeModal();
+    openRetour(); await W(150); scan(document.getElementById("mbox"),"signaler",bad); closeModal();
+    document.getElementById("qgAband")?.click(); await W(150); scan(document.getElementById("mbox"),"abandon",bad); closeModal();
+    showDeckManager(); await W(300); [...document.querySelectorAll("#mbox button")].find(b=>/New deck/.test(b.textContent))?.click(); await W(600);
+    scan(document.getElementById("mbox"),"constructeur",bad); closeModal();
+    showPuzzles(); await W(300); scan(document.getElementById("mbox")||document.body,"puzzles",bad); closeModal();
+    const legs=Object.values(LEGS).filter(L=>!L.textEN).map(L=>L.name);
+    const logs=["Tu conquiers Void Gate, mais le 8ᵉ point par conquête exige d'avoir marqué sur tous les champs ce tour-ci : tu pioches 1 carte à la place.",
+      "Trinity Force : l'adversaire marque 1 point de plus !","Stormbringer : quel champ de bataille ?","Légende Darius : +1 énergie en réserve."].map(t=>I18N_LOG(t));
+    return {bad:[...new Set(bad)].slice(0,15),n:bad.length,legs,logs,renata:C.s088.text,
+      name:trEN("Bienvenue, Joueur 603 !"),one:trEN("1 carte par deck"),two:trEN("2 cartes par deck"),
+      quit:trEN("Quitter la partie ?"),ph:trEN("Ex. : j'ai joué Gust sur mon unité au champ 2, elle n'est pas revenue dans ma main.")}})()`);
+  assert.deepEqual(r.bad, [], r.n + " textes encore en français à l'écran");
+  assert.deepEqual(r.legs, [], "Légendes sans texte anglais");
+  for (const l of r.logs) assert.doesNotMatch(l, /[àâçéèêîôû]|\b(tu|tous|champ|quel|pioches|marque|réserve)\b/, "journal : " + l);
+  assert.match(r.renata, /^\[1\]\[Mind\]: Draw 1\. \[4\]\[Mind\]\[Mind\]\[Mind\]\[Mind\], \[↷\]: Score 1 point/);
+  assert.equal(r.name, "Welcome, Player 603!");
+  assert.equal(r.one, "1 card per deck");
+  assert.equal(r.two, "2 cards per deck");
+  assert.equal(r.quit, "Leave the game?");
+  assert.match(r.ph, /^E\.g\.: I played Gust/);
+});
+
 test("aucune erreur de page", () => { assert.deepEqual(page.errors, []); });

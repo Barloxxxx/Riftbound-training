@@ -96,9 +96,9 @@
   window.rbToggleFull=toggleFull;
   document.addEventListener("fullscreenchange",()=>{const f=$("qgFull");if(f)f.textContent=document.fullscreenElement?"Quitter le plein écran":"Plein écran";document.body.classList.toggle("rbfull",!!document.fullscreenElement);});
   function ask(goHome){
-    openModal(`<h2>${goHome?"Quitter la partie ?":"Abandonner la partie ?"}</h2>
-      <p>${goHome?"Si tu retournes à l'accueil maintenant, la partie est <b>abandonnée</b> et comptée comme une défaite.":"La partie s'arrête tout de suite et compte comme une défaite."}${online()?" Ton ami sera prévenu et gagnera la partie.":""}</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" id="qgStay">Continuer la partie</button><button class="btn qgbad" id="qgQuit">${goHome?"Abandonner et quitter":"Abandonner"}</button></div>`);
+    openModal(`<h2>${goHome?tl("Quitter la partie ?","Leave the game?"):tl("Abandonner la partie ?","Concede the game?")}</h2>
+      <p>${goHome?tl("Si tu retournes à l'accueil maintenant, la partie est <b>abandonnée</b> et comptée comme une défaite.","If you go back to the home page now, the game is <b>conceded</b> and counted as a loss."):tl("La partie s'arrête tout de suite et compte comme une défaite.","The game ends right away and counts as a loss.")}${online()?tl(" Ton ami sera prévenu et gagnera la partie."," Your friend will be told and will win the game."):""}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" id="qgStay">${tl("Continuer la partie","Continue the game")}</button><button class="btn qgbad" id="qgQuit">${goHome?tl("Abandonner et quitter","Concede and leave"):tl("Abandonner","Concede")}</button></div>`);
     $("qgStay").onclick=closeModal;$("qgQuit").onclick=()=>abandon(goHome);
   }
   // retour à l'accueil (flèche en haut à gauche, bouton Accueil du plateau classique)
