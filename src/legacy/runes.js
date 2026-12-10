@@ -22,7 +22,7 @@ function skinRunes(root){
     const u=runeImg(d);
     if(u&&!IMG_FAIL.has(u)){el.classList.add("img");el.style.backgroundImage=`url("${u}")`;}
     el.innerHTML=`<i class="rd">${d}</i>${ex?'<i class="rx">Épuisée</i>':""}`;
-    el.title=`Rune ${DOMLABEL[d]} ${ex?"épuisée (déjà utilisée ce tour)":"prête (utilisable)"}`;
+    el.title=typeof isEN==="function"&&isEN()?`${DOMLABEL[d]} rune ${ex?"exhausted (already used this turn)":"ready (usable)"}`:`Rune ${DOMLABEL[d]} ${ex?"épuisée (déjà utilisée ce tour)":"prête (utilisable)"}`;
     // Mettre les runes prêtes devant sans changer l'ordre réel
     if(el.parentElement&&el.parentElement.classList.contains("runes")) el.style.order=ex?1:0;
   });

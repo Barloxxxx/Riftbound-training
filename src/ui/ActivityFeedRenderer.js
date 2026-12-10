@@ -12,7 +12,7 @@
       if (!game) return;
       deps.getElement("hints").innerHTML = deps.hints().map(text => `<p>${text}</p>`).join("");
       deps.getElement("log").innerHTML = game.log.slice(0, 160)
-        .map(entry => `<div class="${entry.who}">${entry.t}</div>`).join("");
+        .map(entry => `<div class="${entry.who}">${typeof global.I18N_LOG === "function" ? global.I18N_LOG(entry.t) : entry.t}</div>`).join("");
     }
 
     return Object.freeze({ render });

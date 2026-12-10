@@ -197,7 +197,7 @@ body.arena.marena .az.leg .legend .lcard.used>*{display:none!important}
   function buildRX(){NM=new Map();Object.keys(C).forEach(k=>{const n=C[k]&&C[k].name;if(n&&n.length>3&&!NM.has(n))NM.set(n,k);});
     const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");RX=new RegExp("("+[...NM.keys()].sort((a,b)=>b.length-a.length).map(esc).join("|")+")","g");}
   function logHTML(){if(!G||!G.log)return "";if(!RX)buildRX();const E_=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-    return G.log.slice(0,80).map(e=>`<div>${E_(typeof e==="string"?e:e.t).replace(RX,m=>`<span class="mlk" data-mlk="${NM.get(m)}">${m}</span>`)}</div>`).join("");}
+    return G.log.slice(0,80).map(e=>`<div>${E_((t=>typeof I18N_LOG==="function"?I18N_LOG(t):t)(typeof e==="string"?e:e.t)).replace(RX,m=>`<span class="mlk" data-mlk="${NM.get(m)}">${m}</span>`)}</div>`).join("");}
   function close(){if(sheet)sheet.classList.remove("on");}
   // pas de sélection de texte sur téléphone (appui long sur une carte)
   document.addEventListener("selectstart",e=>{if(matchMedia("(max-width:760px)").matches&&!e.target.closest?.("input,textarea,[contenteditable=true]")&&!(e.target.parentElement&&e.target.parentElement.closest("input,textarea")))e.preventDefault();},true);

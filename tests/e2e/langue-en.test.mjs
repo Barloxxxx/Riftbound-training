@@ -39,4 +39,20 @@ test("plateau traduit et partie jouable", async () => {
   assert.ok(done >= 2, "la partie avance : tour " + done);
 });
 
+test("journal de partie affiché en anglais", async () => {
+  const r = await page.eval(`(()=>{const lines=G.log.slice(0,40).map(e=>I18N_LOG(e.t));const fr=lines.filter(l=>/\\b(Tu |L'adversaire|pioche|canalise|joue |Tour \\d)/.test(l.replace(/<[^>]*>/g,"")));
+    return {n:lines.length,fr,sample:[I18N_LOG("Tu pioches 1 carte."),I18N_LOG("L'adversaire canalise 2 runes.")]}})()`);
+  assert.ok(r.n > 3, "le journal a des lignes");
+  assert.deepEqual(r.fr, [], "lignes encore en français");
+  assert.doesNotMatch(r.sample.join(" "), /pioche|canalise|adversaire/);
+});
+
+test("fenêtres de choix traduites (textes exacts et modèles)", async () => {
+  const r = await page.eval(`(()=>({a:trEN("Pas assez de runes."),b:trEN("Jouer dans ta base (2 énergie)"),c:trEN("Ambush : jouer sur Zaun Warrens (3 énergie)"),d:trEN("Oui, le redresser")}))()`);
+  assert.equal(r.a, "Not enough runes.");
+  assert.match(r.b, /^Play in your base \(2 energy\)$/);
+  assert.match(r.c, /^Ambush: play at Zaun Warrens \(3 energy\)$/);
+  assert.equal(r.d, "Yes, ready it");
+});
+
 test("aucune erreur de page", () => { assert.deepEqual(page.errors, []); });

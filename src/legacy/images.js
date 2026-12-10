@@ -130,9 +130,10 @@ const imgTag=(u,cls)=>u&&!IMG_FAIL.has(u)?`<img class="${cls}" src="${u}" alt=""
     const m=ZMAP[u]; if(!m) return "";
     const esc2=t=>String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
     if(m[0]==="c"){const c=C[m[1]];if(!c)return "";
-      const ty=c.type==="unit"?`Unité${c.might!=null?` · ${c.might} Might`:""}`:c.type==="gear"?"Équipement":c.type==="spell"?`Sort${c.speed==="reaction"||c.speed==="counter"?" · Réaction":c.speed==="action"?" · Action":""}`:"";
-      const pw=c.p?Object.entries(c.p).map(([d,n])=>`${n} rune${n>1?"s":""} ${d==="A"?"au choix":(DOMLABEL[d]||d)} à recycler`).join(" + "):"";
-      return `<b>${esc2(nm(m[1]))}</b><small>${ty}${c.e!=null?` · ${c.e} énergie`:""}${pw?" + "+pw:""}</small><p>${esc2(c.text||"Pas d'effet particulier.")}</p>${zkw(c.text,esc2)}`;}
+      const T=(x,y)=>typeof tl==="function"?tl(x,y):x;
+      const ty=c.type==="unit"?`${T("Unité","Unit")}${c.might!=null?` · ${c.might} Might`:""}`:c.type==="gear"?T("Équipement","Gear"):c.type==="spell"?`${T("Sort","Spell")}${c.speed==="reaction"||c.speed==="counter"?T(" · Réaction"," · Reaction"):c.speed==="action"?" · Action":""}`:"";
+      const pw=c.p?Object.entries(c.p).map(([d,n])=>T(`${n} rune${n>1?"s":""} ${d==="A"?"au choix":(DOMLABEL[d]||d)} à recycler`,`${n} ${d==="A"?"any":(DOMLABEL[d]||d)} rune${n>1?"s":""} to recycle`)).join(" + "):"";
+      return `<b>${esc2(nm(m[1]))}</b><small>${ty}${c.e!=null?` · ${c.e} ${T("énergie","energy")}`:""}${pw?" + "+pw:""}</small><p>${esc2(c.text||"Pas d'effet particulier.")}</p>${zkw(c.text,esc2)}`;}
     if(m[0]==="l"){const L=LEGS[m[1]];return L?`<b>${esc2(L.name)}</b><small>Légende · ${(L.doms||[]).map(d=>DOMLABEL[d]).join(" / ")}</small><p>${esc2(L.text||"")}</p>${zkw(L.text,esc2)}`:"";}
     const B=BFS[m[1]];return B?`<b>${esc2(B.name)}</b><small>Champ de bataille</small><p>${esc2(B.eff||B.text||"")}</p>`:"";
   };

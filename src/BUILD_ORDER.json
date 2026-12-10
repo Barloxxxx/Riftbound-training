@@ -2,6 +2,8 @@
   "legacy/frame.js",
   "legacy/i18n.js",
   "data/i18n_en.js",
+  "data/i18n_log_en.js",
+  "data/i18n_ui_en.js",
   "legacy/garde-fou.js",
   "legacy/engine2.js",
   "legacy/bot.js",

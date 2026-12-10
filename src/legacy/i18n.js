@@ -26,8 +26,20 @@
   // Dans le fichier publié, tous les scripts n'en font qu'un : le dictionnaire peut ne pas être encore prêt (on réessaie).
   const load=()=>{ if(dict) return true;
     try{ if(typeof I18N_EN==="undefined") return false;
-      dict=new Map(Object.entries(I18N_EN)); rx=(typeof I18N_EN_RX!=="undefined"?I18N_EN_RX:[]); return true; }
+      dict=new Map(Object.entries(I18N_EN)); rx=(typeof I18N_EN_RX!=="undefined"?I18N_EN_RX:[]).slice();
+      // fenêtres de partie (data/i18n_ui_en.js) : textes exacts, et modèles {0}, {1}… pour les morceaux variables
+      try{ if(typeof I18N_UI_EN!=="undefined") for(const [fr,en] of I18N_UI_EN){
+        if(!/\{\d\}/.test(fr)){ if(!dict.has(fr)) dict.set(fr,en); continue; }
+        const src="^"+fr.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\\\{(\d)\\\}/g,"(.+?)")+"$";
+        const order=[...fr.matchAll(/\{(\d)\}/g)].map(m=>+m[1]);
+        rx.push([new RegExp(src),(...m)=>{ const caps=m.slice(1,1+order.length); const v={}; order.forEach((k,i)=>{ v[k]=caps[i]; });
+          return en.replace(/\{(\d)\}/g,(x,k)=>{ const c=v[k]; if(c==null) return ""; const r=tr(c); return r!=null?r.trim():c; }); }]);
+      } }catch(e){}
+      return true; }
     catch(e){ dict=null; return false; } };
+  // dernier recours, seulement dans les fenêtres de partie : expressions courantes (voir data/i18n_log_en.js)
+  const GAMEBOX="#mbox,#tgtbar,#tgttext,#toast,#combatbox,.rbchain,#log";
+  const fallback=t=>{ try{ if(typeof I18N_LOG_EN!=="function"||!FRCH.test(t)) return null; const r=I18N_LOG_EN(t,"fb"); return r&&r!==t&&!FRCH.test(r)?r:null; }catch(e){ return null; } };
 
   function tr(s){
     if(!s) return null;
@@ -42,9 +54,14 @@
     return a+en+b;
   }
   window.trEN=s=>{ if(!load()) return s; const r=tr(String(s)); return r==null?s:r; };
+  const trBox=s=>{ if(!load()) return s; const t=String(s); const r=tr(t); if(r!=null) return r; const f=t.length<300?fallback(t.trim()):null; return f!=null?f:t; };
+  // journal de partie : traduit à l'affichage (la partie garde ses phrases françaises)
+  window.I18N_LOG=t=>{ try{ return typeof I18N_LOG_EN==="function"?I18N_LOG_EN(t):t; }catch(e){ return t; } };
 
   function doText(n){ const p=n.parentNode; if(!p||SKIP.has(p.nodeName)||(p.closest&&p.closest("[data-noi18n]"))) return;
-    const r=tr(n.nodeValue); if(r!=null&&r!==n.nodeValue) n.nodeValue=r; }
+    let r=tr(n.nodeValue);
+    if(r==null&&n.nodeValue.length<220&&p.closest&&p.closest(GAMEBOX)){ const f=fallback(n.nodeValue.trim()); if(f!=null){ const v=n.nodeValue; r=v.match(/^\s*/)[0]+f+v.match(/\s*$/)[0]; } }
+    if(r!=null&&r!==n.nodeValue) n.nodeValue=r; }
   function doEl(el){
     if(el.nodeType!==1||SKIP.has(el.nodeName)||(el.closest&&el.closest("[data-noi18n]"))) return;
     for(const a of ATTRS){ const v=el.getAttribute(a); if(v){ const r=tr(v); if(r!=null&&r!==v) el.setAttribute(a,r); } }
@@ -76,7 +93,7 @@
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else setTimeout(start,0);
 
   // Boîtes natives (alert / confirm / prompt) : texte traduit aussi
-  for(const f of ["alert","confirm","prompt"]){ const o=window[f]; if(typeof o==="function") window[f]=function(msg,...r){ return o.call(window,window.trEN(msg),...r); }; }
+  for(const f of ["alert","confirm","prompt"]){ const o=window[f]; if(typeof o==="function") window[f]=function(msg,...r){ return o.call(window,trBox(msg),...r); }; }
 })();
 
 // Cartes en anglais : texte officiel tiré des données des extensions (appelé par legacy/fr_texts.js à la place des textes français).

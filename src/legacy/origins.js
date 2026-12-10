@@ -14,7 +14,7 @@ const hasTag=(k,t)=>(C[k].tags||[]).includes(t);
 function cleanText(t){
   if(!t) return "";
   return t.replace(/:rb_might:/g,"Might").replace(/:rb_rune_rainbow:/g,"[A]").replace(/:rb_exhaust:/g,"[↷]")
-    .replace(/:rb_energy_(\d+):/g,"$1 énergie").replace(/:rb_rune_(\w+):/g,(m,d)=>"["+d[0].toUpperCase()+d.slice(1)+"]")
+    .replace(/:rb_energy_(\d+):/g,typeof isEN==="function"&&isEN()?"[$1]":"$1 énergie").replace(/:rb_rune_(\w+):/g,(m,d)=>"["+d[0].toUpperCase()+d.slice(1)+"]")
     .replace(/\\u0026gt;/g,"").replace(/&#x27;/g,"'").replace(/\)(?=[A-Z\[])/g,") ");
 }
 
