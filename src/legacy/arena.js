@@ -98,6 +98,8 @@ body.arena #arena>.zone{background:none!important;border:0!important;box-shadow:
 body.arena .rfhead{min-height:0!important;padding:0 2px!important;gap:10px!important;align-items:center!important}
 body.arena .rfhead .rfport{width:30px!important;height:40px!important}
 body.arena .rfhead .rfrunes,body.arena .rfhead .rfbase,body.arena .rfhead .rfbtns:empty{display:none!important}
+body.arena .az .legend .lcard{position:relative}
+body.arena .az .legend .lcard>.pill.xp{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:2;margin:0;padding:2px 8px;font:800 12px/1.2 var(--body-font,system-ui),sans-serif;background:rgba(10,12,20,.88);border:1px solid var(--gold,#d9b45f);color:var(--gold,#d9b45f);border-radius:999px;white-space:nowrap;pointer-events:auto}
 body.arena .rfop .side,body.arena .rfme .side{display:none!important}
 body.arena .arow{display:grid;grid-template-columns:minmax(250px,1.25fr) minmax(0,2fr) minmax(220px,1.15fr) 92px 92px 84px;gap:8px;margin-top:6px}
 body.arena .az{position:relative;border-radius:12px;background:#ffffff08;border:1px solid #ffffff14;padding:22px 8px 8px;min-height:150px;display:flex;flex-direction:column;min-width:0}
@@ -142,7 +144,7 @@ body.arena .rfhead .rfport{width:24px!important;height:32px!important}
 body.arena .az{min-height:128px;padding-top:20px}
 body.arena .az .legend>*{flex:0 0 78px!important;width:78px!important}
 body.arena .az .legend .lcard{padding:0!important}
-body.arena .az .legend .lcard>:not(.art):not(button),body.arena .az .legend .hcard.img>:not(.art){display:none!important}
+body.arena .az .legend .lcard>:not(.art):not(button):not(.xp),body.arena .az .legend .hcard.img>:not(.art){display:none!important}
 body.arena .az .legend .lcard{position:relative;overflow:visible!important}
 body.arena .az .legend .lcard>button{position:absolute;left:0;bottom:-8px;transform:none;font-size:10px!important;padding:3px 7px!important;white-space:nowrap;z-index:4;max-width:150px;overflow:hidden;text-overflow:ellipsis}
 body.arena .az .legend .lcard.img{aspect-ratio:744/1039;height:auto!important}

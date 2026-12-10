@@ -82,6 +82,8 @@
  body.rbfit:not(.athome) #rb-panel-log h3{margin:0 0 6px!important}
  body.rbfit:not(.athome) #rb-panel-log .log{flex:1 1 auto;min-height:0;max-height:none!important;overflow:auto}
 }
+/* ta main : les cartes dépassent moins du bas de l'écran, on les voit presque en entier */
+@media ${MQ} and (min-height:860px){ body.rbfit:not(.athome) #hand{height:168px!important} }
 @media ${MQ} and (min-width:1600px){
  body.rbfit:not(.athome) .app{grid-template-columns:minmax(0,1fr) 300px!important}
  body.rbfit:not(.athome) .az{min-height:108px!important}
@@ -103,9 +105,11 @@
    qui restait vide sur les champs de bataille (les champs gardent de quoi poser une rangée d'unités de chaque côté) */
 @media ${MQ}{
  body.rbfit:not(.athome) .arow{zoom:1!important}
- body.rbfit:not(.athome) #bfs{flex:0 0 auto!important}
+ /* les rangées des joueurs gardent leur taille ; un champ de bataille rempli défile à l'intérieur au lieu de les écraser */
+ body.rbfit:not(.athome) #bfs{flex:1 1 0!important;min-height:0!important;align-items:stretch!important}
+ body.rbfit:not(.athome) #bfs .bf{min-height:0!important;overflow-y:auto!important;scrollbar-width:thin}
  body.rbfit:not(.athome) #bfs .bf .lane{min-height:clamp(64px,11vh,150px)!important}
- body.rbfit:not(.athome) #arena>.zone{flex:1 1 0!important;display:flex!important;flex-direction:column!important;min-height:0}
+ body.rbfit:not(.athome) #arena>.zone{flex:0 0 auto!important;display:flex!important;flex-direction:column!important}
  /* ta rangée contient aussi la main : même hauteur de rangée que l'adversaire */
  body.rbfit:not(.athome) #arena>.zone.rfme{flex-basis:132px!important}
  body.rbfit:not(.athome) #arena>.zone>.arow{flex:1 1 auto;grid-auto-rows:minmax(0,1fr)!important}
