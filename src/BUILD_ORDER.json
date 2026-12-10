@@ -92,5 +92,8 @@
   "legacy/combat-fx.js",
   "legacy/card-fx.js",
   "legacy/regroupe-unites.js",
-  "legacy/layout_fit.js"
+  "legacy/layout_fit.js",
+  "legacy/chain_panel.js",
+  "legacy/legal.js",
+  "legacy/feedback.js"
 ]

@@ -115,7 +115,7 @@ function homeTab(t,p,inGame){
           <button class="btn primary hinv" id="hfriends">Inviter</button></section>
       </div>
     </div>
-    <footer class="hfoot">Simulateur d'entraînement non officiel, fait par un fan. Riftbound et ses visuels appartiennent à Riot Games.</footer>`;
+    <footer class="hfoot">Simulateur d'entraînement non officiel, fait par un fan. Riftbound et ses visuels appartiennent à Riot Games. · <a href="#a-propos-regles" data-legal="regles">Règles et sources</a> · <a href="#" data-retour="bug">Signaler un bug</a> · <a href="#mentions-legales" data-legal="edit">Mentions légales</a> · <a href="#mentions-legales-data" data-legal="data">Confidentialité</a></footer>`;
   }
   if(t==="decks"){
     const decks=loadDecks();
@@ -158,7 +158,7 @@ function homeTab(t,p,inGame){
   if(t==="options"){
     return `<section class="hpanel"><h3>Options</h3>
       <div class="hrow"><button class="btn" id="hoclear">Effacer toutes mes données (profil, decks, amis)</button></div>
-      <p class="sum">Simulateur d'entraînement non officiel, fait par un fan. Riftbound et ses visuels appartiennent à Riot Games.</p></section>`;
+      <p class="sum">Simulateur d'entraînement non officiel, fait par un fan. Riftbound et ses visuels appartiennent à Riot Games.</p><div class="hrow"><button class="btn" data-retour="bug">🐞 Signaler un bug ou une idée</button><button class="btn" data-legal="regles">Règles et sources</button><button class="btn" data-legal="edit">Mentions légales</button><button class="btn" data-legal="data">Confidentialité et données</button><button class="btn" data-legal="cred">Crédits</button></div></section>`;
   }
   return "";
 }

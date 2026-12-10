@@ -41,12 +41,11 @@
   const st=document.createElement("style");
   st.textContent=`
 @media ${MQ}{
- body.rbfit:not(.athome){overflow:hidden}
- body.rbfit:not(.athome) .app{max-width:none;padding:6px 12px;gap:8px 10px;grid-template-columns:minmax(0,1fr) 264px!important;grid-template-rows:auto var(--fitH)!important;align-content:start!important;height:100vh;box-sizing:border-box}
+ body.rbfit:not(.athome) .app{max-width:none;padding:6px 12px;gap:8px 10px;grid-template-columns:minmax(0,1fr) 264px!important;grid-template-rows:auto minmax(var(--fitH),auto)!important;align-content:start!important;min-height:100vh;box-sizing:border-box}
  body.rbfit:not(.athome) #bfs .bf>*{flex-shrink:0!important}
  body.rbfit:not(.athome) .app>.top{padding:4px 14px!important;min-height:0!important;margin:0!important}
  body.rbfit:not(.athome) .app>.top .scores.rfsc{padding:3px 12px}
- body.rbfit:not(.athome) .app>.board,body.rbfit:not(.athome) #arena{height:var(--fitH)!important;min-height:0!important}
+ body.rbfit:not(.athome) .app>.board,body.rbfit:not(.athome) #arena{height:auto!important;min-height:var(--fitH)!important}
  body.rbfit:not(.athome) #arena{padding:8px!important;gap:6px!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;width:100%!important;min-width:0}
  /* rangées des joueurs */
  body.rbfit:not(.athome) #arena>.zone{flex:none}
@@ -63,15 +62,15 @@
  body.rbfit:not(.athome) .apile{width:44px!important}
  body.rbfit:not(.athome) .az.pile .azl{left:0!important;right:0;text-align:center}
  /* champs de bataille : toute la place restante */
- body.rbfit:not(.athome) #bfs{flex:1 1 auto!important;min-height:0!important;grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important}
- body.rbfit:not(.athome) #bfs .bf{min-height:0!important;max-height:100%;height:100%;box-sizing:border-box;overflow:hidden auto;scrollbar-width:thin}
+ /* champs de bataille : la place restante, sans défilement interne ni rognage (la page s'allonge si un combat est très chargé) */
+ body.rbfit:not(.athome) #bfs{flex:1 1 auto!important;align-items:stretch!important}
  body.rbfit:not(.athome) #bfs .bfart{max-height:56px;overflow:hidden}
  /* main : posée en bas, les cartes dépassent de l'écran et se lèvent au survol */
  body.rbfit:not(.athome) .rfhandhead{display:none!important}
  body.rbfit:not(.athome) #hand{height:132px!important;flex:none;margin:0 -8px -8px!important}
  /* colonne de droite */
- body.rbfit:not(.athome) .app>aside{height:var(--fitH)!important;min-height:0;display:flex!important;flex-direction:column;gap:8px!important;overflow:hidden}
- body.rbfit:not(.athome) .app>aside>.panel{margin:0!important}
+ body.rbfit:not(.athome) .app>aside{height:var(--fitH)!important;min-height:0;display:flex!important;flex-direction:column;gap:8px!important;overflow:hidden auto;position:sticky;top:6px}
+ body.rbfit:not(.athome) .app>aside>.panel{margin:0!important;flex:none}
  body.rbfit:not(.athome) .app>aside .mactbar{flex:none;padding:10px 12px!important}
  body.rbfit:not(.athome) .app>aside .mactbar h3{display:none}
  body.rbfit:not(.athome) .app>aside .mactbar .actions{gap:6px!important}
@@ -89,9 +88,16 @@
  body.rbfit:not(.athome) .arow{zoom:.9}
  body.rbfit:not(.athome) #hand{height:160px!important}
 }
+@media ${MQ} and (max-height:899px){
+ /* écran de portable : unités un peu plus petites sur les champs, en-tête des champs plus serré, main plus basse */
+ body.rbfit:not(.athome) #bfs .bf .lane{zoom:.8}
+ body.rbfit:not(.athome) #bfs .bf .bfhead{min-height:0!important}
+ body.rbfit:not(.athome) #bfs .bf{gap:6px!important;padding:8px 10px!important}
+ body.rbfit:not(.athome) #hand{height:110px!important}
+}
 @media ${MQ} and (min-height:900px){
- body.rbfit:not(.athome) #bfs .bf .lane{zoom:1.3}
- body.rbfit:not(.athome) #bfs .bfart{max-height:80px}
+ body.rbfit:not(.athome) #bfs .bfart{max-height:none}
+ body.rbfit:not(.athome) #bfs .bf .lane{min-height:56px!important;padding-top:8px!important;padding-bottom:8px!important}
 }
 `;
   document.head.appendChild(st);
