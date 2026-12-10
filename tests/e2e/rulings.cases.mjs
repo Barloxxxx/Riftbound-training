@@ -100,4 +100,6 @@ export default [
   // mise en place de Repeat et le supprimait ; corrigé en phase 3 (correction ramenée dans la définition de la carte).
   { card: "Bellows Breath", rule: "garde son Repeat imprimé après la correction FAQ 168",
     js: "G.P.runes=Array.from({length:6},()=>({dom:'M',ready:true}));const e=mkUnit('o210','O',true);G.bfs[0].units.push(e);let asked=null;chooseUnit=async(s,o)=>allUnits().filter(o.filter)[0]||null;chooseOpt=async(s,o)=>{asked=o.title;return false;};await FX.s080.run('P',[],{});return [[e.dmg>=1,/Repeat/.test(asked||'')],[true,true]];" }, // >= 1 : le champ tiré au sort (ex. Frozen Fortress) peut ajouter ses propres dégâts
+  { card: "Switcheroo", rule: "échange la Might actuelle, Assault d un attaquant compris (RiftJudge, ruling 10883 : Shield compté)",
+    js: "G.bfs.forEach(b=>b.key='test');G.bfs[0].units=[];const p=mkUnit('pyke','P',true),st=mkUnit('stranger','O',true);p.assault=3;G.bfs[0].units.push(p,st);G.combat={b:0,att:'P',done:()=>{}};try{const m0=[might(p,true),might(st,false)];await FX.switch.run('O',[st,p]);return [[m0,might(st,false),might(p,true)],[[5,2],5,2]];}finally{G.combat=null;}" },
 ];
