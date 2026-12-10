@@ -153,7 +153,10 @@ const ODEF={
   "097":{f:{hidden:true},x:{onPlay:async(u,s,ctx)=>{const t=await chooseUnit(s,{prompt:"Blastcone Fae : choisis une unité (−2 Might ce tour-ci).",filter:x=>!ctx.fromHidden||bfOf(x)===bfOf(u),optional:true,ai:c=>strongestOf(c.filter(x=>x.owner!==s))});if(t){minus1(t,2);log(`${nm(t.k)} −2 Might ce tour-ci (minimum 1).`,s);}}}},
   "100":{f:{vision:true}},
   "102":{f:{speed:"action"},x:{tg:[{who:"friendly",prompt:"Portal Rescue : choisis une unité alliée à rejouer dans sa base."}],run:async(s,T)=>{const u=T[0];removeUnit(u);if(C[u.k].token)return;log(`Portal Rescue : ${nm(u.k)} est bannie puis rejouée.`,s);await putUnit(u.owner,u.k);},hyp:(s,T)=>({remove:new Set([T[0].uid])}),hypCost:3}},
-  "105":{f:{},x:{tg:[{who:"enemy",prompt:"Singularity : 1ʳᵉ unité (6 dégâts)."},{who:"enemy",notSame:true,prompt:"Singularity : 2ᵉ unité (6 dégâts)."}],run:async(s,T)=>{T.forEach(u=>{if(locate(u.uid))spellDamage(u,6);});},aiMain:s=>{const e=noDeflect(unitsOf(ENEMY(s)),s).sort((a,b)=>might(b)-might(a));return e.length>=2?[e[0],e[1]]:null;}}},
+  "105":{f:{},x:{tg:[{who:"any",prompt:tl("Singularity : 1ʳᵉ unité (6 dégâts).","Singularity: 1st unit (6 damage).")}],run:async(s,T)=>{const L=T.slice(0,2);
+    /* « jusqu'à 2 unités », n'importe lesquelles : la 2ᵉ est facultative */
+    if(L.length<2){const t=await chooseUnit(s,{prompt:tl("Singularity : 2ᵉ unité (6 dégâts) — Annuler pour n'en viser qu'une.","Singularity: 2nd unit (6 damage) — Cancel to target only one."),filter:x=>!L.includes(x),optional:true,ai:c=>noDeflect(c.filter(x=>x.owner!==s),s).sort((a,b)=>might(b)-might(a))[0]||null});if(t)L.push(t);}
+    L.forEach(u=>{if(locate(u.uid))spellDamage(u,6);});},aiMain:s=>{const e=noDeflect(unitsOf(ENEMY(s)),s).sort((a,b)=>might(b)-might(a));return e.length>=2?[e[0],e[1]]:null;}}},
   "108":{f:{speed:"reaction"},x:{tg:[{who:"friendly",prompt:"Convergent Mutation : choisis l'unité qui grandit."},{who:"friendly",notSame:true,prompt:"Convergent Mutation : choisis l'unité de référence."}],run:async(s,T)=>{const d=might(T[1])-might(T[0]);if(d>0){T[0].mods.push(d);log(`${nm(T[0].k)} passe à ${might(T[0])} Might ce tour-ci.`,s);}},hyp:(s,T)=>({plus:{[T[0].uid]:Math.max(0,might(T[1])-might(T[0]))}})}},
   "114":{f:{},x:SP.draw(4,{label:"Progress Day"})},
   "116":{f:{acc:"M"}},

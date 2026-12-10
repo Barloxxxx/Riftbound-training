@@ -146,7 +146,11 @@ const ODEF2={
   "184":{f:{},x:{gact:{label:"1 énergie, épuiser : rappeler une unité alliée à sa base",cost:{e:1,p:{}},can:(g,s)=>g.ready&&unitsOf(s).some(atBF),run:async(g,s)=>{const t=await chooseUnit(s,{prompt:"The Syren : renvoie une unité alliée d'un champ à sa base.",filter:x=>x.owner===s&&atBF(x),ai:c=>weakestOf(c)});if(t)await moveFx(s,t,-1,"The Syren");},ai:()=>false}}},
   "186":{f:{},x:{gact:{label:"1 Chaos, épuiser : détruire (pioche 1 + 1 rune)",cost:{e:0,p:{Ch:1}},can:g=>g.ready,run:async(g,s)=>{killGearRef({s,k:g.k,kind:"board",g},"Treasure Trove");},ai:(g,s)=>G[s].hand.length<=2}}},
   "207":{f:{speed:"reaction",buffFree:true},x:SP.pump(3,{who:"any"})},
-  "212":{f:{},x:{onPlayGear:async(g,s)=>{recruits(s,1,-1,"Forge of the Future");},gact:{label:"Détruire : recycler jusqu'à 4 cartes des défausses",tap:false,can:()=>true,run:async(g,s)=>{killGearRef({s,k:g.k,kind:"board",g},"Forge of the Future");let n=0;for(const p of [ENEMY(s),s])while(n<4&&G[p].trash.length){G[p].deck.push(G[p].trash.pop());n++;}log(`Forge of the Future : ${n} carte(s) recyclée(s).`,s);recycled(s);},ai:()=>false}}},
+  "212":{f:{},x:{onPlayGear:async(g,s)=>{recruits(s,1,-1,"Forge of the Future");},gact:{label:"Détruire : recycler jusqu'à 4 cartes des défausses",tap:false,can:()=>true,run:async(g,s)=>{killGearRef({s,k:g.k,kind:"board",g},"Forge of the Future");let n=0;
+    /* « jusqu'à 4 cartes des défausses » : le joueur choisit lesquelles (le bot prend la défausse adverse) */
+    for(;n<4;){const L=[];for(const p of [ENEMY(s),s])G[p].trash.forEach((k,j)=>L.push({p,k,j}));if(!L.length)break;
+      const c=await chooseOpt(s,{title:"Forge of the Future",body:tl(`Carte ${n+1}/4 à recycler (sous le deck de son propriétaire) ?`,`Card ${n+1}/4 to recycle (to the bottom of its owner's deck)?`),options:L.map((x,i)=>({label:`${nm(x.k)} (${x.p===s?tl("à toi","yours"):tl("adverse","opponent's")})`,value:i})).concat([{label:tl("Arrêter","Stop"),value:-1}]),ai:o=>{const i=L.findIndex(x=>x.p!==s);return i<0?-1:i;}});
+      if(c==null||c<0)break;const x=L[c];G[x.p].deck.push(G[x.p].trash.splice(x.j,1)[0]);n++;}log(`Forge of the Future : ${n} carte(s) recyclée(s).`,s);recycled(s);},ai:()=>false}}},
   "224":{f:{speed:"action"},x:{run:async(s)=>{const r=await chooseGear(s,()=>true,"Salvage : détruire un équipement ?");if(r)killGearRef(r,"Salvage");drawN(s,1,"Salvage");},aiMain:s=>[]}},
   "227":{f:{}},
   "228":{f:{}},
