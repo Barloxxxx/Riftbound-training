@@ -28,7 +28,10 @@
     try{ if(typeof I18N_EN==="undefined") return false;
       dict=new Map(Object.entries(I18N_EN)); rx=(typeof I18N_EN_RX!=="undefined"?I18N_EN_RX:[]).slice();
       // fenêtres de partie (data/i18n_ui_en.js) : textes exacts, et modèles {0}, {1}… pour les morceaux variables
-      try{ if(typeof I18N_UI_EN!=="undefined") for(const [fr,en] of I18N_UI_EN){
+      // étape 3 (data/i18n_s3_en.js) : textes exacts et modèles
+      try{ if(typeof I18N_S3_EN!=="undefined") for(const [fr,en] of Object.entries(I18N_S3_EN)) if(!dict.has(fr)) dict.set(fr,en); }catch(e){}
+      const UI=[...(typeof I18N_UI_EN!=="undefined"?I18N_UI_EN:[]),...(typeof I18N_S3_TPL!=="undefined"?I18N_S3_TPL:[])];
+      try{ for(const [fr,en] of UI){
         if(!/\{\d\}/.test(fr)){ if(!dict.has(fr)) dict.set(fr,en); continue; }
         const src="^"+fr.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\\\{(\d)\\\}/g,"(.+?)")+"$";
         const order=[...fr.matchAll(/\{(\d)\}/g)].map(m=>+m[1]);

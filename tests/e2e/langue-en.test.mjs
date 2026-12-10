@@ -55,4 +55,17 @@ test("fenêtres de choix traduites (textes exacts et modèles)", async () => {
   assert.equal(r.d, "Yes, ready it");
 });
 
+test("étape 3 : guides de decks, combos, puzzles, didacticiel et guide des termes en anglais", async () => {
+  const r = await page.eval(`(async()=>{const FR=/[àâçéèêîôû]|\\b(les|des|une|tu|ton|pour|avec|dans)\\b/i;const bad=[];
+    const scan=(o,p,d=0)=>{if(!o||d>7)return;if(typeof o==="string"){if(FR.test(o))bad.push(p+": "+o.slice(0,80));return;}if(typeof o==="object")for(const k of Object.keys(o)){if(["name","id","diff","deck","re"].includes(k))continue;const v=o[k];if(typeof v!=="function")scan(v,p+"."+k,d+1);}};
+    scan(META_GUIDES,"MG");scan(COMBOS,"CB");scan(PUZZLES,"PZ");scan(LESSONS,"LS");scan(SCENES,"SC");scan(DECK_SCENES,"DS");scan(DSTEPS,"DST");scan(GLOSSARY,"GL");
+    for(const g of GUIDE) if(FR.test(g[3])) bad.push("GU: "+g[3].slice(0,80));
+    showTutoHub();await new Promise(r=>setTimeout(r,400));const hub=document.getElementById("mbox").innerText;closeModal();
+    return {bad:bad.slice(0,10),n:bad.length,hub,tpl:trEN("2/11 vus"),style:DECKS.m_kaisa&&DECKS.m_kaisa.style}})()`);
+  assert.deepEqual(r.bad, [], r.n + " textes encore en français");
+  assert.match(r.hub, /Animated rules/);
+  assert.equal(r.tpl, "2/11 seen");
+  if (r.style) assert.doesNotMatch(r.style, /retire tout/);
+});
+
 test("aucune erreur de page", () => { assert.deepEqual(page.errors, []); });
