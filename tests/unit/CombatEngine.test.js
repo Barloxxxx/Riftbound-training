@@ -90,7 +90,7 @@ test("déclenche les capacités d'attaque, les hooks et le bonus fortifié", asy
   const { engine, calls } = setup({
     state, cards: definitions,
     chooseUnit: choice => choice.prompt.startsWith("Vi") ? defender : defender,
-    chooseOption: () => true
+    chooseOption: choice => (choice.options || []).some(o => o.value === "all") ? "all" : true
   });
   const response = await engine.startCombat(0, "P");
   assert.deepEqual(calls.clear, ["un combat a eu lieu"]);
@@ -233,4 +233,23 @@ test("les pages délèguent CombatEngine et le service worker le précharge", ()
   const worker = readWorker();
   assert.match(worker, /const V="[0-9a-f]{10}"/);
   assert.ok(worker.includes('"./src/engine/CombatEngine.js"'));
+});
+
+test("Azir, Sovereign : le joueur choisit quels jetons le suivent", async () => {
+  const azir = unit("azirS", "P"), t1 = unit("token", "P"), t2 = unit("token", "P"), defender = unit("target", "O");
+  const state = {
+    P: { base: [t1, t2], gear: [] }, O: { base: [], gear: [] },
+    bfs: [{ name: "Champ", key: "x", ctrl: "O", units: [azir, defender] }],
+    combat: null, prio: null, active: "P", st: {}
+  };
+  let asked = 0;
+  const { engine } = setup({
+    state, cards: { azirS: {}, target: {}, token: { token: true } },
+    chooseOption: () => "pick",
+    chooseUnit: choice => (choice.prompt.startsWith("Azir") ? (asked++ === 0 ? t2 : null) : null)
+  });
+  await engine.startCombat(0, "P");
+  assert.equal(state.bfs[0].units.includes(t2), true, "le jeton choisi rejoint l'attaque");
+  assert.equal(state.bfs[0].units.includes(t1), false, "l'autre jeton reste en base");
+  assert.equal(state.P.base.includes(t1), true);
 });

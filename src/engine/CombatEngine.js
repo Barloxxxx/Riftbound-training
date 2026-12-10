@@ -47,15 +47,31 @@
         if (unit.k === "azirS") {
           const tokens = deps.unitsOf(attacker).filter(candidate => deps.cards[candidate.k].token && deps.bfOf(candidate) !== index);
           if (tokens.length) {
-            const moveTokens = await deps.chooseOption(attacker, {
-              title: "Azir attaque",
-              body: `Déplacer tes ${tokens.length} jeton(s) sur ${battlefield.name} pour qu'ils rejoignent l'attaque ?`,
-              options: [{ label: "Oui", value: true }, { label: "Non", value: false }],
-              ai: () => true
+            const T = (fr, en) => (typeof tl === "function" ? tl(fr, en) : fr);
+            // « autant de tes unités créées que tu le désires » : toutes, aucune ou une sélection
+            const mode = await deps.chooseOption(attacker, {
+              title: T("Azir attaque", "Azir attacks"),
+              body: T(`Quels jetons déplacer sur ${battlefield.name} pour rejoindre l'attaque ? (${tokens.length} disponible(s))`, `Which tokens move to ${battlefield.name} to join the attack? (${tokens.length} available)`),
+              options: [{ label: T("Tous", "All"), value: "all" }, { label: T("Choisir un par un", "Choose one by one"), value: "pick" }, { label: T("Aucun", "None"), value: "none" }],
+              ai: () => "all"
             });
-            if (moveTokens) {
-              tokens.forEach(token => { deps.removeUnit(token); battlefield.units.push(token); });
-              deps.log(`Azir attaque : ${tokens.length} jeton(s) le rejoignent.`, attacker);
+            let moved = [];
+            if (mode === "all") moved = tokens.slice();
+            else if (mode === "pick") {
+              for (;;) {
+                const left = tokens.filter(t => !moved.includes(t));
+                if (!left.length) break;
+                const pick = await deps.chooseUnit(attacker, {
+                  prompt: T(`Azir : choisis un jeton à déplacer sur ${battlefield.name} (Annuler pour terminer)`, `Azir: choose a token to move to ${battlefield.name} (Cancel to finish)`),
+                  filter: u => left.includes(u), optional: true, ai: c => c[0]
+                });
+                if (!pick) break;
+                moved.push(pick);
+              }
+            }
+            if (moved.length) {
+              moved.forEach(token => { deps.removeUnit(token); battlefield.units.push(token); });
+              deps.log(`Azir attaque : ${moved.length} jeton(s) le rejoignent.`, attacker);
             }
           }
         }
