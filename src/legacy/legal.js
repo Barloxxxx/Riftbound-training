@@ -42,7 +42,7 @@ Ces services, comme tout serveur, voient ton adresse IP le temps de la connexion
 <h4>Contenus chargés depuis d'autres sites</h4>
 <p>Les images des cartes viennent du serveur d'images de Riot Games (et, pour quelques jetons, du wiki League of Legends), les polices de caractères de Google Fonts et certaines bibliothèques de unpkg.com. Pour les afficher, ton navigateur contacte ces sites, qui voient donc ton adresse IP.</p>
 <h4>Quand tu signales un bug</h4>
-<p>Quand tu cliques sur « Envoyer » dans « Signaler », ton message, le contact que tu choisis de donner (facultatif) et, si tu le laisses coché, l'état de la partie (tour, cartes sur le plateau, journal) nous sont transmis par e-mail à riftboundtraining@gmail.com, via le service FormSubmit (formsubmit.co). Ils servent uniquement à corriger le problème et à te répondre.</p>
+<p>Quand tu cliques sur « Envoyer » dans « Signaler », ton message, le contact que tu choisis de donner (facultatif) et, si tu le laisses coché, l'état de la partie (tour, cartes sur le plateau, journal), ainsi que l'image que tu ajoutes éventuellement, nous sont transmis par e-mail à riftboundtraining@gmail.com, via le service FormSubmit (formsubmit.co). Ils servent uniquement à corriger le problème et à te répondre.</p>
 <h4>Tes droits</h4>
 <p>En dehors des retours que tu nous envoies, le site ne détient aucune donnée sur toi : tout est dans ton navigateur et sous ton contrôle. Pour faire effacer un e-mail envoyé, écris à riftboundtraining@gmail.com. Pour une question sur les services cités ci-dessus, adresse-toi à eux directement. Tu peux aussi saisir la CNIL (cnil.fr).</p>`],
     ["ip","Propriété intellectuelle",`
