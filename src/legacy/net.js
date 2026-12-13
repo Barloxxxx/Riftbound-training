@@ -15,25 +15,6 @@ function netAttach(conn){
   conn.on("data",d=>{let m;try{m=typeof d==="string"?JSON.parse(d):d;}catch(e){return;}netOnMessage(m);});
   conn.on("close",()=>{if(NET.conn===conn){NET.conn=null;toast(NET.role==="host"?"Ton ami s'est déconnecté. Il peut rouvrir le lien pour revenir dans la partie.":"Connexion perdue avec l'hôte. Recharge la page avec le même lien pour revenir.");netBanner();}});
 }
-// Bac à sable : deux fenêtres du même navigateur reliées sans internet (BroadcastChannel)
-function localConn(){
-  const h={data:[],close:[]}, ch=new BroadcastChannel("rbtrain-bac-"+NET.code), me=NET.role;
-  ch.onmessage=e=>{const m=e.data;if(m&&m.from!==me)h.data.forEach(f=>f(m.t));};
-  addEventListener("beforeunload",()=>{try{ch.postMessage({from:me,t:JSON.stringify({t:"left"})});}catch(e){}});
-  return {open:true,local:true,on:(ev,fn)=>{(h[ev]||(h[ev]=[])).push(fn);},send:t=>ch.postMessage({from:me,t}),close:()=>{try{ch.close();}catch(e){}}};
-}
-function openBacWindow(){
-  const u=location.pathname+"?bac="+NET.code;
-  const w=window.open(u,"rb_bac_"+NET.code,"width="+Math.max(900,Math.round(screen.availWidth/2))+",height="+screen.availHeight);
-  if(!w) toast(tl("Ta fenêtre a été bloquée : autorise les fenêtres pour ce site, ou clique « Ouvrir la 2ᵉ fenêtre ».","The window was blocked: allow pop-ups for this site, or click \"Open the 2nd window\"."));
-}
-function showBacWaiting(){
-  $("mbox").innerHTML=`<h2>${tl("Bac à sable","Sandbox")}</h2>
-   <p>${tl("Une 2ᵉ fenêtre s'ouvre : tu y joues l'adversaire. Choisis-y son deck et la partie démarre.","A 2nd window opens: you play the opponent there. Choose its deck and the game starts.")}</p>
-   <p class="sum">${tl("Astuce : mets les deux fenêtres côte à côte. Chaque fenêtre est un joueur.","Tip: put both windows side by side. Each window is one player.")}</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="nbacw">${tl("Ouvrir la 2ᵉ fenêtre","Open the 2nd window")}</button>${NET_HOME_BTN}</div>`;
-  $("mbox").dataset.lobby="1"; $("nbacw").onclick=openBacWindow;
-}
 // Transport de test (deux iframes reliées par la page parente)
 function mockConn(){
   const h={},c={open:true,on:(ev,fn)=>{h[ev]=fn;},send:t=>parent.postMessage({mock:1,from:NET.role,t},"*")};
@@ -383,11 +364,6 @@ function showNetLobby(mode,codeIn){
        <div style="margin-top:10px;display:flex;gap:8px"><button class="btn primary" id="ngo">Rejoindre</button><button class="btn" id="nback">Retour</button></div><p class="sum" id="nstat"></p>`;
       $("ngo").onclick=()=>{const c=$("ncode").value.trim().toLowerCase();if(!/^[a-z0-9]{5}$/.test(c)){$("nstat").textContent="Le code fait 5 caractères.";return;}joinGame(c,deck);};
       $("nback").onclick=()=>showNetLobby("menu");
-    } else if(mode==="bac"){
-      $("mbox").innerHTML=`<h2>${tl("Bac à sable","Sandbox")}</h2><p>${tl("Tu joues les deux joueurs, chacun dans sa fenêtre, pour tester des interactions. Rien n'est envoyé sur internet.","You play both players, each in its own window, to test interactions. Nothing is sent over the internet.")}</p><h3>${tl("Deck du joueur 1 (cette fenêtre)","Player 1 deck (this window)")}</h3>${deckGridHTML("nd",deck,NET.moreDecks)}
-       <div style="margin-top:10px;display:flex;gap:8px"><button class="btn primary" id="ngo">${tl("Lancer le bac à sable","Start the sandbox")}</button><button class="btn" id="nback">${tl("Retour","Back")}</button></div><p class="sum" id="nstat"></p>`;
-      $("ngo").onclick=()=>createGame(deck);
-      $("nback").onclick=()=>{NET.local=false;showNetLobby("menu");};
     } else if(mode==="create"){
       $("mbox").innerHTML=`<h2>Créer une partie en ligne</h2><h3>Ton deck</h3>${deckGridHTML("nd",deck,NET.moreDecks)}
        <div style="margin-top:10px;display:flex;gap:8px"><button class="btn primary" id="ngo">Créer et obtenir le lien</button><button class="btn" id="nback">Retour</button></div><p class="sum" id="nstat"></p>`;
@@ -395,10 +371,9 @@ function showNetLobby(mode,codeIn){
       $("nback").onclick=()=>showNetLobby("menu");
     } else {
       $("mbox").innerHTML=`<h2>Jouer avec un ami</h2><p>Ton ami joue dans son propre navigateur, sur son ordinateur ou son téléphone. Vous êtes reliés directement, sans compte.</p>
-       <div class="optlist"><button class="btn primary" id="ncreate">Créer une partie (je reçois un lien à envoyer)</button><button class="btn" id="njoin">J'ai un code : rejoindre</button><button class="btn" id="nbac">${tl("Bac à sable : jouer contre moi-même (2 fenêtres)","Sandbox: play against myself (2 windows)")}</button><button class="btn" id="nclose">Annuler</button></div>`;
+       <div class="optlist"><button class="btn primary" id="ncreate">Créer une partie (je reçois un lien à envoyer)</button><button class="btn" id="njoin">J'ai un code : rejoindre</button><button class="btn" id="nclose">Annuler</button></div>`;
       $("ncreate").onclick=()=>{mode="create";draw_();};
       $("njoin").onclick=()=>{mode="join";draw_();};
-      $("nbac").onclick=()=>{NET.local=true;mode="bac";draw_();};
       $("nclose").onclick=closeModal;
     }
     document.querySelectorAll("[data-nd]").forEach(el=>el.onclick=()=>{deck=el.dataset.nd;const st=$("ncode")&&$("ncode").value;draw_();if(st&&$("ncode"))$("ncode").value=st;});
@@ -410,7 +385,6 @@ async function createGame(deck){
   NET.role="host"; NET.hostDeck=deck; NET.code=newCode(); NET.awaitingGuest=true;
   const stat=t=>{if($("nstat"))$("nstat").innerHTML=t;};
   if(MOCK==="host"||MOCK==="guest"){NET.code="mock1";netAttach(mockConn());showWaiting();return;}
-  if(NET.local){netAttach(localConn());showBacWaiting();openBacWindow();return;}
   stat("Connexion au serveur de mise en relation…");
   let ready=false,fails=0; const up=()=>{if(!ready){ready=true;showWaiting();}};
   const fail=()=>{if(++fails>=2&&!ready)stat("Impossible de se connecter en ligne. Vérifie ta connexion internet. Dans l'aperçu Claude, le mode en ligne ne marche pas : utilise la version site (le fichier hébergé).");};
@@ -438,7 +412,6 @@ async function joinGame(code,deck){
   NET.role="guest"; NET.code=code; NET.on=true; setGameState(null);
   const stat=t=>{if($("nstat"))$("nstat").innerHTML=t;};
   if(MOCK==="host"||MOCK==="guest"){netAttach(mockConn());netSend({t:"hello",deck});stat("Connecté ! En attente du lancement…");return;}
-  if(NET.local){netAttach(localConn());netSend({t:"hello",deck});stat(tl("Relié à la 1ʳᵉ fenêtre : la partie va démarrer…","Linked to the 1st window: the game is starting…"));return;}
   stat("Connexion…");
   let done=false; let peer=null; let timer=null;
   const useRelay=async()=>{
@@ -471,8 +444,6 @@ async function joinGame(code,deck){
     b.onclick=()=>{if(NET.on){toast("Tu es déjà dans une partie en ligne. Recharge la page pour en quitter.");return;}if(G&&G.active==="O"&&G.phase==="action"&&!G.over){toast("Attends la fin du tour adverse.");return;}showNetLobby("menu");};}
   const q=new URLSearchParams(location.search), code=q.get("partie");
   if(code&&!MOCK) setTimeout(()=>showNetLobby("join",code.toLowerCase()),50);
-  const bac=q.get("bac");
-  if(bac&&!MOCK) setTimeout(()=>{NET.local=true;showNetLobby("join",bac.toLowerCase());if($("ncode"))$("ncode").readOnly=true;const h=$("mbox").querySelector("h2");if(h)h.textContent=tl("Bac à sable : joueur 2","Sandbox: player 2");},50);
 })();
 (function(){
    VIEW.layer("openModal",{id:"net:421",order:10,file:"legacy/net.js",note:""},_open=>function(h){delete $("mbox").dataset.lobby;_open(h);});
