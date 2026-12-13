@@ -96,7 +96,7 @@ function homeTab(t,p,inGame){
     <h2 class="hlabel">Nouvelle partie</h2>
     <section class="hgrid hgrid4">
       ${card("hia","ia","Contre le bot","Choisis ton deck et celui de l'adversaire : préconstruit, perso ou aléatoire.")}
-      ${card("hnet","net","Avec un ami","Crée une partie et envoie le lien, ou rejoins celle d'un ami avec son code.")}
+      ${card("hnet","net","Avec un ami","Crée une partie et envoie le lien, ou rejoins celle d'un ami avec son code. Aussi : bac à sable pour jouer contre toi-même.")}
       ${card("hpz","pz","Puzzles",`Un tour pour gagner : trouve la bonne séquence. ${pzS}/${pzN} résolus.`)}
       ${card("hshare","share","Rejeux","Ouvre un rejeu qu'on t'a envoyé, ou partage celui de ta dernière partie.")}
     </section>
