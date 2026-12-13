@@ -57,7 +57,7 @@ function showHome(tab){
 }
 function drawHome(){
   const h=$("home"), p=profile(), inGame=G&&!G.over&&G.gid;
-  const tabs=[["play","Jouer","play"],["decks","Mes decks","deck"],["profile","Profil","user"],["friends",p.pending.length?`Amis <span class="hfbadge">${p.pending.length}</span>`:"Amis","friends"],["options","Options","gear"]];
+  const tabs=[["play","Jouer","play"],["decks","Mes decks","deck"],["sandbox","Bac à sable","pz"],["profile","Profil","user"],["friends",p.pending.length?`Amis <span class="hfbadge">${p.pending.length}</span>`:"Amis","friends"],["options","Options","gear"]];
   h.innerHTML=`<div class="hwrap">
    <header class="hhead"><div class="hlogo">Riftbound <span>Entraînement</span></div>
     <nav class="htabs">${tabs.map(([k,l,ic])=>`<button class="htab ${k===HOME_TAB?"on":""}" data-htab="${k}"${k===HOME_TAB?" aria-current=\"page\"":""}>${hico(ic)}<span class="htabl">${l}</span></button>`).join("")}</nav>
@@ -75,6 +75,20 @@ function histRows(H,max){
   return H.slice(0,max).map(x=>`<tr class="${x.win?"w":"l"}"><td>${new Date(x.d).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})} ${new Date(x.d).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</td><td><b>${x.win?"Victoire":"Défaite"}</b> ${esc(x.score)}</td><td>${esc(x.me)}</td><td>${histOpp(x)}</td><td>${x.turns} tours</td></tr>`).join("");
 }
 function homeTab(t,p,inGame){
+  if(t==="sandbox"){
+    return `<h2 class="hlabel">Bac à sable</h2>
+    <section class="hpanel" style="max-width:760px">
+      <p>Une partie sur une seule page où <b>tu joues les deux camps</b>, pour tester des combos et des interactions. Le bot ne joue pas et ne réagit pas.</p>
+      <ul style="margin:8px 0 12px;padding-left:18px;line-height:1.6">
+        <li><b>Fin de tour</b> : l'autre camp passe en bas de l'écran et tu joues son tour.</li>
+        <li><b>Jouer l'autre camp maintenant</b> : change de camp à tout moment, sans finir le tour.</li>
+        <li>Pour un camp ou l'autre : piocher, canaliser des runes, ajouter de l'énergie ou des points, tout redresser.</li>
+        <li>Ajouter <b>n'importe quelle carte</b> en main, en base ou en défausse ; défausser, remettre sur le deck, détruire une unité, la renvoyer en main, reprendre une carte de la défausse.</li>
+      </ul>
+      <p class="sum">Choisis les deux decks de départ, puis utilise le panneau « Bac à sable » en bas à gauche du plateau.</p>
+      <button class="btn primary" id="hsbx">Lancer le bac à sable</button>
+    </section>`;
+  }
   if(t==="play"){
     const st=stats(p);
     const ttl=k=>esc((DECKS[k]||{}).title||hdname(k));
@@ -164,9 +178,10 @@ function homeTab(t,p,inGame){
 }
 function bindHome(t,p){
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
+  if(t==="sandbox") on("hsbx",()=>{if(typeof startSandbox==="function")startSandbox();});
   if(t==="play"){
     on("hresume",()=>hideHome());
-    on("hia",()=>{if(G&&G.gid&&!G.over&&G.active==="O"&&!NET.on){toast("Attends la fin du tour adverse.");return;}showDeckPicker();});
+    on("hia",()=>{if(window.SANDBOX){SANDBOX.armed=false;SANDBOX.on=false;}if(G&&G.gid&&!G.over&&G.active==="O"&&!NET.on){toast("Attends la fin du tour adverse.");return;}showDeckPicker();});
     on("hnet",()=>{if(NET.on){toast("Tu es déjà dans une partie en ligne.");return;}showNetLobby("menu");});
     const go=(id,fn)=>{const el=$(id);if(el)el.onclick=e=>{e.preventDefault();fn();};};
     go("hdeck",()=>{showDeckManager();const n=$("dnew");if(n)n.click();});
