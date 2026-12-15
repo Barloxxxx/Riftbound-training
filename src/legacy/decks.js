@@ -28,7 +28,8 @@ const DECK_MANAGER=window.RiftboundDeckManager.create({
   buildBattlefields:()=>BUILD_BFS(),domainLabels:()=>window.DOM_EN||DOMLABEL
 });
 const loadDecks=()=>DECK_MANAGER.load();
-function saveDecks(a){if(!DECK_MANAGER.save(a))toast("Impossible d'enregistrer dans ce navigateur.");}
+function saveDecks(a){if(!DECK_MANAGER.save(a)){toast("Impossible d'enregistrer dans ce navigateur.");return;}
+  /* l'accueil derrière le constructeur affiche tout de suite le deck enregistré */ try{const h=$("home");if(h&&h.classList.contains("show")&&typeof drawHome==="function")drawHome();}catch(e){}}
 const deckToDECK=d=>DECK_MANAGER.toDECK(d);
 function registerDecks(){return DECK_MANAGER.register();} // réassignée plus bas (decks u_)
 registerDecks();
@@ -178,7 +179,7 @@ function editDeck(d){
     $("fq").oninput=e=>{DB.q=e.target.value;clearTimeout(DB.t);DB.t=setTimeout(()=>{draw_();const f=$("fq");f.focus();f.setSelectionRange(f.value.length,f.value.length);},250);};
     $("dclear").onclick=()=>{d.list={};draw_();};
     $("dauto").onclick=()=>{const p=poolFor(d);let tot=Object.values(d.list).reduce((a,b)=>a+b,0)+1,guard=0;
-      while(tot<40&&guard++<500){const k=p[Math.floor(Math.random()*p.length)];const same=Object.entries(d.list).filter(([x])=>nm(x)===nm(k)).reduce((a,[,n])=>a+n,0)+(nm(d.champ)===nm(k)?1:0);if((same>=3&&!C[k].unlimited)||(C[k].unique&&same>=1))continue;if(sigLegend(k)&&Object.entries(d.list).filter(([x])=>sigLegend(x)).reduce((a,[,n])=>a+n,0)>=3)continue;d.list[k]=(d.list[k]||0)+1;tot++;}
+      while(tot<40&&guard++<500){const k=p[Math.floor(Math.random()*p.length)];const same=Object.entries(d.list).filter(([x])=>nm(x)===nm(k)).reduce((a,[,n])=>a+n,0)+(d.champ&&nm(d.champ)===nm(k)?1:0);if((same>=3&&!C[k].unlimited)||(C[k].unique&&same>=1))continue;if(sigLegend(k)&&Object.entries(d.list).filter(([x])=>sigLegend(x)).reduce((a,[,n])=>a+n,0)>=3)continue;d.list[k]=(d.list[k]||0)+1;tot++;}
       if(d.bfs.length<3){const opts=BUILD_BFS().filter(b=>!d.bfs.includes(b));while(d.bfs.length<3&&opts.length)d.bfs.push(opts.splice(Math.floor(Math.random()*opts.length),1)[0]);}
       draw_();};
     const doSave=(stay)=>{const all=loadDecks();const i=all.findIndex(x=>x.id===d.id);const cp=JSON.parse(JSON.stringify(d));if(i>=0)all[i]=cp;else all.push(cp);saveDecks(all);registerDecks();

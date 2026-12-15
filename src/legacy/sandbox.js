@@ -57,6 +57,9 @@ const SANDBOX={on:false,armed:false,gid:null,side:"P",open:true,q:""};
 #sbx .sbnote{font-size:11.5px;color:rgba(238,230,210,.65)}
 /* ordinateur : dans la colonne de droite, entre les boutons et le journal */
 #sbx.inaside{position:relative;left:auto;bottom:auto;top:auto;right:auto;width:auto;z-index:auto;max-height:48vh;flex:0 1 auto;min-height:0;margin:0 0 8px}
+#mbox.sbxwide{max-width:min(1400px,96vw)!important;width:min(1400px,96vw)!important}
+.sbxpick{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:1100px){.sbxpick{grid-template-columns:1fr 1fr}}
 @media (max-width:999px){#sbx{left:6px;right:6px;width:auto;bottom:auto;top:56px;max-height:60vh}}
 `; document.head.appendChild(css);
 
@@ -100,7 +103,8 @@ const SANDBOX={on:false,armed:false,gid:null,side:"P",open:true,q:""};
 
   function draw(){
     let el=document.getElementById("sbx");
-    if(!SANDBOX.on||!G||document.body.classList.contains("athome")){ if(el) el.remove(); return; }
+    if(!G) SANDBOX.on=false;
+    if(!SANDBOX.on||!G||document.body.classList.contains("athome")||(document.getElementById("home")&&document.getElementById("home").classList.contains("show"))){ if(el) el.remove(); return; }
     if(!el){ el=document.createElement("div"); el.id="sbx"; document.body.appendChild(el); el.addEventListener("click",onClick); el.addEventListener("input",e=>{if(e.target.id==="sbq"){SANDBOX.q=e.target.value;const pos=e.target.selectionStart;draw();const i=document.getElementById("sbq");if(i){i.focus();i.setSelectionRange(pos,pos);}}}); }
     el.classList.toggle("min",!SANDBOX.open);
     const log=document.getElementById("rb-panel-log"), aside=log&&log.parentElement;
@@ -111,6 +115,8 @@ const SANDBOX={on:false,armed:false,gid:null,side:"P",open:true,q:""};
     const b=el.querySelector(".sbb"); if(b) b.scrollTop=keepScroll;
   }
   window.sbDraw=draw;
+  VIEW.layer("openModal",{id:"sandbox:modal",order:30,file:"legacy/sandbox.js",note:"Fenêtre large du bac à sable retirée"},_o=>function(){try{$("mbox").classList.remove("sbxwide");}catch(e){}return _o.apply(this,arguments);});
+  new MutationObserver(()=>{try{draw();}catch(e){}}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 
   async function onClick(e){
     const b=e.target.closest("[data-sb]"); if(!b||!G) return;
@@ -146,5 +152,26 @@ const SANDBOX={on:false,armed:false,gid:null,side:"P",open:true,q:""};
       draw(); }catch(e){}
     return r;
   });
-  window.startSandbox=()=>{ if(typeof NET!=="undefined"&&NET.on){toast(T("Tu es dans une partie en ligne.","You're in an online game."));return;} SANDBOX.armed=true; SANDBOX.armedUntil=Date.now()+60000; SANDBOX.gid=(typeof G!=="undefined"&&G)?G.gid:null; SANDBOX.on=false; showDeckPicker(); };
+  // Écran de lancement propre au bac à sable : deux decks côte à côte, pas de niveau de bot ni de format
+  window.startSandbox=()=>{
+    if(typeof NET!=="undefined"&&NET.on){toast(T("Tu es dans une partie en ligne.","You're in an online game."));return;}
+    const pick={P:APP_RUNTIME.preferences.deck("P")||"m_kaisa",O:APP_RUNTIME.preferences.deck("O")||"m_viktor",moreP:false,moreO:false};
+    if(pick.P==="random")pick.P="m_kaisa"; if(pick.O==="random")pick.O="m_viktor";
+    const draw_=()=>{
+      $("mbox").innerHTML=`<h2>${T("Bac à sable","Sandbox")}</h2>
+      <p class="sum">${T("Tu joues les deux camps. Pas de bot, pas de format : la partie ne compte pas dans ton historique ni tes statistiques.","You play both sides. No bot, no format: the game doesn't count in your history or stats.")}</p>
+      <div class="sbxpick"><div><h3>${T("Camp du bas (tu commences)","Bottom side (you start)")}</h3>${deckGridHTML("sbp",pick.P,pick.moreP)}</div>
+      <div><h3>${T("Camp du haut","Top side")}</h3>${deckGridHTML("sbo",pick.O,pick.moreO)}</div></div>
+      <div style="margin-top:12px;display:flex;gap:8px"><button class="btn primary" id="sbgo">${T("Lancer le bac à sable","Start the sandbox")}</button><button class="btn" id="sbno">${T("Annuler","Cancel")}</button></div>`;
+      document.querySelectorAll("[data-sbp]").forEach(el=>el.onclick=()=>{if(el.dataset.sbp!=="random")pick.P=el.dataset.sbp;draw_();});
+      document.querySelectorAll("[data-sbo]").forEach(el=>el.onclick=()=>{if(el.dataset.sbo!=="random")pick.O=el.dataset.sbo;draw_();});
+      document.querySelectorAll("[data-more]").forEach(el=>el.onclick=()=>{const a=el.dataset.more==="sbp"?"moreP":"moreO";pick[a]=!pick[a];draw_();});
+      $("sbno").onclick=closeModal;
+      $("sbgo").onclick=()=>{ closeModal(); if(typeof hideHome==="function")hideHome();
+        SANDBOX.armed=true; SANDBOX.armedUntil=Date.now()+60000; SANDBOX.gid=(typeof G!=="undefined"&&G)?G.gid:null; SANDBOX.on=false;
+        window.NG_FORCE={first:"P"}; newGame(pick.P,pick.O);
+        if(G){ G.replayed=true; G.sandbox=true; } /* jamais dans l'historique ni les statistiques */ };
+    };
+    openModal(""); $("mbox").classList.add("sbxwide"); draw_();
+  };
 })();

@@ -221,7 +221,9 @@ button.facedown{width:100%;text-align:left;cursor:pointer;font-family:inherit}
 .dbleft h3,.dbright h3{margin:10px 0 4px}
 .leggrid{display:flex;gap:6px;flex-wrap:wrap}
 .legpick,.champpick{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px;width:78px;cursor:pointer;font-size:10px;text-align:center}
-.legpick img,.champpick img{width:100%;border-radius:5px;aspect-ratio:744/1039;object-fit:cover}
+.legpick img,.champpick img{width:100%;border-radius:5px;aspect-ratio:744/1039;object-fit:cover;background:#141a26 linear-gradient(160deg,#1c2433,#10141d);display:block}
+/* place réservée au bon format pendant le chargement des images (pas de bandeau écrasé ni de saut) */
+.hdeck img{aspect-ratio:744/1039;object-fit:cover;background:#141a26;height:auto}
 .legpick.on,.champpick.on{border-color:var(--gold);box-shadow:0 0 8px rgba(216,178,90,.45)}
 .champrow{display:flex;gap:6px;flex-wrap:wrap}
 .champpick{width:96px}
