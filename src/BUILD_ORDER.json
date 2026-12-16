@@ -104,5 +104,6 @@
   "legacy/chain_panel.js",
   "legacy/legal.js",
   "legacy/feedback.js",
-  "legacy/lang_switch.js"
+  "legacy/lang_switch.js",
+  "legacy/landing.js"
 ]

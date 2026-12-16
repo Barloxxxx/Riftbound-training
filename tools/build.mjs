@@ -61,6 +61,14 @@ function buildDist() {
   modules.forEach((m, i) => writeFile(m, moduleSources[i]));
   for (const f of fs.readdirSync(path.join(ROOT, "pwa/icons"))) writeFile(`icons/${f}`, fs.readFileSync(path.join(ROOT, "pwa/icons", f)));
   writeFile("manifest.webmanifest", read("pwa/manifest.webmanifest"));
+  // Référencement : image de partage (tools/og-image.mjs), robots.txt et sitemap.xml générés depuis la liste des pages publiques
+  writeFile("og-image.png", fs.readFileSync(path.join(ROOT, "pwa/og-image.png")));
+  const SITE = "https://riftboundtraining.com";
+  const PAGES = ["/"];
+  const today = new Date().toISOString().slice(0, 10);
+  writeFile("sitemap.xml", ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...PAGES.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`), "</urlset>", ""].join("\n"));
+  writeFile("robots.txt", ["User-agent: *", "Allow: /", "", `Sitemap: ${SITE}/sitemap.xml`, ""].join("\n"));
   // sons enregistrés (tools/prepare-sons.mjs) : chargés à la demande, mis en cache par le service worker au premier usage
   if (fs.existsSync(path.join(ROOT, "pwa/sons"))) for (const f of fs.readdirSync(path.join(ROOT, "pwa/sons"))) writeFile(`sons/${f}`, fs.readFileSync(path.join(ROOT, "pwa/sons", f)));
   // pas de "./index.html" : Cloudflare Pages le redirige vers "./" (une redirection en cache casserait le hors-ligne)

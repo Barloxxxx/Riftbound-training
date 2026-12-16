@@ -11,7 +11,36 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Riftbound Entraînement</title>
+<title>Riftbound Training — Simulateur et entraînement gratuit</title>
+<meta name="description" content="Simulateur Riftbound gratuit en français : joue contre le bot, apprends les règles avec des leçons, résous des puzzles et teste tes decks. Sans inscription.">
+<link rel="canonical" href="https://riftboundtraining.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Riftbound Training">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://riftboundtraining.com/">
+<meta property="og:title" content="Riftbound Training — Simulateur et entraînement gratuit">
+<meta property="og:description" content="Joue à Riftbound contre le bot, apprends les règles, résous des puzzles et construis tes decks. Gratuit, en français, sans inscription.">
+<meta property="og:image" content="https://riftboundtraining.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Riftbound Training, simulateur gratuit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Riftbound Training — Simulateur et entraînement gratuit">
+<meta name="twitter:description" content="Joue à Riftbound contre le bot, apprends les règles, résous des puzzles et construis tes decks. Gratuit, sans inscription.">
+<meta name="twitter:image" content="https://riftboundtraining.com/og-image.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"Riftbound Training","url":"https://riftboundtraining.com/","applicationCategory":"GameApplication","operatingSystem":"Navigateur web (ordinateur, mobile)","inLanguage":["fr","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Simulateur non officiel du jeu de cartes Riftbound : parties contre le bot, leçons, puzzles, mode scellé, constructeur de decks et rejeux.","image":"https://riftboundtraining.com/og-image.png"},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Riftbound Training est-il gratuit ?","acceptedAnswer":{"@type":"Answer","text":"Oui, tout le site est gratuit."}},
+{"@type":"Question","name":"Faut-il créer un compte ?","acceptedAnswer":{"@type":"Answer","text":"Non. Tu choisis un pseudo et ta progression est gardée dans ton navigateur. Tu peux l'exporter pour la retrouver sur un autre appareil."}},
+{"@type":"Question","name":"Est-ce un site officiel de Riot Games ?","acceptedAnswer":{"@type":"Answer","text":"Non, c'est un projet de fan, non approuvé par Riot Games. Il applique les règles officielles publiées par Riot (Core Rules)."}},
+{"@type":"Question","name":"Peut-on jouer sur mobile ?","acceptedAnswer":{"@type":"Answer","text":"Oui, le site marche sur téléphone et tablette, et peut s'installer comme une application."}},
+{"@type":"Question","name":"Comment jouer avec un ami ?","acceptedAnswer":{"@type":"Answer","text":"Depuis l'accueil, choisis « Avec un ami » : tu crées une partie et tu envoies le lien à ton ami."}},
+{"@type":"Question","name":"Comment importer un deck de Piltover Archive ?","acceptedAnswer":{"@type":"Answer","text":"Copie ta liste sur Piltover Archive (ou RiftAtlas), puis dans « Mes decks », choisis « Importer une liste » et colle-la."}}]}
+]}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -271,6 +300,20 @@ button.facedown{width:100%;text-align:left;cursor:pointer;font-family:inherit}
 .dbcard.dbrune img+.dbn{display:block}
 #home{position:fixed;inset:0;z-index:9;display:none;overflow:auto;background:radial-gradient(1200px 600px at 20% -10%,#2a1f55 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#13324a 0%,transparent 55%),var(--bg)}
 #home.show{display:block}
+#landing{color:var(--ink);padding:8px 16px 40px}
+#landing .lwrap{max-width:1100px;margin:0 auto;border-top:1px solid var(--line);padding-top:28px}
+#landing h2{font-family:var(--display);color:var(--gold);font-size:clamp(20px,3vw,28px);line-height:1.2;margin:0 0 10px}
+#landing .llead{font-size:16px;line-height:1.55;color:var(--muted);max-width:760px;margin:0 0 16px}
+#landing .lcta{font-size:15px;padding:11px 18px;min-height:44px}
+#landing .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:22px 0}
+#landing article{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+#landing h3{font-size:16px;margin:0 0 6px;color:var(--ink)}
+#landing article p,#landing details p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+#landing .lfaqh{font-family:var(--display);color:var(--gold);font-size:18px;margin:26px 0 10px}
+#landing details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+#landing summary{cursor:pointer;font-weight:700;font-size:14px}
+#landing details p{margin-top:8px}
+#landing .lfoot{font-size:12px;color:var(--muted);margin:22px 0 0;line-height:1.5}
 body.athome #netbar{display:none}
 .hwrap{max-width:1150px;margin:0 auto;padding:18px 18px 40px}
 .hhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
@@ -650,6 +693,33 @@ body.th-grim .mbox .dbchip.on{color:#2a1a06}
 
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
+
+<!-- Présentation lisible par les moteurs de recherche : placée sous l'onglet « Jouer » de l'accueil par legacy/landing.js -->
+<section id="landing" aria-labelledby="landing-h">
+ <div class="lwrap">
+  <h2 id="landing-h">Riftbound Training — Simulateur et entraînement Riftbound gratuit</h2>
+  <p class="llead">Apprends à jouer au jeu de cartes Riftbound et entraîne-toi quand tu veux : parties contre le bot, leçons, puzzles, mode scellé et rejeux. Tout est en français, gratuit et sans inscription.</p>
+  <button class="btn primary lcta" type="button">Jouer maintenant, sans inscription</button>
+  <div class="lgrid">
+   <article><h3>Jouer contre le bot</h3><p>Affronte un bot à plusieurs niveaux avec plus de 50 decks prêts à jouer, en partie simple ou en BO3. Les règles officielles sont appliquées automatiquement.</p></article>
+   <article><h3>Apprendre à jouer</h3><p>Des leçons guidées expliquent les règles pas à pas : runes, unités, champs de bataille, combats et points. Idéal pour débuter.</p></article>
+   <article><h3>Puzzles tactiques</h3><p>Des situations de jeu à résoudre en un tour pour progresser sur le calcul des combats et l'ordre des actions.</p></article>
+   <article><h3>Mode Scellé</h3><p>Ouvre des boosters virtuels, construis ton deck avec ce que tu as tiré et joue-le aussitôt.</p></article>
+   <article><h3>Deck builder</h3><p>Construis et enregistre tes decks, ou importe une liste copiée depuis Piltover Archive ou RiftAtlas.</p></article>
+   <article><h3>Rejeux et bac à sable</h3><p>Revois une partie coup par coup pour comprendre tes erreurs, ou teste tes combos librement en jouant les deux camps.</p></article>
+  </div>
+  <h3 class="lfaqh">Questions fréquentes</h3>
+  <div class="lfaq">
+   <details><summary>Riftbound Training est-il gratuit ?</summary><p>Oui, tout le site est gratuit.</p></details>
+   <details><summary>Faut-il créer un compte ?</summary><p>Non. Tu choisis un pseudo et ta progression est gardée dans ton navigateur. Tu peux l'exporter pour la retrouver sur un autre appareil.</p></details>
+   <details><summary>Est-ce un site officiel de Riot Games ?</summary><p>Non, c'est un projet de fan, non approuvé par Riot Games. Il applique les règles officielles publiées par Riot (Core Rules).</p></details>
+   <details><summary>Peut-on jouer sur mobile ?</summary><p>Oui, le site marche sur téléphone et tablette, et peut s'installer comme une application.</p></details>
+   <details><summary>Comment jouer avec un ami ?</summary><p>Depuis l'accueil, choisis « Avec un ami » : tu crées une partie et tu envoies le lien à ton ami.</p></details>
+   <details><summary>Comment importer un deck de Piltover Archive ?</summary><p>Copie ta liste sur Piltover Archive (ou RiftAtlas), puis dans « Mes decks », choisis « Importer une liste » et colle-la.</p></details>
+  </div>
+  <p class="lfoot">Riftbound Training est un projet de fan. Il n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games. Riot Games et toutes les propriétés associées sont des marques de Riot Games, Inc.</p>
+ </div>
+</section>
 
 <!--@MODULES-->
 <script>
