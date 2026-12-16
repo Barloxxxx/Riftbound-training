@@ -67,7 +67,8 @@
  body.rbfit:not(.athome) #bfs .bfart{max-height:56px;overflow:hidden}
  /* main : posée en bas, les cartes dépassent de l'écran et se lèvent au survol */
  body.rbfit:not(.athome) .rfhandhead{display:none!important}
- body.rbfit:not(.athome) #hand{height:132px!important;flex:none;margin:0 -8px -8px!important}
+ body.rbfit:not(.athome) #hand{flex:none;margin:0 -8px -8px!important}
+ body.rbfit:not(.athome):not(.handfull) #hand{height:132px!important}
  /* colonne de droite */
  body.rbfit:not(.athome) .app>aside{height:var(--fitH)!important;min-height:0;display:flex!important;flex-direction:column;gap:8px!important;overflow:hidden auto;position:sticky;top:6px}
  body.rbfit:not(.athome) .app>aside>.panel{margin:0!important;flex:none}
@@ -86,7 +87,6 @@
  body.rbfit:not(.athome) .app{grid-template-columns:minmax(0,1fr) 300px!important}
  body.rbfit:not(.athome) .az{min-height:108px!important}
  body.rbfit:not(.athome) .arow{zoom:.9}
- body.rbfit:not(.athome) #hand{height:160px!important}
 }
 @media ${MQ} and (max-height:899px){
  /* écran de portable : unités un peu plus petites sur les champs, en-tête des champs plus serré, main plus basse */
@@ -102,6 +102,13 @@
 /* unités sur les champs de bataille : carte entière (pas carrée), taille fixe */
 @media ${MQ}{
  body.rbfit:not(.athome) #bfs .bf .lane>.unitwrap,body.rbfit:not(.athome) #bfs .bf .lane .unit{width:69px!important;height:96px!important;min-height:0!important;flex:none}
+}
+/* écran assez haut : main entière (hauteur et largeur calculées par fan, classe handfull) et unités plus grandes, lisibles sans survol */
+@media ${MQ} and (min-height:1000px){
+ body.rbfit:not(.athome) #bfs .bf .lane>.unitwrap,body.rbfit:not(.athome) #bfs .bf .lane .unit{width:84px!important;height:117px!important}
+}
+@media ${MQ} and (min-height:1045px) and (min-width:1500px){
+ body.rbfit:not(.athome) #bfs .bf .lane>.unitwrap,body.rbfit:not(.athome) #bfs .bf .lane .unit{width:100px!important;height:140px!important}
  body.rbfit:not(.athome) #bfs .bf .lane .unit .art{width:100%!important;height:100%!important;object-fit:cover}
 }
 `;

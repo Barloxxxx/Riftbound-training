@@ -35,7 +35,7 @@ function fan(){
   const h=$("hand");if(!h||!document.body.classList.contains("arena"))return;
   const cs=[...h.querySelectorAll(":scope>.hcard")];const n=cs.length;if(!n)return;
   const wk=[rbViewport.w,rbViewport.h,document.body.className].join("|");if(wk!==fanKey||!fanW){fanKey=wk;fanW=h.clientWidth;}
-  const W=fanW,mobA=document.body.classList.contains("marena"),w=mobA?Math.round(Math.max(68,Math.min(92,W/4.3,92-Math.max(0,n-5)*5))):Math.round(Math.max(96,Math.min(140,W/4.2,140-Math.max(0,n-5)*8)));h.style.height=Math.round(w*1.396+30+Math.min(30,((n-1)/2)**2*Math.max(1,10/n)))+"px";h.style.setProperty("--rot",Math.max(1.2,4-n*0.25)+"deg");h.style.setProperty("--arc",Math.max(1,10/n)+"px");const sp=n>1?Math.min(w*0.9,(W-w-90)/(n-1)):0;
+  const W=fanW,mobA=document.body.classList.contains("marena"),fitH=rbViewport.h,full=!mobA&&document.body.classList.contains("rbfit")&&fitH>=940,cap=fitH>=1045?140:fitH>=1000?125:Math.max(80,Math.floor((fitH-815)/1.396));document.body.classList.toggle("handfull",full);const w=mobA?Math.round(Math.max(68,Math.min(92,W/4.3,92-Math.max(0,n-5)*5))):Math.round(Math.max(full?80:96,Math.min(full?cap:140,W/4.2,140-Math.max(0,n-5)*8)));h.style.height=Math.round(w*1.396+(full?16:30)+Math.min(30,((n-1)/2)**2*Math.max(1,10/n)))+"px";h.style.setProperty("--rot",Math.max(1.2,4-n*0.25)+"deg");h.style.setProperty("--arc",Math.max(1,10/n)+"px");const sp=n>1?Math.min(w*0.9,(W-w-90)/(n-1)):0;
   cs.forEach((c,i)=>{const k=i-(n-1)/2;c.style.setProperty("--k",k);c.style.setProperty("--x",(W/2-w/2+k*sp)+"px");c.style.setProperty("--cw",w+"px");c.style.zIndex=10+i;});
 }
 function counts(){
