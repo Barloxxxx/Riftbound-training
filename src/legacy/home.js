@@ -381,3 +381,22 @@ function inviteFriend(id){
 // Recherche dans les decks des Légendes (onglet Mes decks)
 document.addEventListener("input",e=>{if(e.target.id!=="hdq")return;const q=e.target.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");document.querySelectorAll("#hdmeta .hdeckbtn").forEach(b=>{b.style.display=!q||(b.dataset.q||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").includes(q)?"":"none";});});
 (function(){const st=document.createElement("style");st.textContent="#home .hdq{width:100%;max-width:420px;margin:4px 0 12px;padding:9px 12px;border-radius:10px;border:1px solid var(--line,#2a2e3d);background:var(--panel2,#141621);color:var(--ink);font:inherit}";document.head.appendChild(st);})();
+
+// Accueil (et fenêtres) : PageDown, PageUp, Début, Fin, flèches et Espace font défiler la zone affichée,
+// qui défile seule (le clavier visait la page entière, qui ne bouge pas).
+document.addEventListener("keydown",e=>{
+  if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey)return;
+  const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+  const modal=$("modal")&&$("modal").classList.contains("show");
+  const el=modal?$("mbox"):(document.body.classList.contains("athome")?$("home"):null);
+  if(!el||el.scrollHeight<=el.clientHeight+2)return;
+  const pg=el.clientHeight*0.85;let d=null;
+  switch(e.key){case"PageDown":d=pg;break;case"PageUp":d=-pg;break;case"End":d=1e9;break;case"Home":d=-1e9;break;
+    case"ArrowDown":d=60;break;case"ArrowUp":d=-60;break;case" ":if(t&&t.tagName==="BUTTON")return;d=e.shiftKey?-pg:pg;break;}
+  if(d===null)return;
+  if(modal&&!/^(PageDown|PageUp|Home|End)$/.test(e.key))return; // dans une fenêtre, flèches et Espace gardent leur rôle
+  // une zone intérieure qui défile déjà au clavier (liste, journal…) garde la main
+  if(t&&t!==document.body&&t!==el&&t.closest&&(()=>{for(let p=t;p&&p!==el;p=p.parentElement){const s=getComputedStyle(p);if(/(auto|scroll)/.test(s.overflowY)&&p.scrollHeight>p.clientHeight+2)return true;}return false;})())return;
+  e.preventDefault();
+  if(Math.abs(d)>=1e9)el.scrollTo({top:d>0?el.scrollHeight:0,behavior:"smooth"});else el.scrollBy({top:d,behavior:"smooth"});
+});

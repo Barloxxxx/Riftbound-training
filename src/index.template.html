@@ -531,6 +531,19 @@ body.athome #netbar{display:none}
 /* PC : menu du haut sur une ligne, accueil qui utilise la largeur des grands écrans */
 @media (min-width:1200px){#home .htabs{flex-wrap:nowrap}#home .htabs button{white-space:nowrap}}
 @media (min-width:1440px){#home .hwrap{max-width:min(1640px,88vw)}}
+/* Nouvelle partie sur PC : fenêtre large, ton deck et l adversaire côte à côte, bouton Lancer toujours visible */
+@media (min-width:1200px){
+#mbox:has(#startgame){max-width:min(1500px,94vw)!important;width:min(1500px,94vw)!important}
+}
+/* zones intérieures (panneau droit du constructeur, journal, colonne d actions) : barre fine et discrète, pour ne pas doubler la barre principale */
+#dbright,.log,.app>aside{scrollbar-width:thin;scrollbar-color:transparent transparent}
+#dbright:hover,.log:hover,.app>aside:hover{scrollbar-color:#d9b45f55 transparent}
+@media (min-width:1200px){
+.dpcols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.dpcols>div>h3:first-child{margin-top:4px}
+#mbox:has(#startgame)>div:has(>#startgame){position:sticky;bottom:-18px;z-index:3;margin:12px -18px -18px!important;padding:12px 18px;background:linear-gradient(transparent,var(--bg,#0d0e14) 30%);display:flex;justify-content:flex-end}
+#mbox:has(#startgame) #startgame{padding:12px 28px;font-size:16px}
+}
 
 
 

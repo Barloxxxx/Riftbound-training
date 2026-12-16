@@ -1053,3 +1053,12 @@ $("mydecklist").onclick=()=>{if(G)showDecklist(G.P.deckKey,true);};
 $("tgtcancel").onclick=()=>{if(G&&G.choose&&G.choose.optional){const r=G.choose.res;G.choose=null;r(null);render();}};
 document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!G)return;if(G.pay){$("payCancel").click();return;}if(G.choose&&G.choose.optional){$("tgtcancel").click();}});
 showDeckPicker();
+
+// Nouvelle partie sur PC : « Ton deck » et « Ton adversaire » rangés chacun dans sa colonne
+(function(){const mb=document.getElementById("mbox");if(!mb||typeof MutationObserver==="undefined")return;
+  const wrap=()=>{if(!matchMedia("(min-width:1200px)").matches||!mb.querySelector(":scope>div #startgame, :scope>#startgame")||mb.querySelector(":scope>.dpcols"))return;
+    const h=[...mb.querySelectorAll(":scope>h3")];if(h.length<2)return;
+    const take=(from,stop)=>{const out=[];let e=from;while(e&&e!==stop){out.push(e);if(e.classList.contains("dmore"))break;const n=e.nextElementSibling;if(e.classList.contains("oppgrid")&&!(n&&n.classList.contains("dmore")))break;e=n;}return out;};
+    const a=take(h[0],h[1]),b=take(h[1],null);const box=document.createElement("div");box.className="dpcols";mb.insertBefore(box,h[0]);
+    for(const part of [a,b]){const c=document.createElement("div");part.forEach(x=>c.appendChild(x));box.appendChild(c);}};
+  new MutationObserver(wrap).observe(mb,{childList:true});})();
