@@ -71,7 +71,7 @@ const IMG={
   spriteTok:"055892752559d2d3d32e76f491a7a0b540e1a669-744x1039.png"
 };
 const LEGEND_IMG={kaisa:"a576472c7bb00f475882ac814e1d8f9be233b402-744x1040.png",vex:"653e9b8fc4989bba59aa7ade4e0c33ffd5596e5a-744x1039.png",azir:"0472274c49f6540858758ebf9bd2f107a601541a-744x1039.png",rengar:"b3d3085f62aee993b9f5b80d4659a88439da83be-744x1039.png"};
-const BF_IMG={targon:"6ff1b34ad231645910f670496e1662de0b545a44-1038x744.png",voidgate:"14a52a367fd41fd84745e050e62d1f281f733467-1038x744.png",zaun:"458ee40086c77b43b98c2decbaf33a4aa2359bb9-1038x744.png",startipped:"05adde1d8ab40e2a2f832a89ac5c9174ee78796f-1038x744.png",fortified:"45363bbd907f4f3717868cb04b3cfed814b3bb32-1038x744.png",warcamp:"3788cf718e716e35a7fa20ec1dc56991644e6484-1038x744.png",hall:"3b6438877bd2bd95e7a3a8921ddf6bca26d3fd95-1039x744.png",seat:"8b9db30f8eedd5e5463a0fceaeaf90069bce39ae-1039x744.png"};
+const BF_IMG={bandle:"538f93a34006c4afaddb890cbc75b4db222f1783-1038x744.png",targon:"6ff1b34ad231645910f670496e1662de0b545a44-1038x744.png",voidgate:"14a52a367fd41fd84745e050e62d1f281f733467-1038x744.png",zaun:"458ee40086c77b43b98c2decbaf33a4aa2359bb9-1038x744.png",startipped:"05adde1d8ab40e2a2f832a89ac5c9174ee78796f-1038x744.png",fortified:"45363bbd907f4f3717868cb04b3cfed814b3bb32-1038x744.png",warcamp:"3788cf718e716e35a7fa20ec1dc56991644e6484-1038x744.png",hall:"3b6438877bd2bd95e7a3a8921ddf6bca26d3fd95-1039x744.png",seat:"8b9db30f8eedd5e5463a0fceaeaf90069bce39ae-1039x744.png"};
 const imgURL=f=>f?(f.startsWith("http")||f.startsWith("data:")||f.startsWith("./")?f:IMG_BASE+f):null;
 const cardImg=k=>imgURL(IMG[k]);
 const IMG_FAIL=new Set();

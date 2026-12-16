@@ -90,7 +90,7 @@ function guestView(){
   ["active","first","winner","prio"].forEach(k=>g[k]=swapSide(g[k]));
   const units=[...g.P.base,...g.O.base];
   g.bfs.forEach(bf=>{bf.owner=swapSide(bf.owner);bf.ctrl=swapSide(bf.ctrl);units.push(...bf.units);
-    if(bf.hidden){bf.hidden.owner=swapSide(bf.hidden.owner);if(bf.hidden.owner==="O")bf.hidden.k="back";}});
+    for(const h of [bf.hidden,bf.hidden2]) if(h){h.owner=swapSide(h.owner);if(h.owner==="O")h.k="back";}});
   units.forEach(u=>u.owner=swapSide(u.owner));
   if(g.combat) g.combat.att=swapSide(g.combat.att);
   g.O.hand=g.O.hand.map(()=>"back"); g.O.deck=g.O.deck.map(()=>"back"); g.P.deck=g.P.deck.map(()=>"back");
@@ -158,6 +158,7 @@ async function execGuestAction(cmd,inWindow){
   }
   if(cmd.cmd==="flip"){
     const bf=G.bfs[cmd.b]; if(!bf||!canFlip(bf,"O")||!reactOK("O")) return false;
+    if(cmd.which===1&&bf.hidden2&&bf.hidden2.owner==="O"&&G.turnNo>bf.hidden2.turn){const t=bf.hidden;bf.hidden=bf.hidden2;bf.hidden2=t;}
     await playCard("O",bf.hidden.k,{from:"hidden",bf:cmd.b,extraF:!!cmd.extraF}); return true;
   }
   if(inWindow) return false;
@@ -238,9 +239,11 @@ VIEW.layer("clickHidden",{id:"net:236",order:10,file:"legacy/net.js",note:""},_c
   const bf=G.bfs[b]; if(G.choose||G.pay||!bf.hidden||bf.hidden.owner!=="P") return;
   if(!canFlip(bf,"P")){toast("Carte posée ce tour-ci : tu pourras la jouer à partir du prochain tour.");return;}
   if(!reactOK()){toast("Tu peux la jouer pendant ton tour ou quand c'est à toi de réagir en combat.");return;}
-  const k=bf.hidden.k; let extraF=false;
+  let which=0;
+  if(bf.hidden2&&bf.hidden2.owner==="P"&&G.turnNo>bf.hidden2.turn){which=await pickOptionP(bf.name,"Quelle carte cachée jouer ?",[{label:nm(bf.hidden.k),value:0},{label:nm(bf.hidden2.k),value:1},{label:"Annuler",value:-1}]);if(which<0)return;}
+  const k=which===1?bf.hidden2.k:bf.hidden.k; let extraF=false;
   if(k==="pyke"&&canPay("P",{e:0,p:{F:1}},false)) extraF=await pickOptionP("Pyke","Payer 1 Furie de plus pour qu'il arrive prêt avec +2 Might ?",[{label:"Oui",value:true},{label:"Non",value:false}]);
-  guestAct({cmd:"flip",b,extraF});
+  guestAct({cmd:"flip",b,extraF,which});
 });
 VIEW.layer("moveSelP",{id:"net:245",order:10,file:"legacy/net.js",note:""},_moveSelP=>function(dest){if(!isGuest())return _moveSelP(dest);const uids=[...G.sel];G.sel.clear();if(uids.length)guestAct({cmd:"move",uids,dest});});
 RULES.layer("activateAzir",{id:"net:247",order:10,file:"legacy/net.js",note:""},()=>async function(){if(!isGuest())return _activateAzir();if(mainOK())guestAct({cmd:"azir"});});

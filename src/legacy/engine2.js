@@ -93,6 +93,7 @@ const BFS={
   voidgate:{name:"Void Gate",eff:"Les sorts infligent +1 dégât aux unités ici."},
   targon:{name:"Targon's Peak",eff:"Quand tu le conquiers, 2 runes se redressent à la fin du tour."},
   zaun:{name:"Zaun Warrens",eff:"Quand tu le conquiers, défausse 1 carte puis pioche 1."},
+  bandle:{name:"Bandle Tree",eff:"Tu peux cacher une carte de plus ici."},
   startipped:{name:"Startipped Peak",eff:"Quand tu tiens ce champ (Hold), canalise 1 rune épuisée."},
   fortified:{name:"Fortified Position",eff:"Quand tu défends ici, une de tes unités gagne Shield 2 pour ce combat (+2 Might)."},
   warcamp:{name:"Trifarian War Camp",eff:"Les unités ici ont +1 Might (dans les deux camps)."},
@@ -590,11 +591,14 @@ async function counterWindow(caster,k,T){
 async function hideCard(s,k,b,idx){
   if(!(await pay(s,XH.hideCost(s),false,`Hidden (${s==="P"?nm(k):"carte cachée"})`))) return false;
   takeCard(s,k,{from:"hand",idx});
-  G.bfs[b].hidden={k,owner:s,turn:G.turnNo}; if(s==="P"&&ST())G.st.hidePlaced++;
+  const H={k,owner:s,turn:G.turnNo}; if(G.bfs[b].hidden) G.bfs[b].hidden2=H; else G.bfs[b].hidden=H; if(s==="P"&&ST())G.st.hidePlaced++;
   log(s==="P"?`Tu caches ${nm(k)} face cachée sur ${G.bfs[b].name}. Tu pourras la jouer gratuitement en réaction à partir du prochain tour.`:`L'adversaire cache une carte face cachée sur ${G.bfs[b].name} (Hidden).`,s,s==="P"?`L'adversaire cache une carte face cachée sur ${G.bfs[b].name} (Hidden).`:`Tu caches ${nm(k)} face cachée sur ${G.bfs[b].name}. Tu pourras la jouer gratuitement en réaction à partir du prochain tour.`);
   render(); return true;
 }
-function canFlip(bf,s){return bf.hidden&&bf.hidden.owner===s&&G.turnNo>bf.hidden.turn&&!bf.units.some(u=>u.owner!==s&&u.k==="o018");}
+// Bandle Tree : une 2ᵉ carte cachée (bf.hidden2). Quand la 1ʳᵉ part, la 2ᵉ prend sa place.
+function canHideAt(bf){return !bf.hidden||(bf.key==="bandle"&&!bf.hidden2);}
+function promoteHidden(bf){if(bf&&!bf.hidden&&bf.hidden2){bf.hidden=bf.hidden2;bf.hidden2=null;}}
+function canFlip(bf,s){promoteHidden(bf);return bf.hidden&&bf.hidden.owner===s&&G.turnNo>bf.hidden.turn&&!bf.units.some(u=>u.owner!==s&&u.k==="o018");}
 // Équiper (joueur)
 async function equipSide(s,i,t){
   const gk=G[s].gearFree[i]; if(!gk) return;
@@ -617,6 +621,7 @@ async function equipP(i){
 function normCtrl(){
   G.bfs.forEach(bf=>{
     if(!bf.units.length) bf.ctrl=null;
+    if(bf.hidden2&&bf.ctrl!==bf.hidden2.owner){const h=bf.hidden2;if(h.owner==="P"&&ST())G.st.hideLost++;G[h.owner].trash.push(h.k);log(`${h.owner==="O"?"L'adversaire perd":"Tu perds"} le contrôle de ${bf.name} : la 2ᵉ carte cachée (${nm(h.k)}) part à la défausse.`,"S");bf.hidden2=null;}
     if(bf.hidden&&bf.ctrl!==bf.hidden.owner){if(bf.hidden.owner==="P"&&ST())G.st.hideLost++;G[bf.hidden.owner].trash.push(bf.hidden.k);log(`${bf.hidden.owner==="O"?"L'adversaire perd":"Tu perds"} le contrôle de ${bf.name} : la carte cachée (${nm(bf.hidden.k)}) part à la défausse.`,"S");bf.hidden=null;}
   });
 }
@@ -868,7 +873,7 @@ function playOptionsS(s,k,src){
     if(ok&&hasTargets(k,s,{})){const b=costOf(k,s); if(okCost(b,true)) opts.push({label:`Lancer (${costLabel(b)})`,go:()=>playCard(s,k,{...src})});}
   }
   if(c.hidden&&mainOK(s)&&src.from!=="hidden"&&canPay(s,XH.hideCost(s),false))
-    G.bfs.forEach((bf,i)=>{if(bf.ctrl===s&&!bf.hidden) opts.push({label:`Cacher face cachée sur ${bf.name} (${isFree(XH.hideCost(s))?"gratuit":costLabel(XH.hideCost(s)).replace("0 énergie + ","")})`,go:()=>hideCard(s,k,i,src.idx)});});
+    G.bfs.forEach((bf,i)=>{if(bf.ctrl===s&&canHideAt(bf)) opts.push({label:`Cacher face cachée sur ${bf.name} (${isFree(XH.hideCost(s))?"gratuit":costLabel(XH.hideCost(s)).replace("0 énergie + ","")})`,go:()=>hideCard(s,k,i,src.idx)});});
   return opts;
 }
 function whyNot(k){
@@ -902,6 +907,7 @@ async function clickHidden(b){
   const bf=G.bfs[b]; if(G.choose||G.pay||G.busy) return;
   if(!canFlip(bf,"P")){toast("Carte posée ce tour-ci : tu pourras la jouer à partir du prochain tour.");return;}
   if(!reactOK()){toast("Tu peux la jouer pendant ton tour ou pendant un combat.");return;}
+  if(bf.hidden2&&bf.hidden2.owner==="P"&&G.turnNo>bf.hidden2.turn){const w=await pickOptionP(bf.name,"Quelle carte cachée jouer ?",[{label:nm(bf.hidden.k),value:0},{label:nm(bf.hidden2.k),value:1},{label:"Annuler",value:-1}]);if(w<0)return;if(w===1){const t=bf.hidden;bf.hidden=bf.hidden2;bf.hidden2=t;}}
   const k=bf.hidden.k, c=C[k];
   if(c.type==="spell"&&FX[k].tg&&!hasTargets(k,"P",{bf:b})){toast("Aucune cible valide sur ce champ pour cette carte.");return;}
   let extraF=false;
@@ -995,7 +1001,7 @@ function hints(){
   if(hasLeg("P","azir")&&P.legendReady&&P.playedGear) h.push("Tu as joué un équipement ce tour-ci : clique « Activer » sur ta Légende pour créer un Sand Soldier.");
   if(P.gearFree.length&&unitsOf("P").length) h.push("Tu as des équipements libres : clique « Équiper » (1 rune à recycler de leur couleur).");
   const hidable=P.hand.filter(k=>C[k].hidden);
-  if(hidable.length&&G.bfs.some(bf=>bf.ctrl==="P"&&!bf.hidden)) h.push(`Tu peux cacher ${nm(hidable[0])} sur un champ que tu contrôles (clique la carte → « Cacher »).`);
+  if(hidable.length&&G.bfs.some(bf=>bf.ctrl==="P"&&canHideAt(bf))) h.push(`Tu peux cacher ${nm(hidable[0])} sur un champ que tu contrôles (clique la carte → « Cacher »).`);
   if(P.played===0&&(P.hand.includes("hopeful")||P.hand.includes("darius"))) h.push("Joue d'abord une carte pas chère : Noxus Hopeful coûtera 2 de moins et Darius se redressera avec +2 Might s'il est ta 2ᵉ carte.");
   const readyBase=P.base.filter(u=>u.ready&&!u.noMove);
   G.bfs.forEach(bf=>{if(readyBase.length&&!bf.units.some(u=>u.owner==="O")&&bf.ctrl!=="P") h.push(`${bf.name} est libre : sélectionne une unité prête puis « Envoyer la sélection ici » pour conquérir (+1 point).`);});

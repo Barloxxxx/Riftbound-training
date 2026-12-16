@@ -18,6 +18,7 @@
    <article><h3>Deck builder</h3><p>Build and save your decks, or import a list copied from Piltover Archive or RiftAtlas.</p></article>
    <article><h3>Replays and sandbox</h3><p>Watch a game again move by move to understand your mistakes, or test your combos freely by playing both sides.</p></article>
   </div>
+  <p class="llinks">Guides (in French) : <a href="/simulateur-riftbound/">Simulator</a> · <a href="/apprendre-riftbound/">Learn to play</a> · <a href="/puzzles-riftbound/">Puzzles</a> · <a href="/mode-scelle-riftbound/">Sealed</a> · <a href="/deck-builder-riftbound/">Deck builder</a> · <a href="/decks-riftbound/">Best decks</a></p>
   <h3 class="lfaqh">FAQ</h3>
   <div class="lfaq">
    <details><summary>Is Riftbound Training free?</summary><p>Yes, the whole site is free.</p></details>

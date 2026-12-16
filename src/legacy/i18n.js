@@ -150,7 +150,7 @@ function i18nCardsEN(){
     for(const b of Object.values(BFS)) if(b&&b.name&&byName.has(b.name)){ b.effFR=b.eff; b.eff=clean(byName.get(b.name)); }
     // champs absents des données officielles chargées : traduction de notre texte
     const BF_EN={voidgate:"Spells deal +1 damage to units here.",targon:"When you conquer here, ready 2 runes at the end of the turn.",
-      zaun:"When you conquer here, discard 1 card, then draw 1.",startipped:"When you hold here, channel 1 exhausted rune.",
+      zaun:"When you conquer here, discard 1 card, then draw 1.",bandle:"You may hide an additional card here.",startipped:"When you hold here, channel 1 exhausted rune.",
       fortified:"When you defend here, one of your units gains Shield 2 for this combat (+2 Might).",warcamp:"Units here have +1 Might (on both sides).",
       plaine:"No effect.",blank:"No effect (blank Sealed battlefield)."};
     for(const [k,t] of Object.entries(BF_EN)) if(BFS[k]&&!BFS[k].effFR){ BFS[k].effFR=BFS[k].eff; BFS[k].eff=t; }  }

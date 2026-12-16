@@ -1,0 +1,1829 @@
+[
+ {
+  "key": "m_ornn",
+  "legend": "ornn",
+  "title": "Ornn",
+  "legendName": "Ornn, Fire Below the Mountain",
+  "arch": "Équipements Calme/Esprit",
+  "style": "Ornn forge des équipements (Sterak's Gage, Cloth Armor) et rend ses unités presque indestructibles.",
+  "howTo": [
+   "Pose tes équipements et répartis-les sur tes unités.",
+   "Defy protège tes unités équipées.",
+   "Patched Porobot et Pit Crew réutilisent les équipements."
+  ],
+  "strong": [
+   "Unités très résistantes.",
+   "Bonne fin de partie."
+  ],
+  "weak": [
+   "Lent à démarrer.",
+   "Faible face au retrait d'équipement."
+  ],
+  "source": "Budapest Showdown - Main event (2026-11-28) — 1er, PoW Kapi, 545 joueurs (riftdecks.com)",
+  "legendImg": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/ed58d654034d545e54c85d836f3a6552772dd75b-744x1039.png?w=400&fm=webp",
+  "champ": {
+   "name": "Ornn, Blacksmith",
+   "n": 1,
+   "type": "unit",
+   "cost": 5,
+   "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/77b48a28f48f26714f4bcf860379945a2d7186aa-744x1039.png?w=240&fm=webp"
+  },
+  "runes": [
+   {
+    "dom": "Calme",
+    "n": 9
+   },
+   {
+    "dom": "Esprit",
+    "n": 3
+   }
+  ],
+  "bfs": [
+   {
+    "name": "Ornn's Forge",
+    "eff": "Tant que tu contrôles ce champ, ton premier équipement (non-jeton) de chaque tour coûte 1 énergie de moins."
+   },
+   {
+    "name": "Seat of Power",
+    "eff": "Quand tu le conquiers, pioche 1 par autre champ de bataille que tu contrôles."
+   },
+   {
+    "name": "Veiled Temple",
+    "eff": "Quand tu conquiers ici, tu peux préparer un de tes équipements ; si c'est un équipement attaché, tu peux le détacher."
+   }
+  ],
+  "list": [
+   {
+    "name": "Seal of Focus",
+    "n": 3,
+    "type": "gear",
+    "cost": 0,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/288c300c4e4cb10ecfe6c3cbb543d0636b306852-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Charm",
+    "n": 2,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/62ae564505db8fcba70605eac2083ac2d4397b5a-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Cloth Armor",
+    "n": 1,
+    "type": "gear",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/fe02bf01609ff2e6cc6fa8fbd578fd596ab5cb84-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Defy",
+    "n": 3,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/4989bfcc4bd7be77051f0c2c349a981ba9c273e0-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Poro Snax",
+    "n": 3,
+    "type": "gear",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/8caaa64513b5ba57d676c7b2b9ee64af61711539-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Twilight Shroud",
+    "n": 1,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0bd93298503d6b1b2f6faf7e97ab494e6e26db76-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Brutalizer",
+    "n": 3,
+    "type": "gear",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/3a0de7eec3de501f79f33c09b43c7fe42721d10d-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Clockwork Keeper",
+    "n": 3,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/417e606418349bb25d4b07d460fa043ad85f2778-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Guardian Angel",
+    "n": 2,
+    "type": "gear",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/d09a797345659a1853d6d12910cf3c634990ea0c-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Mask of Foresight",
+    "n": 1,
+    "type": "gear",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/03824709acbb4151d13b083a842c4702a3e61221-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Patched Porobot",
+    "n": 3,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/7667d7e0c902782c38221e9326d1bb98181ec17f-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Scuttle Crab",
+    "n": 3,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/8c9a251b2deb21716fba0ac83c6aac96563fa19d-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Sprite Fountain",
+    "n": 3,
+    "type": "gear",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/fcb3ea3e8f829b8dc845fbf49080552d635bb47b-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Aspiring Engineer",
+    "n": 2,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/5d61995ae384bcee56838beb0eb6d83bf5faefad-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Pit Crew",
+    "n": 3,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/8023223b55adc44bafe1f8c5f305d3dde6f6d114-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Sterak's Gage",
+    "n": 3,
+    "type": "gear",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/df16e6b668fc6771ff657512deba1bf48363e23a-744x1039.png?w=240&fm=webp"
+   }
+  ]
+ },
+ {
+  "key": "m_evelynn",
+  "legend": "evelynn",
+  "title": "Evelynn",
+  "legendName": "Evelynn, Agony's Embrace",
+  "arch": "Tempo Chaos/Corps",
+  "style": "Evelynn joue beaucoup de cartes cachées et d'unités qui piègent l'adversaire (Pyke, Returned, Ember Monk).",
+  "howTo": [
+   "Place des cartes cachées sur les champs que tu contrôles : l'adversaire n'ose plus attaquer.",
+   "Pyke, Returned et Momentary Companion gagnent les combats en réaction.",
+   "Rampage et Rengar, Trophy Hunter finissent les parties qui traînent."
+  ],
+  "strong": [
+   "Bluff permanent grâce aux cartes cachées.",
+   "Bonne puissance en combat avec Rampage et Hold 'Em."
+  ],
+  "weak": [
+   "Demande de bien gérer ses runes pour jouer les cartes cachées.",
+   "Moins efficace si l'adversaire ne prend jamais de risque."
+  ],
+  "source": "Riftbound Showdown Manila 2026 (2026-11-27) — 1er, Andre Ryan See, 513 joueurs (riftdecks.com)",
+  "legendImg": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/ca217b57d0e8d2e04e7a35105deaa6be17e854f0-744x1039.png?w=400&fm=webp",
+  "champ": {
+   "name": "Evelynn, Consuming",
+   "n": 1,
+   "type": "unit",
+   "cost": 5,
+   "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/26b83de26622fb5163d2fe321ff29e2bf16ac027-744x1039.png?w=240&fm=webp"
+  },
+  "runes": [
+   {
+    "dom": "Corps",
+    "n": 6
+   },
+   {
+    "dom": "Chaos",
+    "n": 6
+   }
+  ],
+  "bfs": [
+   {
+    "name": "Bandle Scouts' Academy",
+    "eff": "Quand tu caches une carte ici, tu gagnes un jeton Gold épuisé."
+   },
+   {
+    "name": "Packed Amphitheater",
+    "eff": "Les unités champion ici ont +1 Might."
+   },
+   {
+    "name": "Startipped Peak",
+    "eff": "Quand tu occupes ce champ, canalise 1 rune épuisée."
+   }
+  ],
+  "list": [
+   {
+    "name": "Gust",
+    "n": 2,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/dfd3b161ab76ba0c5d503384f1289b3395434b10-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Punch First",
+    "n": 2,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/d124efad90ff61d4ac29ee69fe71e48a7cd6ece2-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Bedeviling Stranger",
+    "n": 2,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/d112a706fe957e5cea58ea1e4366ac02e3ba292b-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Switcheroo",
+    "n": 2,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/a4338f495feff5eee46d5349b5fded5e35e76176-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Boots of Swiftness",
+    "n": 2,
+    "type": "gear",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/a8a8e977f7427227adac69b5d2db07f643d0df09-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Edge of Night",
+    "n": 2,
+    "type": "gear",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b3e385162bf3566618bb58b7a866eef846beefba-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Ezreal, Prodigy",
+    "n": 1,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b48d6242ceb84c3eae7109317d51efaf1e56c9c3-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Gutter Guardian",
+    "n": 3,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/756827744317003e4992163ff9bf1dc991682de8-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Hold 'Em",
+    "n": 3,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0d9af22d38d32b0ec2a6584d25abe201730f9e11-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Pyke, Returned",
+    "n": 3,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/2eaa5396b1cac9b245bde5a56b87314f8ae76a38-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Rampage",
+    "n": 2,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/3c85ae2c6bd5b2644651564fad0f86ad19c5709a-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Star-Crossed",
+    "n": 2,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0bfa45e6e86dfc256de0163f96273b761e9592fb-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "The Good Stuff",
+    "n": 2,
+    "type": "gear",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/e7dcc9ad059b471373f0093453a0ca7537d6aa0f-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Ember Monk",
+    "n": 2,
+    "type": "unit",
+    "cost": 4,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0441f70a7acc377d8cbe08559b7a2fc3139c903b-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Momentary Companion",
+    "n": 1,
+    "type": "unit",
+    "cost": 4,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/aea67209470e47ec876a11ae9b3eacda00df7be1-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Vex, Apathetic",
+    "n": 3,
+    "type": "unit",
+    "cost": 4,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/7f13b0216c5d805400bb64cf26cd119acfc6c5ca-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "K'Sante, Courageous",
+    "n": 2,
+    "type": "unit",
+    "cost": 5,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/2a5edfa252798770045f8cd7cc50a93fbbb690fa-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Rengar, Trophy Hunter",
+    "n": 3,
+    "type": "unit",
+    "cost": 5,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/1f16f5b1f980106057606a2faa3cce64fa4850e7-744x1039.png?w=240&fm=webp"
+   }
+  ]
+ },
+ {
+  "key": "m_azir",
+  "legend": "azir",
+  "title": "Azir",
+  "legendName": "Azir, Emperor of the Sands",
+  "arch": "Milieu de partie Calme/Ordre",
+  "style": "Azir crée des soldats de sable (Arise!, Guards!) et les arme avec B.F. Sword et Hand Hammer.",
+  "howTo": [
+   "Arise! et Guards! remplissent le plateau rapidement.",
+   "Les équipements font des soldats de vraies menaces.",
+   "Defy et Discipline protègent tes combats importants."
+  ],
+  "strong": [
+   "Plateau large et solide.",
+   "Bonne mise à jour des unités avec les équipements."
+  ],
+  "weak": [
+   "Vulnérable aux sorts de zone.",
+   "Lent si les soldats meurent trop vite."
+  ],
+  "source": "Demacia League Bologna - [Post-Ban Meta] (2026-11-22) — 1er, Giuseppe S, 406 joueurs (riftdecks.com)",
+  "legendImg": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0472274c49f6540858758ebf9bd2f107a601541a-744x1039.png?w=400&fm=webp",
+  "champ": {
+   "name": "Azir, Sovereign",
+   "n": 1,
+   "type": "unit",
+   "cost": 4,
+   "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/088970936fc800bd2c4b36636734e16c83e1c8f9-744x1039.png?w=240&fm=webp"
+  },
+  "runes": [
+   {
+    "dom": "Calme",
+    "n": 7
+   },
+   {
+    "dom": "Ordre",
+    "n": 5
+   }
+  ],
+  "bfs": [
+   {
+    "name": "Forge of the Fluft",
+    "eff": "Tant que tu contrôles ce champ, ta Légende a « Épuiser : attache un de tes équipements à une de tes unités »."
+   },
+   {
+    "name": "Hall of Legends",
+    "eff": "Quand tu le conquiers, tu peux payer 1 énergie pour préparer ta légende."
+   },
+   {
+    "name": "Trifarian War Camp",
+    "eff": "Les unités ici ont +1 Might (dans les deux camps)."
+   }
+  ],
+  "list": [
+   {
+    "name": "Defy",
+    "n": 3,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/4989bfcc4bd7be77051f0c2c349a981ba9c273e0-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Doran's Shield",
+    "n": 3,
+    "type": "gear",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/49a24d4c6d770ed233c4a69bf8d87385bfc997d8-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Eye of the Herald",
+    "n": 3,
+    "type": "gear",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/fc3e26e0e4ff94de360f1163c41641daf81c1900-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Soul Sword",
+    "n": 3,
+    "type": "gear",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/519361230cb8554cdf0f5dd795e115ffbb5bb932-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Battle Preparations",
+    "n": 2,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/9422caf2fcd4cfb346cf0dce48245ef13a77180f-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Brutalizer",
+    "n": 3,
+    "type": "gear",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/3a0de7eec3de501f79f33c09b43c7fe42721d10d-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Deathgrip",
+    "n": 2,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/695304200c6fd3b287bd319ac564d31936b23d66-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Discipline",
+    "n": 3,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/8b9613970b505e3ad6abe2d51d091778314a7d48-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Hand Hammer",
+    "n": 1,
+    "type": "gear",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/524fedb9116db0eb62380c03e0853c342c53daeb-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Hidden Blade",
+    "n": 2,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0437ab8a0b67f43ef5483a103bbae9e57fd05822-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Salvage",
+    "n": 1,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/9bdbac358e7c9415c1354b6d1f6888dcf9c5519b-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Back Off",
+    "n": 2,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/a0e7f7fa55ae618f94fe48920f92406ddd7e3512-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Guards!",
+    "n": 3,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/1dc4fef81d018c6cf14f0344b51ebcdec968aab9-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Kennen, Keeper of Balance",
+    "n": 1,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/446ff54c091b07627f826952f45ee40e9976d040-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "B.F. Sword",
+    "n": 3,
+    "type": "gear",
+    "cost": 4,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/97cd20e414c7282abb18cf7691eb1a5a2435af90-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Vi, Peacekeeper",
+    "n": 1,
+    "type": "unit",
+    "cost": 5,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/51610bbdecd77b15f58b9a968611e536ebdf445e-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Arise!",
+    "n": 3,
+    "type": "spell",
+    "cost": 6,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/346f4698fea2878dde88470c1793047140c981e3-744x1039.png?w=240&fm=webp"
+   }
+  ]
+ },
+ {
+  "key": "m_diana",
+  "legend": "diana",
+  "title": "Diana",
+  "legendName": "Diana, Scorn of the Moon",
+  "arch": "Tempo Chaos/Esprit",
+  "style": "Diana combine les réactions de Chaos (Tideturner, Rebuke) et les sorts d'Esprit (Moonfall, Eclipse).",
+  "howTo": [
+   "Utilise Hwei, Brooding Painter pour piocher en bougeant.",
+   "Moonfall et Eclipse retournent les combats.",
+   "Tideturner échange une unité faible contre une forte au bon moment."
+  ],
+  "strong": [
+   "Beaucoup de réactions en combat.",
+   "Bonne pioche."
+  ],
+  "weak": [
+   "Peu de pression rapide.",
+   "Dépend des bons enchaînements."
+  ],
+  "source": "Melbourne Showdown 2026 - Final Standings (2026-10-23) — 1er, David H, 251 joueurs (riftdecks.com)",
+  "legendImg": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b00d922d62daca19190e13149fe3cf725c900330-744x1039.png?w=400&fm=webp",
+  "champ": {
+   "name": "Diana, Lunari",
+   "n": 1,
+   "type": "unit",
+   "cost": 3,
+   "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/3e284397713abb21d2c8d9b85202ab65d21689e9-744x1039.png?w=240&fm=webp"
+  },
+  "runes": [
+   {
+    "dom": "Chaos",
+    "n": 6
+   },
+   {
+    "dom": "Esprit",
+    "n": 6
+   }
+  ],
+  "bfs": [
+   {
+    "name": "Abandoned Hall",
+    "eff": "Quand un joueur joue un sort, il peut donner +1 Might ce tour-ci à une de ses unités ici."
+   },
+   {
+    "name": "Ravenbloom Conservatory",
+    "eff": "Quand tu défends ici, révèle le dessus de ton deck : un sort va dans ta main, sinon il est recyclé."
+   },
+   {
+    "name": "Targon's Peak",
+    "eff": "Quand tu le conquiers, prépare 2 runes à la fin du tour."
+   }
+  ],
+  "list": [
+   {
+    "name": "Gust",
+    "n": 3,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/dfd3b161ab76ba0c5d503384f1289b3395434b10-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Stupefy",
+    "n": 3,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/837a5976192bbf8bdb4086429802167548ecc119-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "An Offer You Can't Refuse",
+    "n": 1,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/f724f95257abeacee82c774eff64973b56035357-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Hard Bargain",
+    "n": 2,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/2b09887a6e0d2f109aefea62ca6744488794c233-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Ravenbloom Student",
+    "n": 3,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b98b1ff793b6eb263957258742cc83d50fda6537-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Rebuke",
+    "n": 1,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/c8e1ad72e9d562f9267c1512f29e9c04dc5cc15f-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Ride The Wind",
+    "n": 3,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/864d9f8992db7f9a9e795d9438d941ca564ddde7-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Smoke Screen",
+    "n": 1,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/06c34457afd09b828ee0b2862ed51eb31004d888-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Sprite Fountain",
+    "n": 3,
+    "type": "gear",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/fcb3ea3e8f829b8dc845fbf49080552d635bb47b-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Tideturner",
+    "n": 3,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/bad355dba8b32d1fba33dc3924cad6a34b61b5af-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Traveling Merchant",
+    "n": 2,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b7dbebe2bf5691391c8e4146e478b8bd2ac40aef-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Eclipse",
+    "n": 2,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/9fcef3d1d7de3c219aabcab88d0550c9d8cd4311-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Fizz, Trickster",
+    "n": 1,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/6d1c6615fb6ef5fb520a35b2ce76f8feee9167dc-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Moonfall",
+    "n": 3,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/2eda8d4bbee47857b1916599b5c7d5fa7ca400dc-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Star-Crossed",
+    "n": 2,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0bfa45e6e86dfc256de0163f96273b761e9592fb-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Vex, Apathetic",
+    "n": 3,
+    "type": "unit",
+    "cost": 4,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/7f13b0216c5d805400bb64cf26cd119acfc6c5ca-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Hwei, Brooding Painter",
+    "n": 3,
+    "type": "unit",
+    "cost": 5,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/ddbb13ba5617cc443b9a3a51485b1697da570121-744x1039.png?w=240&fm=webp"
+   }
+  ]
+ },
+ {
+  "key": "m_nasus",
+  "legend": "nasus",
+  "title": "Nasus",
+  "legendName": "Nasus, Curator of the Sands",
+  "arch": "Contrôle Calme/Esprit",
+  "style": "Nasus défend avec Defy et Discipline, pioche beaucoup et gagne en fin de partie avec The Empyrean.",
+  "howTo": [
+   "Défends avec Scuttle Crab et Steel Paws au début.",
+   "Life from Stone et Temporal Breach te font gagner du temps.",
+   "The Empyrean et Nasus ferment la partie : attends d'avoir assez de runes."
+  ],
+  "strong": [
+   "Très solide en défense.",
+   "Excellente fin de partie."
+  ],
+  "weak": [
+   "Peu de pression : l'adversaire choisit le rythme.",
+   "Peut perdre aux points si les champs tombent trop tôt."
+  ],
+  "source": "S5 Shanghai City Challenge (2026-11-28) — 1er, XXT.叶吕泡Cypher, 128 joueurs (riftdecks.com)",
+  "legendImg": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/f26a25c5fddba7da788455c3d82b85c5abc7a2eb-744x1039.png?w=400&fm=webp",
+  "champ": {
+   "name": "Nasus, Ascended",
+   "n": 1,
+   "type": "unit",
+   "cost": 8,
+   "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/4d9e9cc17be6aebf33ee1db42b515ad87ba8ee8c-744x1039.png?w=240&fm=webp"
+  },
+  "runes": [
+   {
+    "dom": "Calme",
+    "n": 5
+   },
+   {
+    "dom": "Esprit",
+    "n": 7
+   }
+  ],
+  "bfs": [
+   {
+    "name": "Ripper's Bay",
+    "eff": "Quand une unité d'ici retourne dans la main d'un joueur, il peut payer 1 énergie pour canaliser 1 rune épuisée."
+   },
+   {
+    "name": "Rockfall Path",
+    "eff": "Aucune unité ne peut être jouée ici."
+   },
+   {
+    "name": "Sigil of the Storm",
+    "eff": "Quand tu conquiers ici, tu dois recycler une de tes runes."
+   }
+  ],
+  "list": [
+   {
+    "name": "Bellows Breath",
+    "n": 3,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/f0ae1c4bb788f6fadc251c9d9b36f3f92eef4c56-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Defy",
+    "n": 3,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/4989bfcc4bd7be77051f0c2c349a981ba9c273e0-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Life from Stone",
+    "n": 1,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/6a849c0425f0fecb8d00e1b9494e975c4dbbba75-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Retreat",
+    "n": 3,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/71ecf6c06d3110a81ac0f01c726c06921f479a13-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Steel Paws",
+    "n": 3,
+    "type": "unit",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/79d9b6583ed8e7d5a1486f1c15b66b19fb7f69a5-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Stupefy",
+    "n": 2,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/837a5976192bbf8bdb4086429802167548ecc119-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Discipline",
+    "n": 3,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/8b9613970b505e3ad6abe2d51d091778314a7d48-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Ravenbloom Student",
+    "n": 3,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b98b1ff793b6eb263957258742cc83d50fda6537-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Scuttle Crab",
+    "n": 3,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/8c9a251b2deb21716fba0ac83c6aac96563fa19d-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Temporal Breach",
+    "n": 3,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/7c670dc3d997c52b90d67043989b53c67a72f4c4-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Back Off",
+    "n": 1,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/a0e7f7fa55ae618f94fe48920f92406ddd7e3512-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Find Your Center",
+    "n": 3,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/cd9d798b496fdce133c5b0106d636a230b6e7ebe-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Thousand-Tailed Watcher",
+    "n": 3,
+    "type": "unit",
+    "cost": 7,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b20e5644c33924a58e0497dd9f7db19723147003-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "The Empyrean",
+    "n": 3,
+    "type": "unit",
+    "cost": 8,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b7cd2e475834863bf4e66994118a835ba4377d16-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Whiteflame Protector",
+    "n": 1,
+    "type": "unit",
+    "cost": 8,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/a5cdd793736f915fa1b4ea388af66de7b2bc00cb-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Time Warp",
+    "n": 1,
+    "type": "spell",
+    "cost": 10,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b97bbcf3cf6cb6e5f4baaa1bfbb85dc860eb950b-744x1039.png?w=240&fm=webp"
+   }
+  ]
+ },
+ {
+  "key": "m_vex",
+  "legend": "vex",
+  "title": "Vex",
+  "legendName": "Vex, Gloomist",
+  "arch": "Contrôle Calme/Chaos",
+  "style": "Vex étourdit les attaquants (Charm, Rebuke) et punit chaque unité adverse qui reste bloquée.",
+  "howTo": [
+   "Utilise Stun au bon moment : un attaquant étourdi n'inflige aucun dégât.",
+   "Evelynn et Pyke, Returned profitent des unités adverses étourdies.",
+   "Boots of Swiftness donne de la mobilité à tes unités pour contester les deux champs."
+  ],
+  "strong": [
+   "Très bonne défense grâce aux Stuns.",
+   "Beaucoup de pioche et de sorts de réaction."
+  ],
+  "weak": [
+   "Peu de menaces rapides : gagne lentement.",
+   "Faible contre les jetons qui débordent les Stuns."
+  ],
+  "source": "S5 Fuzhou City Challenge (2026-10-31) — 1er, 福州橙逯 · 初醒, 115 joueurs (riftdecks.com)",
+  "legendImg": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/653e9b8fc4989bba59aa7ade4e0c33ffd5596e5a-744x1039.png?w=400&fm=webp",
+  "champ": {
+   "name": "Vex, Apathetic",
+   "n": 1,
+   "type": "unit",
+   "cost": 4,
+   "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/7f13b0216c5d805400bb64cf26cd119acfc6c5ca-744x1039.png?w=240&fm=webp"
+  },
+  "runes": [
+   {
+    "dom": "Calme",
+    "n": 5
+   },
+   {
+    "dom": "Chaos",
+    "n": 7
+   }
+  ],
+  "bfs": [
+   {
+    "name": "Bandle Scouts' Academy",
+    "eff": "Quand tu caches une carte ici, tu gagnes un jeton Gold épuisé."
+   },
+   {
+    "name": "Threshold of the Gray",
+    "eff": "Quand un combat commence ici, l'attaquant et le défenseur gagnent chacun 1 énergie."
+   },
+   {
+    "name": "Bandle Tree",
+    "eff": "Tu peux cacher une carte de plus ici."
+   }
+  ],
+  "list": [
+   {
+    "name": "Seal of Discord",
+    "n": 2,
+    "type": "gear",
+    "cost": 0,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/dd8433e77e46ca77aaf0be35d1774218d9a2f037-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Charm",
+    "n": 1,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/62ae564505db8fcba70605eac2083ac2d4397b5a-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Defy",
+    "n": 2,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/4989bfcc4bd7be77051f0c2c349a981ba9c273e0-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Battle Preparations",
+    "n": 1,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/9422caf2fcd4cfb346cf0dce48245ef13a77180f-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Bedeviling Stranger",
+    "n": 3,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/d112a706fe957e5cea58ea1e4366ac02e3ba292b-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Discipline",
+    "n": 3,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/8b9613970b505e3ad6abe2d51d091778314a7d48-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Evelynn, Entrancing",
+    "n": 3,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/1cea41a2b9c3de59a1c95ceacc59950be1d01907-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Gust Monk",
+    "n": 2,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/93a194c0c1f055c0b3bc3c0717cbe488749fed92-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Rebuke",
+    "n": 1,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/c8e1ad72e9d562f9267c1512f29e9c04dc5cc15f-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Siren's Song",
+    "n": 1,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/742967b3e85f51b242fc04b8db4c4e3cd7b88672-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Switcheroo",
+    "n": 3,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/a4338f495feff5eee46d5349b5fded5e35e76176-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Tideturner",
+    "n": 1,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/bad355dba8b32d1fba33dc3924cad6a34b61b5af-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Boots of Swiftness",
+    "n": 3,
+    "type": "gear",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/a8a8e977f7427227adac69b5d2db07f643d0df09-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Edge of Night",
+    "n": 2,
+    "type": "gear",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b3e385162bf3566618bb58b7a866eef846beefba-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Gutter Guardian",
+    "n": 2,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/756827744317003e4992163ff9bf1dc991682de8-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Pyke, Returned",
+    "n": 2,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/2eaa5396b1cac9b245bde5a56b87314f8ae76a38-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Star-Crossed",
+    "n": 1,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0bfa45e6e86dfc256de0163f96273b761e9592fb-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Ember Monk",
+    "n": 2,
+    "type": "unit",
+    "cost": 4,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0441f70a7acc377d8cbe08559b7a2fc3139c903b-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Irelia, Fervent",
+    "n": 1,
+    "type": "unit",
+    "cost": 5,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/45d83debda443f1bf88e1cf7123eb8b844143124-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Explosimian",
+    "n": 2,
+    "type": "unit",
+    "cost": 6,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/f2590617229f3efc078aa2429f65b85101303200-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Astral Heron",
+    "n": 1,
+    "type": "unit",
+    "cost": 7,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b1ce87efc9a1a7e2438c53e034a7f92caaa67ed6-744x1039.png?w=240&fm=webp"
+   }
+  ]
+ },
+ {
+  "key": "m_lillia",
+  "legend": "lillia",
+  "title": "Lillia",
+  "legendName": "Lillia, Bashful Bloom",
+  "arch": "Jetons Calme/Esprit",
+  "style": "Lillia inonde le plateau de Sprites (Sprite Fountain, Sprite Burst) et gagne au nombre.",
+  "howTo": [
+   "Sprite Fountain crée des jetons à chaque tour.",
+   "Utilise Smoke and Mirrors pour échanger tes unités entre les champs.",
+   "Mask of Foresight et Ravenbloom Student renforcent ta main."
+  ],
+  "strong": [
+   "Très difficile à vider pour les decks à retrait ciblé.",
+   "Beaucoup de bloqueurs."
+  ],
+  "weak": [
+   "Les Sprites meurent à ton tour : il faut les utiliser vite.",
+   "Faible face aux sorts de zone."
+  ],
+  "source": "S5 Chengdu City Challenge (2026-11-29) — 1er, YouR, 112 joueurs (riftdecks.com)",
+  "legendImg": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/7e1554365120c5042947aef8bcac48a07445e9f3-744x1039.png?w=400&fm=webp",
+  "champ": {
+   "name": "Lillia, Fae Fawn",
+   "n": 1,
+   "type": "unit",
+   "cost": 3,
+   "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/65d0af5361b335a7e65c7aa03a099fc0de3431e6-744x1039.png?w=240&fm=webp"
+  },
+  "runes": [
+   {
+    "dom": "Calme",
+    "n": 7
+   },
+   {
+    "dom": "Esprit",
+    "n": 5
+   }
+  ],
+  "bfs": [
+   {
+    "name": "Abandoned Hall",
+    "eff": "Quand un joueur joue un sort, il peut donner +1 Might ce tour-ci à une de ses unités ici."
+   },
+   {
+    "name": "Dusk Rose Lab",
+    "eff": "Au début de ta phase de départ, tu peux éliminer une de tes unités ici pour piocher 1 carte."
+   },
+   {
+    "name": "Seat of Power",
+    "eff": "Quand tu le conquiers, pioche 1 par autre champ de bataille que tu contrôles."
+   }
+  ],
+  "list": [
+   {
+    "name": "Charm",
+    "n": 3,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/62ae564505db8fcba70605eac2083ac2d4397b5a-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Defy",
+    "n": 2,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/4989bfcc4bd7be77051f0c2c349a981ba9c273e0-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "En Garde",
+    "n": 2,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/03c0ec7eaa5957a62869dad2a0ce40913fc874a9-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Stupefy",
+    "n": 3,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/837a5976192bbf8bdb4086429802167548ecc119-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Battle Preparations",
+    "n": 3,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/9422caf2fcd4cfb346cf0dce48245ef13a77180f-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Blastcone Fae",
+    "n": 1,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/fac53b2216490c99ad7ce11dc5e663a692d6c104-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Brutalizer",
+    "n": 3,
+    "type": "gear",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/3a0de7eec3de501f79f33c09b43c7fe42721d10d-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Discipline",
+    "n": 3,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/8b9613970b505e3ad6abe2d51d091778314a7d48-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Lilting Lullaby",
+    "n": 1,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/272b71b493575e38ff8888ec187cd33e54c0eacc-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Lonely Poro",
+    "n": 1,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/f5ab933035b7a6d6bb1d35c10c13f58c7fbf3398-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Mask of Foresight",
+    "n": 1,
+    "type": "gear",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/03824709acbb4151d13b083a842c4702a3e61221-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Ravenbloom Student",
+    "n": 3,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b98b1ff793b6eb263957258742cc83d50fda6537-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Smoke and Mirrors",
+    "n": 3,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/38886634ee8646707d9c26020f977f14c934a4c0-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Smoke Screen",
+    "n": 1,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/06c34457afd09b828ee0b2862ed51eb31004d888-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Sprite Fountain",
+    "n": 3,
+    "type": "gear",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/fcb3ea3e8f829b8dc845fbf49080552d635bb47b-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Back Off",
+    "n": 1,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/a0e7f7fa55ae618f94fe48920f92406ddd7e3512-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Lillia, Fae Fawn",
+    "n": 1,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/65d0af5361b335a7e65c7aa03a099fc0de3431e6-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Tomb-Raider Barbara",
+    "n": 1,
+    "type": "unit",
+    "cost": 4,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/31d0c16ecaa0bd8522d13d6dd5d940be8111f118-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Sprite Burst",
+    "n": 3,
+    "type": "spell",
+    "cost": 5,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/4427ceffae1c3e7b012167461ce7c080bb2c1fe4-744x1039.png?w=240&fm=webp"
+   }
+  ]
+ },
+ {
+  "key": "m_kaisa",
+  "legend": "kaisa",
+  "title": "Kai'Sa",
+  "legendName": "Kai'Sa, Daughter of the Void",
+  "arch": "Contrôle Furie/Esprit",
+  "style": "Kai'Sa retire tout ce qui bouge (Hextech Ray, Falling Star, Stupefy) et prend l'avantage avec la pioche (Thousand-Tailed Watcher, Lecturing Yordle).",
+  "howTo": [
+   "Ne gaspille pas tes sorts de retrait sur les petites unités : vise les champions et les unités équipées.",
+   "Temporal Breach et Time Warp te donnent du temps et de la valeur ; joue-les quand l'adversaire a vidé sa main.",
+   "Kai'Sa elle-même est ta condition de victoire : protège-la."
+  ],
+  "strong": [
+   "Énormément de retrait ciblé.",
+   "Très bonne gestion des longues parties."
+  ],
+  "weak": [
+   "Sans Brynhir (banni), un peu moins de menaces en fin de partie.",
+   "Les decks à jetons demandent trop de cibles."
+  ],
+  "source": "Mythic Goblin GoblinCon Win a Case [Post-Ban Meta] (2026-11-22) — 1er, ICrazyFool, 107 joueurs (riftdecks.com)",
+  "legendImg": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/a576472c7bb00f475882ac814e1d8f9be233b402-744x1040.png?w=400&fm=webp",
+  "champ": {
+   "name": "Kai'Sa, Survivor",
+   "n": 1,
+   "type": "unit",
+   "cost": 4,
+   "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/3d942c02ad4e96a36dba14d663c5105bb6614500-744x1039.png?w=240&fm=webp"
+  },
+  "runes": [
+   {
+    "dom": "Furie",
+    "n": 7
+   },
+   {
+    "dom": "Esprit",
+    "n": 5
+   }
+  ],
+  "bfs": [
+   {
+    "name": "Heisho, Shell of the World",
+    "eff": "On ignore Protection en payant les sorts et compétences qui choisissent quelque chose ici."
+   },
+   {
+    "name": "Rockfall Path",
+    "eff": "Aucune unité ne peut être jouée ici."
+   },
+   {
+    "name": "Void Gate",
+    "eff": "Les sorts infligent +1 dégât aux unités ici."
+   }
+  ],
+  "list": [
+   {
+    "name": "Bellows Breath",
+    "n": 2,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/f0ae1c4bb788f6fadc251c9d9b36f3f92eef4c56-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Hextech Ray",
+    "n": 3,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/1e7d12693822c38377ddc8f15db23e2f9b6d560a-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Stupefy",
+    "n": 3,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/837a5976192bbf8bdb4086429802167548ecc119-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Falling Star",
+    "n": 3,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/9cf2d2e59e1bf839cdf5c2a77e95f5d1e871788f-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Plundering Poro",
+    "n": 3,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/4ff9e6c73f67b505e50ec2f5f513292fe5b20b95-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Smoke Screen",
+    "n": 2,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/06c34457afd09b828ee0b2862ed51eb31004d888-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Temporal Breach",
+    "n": 2,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/7c670dc3d997c52b90d67043989b53c67a72f4c4-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Bilgewater Tracker",
+    "n": 2,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b660759a6bcb9c7ca41ea969cf11463259e284c9-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Lecturing Yordle",
+    "n": 2,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/62e22370dac35c18de21efbfce9c86ca821e9105-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Perfect Execution",
+    "n": 1,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/cb13c46f8c3872678b87f68891d9f4a416ba8080-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Void Seeker",
+    "n": 1,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/5b64b63c6be58ff3c33c7fb3c2dcb168d64e287e-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Noxus Hopeful",
+    "n": 3,
+    "type": "unit",
+    "cost": 4,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/c3bb6f4cb58feeb50e396d12ec9865c5434025af-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Ferrous Forerunner",
+    "n": 1,
+    "type": "unit",
+    "cost": 6,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b2873a352c0158a677255894cec458d1c17709f7-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Icathian Rain",
+    "n": 1,
+    "type": "spell",
+    "cost": 7,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/8df37f633d3da734f3f2d85808a7cb9eadec1b04-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Thousand-Tailed Watcher",
+    "n": 3,
+    "type": "unit",
+    "cost": 7,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b20e5644c33924a58e0497dd9f7db19723147003-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Sky Splitter",
+    "n": 2,
+    "type": "spell",
+    "cost": 8,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/01faae468720dd5bf5e3fe12ba56c01af70263be-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "The Empyrean",
+    "n": 3,
+    "type": "unit",
+    "cost": 8,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b7cd2e475834863bf4e66994118a835ba4377d16-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Time Warp",
+    "n": 2,
+    "type": "spell",
+    "cost": 10,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b97bbcf3cf6cb6e5f4baaa1bfbb85dc860eb950b-744x1039.png?w=240&fm=webp"
+   }
+  ]
+ },
+ {
+  "key": "m_rengar",
+  "legend": "rengar",
+  "title": "Rengar",
+  "legendName": "Rengar, Pridestalker",
+  "arch": "Agressif Corps/Furie",
+  "style": "Rengar joue des unités en Ambush et des chasseurs (Kinkou Initiate, Nidalee, Cat Form) pour gagner les combats par surprise.",
+  "howTo": [
+   "Joue Irresistible Faefolk et Noxus Hopeful tôt pour mettre la pression.",
+   "Garde Inferna et Grim Apothecary pour les jouer en réaction pendant un combat (Ambush).",
+   "Thrill of the Hunt transforme un combat moyen en victoire : utilise-le sur une attaque décisive."
+  ],
+  "strong": [
+   "Combats imprévisibles grâce à l'Ambush.",
+   "Courbe de coût très basse."
+  ],
+  "weak": [
+   "Peu de pioche : risque de manquer de cartes.",
+   "Sensible au retrait de masse."
+  ],
+  "source": "Budapest Showdown - Lunar Revel Challenge - Standard (2026-11-29) — 1er, JSTR Fase, 81 joueurs (riftdecks.com)",
+  "legendImg": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b3d3085f62aee993b9f5b80d4659a88439da83be-744x1039.png?w=400&fm=webp",
+  "champ": {
+   "name": "Rengar, Trophy Hunter",
+   "n": 1,
+   "type": "unit",
+   "cost": 5,
+   "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/1f16f5b1f980106057606a2faa3cce64fa4850e7-744x1039.png?w=240&fm=webp"
+  },
+  "runes": [
+   {
+    "dom": "Corps",
+    "n": 8
+   },
+   {
+    "dom": "Furie",
+    "n": 4
+   }
+  ],
+  "bfs": [
+   {
+    "name": "Hunters' Circle",
+    "eff": "Pour chaque joueur, la première unité ou le premier équipement qu'il joue ici pendant son tour coûte 1 énergie de moins."
+   },
+   {
+    "name": "Seat of Power",
+    "eff": "Quand tu le conquiers, pioche 1 par autre champ de bataille que tu contrôles."
+   },
+   {
+    "name": "Sunken Temple",
+    "eff": "Quand tu conquiers ici avec une unité Puissante (5 Might ou plus), tu peux payer 1 énergie pour piocher 1 carte."
+   }
+  ],
+  "list": [
+   {
+    "name": "Punch First",
+    "n": 3,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/d124efad90ff61d4ac29ee69fe71e48a7cd6ece2-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Sabotage",
+    "n": 2,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/70f186b85fd224ee23dcf64957f0fab835d28040-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Inferna",
+    "n": 3,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/5db9d66fc22887e8686a13ffdfe480106cbd3b35-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Irresistible Faefolk",
+    "n": 3,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/6834e4b00a22dd6d7476d36884b43cf59b60c611-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Pit Rookie",
+    "n": 3,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/ec19eeaee85c7e5669387a3f6ccb7718f5a0f570-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Thrill of the Hunt",
+    "n": 2,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/2753c2b3ea4fd55e5225a4451a29736b5c3434a8-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "First Mate",
+    "n": 3,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/85e2b436ea482d53563cc5fa955f2a867ee6c32f-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Grim Apothecary",
+    "n": 3,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/af548bbfc856e306c5feefb34eb6bd9a4e442904-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Kinkou Initiate",
+    "n": 3,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/358c56479ff4a02df622827092265fe4e8373fc2-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Nidalee, Cat Form",
+    "n": 1,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0e51e39dfe4f922b2c8c9bff785d170350e9b803-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Rampage",
+    "n": 2,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/3c85ae2c6bd5b2644651564fad0f86ad19c5709a-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Kai'Sa, Survivor",
+    "n": 3,
+    "type": "unit",
+    "cost": 4,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/3d942c02ad4e96a36dba14d663c5105bb6614500-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Noxus Hopeful",
+    "n": 3,
+    "type": "unit",
+    "cost": 4,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/c3bb6f4cb58feeb50e396d12ec9865c5434025af-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Elnuk Herd",
+    "n": 3,
+    "type": "unit",
+    "cost": 6,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/1799cd4c46fcf0243b4022de2d427b15e67a15ad-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Ferrous Forerunner",
+    "n": 2,
+    "type": "unit",
+    "cost": 6,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b2873a352c0158a677255894cec458d1c17709f7-744x1039.png?w=240&fm=webp"
+   }
+  ]
+ },
+ {
+  "key": "m_seraphine",
+  "legend": "seraphine",
+  "title": "Seraphine",
+  "legendName": "Seraphine, Starry-Eyed Songstress",
+  "arch": "Milieu de partie Esprit/Ordre",
+  "style": "Seraphine joue des sorts qui se répètent (Encore) et des unités de soutien (Xin Zhao, Vigilant, Machine Evangel).",
+  "howTo": [
+   "Encore rejoue tes meilleurs sorts.",
+   "Concert Poster et Cull the Weak contrôlent le plateau.",
+   "Xin Zhao, Vigilant et Machine Evangel construisent un plateau solide."
+  ],
+  "strong": [
+   "Beaucoup de valeur par carte.",
+   "Bon contrôle."
+  ],
+  "weak": [
+   "Lente à démarrer.",
+   "Peu de menaces rapides."
+  ],
+  "source": "Cat Island Pilgrimage City Challenge: Side Event (2026-11-29) — 1er, ARBD-加州旅馆, 68 joueurs (riftdecks.com)",
+  "legendImg": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/399262205b15aa3b6306eb1d80a308791dcbe2ca-744x1039.png?w=400&fm=webp",
+  "champ": {
+   "name": "Seraphine, Not Alone",
+   "n": 1,
+   "type": "unit",
+   "cost": 5,
+   "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/756f0d5d9e83ba0ebcfaf1b69055fdc29458b084-744x1039.png?w=240&fm=webp"
+  },
+  "runes": [
+   {
+    "dom": "Esprit",
+    "n": 5
+   },
+   {
+    "dom": "Ordre",
+    "n": 7
+   }
+  ],
+  "bfs": [
+   {
+    "name": "Dusk Rose Lab",
+    "eff": "Au début de ta phase de départ, tu peux éliminer une de tes unités ici pour piocher 1 carte."
+   },
+   {
+    "name": "Trifarian War Camp",
+    "eff": "Les unités ici ont +1 Might (dans les deux camps)."
+   },
+   {
+    "name": "Veiled Temple",
+    "eff": "Quand tu conquiers ici, tu peux préparer un de tes équipements ; si c'est un équipement attaché, tu peux le détacher."
+   }
+  ],
+  "list": [
+   {
+    "name": "Bellows Breath",
+    "n": 2,
+    "type": "spell",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/f0ae1c4bb788f6fadc251c9d9b36f3f92eef4c56-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Concert Poster",
+    "n": 3,
+    "type": "gear",
+    "cost": 1,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0e80322dac6065e3ee726f5f9a2650a88195a44c-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Cull the Weak",
+    "n": 3,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/49338a4b31727c6ef50e7dbc54e7004dcd2b6f4c-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Hidden Blade",
+    "n": 1,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0437ab8a0b67f43ef5483a103bbae9e57fd05822-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Honest Broker",
+    "n": 2,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b3cc9bb93888f6f276f674baa16a0e53c724ae99-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Plundering Poro",
+    "n": 2,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/4ff9e6c73f67b505e50ec2f5f513292fe5b20b95-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Rally the Troops",
+    "n": 1,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/952476dd51338ff97774946ded134a2072b2e6c9-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Salvage",
+    "n": 1,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/9bdbac358e7c9415c1354b6d1f6888dcf9c5519b-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Shadow's Call",
+    "n": 1,
+    "type": "spell",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/5a9a81d353131fc275313e737d55ca6e2661dce6-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Strigian Oracle",
+    "n": 2,
+    "type": "unit",
+    "cost": 2,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/5973b5036060f29e24f8778949bf6f01f360c0a4-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Card Sharp",
+    "n": 2,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/8bfd5dc22473d439cd78d5a3cb23ed03de66953d-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Encore",
+    "n": 2,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0200aeca5d0a1cca4b8ab5b3f3910207118ee4e4-744x1040.png?w=240&fm=webp"
+   },
+   {
+    "name": "Fanfare",
+    "n": 1,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/75a3d8fbfd8caeabfd5be38513a6624c61f5230f-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "High Note",
+    "n": 1,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/afba3669ea1063dafb0e4c2c766694e00540eb13-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Kennen, Keeper of Balance",
+    "n": 1,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/446ff54c091b07627f826952f45ee40e9976d040-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Wages of Pain",
+    "n": 2,
+    "type": "spell",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/aef5c891bd6f7cbc3a97b1e01688868316599929-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Xin Zhao, Vigilant",
+    "n": 1,
+    "type": "unit",
+    "cost": 3,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/ec694ac53a49fd4419434cb144daaaf0f38da574-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Jayce, Man of Progress",
+    "n": 2,
+    "type": "unit",
+    "cost": 4,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b508fa4e52ebbd5f66e1fc7df28cfb70acdfe1f5-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Imperial Decree",
+    "n": 1,
+    "type": "spell",
+    "cost": 5,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/fc6ab617f1ce20c82ed76dc6446d42d416c08b34-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Machine Evangel",
+    "n": 1,
+    "type": "unit",
+    "cost": 5,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/ad15d4ff89548e83dcede9b209b12233652cf3a1-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Rousing Display",
+    "n": 1,
+    "type": "spell",
+    "cost": 5,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/18aa7cab082fd0e293260bcf480a1a76d12b64d9-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Raucous Anthem",
+    "n": 2,
+    "type": "spell",
+    "cost": 7,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/0c307d5f4785efc4f0a4c8e486b53735f8cf04aa-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Thousand-Tailed Watcher",
+    "n": 2,
+    "type": "unit",
+    "cost": 7,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/b20e5644c33924a58e0497dd9f7db19723147003-744x1039.png?w=240&fm=webp"
+   },
+   {
+    "name": "Vanguard Armory",
+    "n": 2,
+    "type": "gear",
+    "cost": 7,
+    "img": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/4f4d735ff77ea599307e142196338d438fcedc05-744x1039.png?w=240&fm=webp"
+   }
+  ]
+ }
+]

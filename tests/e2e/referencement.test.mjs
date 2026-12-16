@@ -43,3 +43,23 @@ test("présentation sous l'onglet Jouer seulement", async () => {
   assert.match(r.h, /le simulateur pour s'entraîner gratuitement à Riftbound/);
   assert.deepEqual(page.errors, []);
 });
+
+test("pages de contenu : fonctionnalités et decks, dans le sitemap, avec balises propres", () => {
+  const sitemap = fs.readFileSync(path.join(DIST, "sitemap.xml"), "utf8");
+  const pages = ["simulateur-riftbound", "apprendre-riftbound", "puzzles-riftbound", "mode-scelle-riftbound", "deck-builder-riftbound", "decks-riftbound"];
+  const decks = fs.readdirSync(path.join(DIST, "decks"));
+  assert.ok(decks.length >= 10, `${decks.length} pages de decks`);
+  const titles = new Set();
+  for (const p of [...pages, ...decks.map(d => "decks/" + d)]) {
+    const html = fs.readFileSync(path.join(DIST, p, "index.html"), "utf8");
+    assert.match(sitemap, new RegExp(`<loc>https://riftboundtraining\\.com/${p}/</loc>`), p);
+    const title = html.match(/<title>([^<]+)<\/title>/)[1];
+    assert.ok(!titles.has(title), `titre en double : ${title}`); titles.add(title);
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://riftboundtraining\\.com/${p}/">`), p);
+    assert.match(html, /<meta name="description" content="[^"]{100,}">/, p);
+    assert.match(html, /<h1>/, p);
+    assert.match(html, /n'est pas approuvé par Riot Games/, p);
+    JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  }
+  assert.match(fs.readFileSync(path.join(DIST, "index.html"), "utf8"), /href="\/decks-riftbound\/"/, "l'accueil renvoie vers les pages");
+});

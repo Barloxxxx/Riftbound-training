@@ -128,7 +128,7 @@ async function runAI(){
     if(O.hand.includes("arise")&&!aiFailed("arise")&&sideEquipCount("O")>=3&&canPay("O",costOf("arise","O"),true)){await playCard("O","arise",{from:"hand"});placed=true;await step();continue;}
     for(const k of cands){
       if(aiFailed(k)) continue;
-      if(k==="pyke"&&G.bfs.some(x=>x.ctrl==="O"&&!x.hidden)&&O.hand.filter(x=>x==="pyke").length<2) continue;
+      if(k==="pyke"&&G.bfs.some(x=>x.ctrl==="O"&&canHideAt(x))&&O.hand.filter(x=>x==="pyke").length<2) continue;
       if((k==="darius"||k==="hopeful")&&O.played===0&&cands.some(x=>x!==k&&C[x].e<=2)) continue;
       const from=O.hand.includes(k)?"hand":"champ";
       const base=costOf(k,"O");
@@ -144,7 +144,7 @@ async function runAI(){
       if(C[k].e<=readyE("O")-reserve&&(unitsOf("O").length||viaLegend)&&canPay("O",costOf(k,"O"),false)){await playCard("O",k,{from:"hand"});placed=true;await step();break;}
     }
     if(placed) continue;
-    if(O.hand.includes("guards")&&!aiFailed("guards")&&canPay("O",costOf("guards","O"),true)&&C.guards.e<=readyE("O")-reserve&&!G.bfs.some(x=>x.ctrl==="O"&&!x.hidden)){await playCard("O","guards",{from:"hand"});placed=true;await step();continue;}
+    if(O.hand.includes("guards")&&!aiFailed("guards")&&canPay("O",costOf("guards","O"),true)&&C.guards.e<=readyE("O")-reserve&&!G.bfs.some(x=>x.ctrl==="O"&&canHideAt(x))){await playCard("O","guards",{from:"hand"});placed=true;await step();continue;}
     if(hasLeg("O","azir")&&O.playedGear&&O.legendReady&&canPay("O",{e:1,p:{}},false)){aiPay({e:1,p:{}},false,"Légende Azir");O.legendReady=false;await putUnit("O","sand",{isCard:false});log("Légende Azir : un Sand Soldier 2 Might arrive dans sa base.","O");placed=true;await step();continue;}
     if(O.gearFree.length&&unitsOf("O").length){const before=O.gearFree.length;await aiEquip();if(O.gearFree.length<before){placed=true;await step();}}
   }
@@ -177,7 +177,7 @@ async function runAI(){
   // Cacher des cartes en fin de tour
   for(let b=0;b<G.bfs.length&&!G.over;b++){
     normCtrl(); const bf=G.bfs[b];
-    if(bf.ctrl!=="O"||bf.hidden||!canPay("O",{e:0,p:{A:1}},false)) continue;
+    if(bf.ctrl!=="O"||!canHideAt(bf)||!canPay("O",{e:0,p:{A:1}},false)) continue;
     const k=HIDE_PRIO.find(x=>O.hand.includes(x)&&C[x].hidden); if(!k) break;
     await hideCard("O",k,b); await step();
   }

@@ -14,6 +14,7 @@
 // (app.<hash>.js, src/...?v=<hash>) que le service worker garde en cache : une visite suivante ne
 // retélécharge que la page.
 import fs from "node:fs";
+import { renderPages } from "./pages.mjs";
 import path from "node:path";
 import crypto from "node:crypto";
 import zlib from "node:zlib";
@@ -64,7 +65,9 @@ function buildDist() {
   // Référencement : image de partage (tools/og-image.mjs), robots.txt et sitemap.xml générés depuis la liste des pages publiques
   writeFile("og-image.png", fs.readFileSync(path.join(ROOT, "pwa/og-image.png")));
   const SITE = "https://riftboundtraining.com";
-  const PAGES = ["/"];
+  const contentPages = renderPages(ROOT); // pages de contenu (tools/pages.mjs)
+  for (const pg of contentPages) writeFile(pg.path, pg.html);
+  const PAGES = ["/", ...contentPages.map(pg => pg.url)];
   const today = new Date().toISOString().slice(0, 10);
   writeFile("sitemap.xml", ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...PAGES.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`), "</urlset>", ""].join("\n"));

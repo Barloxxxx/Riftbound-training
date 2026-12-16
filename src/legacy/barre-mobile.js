@@ -58,7 +58,20 @@
   #home .hcols>*{width:100%;max-width:none!important;align-self:stretch}
   #home .hcols>.hside{order:-1;gap:14px!important}
 }
+@media ${MQ}{
+  /* Sur téléphone, c'est la page elle-même qui défile (et non un cadre fixe) : le navigateur peut alors replier sa barre d'adresse.
+     Le plateau (.app) est masqué derrière l'accueil ; une fenêtre ouverte depuis l'accueil prend toute la page. */
+  body.athome>.app{display:none!important}
+  body.athome #home.show{position:relative!important;inset:auto!important;min-height:100vh;min-height:100dvh;overflow:visible!important}
+  body.athome.rb-modal-open #home{display:none!important}
+  body.athome .modal.show{position:relative!important;inset:auto!important;min-height:100vh;min-height:100dvh;align-items:flex-start;padding:10px}
+  body.athome .modal.show .mbox{max-height:none!important;overflow:visible!important}
+  body.athome.rb-modal-open #sndbtn{display:none!important}
+}
 @media ${MQ} and (prefers-reduced-motion:reduce){#home .htab{transition:none}}
 `;
   document.head.appendChild(st);
+  // en ouvrant ou fermant une fenêtre depuis l'accueil, repartir du haut de la page (sinon on arrive au milieu)
+  if(window.matchMedia){const mq=matchMedia(MQ);let was=document.body.classList.contains("rb-modal-open");
+    new MutationObserver(()=>{const now=document.body.classList.contains("rb-modal-open");if(now!==was){was=now;if(mq.matches&&document.body.classList.contains("athome"))window.scrollTo(0,0);}}).observe(document.body,{attributes:true,attributeFilter:["class"]});}
 })();
