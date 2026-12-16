@@ -95,7 +95,11 @@
   }
   window.rbToggleFull=toggleFull;
   document.addEventListener("fullscreenchange",()=>{const f=$("qgFull");if(f)f.textContent=document.fullscreenElement?"Quitter le plein écran":"Plein écran";document.body.classList.toggle("rbfull",!!document.fullscreenElement);});
+  const sbx=()=>typeof SANDBOX!=="undefined"&&SANDBOX.on;
   function ask(goHome){
+    if(sbx()){openModal(`<h2>${tl("Quitter le bac à sable ?","Leave the sandbox?")}</h2><p>${tl("La partie de test s'arrête. Elle ne compte ni dans ton historique ni dans tes statistiques.","The test game ends. It does not count in your history or stats.")}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" id="qgStay">${tl("Continuer","Continue")}</button><button class="btn" id="qgQuit">${tl("Quitter","Leave")}</button></div>`);
+      $("qgStay").onclick=closeModal;$("qgQuit").onclick=()=>{G.over=true;G.shownEnd=true;G.abandoned=true;try{closeModal();}catch(e){}if(typeof showHome==="function")showHome("play");};return;}
     openModal(`<h2>${goHome?tl("Quitter la partie ?","Leave the game?"):tl("Abandonner la partie ?","Concede the game?")}</h2>
       <p>${goHome?tl("Si tu retournes à l'accueil maintenant, la partie est <b>abandonnée</b> et comptée comme une défaite.","If you go back to the home page now, the game is <b>conceded</b> and counted as a loss."):tl("La partie s'arrête tout de suite et compte comme une défaite.","The game ends right away and counts as a loss.")}${online()?tl(" Ton ami sera prévenu et gagnera la partie."," Your friend will be told and will win the game."):""}</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" id="qgStay">${tl("Continuer la partie","Continue the game")}</button><button class="btn qgbad" id="qgQuit">${goHome?tl("Abandonner et quitter","Concede and leave"):tl("Abandonner","Concede")}</button></div>`);
@@ -162,11 +166,19 @@ body.rbfull #sndbtn,body.rbfull .sndbtn{opacity:.6}
       if(!b&&acts){b=document.createElement("button");b.className="btn";b.id="qgAband";b.textContent="Abandonner la partie";b.onclick=()=>{if(live())ask(false);};acts.appendChild(b);}
       let f=$("qgFull");if(!f&&acts){f=document.createElement("button");f.className="btn";f.id="qgFull";f.onclick=toggleFull;const kb=$("kbhelp");acts.insertBefore(f,kb&&kb.parentNode===acts?kb:null);}
       if(f){const on=!!document.fullscreenElement;const t=on?"Quitter le plein écran":"Plein écran";if(f.textContent!==t)f.textContent=t;}
-      if(b)b.style.display=live()?"":"none";
+      if(b){b.style.display=live()?"":"none";const t=sbx()?tl("Quitter le bac à sable","Leave the sandbox"):tl("Abandonner la partie","Concede the game");if(b.textContent!==t)b.textContent=t;}
       let d=$("qgDraw");if(!d&&acts){d=document.createElement("button");d.className="btn";d.id="qgDraw";d.textContent="Proposer une égalité";d.onclick=offerDraw;acts.insertBefore(d,b||null);}
-      if(d)d.style.display=live()?"":"none";
+      if(d)d.style.display=live()&&!sbx()?"":"none";
       // fin de partie sur égalité : on corrige le titre de l'écran de fin
       if(G&&G.over&&G.draw){const h=document.querySelector("#mbox h2");if(h&&/Victoire|Défaite|Victory|Defeat/.test(h.textContent)){h.textContent="Égalité";const p0=h.nextElementSibling;if(p0&&!p0.dataset.dr){p0.dataset.dr=1;p0.insertAdjacentHTML("afterbegin","La partie s'arrête d'un commun accord. ");}}}
     }catch(e){}
     return r;});
 })();
+// Souris : la fenêtre de paiement parle de « clic » au lieu de « touche » (« toucher une rune », « 1 touche »)
+(function(){if(!matchMedia("(pointer:fine)").matches)return;
+  const box=document.getElementById("mbox");if(!box)return;
+  const FR=[[/\bToucher\b/g,"Cliquer"],[/\btoucher\b/g,"cliquer"],[/\b(\d) touches\b/g,"$1 clics"],[/\b(\d) touche\b/g,"$1 clic"],[/\bTouche\b/g,"Clique"],[/\btouche\b/g,"clique"]];
+  const EN=[[/\btaps\b/g,"clicks"],[/\btap\b/g,"click"],[/\bTap\b/g,"Click"]];
+  const fix=()=>{if(!box.querySelector(".prune,.runekey2,#payOk"))return;const R=document.documentElement.lang==="en"?EN:FR;
+    const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){let t=n.nodeValue,t2=t;for(const [a,b] of R)t2=t2.replace(a,b);if(t2!==t)n.nodeValue=t2;}};
+  new MutationObserver(fix).observe(box,{childList:true,subtree:true});})();

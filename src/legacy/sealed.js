@@ -213,8 +213,8 @@
   }catch(e){}return r;});
   // accueil : carte « Mode Scellé »
   if(typeof drawHome==="function"){VIEW.layer("drawHome",{id:"sealed:215",order:70,file:"legacy/sealed.js",note:"accueil : carte « Mode Scellé »"},_dh=>function(){const r=_dh.apply(this,arguments);try{
-    const grid=document.querySelector("#home .hgrid");if(grid&&!$("hsealed")){const b=document.createElement("button");b.className="hcardx";b.id="hsealed";
-      b.innerHTML=`<b>Mode Scellé</b><span>Ouvre 6 boosters et construis un deck avec ce que tu tires, puis affronte le bot.</span>`;b.onclick=()=>showSealed();grid.appendChild(b);}
+    const grid=document.querySelector("#home .hgrid");if(grid&&!$("hsealed")){const b=document.createElement("button");b.className="hcardx hnew";b.id="hsealed";
+      b.innerHTML=`${typeof hico==="function"?hico("box"):""}<span class="harrow" aria-hidden="true">→</span><b>Mode Scellé</b><span>Ouvre 6 boosters et construis un deck avec ce que tu tires, puis affronte le bot.</span>`;b.onclick=()=>showSealed();grid.appendChild(b);}
   }catch(e){}return r;});}
   const st=document.createElement("style");st.textContent=`
 #sealed{position:fixed;inset:0;z-index:70;background:radial-gradient(circle at 50% 0,#241a3a,#0b0a14 70%);color:#eee6d2;display:flex;flex-direction:column;font-family:Manrope,system-ui,sans-serif}
@@ -259,3 +259,6 @@
     VIEW.layer("hostStart",{id:"sealed:259",order:20,file:"legacy/sealed.js",note:""},_hs=>function(hk,gk){if(hk==="sealed_net"&&DECKS.sealed_net){DECKS.sealed_host=Object.assign({},DECKS.sealed_net,{title:"Scellé de ton ami",aiOnly:true});hk="sealed_host";}return _hs.call(this,hk,gk);});
   }
 })();
+
+// Échap ferme le booster / l'écran Scellé (comme la croix)
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const x=[...document.querySelectorAll('[data-sc="close"]')].find(b=>b.offsetParent);if(x&&!document.querySelector("#modal.show")){e.preventDefault();x.click();}});

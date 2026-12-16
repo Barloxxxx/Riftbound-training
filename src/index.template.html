@@ -225,8 +225,8 @@ button.facedown{width:100%;text-align:left;cursor:pointer;font-family:inherit}
 .lcard.img .st{font-size:11px}
 .bfart{margin:-10px -10px 2px;height:64px;overflow:hidden;border-radius:12px 12px 0 0}
 .bfart img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block;opacity:.8}
-#cardzoom{position:fixed;z-index:60;pointer-events:none;opacity:0;transition:opacity .12s;width:300px}
-#cardzoom.wide{width:420px}
+#cardzoom{position:fixed;z-index:60;pointer-events:none;opacity:0;transition:opacity .12s;width:250px}
+#cardzoom.wide{width:380px}
 #cardzoom.show{opacity:1}
 #cardzoom img{width:100%;display:block;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 @media (hover:none){#cardzoom{display:none}}
@@ -528,6 +528,9 @@ body.athome #netbar{display:none}
 :where(body:not(.th-grim)) .hhero h2{font-size:24px}
 
 }
+/* PC : menu du haut sur une ligne, accueil qui utilise la largeur des grands écrans */
+@media (min-width:1200px){#home .htabs{flex-wrap:nowrap}#home .htabs button{white-space:nowrap}}
+@media (min-width:1440px){#home .hwrap{max-width:min(1640px,88vw)}}
 
 
 

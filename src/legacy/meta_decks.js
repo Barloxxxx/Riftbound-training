@@ -430,7 +430,8 @@ VIEW.layer("showDeckPicker",{id:"meta_decks:411",order:10,file:"legacy/meta_deck
   const box=$("mbox"), modal=$("modal");
   const closer=()=>{if(!modal.classList.contains("show"))return null;
     const bs=[...box.querySelectorAll("button")].filter(b=>!b.classList.contains("mclose")&&!b.disabled);
-    const sp=bs.find(b=>b.id==="dlclose"||b.id==="dclose"||b.id==="dback"||b.id==="dqc")||bs.find(b=>/^\s*(Fermer|Retour|OK, compris|Compris)\b/i.test(b.textContent));if(sp)return sp;
+    const sp=bs.find(b=>b.id==="dlclose"||b.id==="dclose"||b.id==="dback"||b.id==="dqc")||bs.find(b=>/^\s*(Fermer|Retour|OK, compris|Compris)\b/i.test(b.textContent))
+      ||bs.find(b=>b.dataset.opt!=null&&/^\s*(Annuler|Cancel)\s*$/i.test(b.textContent)); /* choix avec « Annuler » (ex. où jouer la carte) */if(sp)return sp;
     // fenêtre d'information sans bouton de fermeture : on peut la fermer, sauf si elle attend un choix de jeu
     if(box.querySelector("[data-opt]:not([disabled]),#payOk,#payAuto,#mok,[data-m],#startgame:not([data-free]),#b3go,.tossbox"))return null;
     if(G&&G.choose)return null;

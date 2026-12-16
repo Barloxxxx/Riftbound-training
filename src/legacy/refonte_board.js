@@ -64,7 +64,7 @@ function post(){
       if(port.dataset.u!==String(u)){port.dataset.u=String(u);port.innerHTML=u?`<img src="${u}" alt="" onerror="this.remove()">`:"";}
       port.className="rfport "+((LEGS[D.legend]||{}).doms||[]).map(d=>"d-"+d).join(" ");}
     const k=$("rfkick"+who);
-    if(k) k.textContent=s==="O"?(NET.on?"Adversaire · en ligne":"Adversaire · bot"):("Toi · "+((typeof profile==="function"&&profile().name)||"Joueur"));
+    if(k) k.textContent=s==="O"?(NET.on?"Adversaire · en ligne":(typeof SANDBOX!=="undefined"&&SANDBOX.on)?"Autre camp · bac à sable":"Adversaire · bot"):("Toi · "+((typeof profile==="function"&&profile().name)||"Joueur"));
     const n=$("rfname"+who); if(n) n.textContent=D.legendName||D.name||"";
     const mt=$("rfmeta"+who); if(mt) mt.innerHTML=fmtMeta(s==="O"?"opmeta":"mymeta");
   };

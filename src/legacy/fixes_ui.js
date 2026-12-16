@@ -99,7 +99,7 @@ VIEW.layer("render",{id:"fixes_ui:90",order:240,file:"legacy/fixes_ui.js",note:"
     if(!$("aispd")){const mob=matchMedia("(max-width:760px)").matches;const ref=($("endturn")&&$("endturn").closest(".panel"))||($("hints")&&$("hints").closest(".panel"));if(ref){const d=document.createElement("div");d.id="aispd";d.className="aispd";
       d.innerHTML=`<span>Vitesse du bot</span>${[1,2,4].map(v=>`<button class="btn small ${v===APP_RUNTIME.preferences.botSpeed()?"on":""}" data-spd="${v}" title="${v===1?"Posée : le temps de suivre chaque coup":v===2?"Rapide":"Très rapide"}">x${v}</button>`).join("")}`;
       ref.appendChild(d);d.querySelectorAll("[data-spd]").forEach(b=>b.onclick=()=>setAISpeed(+b.dataset.spd));}}
-    {const d=$("aispd");if(d)d.style.display=(typeof NET!=="undefined"&&NET.on)?"none":"";}
+    {const d=$("aispd");if(d)d.style.display=(typeof NET!=="undefined"&&NET.on)||(typeof SANDBOX!=="undefined"&&SANDBOX.on)?"none":"";}
     // Défausse cliquable dans les en-têtes
     ["O","P"].forEach(w=>{const m=$("rfmeta"+w);if(!m||!G)return;
       const t=m.innerHTML.replace(/Défausse \d+/,`<button class="trbtn" data-trash="${w}" title="Voir la défausse">Défausse ${G[w].trash.length}</button>`);

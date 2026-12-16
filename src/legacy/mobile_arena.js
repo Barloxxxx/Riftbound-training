@@ -178,13 +178,13 @@ body.arena.marena .az.leg .legend .lcard.used>*{display:none!important}
     if(!pz)add("Cartes de mes couleurs",()=>{close();if(typeof showMyColors==="function")showMyColors();});
     add("Revoir la partie",()=>{close();if(typeof rpReviewNow==="function")rpReviewNow();});
     add("Guide des termes",()=>{close();if(typeof showGlossary==="function")showGlossary();});
-    add("Proposer une égalité",click("qgDraw"));
+    if(!(typeof SANDBOX!=="undefined"&&SANDBOX.on))add("Proposer une égalité",click("qgDraw"));
     if(typeof SND!=="undefined"){add(SND.S.musicOn?"Musique : activée":"Musique : coupée",()=>{if(SND.S.muted)SND.mute(false);SND.musicOn(!SND.S.musicOn);open();});
       add(SND.S.sfxOn?"Effets sonores : activés":"Effets sonores : coupés",()=>{if(SND.S.muted)SND.mute(false);SND.sfxOn(!SND.S.sfxOn);open();});}
     add("Abandonner",click("qgAband"),"bad");
     return list;}
   function open(){if(!sheet){sheet=document.createElement("div");sheet.id="mmsheet";document.body.appendChild(sheet);sheet.addEventListener("click",e=>{if(e.target===sheet)close();});}
-    const L=items();const spdOK=!(typeof NET!=="undefined"&&NET.on);
+    const L=items();const spdOK=!(typeof NET!=="undefined"&&NET.on)&&!(typeof SANDBOX!=="undefined"&&SANDBOX.on);
     sheet.innerHTML=`<div class="mmbox"><h4>Menu <span style="font-size:12px;opacity:.6;font-family:Manrope" id="mmx">Fermer ✕</span></h4>
       ${L.map((x,i)=>`<button class="${x.cls||""}" data-mm="${i}">${x.lab}</button>`).join("")}
       ${spdOK?`<div class="spd">Vitesse du bot ${[1,2,4].map(v=>`<button data-spd2="${v}" class="${v===APP_RUNTIME.preferences.botSpeed()?"on":""}">x${v}</button>`).join("")}</div>`:""}

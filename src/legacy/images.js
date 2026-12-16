@@ -146,14 +146,28 @@ const imgTag=(u,cls)=>u&&!IMG_FAIL.has(u)?`<img class="${cls}" src="${u}" alt=""
     if(!el||!matchMedia("(hover:hover)").matches){if(!el&&cur){z.classList.remove("show");cur=null;}return;}
     if(el===cur) return; cur=el; const u=el.dataset.zoom; if(IMG_FAIL.has(u)) return;
     if(el.title){el.dataset.ztitle=el.title;el.removeAttribute("title");}
-    const im=z.querySelector("img"); im.src=u; z.classList.toggle("wide",!!el.dataset.wide);
+    // l'image précédente ne reste pas affichée pendant le chargement de la nouvelle (sinon on voit la carte voisine)
+    const im=z.querySelector("img"); if(im.getAttribute("src")!==u){im.style.visibility="hidden";im.onload=()=>{if(cur===el)im.style.visibility="";};im.src=u;if(im.complete)im.style.visibility="";} z.classList.toggle("wide",!!el.dataset.wide);
     const zt=z.querySelector(".zt"), info=zinfo(u); zt.innerHTML=info; zt.style.display=info?"":"none";
-    const r=el.getBoundingClientRect(), w=el.dataset.wide?420:300;
+    const r=el.getBoundingClientRect(), w=el.dataset.wide?380:250;
     let x=r.right+12; if(x+w>innerWidth-8) x=Math.max(8,r.left-w-12);
     const hgt=(el.dataset.wide?w*744/1038:w*1039/744)+(info?zt.offsetHeight+8:0); let y=Math.min(Math.max(8,r.top+r.height/2-hgt/2),innerHeight-hgt-8);
-    z.style.left=x+"px"; z.style.top=Math.max(8,y)+"px"; z.classList.add("show");
+    z.style.left=x+"px"; z.style.top=Math.max(8,y)+"px"; z.classList.add("show"); el.dataset.zturn=typeof G!=="undefined"&&G?G.active:"";
   });
   document.addEventListener("scroll",()=>{z.classList.remove("show");cur=null;},true);
+  // l'aperçu disparaît quand la carte survolée n'est plus sous la souris : plateau redessiné, tour du bot, fenêtre fermée…
+  const hide=()=>{z.classList.remove("show");cur=null;};
+  let MXY=null;document.addEventListener("mousemove",e=>{MXY=[e.clientX,e.clientY];},{passive:true});
+  document.addEventListener("mouseout",e=>{if(cur&&!e.relatedTarget)hide("out");});
+  document.addEventListener("pointerdown",()=>{if(cur)hide("down");},true);
+  setInterval(()=>{if(!cur)return;
+    const t=typeof G!=="undefined"&&G?G.active:"";if(cur.dataset.zturn!==undefined&&cur.dataset.zturn!==t){hide("turn");return;}
+    if(!MXY)return; // pas de souris connue (événement simulé) : on ne devine pas
+    const at=document.elementFromPoint(MXY[0],MXY[1]);const nx=at&&at.closest?at.closest("[data-zoom]"):null;
+    if(nx===cur)return;
+    if(nx&&nx.dataset.zoom===cur.dataset.zoom){nx.dataset.zturn=cur.dataset.zturn;cur=nx;return;} // plateau redessiné : même carte au même endroit
+    hide("pos");},250);
+  window.rbZoomState=()=>({shown:z.classList.contains("show"),src:z.querySelector("img").getAttribute("src"),cur:cur?cur.dataset.zoom:null});
 })();
 (function(){const s=document.createElement("style");s.textContent=`#cardzoom .zt{margin-top:8px;background:rgba(14,15,26,.96);border:1px solid var(--gold);border-radius:12px;padding:9px 11px;box-shadow:0 12px 40px rgba(0,0,0,.6);font-size:13.5px;line-height:1.4;color:var(--ink)}
 #cardzoom .zt b{display:block;font-family:var(--display);font-size:15px;color:var(--gold)}#cardzoom .zt small{display:block;color:var(--muted);font-size:11.5px;margin:1px 0 4px}#cardzoom .zt p{margin:0}#cardzoom .zk{margin-top:7px;padding-top:6px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}#cardzoom .zk div+div{margin-top:3px}#cardzoom .zk b{display:inline;font-family:inherit;font-size:inherit;color:var(--ink)}`;document.head.appendChild(s);})();

@@ -13,7 +13,8 @@ test("deux cartes cachées sur Bandle Tree, une seule ailleurs", async () => {
     try{closeModal()}catch(e){} if(!G){hideHome();newGame("m_jinx","m_vex");await W(1500);try{closeModal()}catch(e){}}
     const ks=Object.keys(C).filter(k=>C[k].hidden&&!C[k].token).slice(0,3);
     G.bfs[0]=Object.assign(G.bfs[0],{key:"bandle",...BFS.bandle,ctrl:"P",hidden:null,hidden2:null});
-    G.bfs[1]=Object.assign(G.bfs[1],{ctrl:"P",hidden:null,hidden2:null});
+    const other=Object.keys(BFS).find(k=>k!=="bandle"&&BFS[k].name!==BFS.bandle.name); // le champ témoin n'est jamais Bandle Tree
+    G.bfs[1]=Object.assign(G.bfs[1],{key:other,...BFS[other],ctrl:"P",hidden:null,hidden2:null});
     addToken("P","spriteTok",0,true); addToken("P","spriteTok",1,true); // un champ se contrôle avec une unité dessus
     G.bfs[0].ctrl="P"; G.bfs[1].ctrl="P";
     G.active="P";G.prio="P";G.phase="action";G.combat=null;

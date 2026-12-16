@@ -42,6 +42,7 @@ const HICO={
   tuto:'<path d="M2 8l10-4 10 4-10 4zM6 10v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>',
   play:'<path d="M7 4l12 8-12 8z"/>',
   user:'<path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM4 21c0-3.9 3.6-7 8-7s8 3.1 8 7"/>',
+  box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',
   gear:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
 };
 function hico(k){return `<i class="hico hico-${k}" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${HICO[k]||""}</svg></i>`;}
@@ -65,7 +66,7 @@ function drawHome(){
     <nav class="htabs">${tabs.map(([k,l,ic])=>`<button class="htab ${k===HOME_TAB?"on":""}" data-htab="${k}"${k===HOME_TAB?" aria-current=\"page\"":""}>${hico(ic)}<span class="htabl${HTAB_SHORT[k]?" hasshort":""}">${l}</span>${HTAB_SHORT[k]?`<span class="htabsh" aria-hidden="true">${HTAB_SHORT[k]()}</span>`:""}</button>`).join("")}</nav>
     <span class="hrelay ${SOCIAL.ok?"on":SOCIAL.tried?"ko":""}"><i></i>${SOCIAL.ok?"Relais connecté":SOCIAL.tried?"Relais hors ligne":"Connexion au relais…"}</span><button class="hme" data-htab="profile">${avatarURL(p.avatar)?`<img src="${avatarURL(p.avatar)}" alt="" onerror="this.remove()">`:""}<span>${esc(p.name)}</span></button></header>
    <main class="hbody">${homeTab(HOME_TAB,p,inGame)}</main></div>`;
-  h.querySelectorAll("[data-htab]").forEach(el=>el.onclick=()=>{HOME_TAB=el.dataset.htab;drawHome();});
+  h.querySelectorAll("[data-htab]").forEach(el=>el.onclick=()=>{const ch=HOME_TAB!==el.dataset.htab;HOME_TAB=el.dataset.htab;drawHome();if(ch){/* nouvel onglet : on repart du haut */h.scrollTop=0;try{window.scrollTo(0,0);}catch(e){}}});
   bindHome(HOME_TAB,p);
 }
 function stats(p){
@@ -138,7 +139,7 @@ function homeTab(t,p,inGame){
     const decks=loadDecks();
     return `<section class="hpanel"><div class="hrow"><h3>Mes decks</h3><span class="grow"></span><button class="btn primary" id="hdnew">+ Nouveau deck</button><button class="btn" id="hdman">Ouvrir le constructeur</button></div>
       <div class="hdecks">${decks.map(d=>{const err=validateDeck(d).length;return `<div class="hdeck">${avatarURL(d.legend)?`<img src="${avatarURL(d.legend)}" alt="" onerror="this.remove()">`:""}<div><b>${esc(d.name)}</b><span class="sum">${LEGS[d.legend]?LEGS[d.legend].name:""} · ${err?"incomplet":"✓ prêt à jouer"}</span><div class="hrow"><button class="btn small" data-hdedit="${d.id}">Modifier</button>${err?"":`<button class="btn small" data-hdplay="${d.id}">Jouer contre le bot</button>`}</div></div></div>`;}).join("")||'<p class="sum">Aucun deck perso. Crée-en un, ou importe la liste d\'un deck de tournoi.</p>'}</div></section>
-      <section class="hpanel"><h3>Decks des Légendes (${Object.values(DECKS).filter(d=>d.meta).length})</h3><p class="sum">Un deck par Légende. Clique sur un deck pour voir ses cartes et son plan de jeu.</p><div class="hdecks">${Object.entries(DECKS).filter(([,d])=>d.meta).sort((x,y)=>x[1].name.localeCompare(y[1].name)).map(([k,d])=>`<button class="hdeck hdeckbtn" data-hdview="${k}">${avatarURL(d.legend)?`<img src="${avatarURL(d.legend)}" alt="" onerror="this.remove()">`:""}<div><b>${esc(d.name)}</b><span class="sum">${esc(d.arch||"")}</span></div></button>`).join("")}</div></section>`;
+      <section class="hpanel"><h3>Decks des Légendes (${Object.values(DECKS).filter(d=>d.meta).length})</h3><p class="sum">Un deck par Légende. Clique sur un deck pour voir ses cartes et son plan de jeu.</p><input type="search" id="hdq" class="hdq" placeholder="Chercher une Légende, un champion, un style…" aria-label="Chercher un deck"><div class="hdecks" id="hdmeta">${Object.entries(DECKS).filter(([,d])=>d.meta).sort((x,y)=>x[1].name.localeCompare(y[1].name)).map(([k,d])=>`<button class="hdeck hdeckbtn" data-hdview="${k}" data-q="${esc((d.name+" "+(d.legend||"")+" "+(d.arch||"")+" "+(d.title||"")).toLowerCase())}">${avatarURL(d.legend)?`<img src="${avatarURL(d.legend)}" alt="" onerror="this.remove()">`:""}<div><b>${esc(d.name)}</b><span class="sum">${esc(d.arch||"")}</span></div></button>`).join("")}</div></section>`;
   }
   if(t==="profile"){
     const st=stats(p);
@@ -376,3 +377,7 @@ function inviteFriend(id){
 })();
 
 
+
+// Recherche dans les decks des Légendes (onglet Mes decks)
+document.addEventListener("input",e=>{if(e.target.id!=="hdq")return;const q=e.target.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");document.querySelectorAll("#hdmeta .hdeckbtn").forEach(b=>{b.style.display=!q||(b.dataset.q||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").includes(q)?"":"none";});});
+(function(){const st=document.createElement("style");st.textContent="#home .hdq{width:100%;max-width:420px;margin:4px 0 12px;padding:9px 12px;border-radius:10px;border:1px solid var(--line,#2a2e3d);background:var(--panel2,#141621);color:var(--ink);font:inherit}";document.head.appendChild(st);})();

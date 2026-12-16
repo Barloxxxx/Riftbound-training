@@ -176,6 +176,7 @@ window.showMM=showMM;
   }catch(e){}return r;});
   const s=document.createElement("style");s.textContent=`
 #home .hgrid4.hgrid5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (min-width:1201px){#home .hgrid4.hgrid5:has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:1200px){#home .hgrid4.hgrid5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:1000px){#home .hgrid4.hgrid5{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){#home .hgrid4.hgrid5{grid-template-columns:1fr}}
