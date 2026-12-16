@@ -887,6 +887,8 @@ function whyNot(k){
 // ---------- Historique des actions (annuler) ----------
 APP_RUNTIME.history=window.RiftboundHistoryManager.create({
   getState:()=>APP_RUNTIME.state.game.get(),setState:state=>setGameState(state),isOnline:()=>NET.on,mainAllowed:()=>mainOK(),
+  // repères posés avant le paiement : un paiement annulé ne doit pas compter comme une action
+  transientKeys:["radPlay","lastFrom"],
   clone:value=>structuredClone(value),createSelection:()=>new Set(),render:()=>render(),toast:message=>toast(message),
   replayBlocked:()=>!!((typeof NET!=="undefined"&&NET.on)||(typeof SIM!=="undefined"&&SIM)||(typeof TUL!=="undefined"&&TUL)||(G&&G.puzzle)||(typeof CHRONO!=="undefined"&&CHRONO.on))
 });

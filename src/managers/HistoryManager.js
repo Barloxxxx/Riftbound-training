@@ -14,7 +14,7 @@
 
     function stateSignature() {
       return JSON.stringify(deps.getState(), (key, value) =>
-        key === "busy" || key === "sel" ? undefined : (value instanceof Set ? [...value] : value));
+        key === "busy" || key === "sel" || (deps.transientKeys && deps.transientKeys.includes(key)) ? undefined : (value instanceof Set ? [...value] : value));
     }
 
     function clear(reason) {

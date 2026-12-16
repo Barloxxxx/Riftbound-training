@@ -103,6 +103,12 @@
 @media ${MQ}{
  body.rbfit:not(.athome) #bfs .bf .lane>.unitwrap,body.rbfit:not(.athome) #bfs .bf .lane .unit{width:69px!important;height:96px!important;min-height:0!important;flex:none}
 }
+/* fenêtre de navigateur sur écran 1080 (940-999 px) : en-têtes des champs resserrés pour agrandir un peu les unités */
+@media ${MQ} and (min-height:940px) and (max-height:999px){
+ body.rbfit:not(.athome) #bfs .bf .bfhead{min-height:0!important}
+ body.rbfit:not(.athome) #bfs .bf{gap:6px!important;padding:8px 10px!important}
+ body.rbfit:not(.athome) #bfs .bf .lane>.unitwrap,body.rbfit:not(.athome) #bfs .bf .lane .unit{width:78px!important;height:109px!important}
+}
 /* écran assez haut : main entière (hauteur et largeur calculées par fan, classe handfull) et unités plus grandes, lisibles sans survol */
 @media ${MQ} and (min-height:1000px){
  body.rbfit:not(.athome) #bfs .bf .lane>.unitwrap,body.rbfit:not(.athome) #bfs .bf .lane .unit{width:84px!important;height:117px!important}

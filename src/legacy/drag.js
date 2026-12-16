@@ -21,7 +21,7 @@ function targets(on){
   if(!on||!D) return;
   if(D.kind==="card"){let labels=[];try{const k=D.idx<0?G.P.champ:G.P.hand[D.idx];labels=playOptionsP(k,D.idx<0?{from:"champ"}:{from:"hand",idx:D.idx}).map(o=>o.label||"");}catch(e){}
     document.querySelectorAll("#bfs .bf").forEach((b,i)=>{const nm=G.bfs[i]&&G.bfs[i].name;if(nm&&labels.some(l=>l.includes(nm)))b.classList.add("dropzone");});
-    D.anyDrop=!labels.some(l=>G.bfs.some(bf=>bf.name&&l.includes(bf.name)));
+    D.anyDrop=!labels.some(l=>G.bfs.some(bf=>bf.name&&l.includes(bf.name)));D.baseOnly=labels.some(l=>/\bbase\b/i.test(l));
     const pb=$("pbase");if(pb&&(!labels.length||labels.some(l=>!G.bfs.some(bf=>l.includes(bf.name)))))pb.classList.add("dropzone");}
   else{document.querySelectorAll("#bfs .bf").forEach((b,i)=>{if(i!==D.from)b.classList.add("dropzone");});if(D.from>=0){const pb=$("pbase");if(pb)pb.classList.add("dropzone");}}
 }
@@ -70,10 +70,10 @@ function end(e){
   }
   // carte de la main (ou champion) : déposée hors de la main = on la joue
   if(under&&under.closest&&(under.closest("#hand")||under.closest("#legend"))) return;
-  if(b>=0&&!d.anyDrop&&!document.querySelectorAll("#bfs .bf")[b].classList.contains("dz-ok")){toast("Cette carte ne peut pas être jouée sur ce champ.");return;}
+  if(b>=0&&(!d.anyDrop||d.baseOnly)&&!document.querySelectorAll("#bfs .bf")[b].classList.contains("dz-ok")){toast(d.baseOnly&&d.anyDrop?"Cette unité se joue dans ta base : dépose-la sur ta base.":"Cette carte ne peut pas être jouée sur ce champ.");return;}
   clickCard(d.idx<0?0:d.idx,d.idx<0);
   if(b>=0){const name=G.bfs[b]&&G.bfs[b].name;let n=0;const it=setInterval(()=>{const opts=[...document.querySelectorAll("#mbox [data-opt]")];
-      if(opts.length){clearInterval(it);const o=opts.find(x=>name&&x.textContent.includes(name));if(o)o.click();}
+      if(opts.length){clearInterval(it);const o=opts.find(x=>name&&x.textContent.includes(name)&&!/cach/i.test(x.textContent))||opts.find(x=>name&&x.textContent.includes(name));if(o)o.click();}
       else if(++n>10)clearInterval(it);},60);}
 }
 document.addEventListener("pointerdown",e=>{
