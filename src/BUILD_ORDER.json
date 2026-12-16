@@ -80,6 +80,7 @@
   "data/deckcode_names.js",
   "legacy/deckcode.js",
   "legacy/sealed.js",
+  "legacy/daily.js",
   "legacy/mm.js",
   "legacy/ana.js",
   "legacy/regles.js",
