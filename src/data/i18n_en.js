@@ -2,7 +2,7 @@
 // Clé = texte français exact affiché (espaces du bord ignorés). Vocabulaire officiel anglais du jeu (Might, Showdown, Ambush, Hidden…).
 const I18N_EN={
 // ---------- Titres, en-tête, navigation ----------
-"Riftbound Entraînement":"Riftbound Training","Riftbound Training — Simulateur et entraînement gratuit":"Riftbound Training — Free Riftbound simulator and trainer","Entraînement":"Training","Jouer":"Play","Mes decks":"My decks","Profil":"Profile","Amis":"Friends",
+"Riftbound Entraînement":"Riftbound Training","Riftbound Training, le simulateur pour s'entraîner gratuitement à Riftbound":"Riftbound Training, the free simulator to practice Riftbound","Entraînement":"Training","Jouer":"Play","Mes decks":"My decks","Profil":"Profile","Amis":"Friends",
 "Accueil":"Home","Retour à l'accueil":"Back to home","Connexion au relais…":"Connecting to relay…","Relais connecté":"Relay connected","Relais hors ligne":"Relay offline",
 "Son : musique et effets":"Sound: music and effects","Fermer":"Close","Annuler":"Cancel","Copier":"Copy","Inviter":"Invite","Envoyer":"Send","Retirer":"Remove",
 "Accepter":"Accept","Refuser":"Decline","Oui":"Yes","Non":"No","Valider":"Confirm","Continuer":"Continue","Retour":"Back","Suivant":"Next","Précédent":"Previous",

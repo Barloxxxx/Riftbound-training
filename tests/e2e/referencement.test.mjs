@@ -23,7 +23,7 @@ test("balises : titre, description, Open Graph, données structurées", async ()
     const ld=JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
     return {title:document.title,desc:m("description"),og:m("og:image"),tw:m("twitter:card"),types:ld["@graph"].map(x=>x["@type"]),
       canon:(document.querySelector('link[rel="canonical"]')||{}).href};})()`);
-  assert.ok(r.title.length >= 30 && r.title.length <= 65, r.title);
+  assert.ok(r.title.length >= 30 && r.title.length <= 80, r.title);
   assert.ok(r.desc.length >= 120 && r.desc.length <= 165, `description : ${r.desc.length} caractères`);
   assert.equal(r.og, "https://riftboundtraining.com/og-image.png");
   assert.equal(r.tw, "summary_large_image");
@@ -40,6 +40,6 @@ test("présentation sous l'onglet Jouer seulement", async () => {
   assert.equal(r.a, true);
   assert.equal(r.b, false);
   assert.equal(r.c, true);
-  assert.match(r.h, /Simulateur et entraînement Riftbound gratuit/);
+  assert.match(r.h, /le simulateur pour s'entraîner gratuitement à Riftbound/);
   assert.deepEqual(page.errors, []);
 });

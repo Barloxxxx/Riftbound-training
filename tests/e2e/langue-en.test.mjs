@@ -20,7 +20,7 @@ test("la langue anglaise est active", async () => {
   const r = await page.eval(`({lang:LANG,html:document.documentElement.lang,title:document.title})`);
   assert.equal(r.lang, "en");
   assert.equal(r.html, "en");
-  assert.equal(r.title, "Riftbound Training — Free Riftbound simulator and trainer");
+  assert.equal(r.title, "Riftbound Training, the free simulator to practice Riftbound");
 });
 
 test("texte officiel anglais sur les cartes", async () => {

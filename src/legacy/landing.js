@@ -8,7 +8,7 @@
     L.querySelector(".lwrap").innerHTML=`
   <summary>About the site · FAQ</summary>
   <div class="lbody">
-  <h2 id="landing-h">Riftbound Training — Free Riftbound simulator and practice tool</h2>
+  <h2 id="landing-h">Riftbound Training, the free simulator to practice Riftbound</h2>
   <p class="llead">Learn the Riftbound trading card game and practice whenever you want: games against the bot, lessons, puzzles, sealed mode and replays. Free, no sign-up needed.</p>
   <div class="lgrid">
    <article><h3>Play against the bot</h3><p>Face a bot with several difficulty levels and more than 50 ready-to-play decks, in single games or best-of-three. The official rules are applied automatically.</p></article>
