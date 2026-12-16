@@ -145,7 +145,7 @@ function homeTab(t,p,inGame){
     const st=stats(p);
     return `<section class="hpanel"><h3>Mon profil</h3>
       <div class="hrow"><label>Pseudo <input id="hpname" value="${esc(p.name)}" maxlength="20"></label><span class="sum">Code ami : <b class="code">${p.id}</b></span></div>
-      <p class="sum">Avatar :</p><div class="havatars">${Object.keys(LEGS).filter(k=>LEGEND_IMG[k]).map(k=>`<button class="hav ${k===p.avatar?"on":""}" data-hav="${k}" title="${esc(LEGS[k].name)}"><img src="${avatarURL(k)}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.remove()"></button>`).join("")}</div>
+      <p class="sum">Avatar :</p><div class="havatars">${Object.keys(LEGS).filter(k=>LEGEND_IMG[k]).map(k=>`<button class="hav ${k===p.avatar?"on":""}" data-hav="${k}" aria-label="${esc(LEGS[k].name)}" data-tip="${esc(LEGS[k].name.split(",")[0])}"><img src="${avatarURL(k)}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.remove()"></button>`).join("")}</div>
       <p class="sum">Ton profil et ton historique sont enregistrés dans ce navigateur. Pour les retrouver sur un autre appareil, utilise l'export puis l'import.</p>
       <div class="hrow"><button class="btn" id="hpexp">Exporter mon profil</button><button class="btn" id="hpimp">Importer un profil</button><button class="btn" id="hpclear">Effacer l'historique</button></div></section>
      <section class="hpanel"><h3>Statistiques</h3>

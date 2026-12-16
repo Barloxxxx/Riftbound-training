@@ -24,8 +24,8 @@ window.addEventListener("appinstalled",()=>{deferred=null;const b=document.getEl
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
   fetch("manifest.webmanifest",{method:"GET",cache:"no-store"}).then(r=>{if(!r.ok)throw 0;
     return navigator.serviceWorker.register("sw.js");}).then(reg=>{swOK=true;if(!hidden())pill();
-    const ask=w=>{const t=document.createElement("div");t.className="pwaupd";t.innerHTML=`Nouvelle version disponible <button class="btn small primary">Mettre à jour</button>`;document.body.appendChild(t);
-      t.querySelector("button").onclick=()=>{w.postMessage("skip");};};
+    const ask=w=>{if(document.querySelector(".pwaupd"))return;const t=document.createElement("div");t.className="pwaupd";t.innerHTML=`Nouvelle version disponible <button class="btn small primary">Mettre à jour</button><button class="pwaupdx" aria-label="Plus tard" title="Plus tard">✕</button>`;document.body.appendChild(t);t.querySelector(".pwaupdx").onclick=()=>t.remove();
+      t.querySelector(".primary").onclick=()=>{w.postMessage("skip");};};
     if(reg.waiting&&navigator.serviceWorker.controller)ask(reg.waiting);
     reg.addEventListener("updatefound",()=>{const w=reg.installing;if(!w)return;w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)ask(w);});});
     let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;location.reload();});
@@ -38,7 +38,9 @@ const css=document.createElement("style");css.textContent=`
 .pwapill i{position:absolute;right:8px;top:4px;font-style:normal;opacity:.6;font-size:16px}
 body:not(.athome) .pwapill{display:none}
 .pwasteps{line-height:1.7;padding-left:20px}
-.pwaupd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:90;background:#1d1810;border:1px solid #d9b45f;border-radius:12px;padding:8px 12px;display:flex;gap:10px;align-items:center;color:#f4ead2;box-shadow:0 10px 30px #000a}
+/* en bas à droite (il cachait le menu du haut), avec une croix pour le fermer */
+.pwaupdx{background:none;border:0;color:#f4ead2;opacity:.6;cursor:pointer;font-size:14px;padding:2px 4px}.pwaupdx:hover{opacity:1}
+.pwaupd{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:90;background:#1d1810;border:1px solid #d9b45f;border-radius:12px;padding:8px 12px;display:flex;gap:10px;align-items:center;color:#f4ead2;box-shadow:0 10px 30px #000a}
 html.pwa body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 html.pwa .panel.mactbar{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 `;document.head.appendChild(css);

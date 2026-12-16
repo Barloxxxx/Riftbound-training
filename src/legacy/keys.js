@@ -28,11 +28,24 @@
     const ok=$("kbok"); if(ok) ok.onclick=()=>closeModal();
   }
   window.showKeys=showKeys;
+  // Constructeur de deck : aide en surimpression (une nouvelle fenêtre ferait perdre le deck en cours)
+  function builderHelp(){
+    const old=document.getElementById("kbbuild");if(old){old.remove();return;}
+    const rows=[["Clic","Ajouter un exemplaire de la carte (ou une rune)"],["Clic droit","Retirer un exemplaire"],["Survol","Voir la carte en grand"],["Échap","Fermer le constructeur"],["?","Afficher / masquer cette aide"]];
+    const d=document.createElement("div");d.id="kbbuild";d.setAttribute("role","dialog");
+    d.innerHTML=`<h3>Raccourcis du constructeur</h3><table class="kbtable">${rows.map(([k,t])=>`<tr><td><kbd>${k}</kbd></td><td>${t}</td></tr>`).join("")}</table><button class="btn small primary">Compris</button>`;
+    document.body.appendChild(d);
+    const close=()=>{d.remove();document.removeEventListener("keydown",onk,true);};
+    const onk=ev=>{if(ev.key==="Escape"||ev.key==="Enter"){ev.preventDefault();ev.stopPropagation();close();}};
+    document.addEventListener("keydown",onk,true);d.querySelector("button").onclick=close;
+  }
+  const kbcss=document.createElement("style");kbcss.textContent="#kbbuild{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:200;background:#15131c;border:1px solid #d9b45f;border-radius:14px;padding:16px 20px;box-shadow:0 20px 60px #000c;max-width:min(520px,92vw);color:#f4ead2}#kbbuild h3{margin:0 0 10px;color:#e8c674}#kbbuild .btn{margin-top:10px}";document.head.appendChild(kbcss);
 
   document.addEventListener("keydown",e=>{
     const t=e.target, tag=t&&t.tagName;
     if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||t&&t.isContentEditable) return;
     if(e.altKey||e.metaKey) return;
+    if(e.key==="?"&&modalOpen()&&$("mbox").querySelector(".dbright")){e.preventDefault();builderHelp();return;}
     if(document.body.classList.contains("athome")) return;
     if($("mzoom")&&$("mzoom").classList.contains("show")){if(e.key==="Escape"||e.key===" "||e.key==="Enter"){$("mzoom").classList.remove("show");e.preventDefault();}return;}
     const k=e.key, code=e.code||"";
@@ -60,7 +73,7 @@
         if(prim.length){e.preventDefault();prim[0].click();}
         return;
       }
-      if(k==="?"){e.preventDefault();return;}
+      if(k==="?"){e.preventDefault();if(box.querySelector(".dbright"))builderHelp();return;}
       return;
     }
     if(!G) return;

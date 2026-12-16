@@ -151,6 +151,8 @@ const imgTag=(u,cls)=>u&&!IMG_FAIL.has(u)?`<img class="${cls}" src="${u}" alt=""
     const zt=z.querySelector(".zt"), info=zinfo(u); zt.innerHTML=info; zt.style.display=info?"":"none";
     const r=el.getBoundingClientRect(), w=el.dataset.wide?380:250;
     let x=r.right+12; if(x+w>innerWidth-8) x=Math.max(8,r.left-w-12);
+    // constructeur : l aperçu va dans la marge à côté de la fenêtre quand il y a la place (il cachait les cartes voisines et le panneau de droite)
+    const mbB=el.closest("#mbox"); if(mbB&&mbB.querySelector(".dbright")){const R=mbB.getBoundingClientRect(); if(R.left>=w+20) x=R.left-w-12; else if(innerWidth-R.right>=w+20) x=R.right+12;}
     const hgt=(el.dataset.wide?w*744/1038:w*1039/744)+(info?zt.offsetHeight+8:0); let y=Math.min(Math.max(8,r.top+r.height/2-hgt/2),innerHeight-hgt-8);
     z.style.left=x+"px"; z.style.top=Math.max(8,y)+"px"; z.classList.add("show"); el.dataset.zturn=typeof G!=="undefined"&&G?G.active:"";
   });
