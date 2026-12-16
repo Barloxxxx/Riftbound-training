@@ -156,7 +156,7 @@ Like any server, these services see your IP address while you are connected. If 
 .rblegal p,.rblegal ul{margin:0 0 8px}
 .rblegal .en{font-size:12.5px;color:#a9a6b5;font-style:italic}
 .rblegal .lgfoot{font-size:12px;color:#8d8a99;margin:10px 0}
-.hfoot a[data-legal],.hpanel a[data-legal]{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.hfoot a[data-legal],.hpanel a[data-legal],.hfoot a[data-retour]{color:inherit;text-decoration:underline;text-underline-offset:2px}
 `;
   document.head.appendChild(st);
 })();

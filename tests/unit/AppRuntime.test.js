@@ -73,8 +73,9 @@ test("conserve les chemins de chargement des scripts extraits", () => {
 });
 
 test("reste syntaxiquement valide après le remplacement des liaisons", () => {
-  const scripts = [...main.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
-    .map(match => match[1]).filter(source => source.trim());
+  // les données structurées (type="application/ld+json") sont du JSON, pas du JavaScript
+  const scripts = [...main.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
+    .filter(match => !/ld\+json/.test(match[1] || "")).map(match => match[2]).filter(source => source.trim());
   assert.ok(scripts.length > 0);
   for (const [index, source] of scripts.entries()) {
     assert.doesNotThrow(() => new vm.Script(source, { filename: `inline-${index}.js` }));

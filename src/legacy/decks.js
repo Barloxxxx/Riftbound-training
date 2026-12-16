@@ -71,7 +71,7 @@ function poolFor(d){
 function bfGridHTML(d){
   const q=(DB.q||"").toLowerCase();
   return `<p class="sum">Clic sur un champ de bataille pour l'ajouter ou le retirer : il en faut 3, tous différents (les champs bannis ne sont pas proposés).</p>
-   <div class="dbgrid dbbfgrid">${BUILD_BFS().filter(b=>!q||(BFS[b].name+" "+BFS[b].eff).toLowerCase().includes(q)).sort((a,b)=>(d.bfs.includes(b)-d.bfs.includes(a))||BFS[a].name.localeCompare(BFS[b].name)).map(b=>{const on=d.bfs.includes(b),u=BF_IMG[b]?imgURL(BF_IMG[b]):"";return `<div class="dbcard dbbf ${on?"in":""}" data-bfadd="${b}" data-zoom="${u}" title="${BFS[b].name}">${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:""}<span class="dbn">${BFS[b].name}<br><small>${BFS[b].eff}</small></span>${on?`<b class="dbcount">✓</b>`:""}</div>`;}).join("")}</div>`;
+   <div class="dbgrid dbbfgrid">${BUILD_BFS().filter(b=>!q||(BFS[b].name+" "+BFS[b].eff).toLowerCase().includes(q)).sort((a,b)=>(d.bfs.includes(b)-d.bfs.includes(a))||BFS[a].name.localeCompare(BFS[b].name)).map(b=>{const on=d.bfs.includes(b),u=BF_IMG[b]?imgURL(BF_IMG[b]):"";return `<div class="dbcard dbbf ${on?"in":""}" data-bfadd="${b}" data-zoom="${u}" title="${BFS[b].name}">${u?`<img src="${imgThumb(u,320)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:""}<span class="dbn">${BFS[b].name}<br><small>${BFS[b].eff}</small></span>${on?`<b class="dbcount">✓</b>`:""}</div>`;}).join("")}</div>`;
 }
 function runeGridHTML(d){
   const L=LEGS[d.legend];
@@ -108,7 +108,7 @@ function editDeck(d){
      <div class="dbwrap">
       <div class="dbleft">
        <details class="dbpick" id="dbpick" ${DB.pickOpen?"open":""}><summary><span>Légende et champion</span><span class="sum">${L.name}${d.champ?" · "+nm(d.champ):""}</span></summary>
-        <h3>Légende</h3><div class="leggrid">${legs.map(k=>`<button class="legpick ${k===d.legend?"on":""}" data-leg="${k}" title="${LEGS[k].name}">${LEGEND_IMG[k]?`<img src="${imgURL(LEGEND_IMG[k])}" alt="" onerror="this.remove()">`:""}<span>${LEGS[k].name.split(",")[0]}</span></button>`).join("")}</div>
+        <h3>Légende</h3><div class="leggrid">${legs.map(k=>`<button class="legpick ${k===d.legend?"on":""}" data-leg="${k}" title="${LEGS[k].name}">${LEGEND_IMG[k]?`<img src="${imgThumb(imgURL(LEGEND_IMG[k]),240)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:""}<span>${LEGS[k].name.split(",")[0]}</span></button>`).join("")}</div>
         <p class="sum"><b>${L.name}</b> (${doms.map(x=>DOMLABEL[x]).join(" / ")}) — ${L.text||""}</p>
         <h3>Champion</h3><div class="champrow">${(LEG_CHAMPS[d.legend]||[]).map(k=>`<button class="champpick ${k===d.champ?"on":""}" data-champ="${k}" data-zoom="${cardImg(k)||""}">${cardImg(k)?`<img src="${cardImg(k)}" alt="" onerror="this.remove()">`:""}<span>${nm(k)}</span></button>`).join("")}</div>
        </details>
@@ -124,7 +124,7 @@ function editDeck(d){
         ${isCards?`<span class="dbn2">${vis.length} carte(s)</span>`:""}
        </div>
        ${DB.type==="bf"?bfGridHTML(d):DB.type==="rune"?runeGridHTML(d):`<p class="sum dbhelp">Clic sur une carte ou sur + : un exemplaire de plus (3 max) · − ou clic droit : un de moins.</p>
-       <div class="dbgrid dbcards">${vis.map(k=>{const n=d.list[k]||0,u=cardImg(k);return `<div class="dbcard dbtile ${n?"in":""}" data-add="${k}" data-zoom="${u||""}" title="${C[k].name}"><div class="dbimg" style="--dc:${dcol(k)}">${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:""}<span class="dbn">${C[k].name}<br><small>${C[k].e} énergie ${C[k].type==="unit"?"· "+C[k].might+" Might":C[k].type==="spell"?"· Sort":"· Équipement"}</small></span>${n?`<b class="dbcount">×${n}</b>`:""}</div><div class="dbbar"><button type="button" class="dbm" data-rem="${k}" aria-label="Retirer ${C[k].name.replace(/"/g,"&quot;")}">−</button><button type="button" class="dbp" aria-label="Ajouter ${C[k].name.replace(/"/g,"&quot;")}">+</button></div></div>`;}).join("")}</div>`}
+       <div class="dbgrid dbcards">${vis.map(k=>{const n=d.list[k]||0,u=cardImg(k);return `<div class="dbcard dbtile ${n?"in":""}" data-add="${k}" data-zoom="${u||""}" title="${C[k].name}"><div class="dbimg" style="--dc:${dcol(k)}">${u?`<img src="${imgThumb(u,320)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:""}<span class="dbn">${C[k].name}<br><small>${C[k].e} énergie ${C[k].type==="unit"?"· "+C[k].might+" Might":C[k].type==="spell"?"· Sort":"· Équipement"}</small></span>${n?`<b class="dbcount">×${n}</b>`:""}</div><div class="dbbar"><button type="button" class="dbm" data-rem="${k}" aria-label="Retirer ${C[k].name.replace(/"/g,"&quot;")}">−</button><button type="button" class="dbp" aria-label="Ajouter ${C[k].name.replace(/"/g,"&quot;")}">+</button></div></div>`;}).join("")}</div>`}
       </div>
       <div class="dbright">
        <label class="dblab" for="dname">Nom du deck</label>

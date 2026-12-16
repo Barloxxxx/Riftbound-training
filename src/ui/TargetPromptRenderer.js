@@ -14,7 +14,14 @@
       deps.getElement("tgtbar").classList.toggle("show", !!choice);
       if (choice) {
         deps.getElement("tgttext").textContent = choice.prompt;
-        deps.getElement("tgtcancel").style.display = choice.optional ? "" : "none";
+        const skip = deps.getElement("tgtcancel");
+        skip.style.display = choice.optional ? "" : "none";
+        // « jusqu'à N » : le bouton facultatif devient « Valider » (garder les cibles déjà choisies), puis redevient « Annuler »
+        if (choice.skip) {
+          skip.textContent = choice.skip; skip.classList.add("primary"); skip.dataset.skip = "1";
+        } else if (skip.dataset && skip.dataset.skip) {
+          skip.textContent = "Annuler"; skip.classList.remove("primary"); delete skip.dataset.skip;
+        }
       }
     }
 

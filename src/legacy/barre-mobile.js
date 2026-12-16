@@ -4,6 +4,7 @@
   const MQ="(max-width:700px)";
   const st=document.createElement("style");st.id="rb-barre-mobile";st.textContent=`
 #home .htab .hico{display:none}
+#home .htab .htabsh{display:none}
 @media ${MQ}{
   body.athome{--hbar:calc(64px + env(safe-area-inset-bottom,0px))}
   #home .hwrap{padding-bottom:calc(var(--hbar) + 16px)!important}
@@ -26,7 +27,12 @@
   #home .htab:active{background:rgba(255,255,255,.05)!important}
   #home .htab .hfbadge{position:absolute;top:2px;left:calc(50% + 6px);margin:0;min-width:16px;height:16px;font-size:10px;line-height:16px;padding:0 4px}
   /* rien ne passe sous la barre */
-  body.athome #sndbtn{bottom:calc(var(--hbar) + 12px)!important}
+  /* bouton son : rangé dans l'en-tête (à droite du profil) pour ne recouvrir aucune carte de l'accueil */
+  body.athome #sndbtn{top:calc(env(safe-area-inset-top,0px) + 12px)!important;bottom:auto!important;right:12px!important;width:40px!important;height:40px!important}
+  #home .hhead{padding-right:64px!important}
+  /* libellés courts dans la barre du bas (le libellé complet reste lu par les lecteurs d'écran) */
+  #home .htab .htabl.hasshort{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #home .htab .htabsh{display:block!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   body.athome .toast{bottom:calc(var(--hbar) + 12px)!important}
   body.athome .pwapill{bottom:calc(var(--hbar) + 12px)!important}
   /* accueil compact */

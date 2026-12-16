@@ -9,7 +9,7 @@ function profile(){let p=LS.get("rb_profile",null);if(!p){p={id:newId(),name:"Jo
   p.history=p.history||[];p.recorded=p.recorded||[];p.friends=p.friends||[];p.pending=p.pending||[];p.sent=p.sent||[];return p;}
 function saveProfile(p){LS.set("rb_profile",p);}
 const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const avatarURL=k=>LEGEND_IMG[k]?imgURL(LEGEND_IMG[k]):null;
+const avatarURL=k=>LEGEND_IMG[k]?imgThumb(imgURL(LEGEND_IMG[k]),160):null;
 
 // ---------- Enregistrement des parties ----------
 (function(){
@@ -55,12 +55,14 @@ function showHome(tab){
   let h=$("home"); if(!h){h=document.createElement("div");h.id="home";document.body.appendChild(h);}
   h.classList.add("show"); document.body.classList.add("athome"); drawHome();
 }
+// libellés courts pour la barre d'onglets du bas sur téléphone
+const HTAB_SHORT={decks:()=>"Decks",sandbox:()=>tl("Libre","Sandbox")};
 function drawHome(){
   const h=$("home"), p=profile(), inGame=G&&!G.over&&G.gid;
   const tabs=[["play","Jouer","play"],["decks","Mes decks","deck"],["sandbox",tl("Bac à sable","Sandbox"),"pz"],["profile","Profil","user"],["friends",p.pending.length?`Amis <span class="hfbadge">${p.pending.length}</span>`:"Amis","friends"],["options","Options","gear"]];
   h.innerHTML=`<div class="hwrap">
    <header class="hhead"><div class="hlogo">Riftbound <span>Entraînement</span></div>
-    <nav class="htabs">${tabs.map(([k,l,ic])=>`<button class="htab ${k===HOME_TAB?"on":""}" data-htab="${k}"${k===HOME_TAB?" aria-current=\"page\"":""}>${hico(ic)}<span class="htabl">${l}</span></button>`).join("")}</nav>
+    <nav class="htabs">${tabs.map(([k,l,ic])=>`<button class="htab ${k===HOME_TAB?"on":""}" data-htab="${k}"${k===HOME_TAB?" aria-current=\"page\"":""}>${hico(ic)}<span class="htabl${HTAB_SHORT[k]?" hasshort":""}">${l}</span>${HTAB_SHORT[k]?`<span class="htabsh" aria-hidden="true">${HTAB_SHORT[k]()}</span>`:""}</button>`).join("")}</nav>
     <span class="hrelay ${SOCIAL.ok?"on":SOCIAL.tried?"ko":""}"><i></i>${SOCIAL.ok?"Relais connecté":SOCIAL.tried?"Relais hors ligne":"Connexion au relais…"}</span><button class="hme" data-htab="profile">${avatarURL(p.avatar)?`<img src="${avatarURL(p.avatar)}" alt="" onerror="this.remove()">`:""}<span>${esc(p.name)}</span></button></header>
    <main class="hbody">${homeTab(HOME_TAB,p,inGame)}</main></div>`;
   h.querySelectorAll("[data-htab]").forEach(el=>el.onclick=()=>{HOME_TAB=el.dataset.htab;drawHome();});
@@ -99,7 +101,7 @@ function homeTab(t,p,inGame){
     const tutN=sv(()=>LESSONS.length,3), tutD=sv(()=>LESSONS.filter(l=>TU.les&&TU.les[l.id]).length,0);
     const hero=inGame?`<section class="hhero hresumehero"><div class="hrmain"><span class="hkicker">Partie en cours · Tour ${Math.max(1,Math.ceil(G.turnNo/2))}</span><h2>${ttl(G.P.deckKey)} contre ${ttl(G.O.deckKey)}</h2><p class="sum">${NET.on?"En ligne":"Contre le bot"} · deck ${esc(hdname(G.P.deckKey))}${domsOf(G.P.deckKey).length?" ("+domsOf(G.P.deckKey).map(x=>HDOMFR[x]).join(" / ")+")":""}.<br>${G.active==="P"?"C'est à toi de jouer.":"Tour de l'adversaire."}</p><div class="hrow"><button class="btn primary hbig" id="hresume">${hico("play")}Reprendre la partie</button>${NET.on?"":`<button class="btn hbig hghost" id="habandon">Abandonner</button>`}</div></div><div class="hscorebox"><div class="hsl"><span>Toi</span><b class="me">${G.P.score}<small> / 8</small></b></div>${hpips(G.P.score,"me")}<div class="hsl"><span>Adversaire</span><b class="op">${G.O.score}<small> / 8</small></b></div>${hpips(G.O.score,"op")}</div></section>`
       :`<section class="hhero"><div class="hrmain"><span class="hkicker">Riftbound Entraînement</span><h2>Bienvenue, ${esc(p.name)} !</h2><p class="sum">Entraîne-toi contre le bot, défie un ami ou prépare ton prochain deck.</p><div class="hrow"><button class="btn primary hbig" id="hquick">${hico("play")}Jouer contre le bot</button></div></div><div class="hheroimgs">${["kaisa","jinx","ahri","yasuo","leona","viktor"].filter(k=>LEGEND_IMG[k]).map(k=>`<img src="${avatarURL(k)}" alt="" onerror="this.remove()">`).join("")}</div></section>`;
-    const tuto=`<button class="hcardx htutocard" id="htuto">${hico("tuto")}<b>Apprendre à jouer</b><span>Les règles en animation et des leçons guidées, du premier tour au combat.</span><span class="hprog"><span><span>Progression</span><b>${tutD} / ${tutN} leçons</b></span><i><em style="width:${Math.round(100*tutD/Math.max(1,tutN))}%"></em></i></span></button>`;
+    const tuto=`<button class="hcardx htutocard" id="htuto">${hico("tuto")}<b>Apprendre à jouer</b><span>Les règles en animation et des leçons guidées, du premier tour au combat.</span><span class="hprog"><span><span>${tl("Leçons guidées","Guided lessons")}</span><b>${tutD} / ${tutN}</b></span><i><em style="width:${Math.round(100*tutD/Math.max(1,tutN))}%"></em></i></span></button>`;
     const card=(id,ic,ti,tx)=>`<button class="hcardx hnew" id="${id}">${hico(ic)}<span class="harrow" aria-hidden="true">→</span><b>${ti}</b><span>${tx}</span></button>`;
     const pzN=sv(()=>PUZZLES.length,0), pzS=sv(()=>{const S=pzSolved();return PUZZLES.filter(q=>S[q.id]).length;},0);
     const myDecks=loadDecks();
@@ -142,7 +144,7 @@ function homeTab(t,p,inGame){
     const st=stats(p);
     return `<section class="hpanel"><h3>Mon profil</h3>
       <div class="hrow"><label>Pseudo <input id="hpname" value="${esc(p.name)}" maxlength="20"></label><span class="sum">Code ami : <b class="code">${p.id}</b></span></div>
-      <p class="sum">Avatar :</p><div class="havatars">${Object.keys(LEGS).filter(k=>LEGEND_IMG[k]).map(k=>`<button class="hav ${k===p.avatar?"on":""}" data-hav="${k}" title="${esc(LEGS[k].name)}"><img src="${avatarURL(k)}" alt="" onerror="this.parentElement.remove()"></button>`).join("")}</div>
+      <p class="sum">Avatar :</p><div class="havatars">${Object.keys(LEGS).filter(k=>LEGEND_IMG[k]).map(k=>`<button class="hav ${k===p.avatar?"on":""}" data-hav="${k}" title="${esc(LEGS[k].name)}"><img src="${avatarURL(k)}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.remove()"></button>`).join("")}</div>
       <p class="sum">Ton profil et ton historique sont enregistrés dans ce navigateur. Pour les retrouver sur un autre appareil, utilise l'export puis l'import.</p>
       <div class="hrow"><button class="btn" id="hpexp">Exporter mon profil</button><button class="btn" id="hpimp">Importer un profil</button><button class="btn" id="hpclear">Effacer l'historique</button></div></section>
      <section class="hpanel"><h3>Statistiques</h3>

@@ -106,6 +106,9 @@ function mmStart(mode,deck){mode="classic";
   $("mmcancel").onclick=()=>{mmStop();closeModal();};
   clearInterval(MM.timer);MM.timer=setInterval(mmTick,1000);mmTick();
 }
+// État du relais dans « Partie en ligne » : même source que l'accueil (SOCIAL.ok / SOCIAL.tried), tenu à jour pendant que la fenêtre est ouverte
+function mmRelayMsg(){return SOCIAL.tried?tl("Relais hors ligne pour l'instant : la recherche démarrera dès que la connexion revient.","Relay offline for now: the search will start as soon as the connection is back."):tl("Connexion au relais en cours… La recherche démarrera dès qu'elle passe.","Connecting to the relay… The search will start as soon as it's through.");}
+setInterval(()=>{const e=document.getElementById("mmrelay");if(!e)return;if(mmOk())e.remove();else{const t=mmRelayMsg();if(e.textContent!==t)e.textContent=t;}},1000);
 function showMM(mode){
   if(NET.on){toast("Tu es déjà dans une partie en ligne.");return;}
   mode="classic";
@@ -116,7 +119,7 @@ function showMM(mode){
     $("mbox").innerHTML=`<h2>Partie en ligne</h2><p>Affronte un joueur au hasard parmi ceux qui cherchent une partie en même temps que toi.</p>
     <h3>Ton deck</h3>${deckGridHTML("mmd",deck,more)}
     <div class="hrow" style="margin-top:10px"><button class="btn primary" id="mmgo">Rechercher un adversaire</button><button class="btn" id="mmback">Retour</button></div>
-    ${mmOk()?"":`<p class="sum">Connexion au relais en cours… La recherche démarrera dès qu'elle passe.</p>`}`;
+    ${mmOk()?"":`<p class="sum" id="mmrelay">${mmRelayMsg()}</p>`}`;
     document.querySelectorAll("[data-mmm]").forEach(b=>b.onclick=()=>{mode=b.dataset.mmm;draw_();});
     document.querySelectorAll("[data-mmd]").forEach(b=>b.onclick=()=>{deck=b.dataset.mmd;draw_();});
     document.querySelectorAll("[data-more=mmd]").forEach(b=>b.onclick=()=>{more=!more;draw_();});

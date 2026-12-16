@@ -72,7 +72,7 @@ body.arena.marena .az.pts .apts b{font-size:22px!important;line-height:1}
 body.arena.marena .az.pts .apts small{font-size:8px!important}
 /* --- champs de bataille --- */
 body.arena.marena #bfs .bf .bfhead .owner{display:none!important}
-body.arena.marena #bfs .bf .bfart{display:none!important}
+body.arena.marena #bfs .bf .bfart{display:block!important}
 body.arena.marena #bfs .bf .bfhead{padding-top:6px!important;position:relative;z-index:1}
 body.arena.marena #bfs .bf .bfhead .ctrl{position:static!important;align-self:flex-start;margin-top:3px}
 body.arena.marena #bfs .bf .bfhead{flex-direction:column!important;align-items:flex-start!important;gap:2px!important}

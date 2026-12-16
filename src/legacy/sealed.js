@@ -106,7 +106,7 @@
   // ---------- interface ----------
   let ov=null,view="home",packI=0,filt={dom:"all",type:"all"};
   const img=k=>{try{return cardImg(k)||"";}catch(e){return "";}};
-  const card=(k,o={})=>`<div class="scc ${o.cls||""}" ${o.attr||""} data-zoom="${E(img(k))}" title="${E(C[k]?C[k].name:k)}">${img(k)?`<img src="${E(img(k))}" alt="" loading="lazy" onerror="this.remove()">`:""}<span>${E(nm(k))}</span>${o.n>1?`<b class="scn">×${o.n}</b>`:""}${o.badge?`<i>${E(o.badge)}</i>`:""}</div>`;
+  const card=(k,o={})=>`<div class="scc ${o.cls||""}" ${o.attr||""} data-zoom="${E(img(k))}" title="${E(C[k]?C[k].name:k)}">${img(k)?`<img src="${E(imgThumb(img(k),400))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:""}<span>${E(nm(k))}</span>${o.n>1?`<b class="scn">×${o.n}</b>`:""}${o.badge?`<i>${E(o.badge)}</i>`:""}</div>`;
   const RL=["Commune","Peu commune","Rare","Épique"];
   function close(){if(ov){ov.remove();ov=null;}document.body.classList.remove("r2open");}
   function open(){if(!ov){ov=document.createElement("div");ov.id="sealed";document.body.appendChild(ov);document.body.classList.add("r2open");ov.addEventListener("click",onClick);}draw();}
@@ -123,8 +123,8 @@
     if(view==="open"){
       const P=S.packs,p=P[packI];
       ov.innerHTML=`<div class="sctop"><button class="scx" data-sc="close">✕</button><b>Booster ${packI+1} / 6</b><button class="btn small" data-sc="allopen">Tout ouvrir</button></div>
-      <div class="scbody"><div class="scpack">${p.map((k,i)=>{if(k.startsWith("L:")){const l=k.slice(2);return `<div class="scc leg" style="animation-delay:${i*50}ms">${LEGEND_IMG&&LEGEND_IMG[l]?`<img src="${E(imgURL(LEGEND_IMG[l]))}" alt="" onerror="this.remove()">`:""}<span>${E(LEGS[l].name)}</span><i>Légende</i></div>`;}
-        if(k.startsWith("B:")){const b=k.slice(2);let u="";try{u=BF_IMG[b]?imgURL(BF_IMG[b]):"";}catch(e){}return `<div class="scc bf" style="animation-delay:${i*50}ms">${u?`<img src="${E(u)}" alt="" onerror="this.remove()">`:""}<span>${E(BFS[b].name)}</span><i>Champ</i></div>`;}
+      <div class="scbody"><div class="scpack">${p.map((k,i)=>{if(k.startsWith("L:")){const l=k.slice(2);return `<div class="scc leg" style="animation-delay:${i*50}ms">${LEGEND_IMG&&LEGEND_IMG[l]?`<img src="${E(imgThumb(imgURL(LEGEND_IMG[l]),400))}" alt="" decoding="async" onerror="this.remove()">`:""}<span>${E(LEGS[l].name)}</span><i>Légende</i></div>`;}
+        if(k.startsWith("B:")){const b=k.slice(2);let u="";try{u=BF_IMG[b]?imgURL(BF_IMG[b]):"";}catch(e){}return `<div class="scc bf" style="animation-delay:${i*50}ms">${u?`<img src="${E(imgThumb(u,400))}" alt="" decoding="async" onerror="this.remove()">`:""}<span>${E(BFS[b].name)}</span><i>Champ</i></div>`;}
         const r=rarity(k);return card(k,{cls:"r"+r,badge:r>=2?RL[r]:"",attr:`style="animation-delay:${i*50}ms" data-sck="${k}"`});}).join("")}</div></div>
       <div class="scbar"><button class="btn" data-sc="prevpack" ${packI?"":"disabled"}>◀</button><button class="btn primary" data-sc="nextpack">${packI<5?"Booster suivant ▶":"Construire mon deck ▶"}</button></div>`;
       return;}

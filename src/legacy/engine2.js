@@ -178,13 +178,13 @@ function deckGridHTML(attr,sel,more){
   const all=[...meta,...other];
   const N=DECK_SHOW-((1+mine.length+DECK_SHOW)%3);let shown=more?all:all.slice(0,N);
   if(!more&&sel&&all.includes(sel)&&!shown.includes(sel)) shown=[...shown,sel];
-  const thumb=k=>{const D=DECKS[k];let u="";try{u=D&&D.legend&&LEGEND_IMG[D.legend]?imgURL(LEGEND_IMG[D.legend]):"";}catch(e){}return `<span class="mthumb${u?"":" noimg"}">${u?`<img src="${u}" alt="" loading="lazy" onerror="this.parentElement.classList.add('noimg');this.remove()">`:""}</span>`;};
+  const thumb=k=>{const D=DECKS[k];let u="";try{u=D&&D.legend&&LEGEND_IMG[D.legend]?imgThumb(imgURL(LEGEND_IMG[D.legend]),160):"";}catch(e){}return `<span class="mthumb${u?"":" noimg"}">${u?`<img src="${u}" alt="" loading="lazy" onerror="this.parentElement.classList.add('noimg');this.remove()">`:""}</span>`;};
   const btn=k=>{const d=DECKS[k];const r=deckRank(k);const sub=d.meta?(d.arch||d.style):k.startsWith("u_")?`Mon deck · ${(d.legendName||"").split(",")[0]}`:d.style;
     const off=!shown.includes(k)&&!mine.includes(k)?" rb-dextra rb-off":"";
     return `<button class="oppcard ${k===sel?"on":""}${off}" data-${attr}="${k}" data-find="${esc(deckFindText(d.title+" "+(d.legendName||"")+" "+(d.arch||"")))}" title="${esc(d.style||"")}">${thumb(k)}<span class="mtxt"><b>${d.title}</b><span>${esc(sub||"")}</span></span></button>`;};
   const order=more?all:[...shown,...all.filter(k=>!shown.includes(k))];
   return `<input class="rb-decksearch" type="search" placeholder="Chercher un deck (ex. Rek'Sai, Ziggs…)" aria-label="Chercher un deck">
-  <div class="oppgrid metagrid">
+  <div class="oppgrid metagrid" style="--sellbl:'${({po:tl("Adversaire","Opponent"),sbo:tl("Camp du haut","Top side"),sbp:tl("Camp du bas","Bottom side")})[attr]||tl("Ton deck","Your deck")}'">
     <button class="oppcard ${sel==="random"?"on":""}" data-${attr}="random" data-find="aleatoire"><span class="mthumb noimg"><span class="dice">?</span></span><span class="mtxt"><b>Aléatoire</b><span>Tiré au sort au lancement.</span></span></button>
     ${mine.map(k=>btn(k)).join("")}
     ${order.map(k=>btn(k)).join("")}
@@ -358,7 +358,7 @@ function renderPay(){
 }
 
 // ---------- Choix (joueur : interface ; bot : heuristique) ----------
-function pickUnitP(prompt,filter,optional){return new Promise(res=>{G.choose={kind:"unit",prompt,filter,optional,res};render();});}
+function pickUnitP(prompt,filter,optional,skip){return new Promise(res=>{G.choose={kind:"unit",prompt,filter,optional,skip,res};render();});}
 function pickBFP(prompt,filter,optional){return new Promise(res=>{G.choose={kind:"bf",prompt,filter,optional,res};render();});}
 function pickOptionP(title,body,options){
   return new Promise(res=>{
@@ -366,11 +366,11 @@ function pickOptionP(title,body,options){
     document.querySelectorAll("[data-opt]").forEach(el=>el.onclick=()=>{closeModal();res(options[+el.dataset.opt].value);});
   });
 }
-async function chooseUnit(s,{prompt,filter,optional=false,ai}){
+async function chooseUnit(s,{prompt,filter,optional=false,ai,skip}){
   const c=allUnits().filter(filter); if(!c.length) return null;
   if(isRemote(s)){const id=await askRemote({kind:"unit",prompt,uids:c.map(u=>u.uid),optional});return id==null?null:(allUnits().find(u=>u.uid===id)||null);}
   if(s==="O") return ai?ai(c):c[0];
-  const u=await pickUnitP(prompt,filter,optional); return u;
+  const u=await pickUnitP(prompt,filter,optional,skip); return u;
 }
 async function chooseBF(s,{prompt,filter,optional=false,ai}){
   const c=G.bfs.map((_,i)=>i).filter(filter); if(!c.length) return null;

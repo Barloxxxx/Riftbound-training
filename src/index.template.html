@@ -300,20 +300,27 @@ button.facedown{width:100%;text-align:left;cursor:pointer;font-family:inherit}
 .dbcard.dbrune img+.dbn{display:block}
 #home{position:fixed;inset:0;z-index:9;display:none;overflow:auto;background:radial-gradient(1200px 600px at 20% -10%,#2a1f55 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#13324a 0%,transparent 55%),var(--bg)}
 #home.show{display:block}
-#landing{color:var(--ink);padding:8px 16px 40px}
-#landing .lwrap{max-width:1100px;margin:0 auto;border-top:1px solid var(--line);padding-top:28px}
-#landing h2{font-family:var(--display);color:var(--gold);font-size:clamp(20px,3vw,28px);line-height:1.2;margin:0 0 10px}
-#landing .llead{font-size:16px;line-height:1.55;color:var(--muted);max-width:760px;margin:0 0 16px}
-#landing .lcta{font-size:15px;padding:11px 18px;min-height:44px}
-#landing .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:22px 0}
-#landing article{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-#landing h3{font-size:16px;margin:0 0 6px;color:var(--ink)}
-#landing article p,#landing details p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
-#landing .lfaqh{font-family:var(--display);color:var(--gold);font-size:18px;margin:26px 0 10px}
-#landing details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
-#landing summary{cursor:pointer;font-weight:700;font-size:14px}
-#landing details p{margin-top:8px}
-#landing .lfoot{font-size:12px;color:var(--muted);margin:22px 0 0;line-height:1.5}
+/* choix de deck : la vignette choisie dit à qui elle sert (deux grilles l'une sous l'autre) */
+.metagrid .oppcard.on{position:relative}
+.metagrid .oppcard.on::after{content:var(--sellbl);position:absolute;top:-8px;right:8px;background:var(--gold);color:#1a1300;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:.02em;pointer-events:none}
+#landing{margin:18px 0 4px}
+#landing>.lwrap{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+#landing>.lwrap>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 16px;font-weight:700;font-size:14px;color:var(--muted);min-height:44px}
+#landing>.lwrap>summary::-webkit-details-marker{display:none}
+#landing>.lwrap>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .15s}
+#landing>.lwrap[open]>summary::after{transform:rotate(-135deg)}
+#landing>.lwrap>summary:hover{color:var(--ink)}
+#landing .lbody{padding:0 16px 16px;border-top:1px solid var(--line)}
+#landing h2{font-size:16px;color:var(--ink);margin:14px 0 6px;font-family:var(--body-font);font-weight:800}
+#landing .llead{font-size:14px;line-height:1.55;color:var(--muted);margin:0 0 12px}
+#landing .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 18px;margin:0 0 6px}
+#landing article h3{font-size:13.5px;margin:8px 0 2px;color:var(--ink)}
+#landing p{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+#landing .lfaqh{font-size:14px;color:var(--ink);margin:16px 0 6px}
+#landing .lfaq details{border-top:1px solid var(--line);padding:9px 0}
+#landing .lfaq summary{cursor:pointer;font-weight:600;font-size:13.5px}
+#landing .lfaq details p{margin-top:6px}
+@media (prefers-reduced-motion:reduce){#landing>.lwrap>summary::after{transition:none}}
 body.athome #netbar{display:none}
 .hwrap{max-width:1150px;margin:0 auto;padding:18px 18px 40px}
 .hhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
@@ -694,12 +701,13 @@ body.th-grim .mbox .dbchip.on{color:#2a1a06}
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 
-<!-- Présentation lisible par les moteurs de recherche : placée sous l'onglet « Jouer » de l'accueil par legacy/landing.js -->
+<!-- Présentation lisible par les moteurs de recherche : repliée en bas de l'onglet « Jouer » de l'accueil par legacy/landing.js -->
 <section id="landing" aria-labelledby="landing-h">
- <div class="lwrap">
+ <details class="lwrap">
+  <summary>À propos du site · questions fréquentes</summary>
+  <div class="lbody">
   <h2 id="landing-h">Riftbound Training — Simulateur et entraînement Riftbound gratuit</h2>
   <p class="llead">Apprends à jouer au jeu de cartes Riftbound et entraîne-toi quand tu veux : parties contre le bot, leçons, puzzles, mode scellé et rejeux. Tout est en français, gratuit et sans inscription.</p>
-  <button class="btn primary lcta" type="button">Jouer maintenant, sans inscription</button>
   <div class="lgrid">
    <article><h3>Jouer contre le bot</h3><p>Affronte un bot à plusieurs niveaux avec plus de 50 decks prêts à jouer, en partie simple ou en BO3. Les règles officielles sont appliquées automatiquement.</p></article>
    <article><h3>Apprendre à jouer</h3><p>Des leçons guidées expliquent les règles pas à pas : runes, unités, champs de bataille, combats et points. Idéal pour débuter.</p></article>
@@ -717,8 +725,8 @@ body.th-grim .mbox .dbchip.on{color:#2a1a06}
    <details><summary>Comment jouer avec un ami ?</summary><p>Depuis l'accueil, choisis « Avec un ami » : tu crées une partie et tu envoies le lien à ton ami.</p></details>
    <details><summary>Comment importer un deck de Piltover Archive ?</summary><p>Copie ta liste sur Piltover Archive (ou RiftAtlas), puis dans « Mes decks », choisis « Importer une liste » et colle-la.</p></details>
   </div>
-  <p class="lfoot">Riftbound Training est un projet de fan. Il n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games. Riot Games et toutes les propriétés associées sont des marques de Riot Games, Inc.</p>
- </div>
+  </div>
+ </details>
 </section>
 
 <!--@MODULES-->

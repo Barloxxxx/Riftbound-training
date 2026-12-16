@@ -136,11 +136,13 @@ body.rfboard #turninfo b.op{color:#e39a5a}
 .rfpow i{flex:1;height:1px;background:#2e2a22}
 .rfpow .me{color:var(--gold)}.rfpow .op{color:#e39a5a}
 body.rfboard:not(.th-grim) .bf{position:relative;overflow:hidden}
-body.rfboard:not(.th-grim) .bfart{position:absolute;left:0;right:0;top:0;margin:0;height:92px;border-radius:0;pointer-events:auto;z-index:0}
-body.rfboard:not(.th-grim) .bfart img{opacity:.55}
-body.rfboard:not(.th-grim) .bfart::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,20,28,.1),#12141c 96%)}
+body.rfboard:not(.th-grim) .bfart{position:absolute;left:0;right:0;top:0;bottom:0;margin:0;height:auto;max-height:none!important;border-radius:0;pointer-events:auto;z-index:0}
+body.rfboard:not(.th-grim) .bfart img{opacity:.5;object-position:50% 50%;transform:scale(1.8);transform-origin:50% 50%}
+body.rfboard:not(.th-grim) .bfart::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,20,28,.15) 0%,rgba(18,20,28,.5) 40%,rgba(18,20,28,.93) 100%)}
 body.rfboard:not(.th-grim) .bf:has(.bfart) .bfhead{min-height:70px;align-items:flex-end}
 body.rfboard:not(.th-grim) .bf>*:not(.bfart){position:relative;z-index:1}
+body.rfboard:not(.th-grim) .bf:has(.bfart) .lane{background:rgba(14,15,21,.5)!important;backdrop-filter:none}
+body.rfboard:not(.th-grim) .bf:has(.bfart) .rfpow{background:rgba(14,15,21,.6)}
 body.rfboard:not(.th-grim) .bfhead .bfname{font-family:var(--display);font-size:17px;color:var(--ink);text-shadow:0 1px 6px #000}
 body.rfboard:not(.th-grim) .bfhead .bfeff{font-size:12.5px;color:#c9c4d4;text-shadow:0 1px 4px #000}
 body.rfboard:not(.th-grim) .bf .btn.dest{background:transparent;border:1px dashed #6b5a32;color:var(--gold);font-weight:700}

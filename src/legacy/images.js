@@ -79,6 +79,9 @@ function imgFailed(el){const src=el.getAttribute("src")||"";const base=src.repla
   // réseau lent ou coupé : on réessaie 3 fois avant d'abandonner (et on réessaiera plus tard)
   if(n<3){el.dataset.rt=n+1;setTimeout(()=>{if(el.isConnected)el.src=base+(base.includes("?")?"&":"?")+"rbr="+(n+1);},[800,2500,6000][n]);return;}
   IMG_FAIL.add(base);setTimeout(()=>IMG_FAIL.delete(base),45000);const host=el.closest(".img");if(host)host.classList.remove("img");el.remove();}
+// Vignette allégée : le serveur d'images de Riot redimensionne et convertit en WebP (ex. 936 Ko → 7 Ko à 200 px de large).
+// La pleine résolution reste utilisée pour le zoom (data-zoom).
+const imgThumb=(u,w)=>u&&/^https:\/\/cmsassets\.rgpub\.io\//.test(u)&&!u.includes("?")?`${u}?w=${w}&fm=webp`:u;
 const imgTag=(u,cls)=>u&&!IMG_FAIL.has(u)?`<img class="${cls}" src="${u}" alt="" decoding="async" onerror="imgFailed(this)">`:"";
 
 (function(){
