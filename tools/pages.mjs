@@ -1,5 +1,5 @@
 // Pages de contenu statiques (lisibles par les moteurs de recherche), fabriquées au build sans navigateur :
-// une page par fonctionnalité, un index des decks et une page par deck méta (src/data/pages_decks.json,
+// une page par fonctionnalité, un index des decks et une page par deck méta (une par Légende) (src/data/pages_decks.json,
 // produit par tools/export-pages-data.mjs). renderPages() renvoie [{path, url, html}] ; build.mjs les écrit et
 // les ajoute au sitemap.
 import fs from "node:fs";
@@ -138,19 +138,22 @@ export function renderPages(root) {
   const file = path.join(root, "src/data/pages_decks.json");
   const decks = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];
   const out = [];
+  // les decks sont rangés du mieux classé au moins bien classé : les 10 premiers sont mis en avant
+  const top = decks.slice(0, 10), rest = decks.slice(10).sort((a, b) => a.title.localeCompare(b.title, "fr"));
   for (const f of FEATURES) {
     const body = `<h1>${esc(f.h1)}</h1><p class="lead">${esc(f.lead)}</p>${CTA}
 <div class="grid">${f.sections.map(([h, t]) => `<section class="card"><h2>${esc(h)}</h2><p>${esc(t)}</p></section>`).join("")}</div>
-${decks.length ? `<h2>Les decks les plus joués</h2><p>Chaque deck a sa fiche : liste, plan de jeu, points forts et faibles.</p><div class="decks">${decks.map(deckTile).join("")}</div>` : ""}
+${decks.length ? `<h2>Les decks les plus joués</h2><p>Chaque deck a sa fiche : liste, plan de jeu, points forts et faibles. <a href="/decks-riftbound/">Voir les ${decks.length} decks</a>.</p><div class="decks">${top.map(deckTile).join("")}</div>` : ""}
 ${CTA}`;
     out.push({ url: f.url, title: f.title, desc: f.desc, body });
   }
   if (decks.length) {
-    out.push({ url: "/decks-riftbound/", title: "Meilleurs decks Riftbound : listes et guides des decks méta",
-      desc: `Les ${decks.length} decks Riftbound les plus forts du moment, avec leur liste complète, leur plan de jeu, leurs points forts et leurs faiblesses. À tester gratuitement contre le bot.`,
-      body: `<h1>Meilleurs decks Riftbound du moment</h1><p class="lead">Les ${decks.length} decks les mieux classés dans les tournois récents. Clique sur un deck pour voir sa liste et son plan de jeu, puis joue-le gratuitement contre le bot.</p>
-<div class="decks">${decks.map(deckTile).join("")}</div>${CTA}` });
-    for (const d of decks) out.push(deckPage(d, decks));
+    out.push({ url: "/decks-riftbound/", title: `Decks Riftbound : les ${decks.length} meilleurs decks, listes et guides`,
+      desc: `Un deck Riftbound pour chacune des ${decks.length} Légendes, d’après les tournois récents : liste complète, plan de jeu, points forts et faiblesses. À tester gratuitement contre le bot.`,
+      body: `<h1>Meilleurs decks Riftbound du moment</h1><p class="lead">Un deck pour chacune des ${decks.length} Légendes, pris dans les tournois récents. Clique sur un deck pour voir sa liste et son plan de jeu, puis joue-le gratuitement contre le bot.</p>
+<h2>Les 10 mieux classés</h2><div class="decks">${top.map(deckTile).join("")}</div>
+${rest.length ? `<h2>Tous les autres decks, de A à Z</h2><div class="decks">${rest.map(deckTile).join("")}</div>` : ""}${CTA}` });
+    for (const d of decks) out.push(deckPage(d, top, decks.length));
   }
   return out.map(p => ({ ...p, path: p.url.replace(/^\//, "") + "index.html", html: page(p) }));
 }
@@ -159,7 +162,7 @@ function deckTile(d) {
   return `<a class="deck" href="${deckUrl(d)}"><img src="${esc(d.legendImg)}" alt="" loading="lazy" width="56" height="78"><span><b>${esc(d.title)}</b><span>${esc(d.arch)}</span></span></a>`;
 }
 
-function deckPage(d, all) {
+function deckPage(d, top, n) {
   const leg = (d.legendName || d.title).split(",")[0];
   const total = d.list.reduce((n, c) => n + c.n, 0);
   const li = a => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
@@ -176,7 +179,8 @@ ${d.howTo.length ? `<h2>Comment jouer ${esc(leg)}</h2>${li(d.howTo)}` : ""}
 <div class="list">${cards.map(c => `<figure><img src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy" width="120" height="168"><span class="n">${c.champ ? "Champion" : "×" + c.n}</span><figcaption>${esc(c.name)}</figcaption></figure>`).join("")}</div>
 <h2>Champs de bataille</h2>${d.bfs.map(b => `<h3>${esc(b.name)}</h3><p>${esc(b.eff)}</p>`).join("")}
 ${CTA}
-<h2>Autres decks</h2><div class="decks">${all.filter(x => x !== d).map(deckTile).join("")}</div>`;
+<h2>Autres decks</h2><div class="decks">${top.filter(x => x !== d).slice(0, 9).map(deckTile).join("")}</div>
+<p><a href="/decks-riftbound/">Voir les ${n} decks Riftbound</a></p>`;
   return { url: deckUrl(d), title: `Deck ${leg} Riftbound : liste, guide et plan de jeu`,
     desc: `Deck ${leg} Riftbound (${d.arch}) : liste complète, comment le jouer, points forts et faiblesses. Teste-le gratuitement contre le bot, sans inscription.`.slice(0, 165),
     body, img: d.legendImg };

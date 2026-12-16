@@ -1,4 +1,4 @@
-// Données des pages de decks (site statique) : les 10 decks méta les mieux classés, extraits du jeu dans Chrome.
+// Données des pages de decks (site statique) : les decks méta de toutes les Légendes, du mieux classé au moins bien classé, extraits du jeu dans Chrome.
 //   node tools/build.mjs && node tools/export-pages-data.mjs   → src/data/pages_decks.json (à commiter)
 // Le build (tools/build.mjs → tools/pages.mjs) fabrique les pages à partir de ce fichier, sans navigateur.
 import fs from "node:fs";
@@ -7,13 +7,12 @@ import { startStaticServer } from "./static-server.mjs";
 import { launch } from "../tests/e2e/lib/browser.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const TOP = 10;
 const server = await startStaticServer({ root: path.join(ROOT, "dist") });
 const b = await launch();
 await b.page.goto(server.url + "index.html");
 const data = await b.page.eval(`(()=>{
   const thumb=(u,w)=>typeof imgThumb==="function"?imgThumb(u,w):u;
-  const keys=Object.keys(DECKS).filter(k=>DECKS[k].meta).sort((a,b)=>deckRank(a)-deckRank(b)).slice(0,${TOP});
+  const keys=Object.keys(DECKS).filter(k=>DECKS[k].meta).sort((a,b)=>deckRank(a)-deckRank(b));
   return keys.map(k=>{const D=DECKS[k];
     const card=(ck,n)=>({name:C[ck].name,n,type:C[ck].type,cost:C[ck].e,img:thumb(cardImg(ck),240)});
     const list=Object.entries(D.list||{}).map(([ck,n])=>card(ck,n)).sort((a,b)=>(a.cost??0)-(b.cost??0)||a.name.localeCompare(b.name));
