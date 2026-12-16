@@ -45,7 +45,7 @@ function counts(){
     set("arD"+s,(S.deck||[]).length);set("arT"+s,(S.trash||[]).length);set("arS"+s,S.score||0);
     const tp=$("arTP"+s);if(tp){const k=(S.trash||[])[S.trash.length-1];const u=k&&typeof cardImg==="function"?cardImg(k):"";
       if(tp.dataset.k!==String(k)){tp.dataset.k=String(k);tp.innerHTML=u?`<img src="${u}" alt="" onerror="this.remove()">`:"";tp.classList.toggle("empty",!k);if(u)tp.dataset.zoom=u;}}}
-  for(const [s,w] of [["P","P"],["O","O"]]){const L=$("arL"+s);if(L){const k=($("rfkick"+w)||{}).textContent||"",n=($("rfname"+w)||{}).textContent||"";const t=`${k} · ${n}`;if(L.textContent!==t){L.textContent=t;L.title=t;}}}
+  for(const [s,w] of [["P","P"],["O","O"]]){const L=$("arL"+s);if(L){const k=($("rfkick"+w)||{}).textContent||"",n=($("rfname"+w)||{}).textContent||"";const t=`${k} · ${n}`;const kw=k.split(" · ")[0];const cands=[t,`${kw} · ${n}`,n,n.split(",")[0]];if(L.title!==t||L.dataset.w!==String(L.clientWidth)){L.title=t;for(const c of cands){L.textContent=c;if(L.scrollWidth<=L.clientWidth+1)break;}L.dataset.w=String(L.clientWidth);}}}
   const pb=document.querySelector(".arow.me .base .azb"),bg=$("bgearP");if(pb&&bg&&bg.parentElement!==pb)pb.appendChild(bg);
   const ob=document.querySelector(".arow.op .base .azb"),bo=$("bgearO");if(ob&&bo&&bo.parentElement!==ob)ob.appendChild(bo);
   document.querySelectorAll("body.arena .bgear .gchip").forEach(c=>{if(c.querySelector(".gimg"))return;const u=c.dataset.zoom;const btn=c.querySelector("button");
