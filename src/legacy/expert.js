@@ -244,3 +244,77 @@ RULES.layer("XH.aiEnd",{id:"expert:224",order:20,file:"legacy/expert.js",note:""
    if(!ok.length){const alt=G.O.base.filter(u=>u.ready&&!u.noMove&&might(u)>1&&!units.includes(u)).sort((x,y)=>might(x)-might(y))[0];if(alt)units=[alt];else return [];}
    else units=ok;}}
  return _m.call(this,s,units,dest);};})();
+
+// ---------------------------------------------------------------------
+// Réflexion sur les cartes : au début de son tour, le bot essaie plusieurs façons de jouer sa main
+// (habituelle, moins chères d'abord, sorts après les unités, garder une carte, tout garder, garder du mana)
+// sur des copies de la partie jouées jusqu'à l'horizon, et garde la meilleure (G.expPol, lu par runAI).
+// ---------------------------------------------------------------------
+function expCardPlans(g){
+  const O=g.O, en=O.runes.filter(r=>r.ready).length;
+  const ks=[...new Set(O.hand)].filter(k=>C[k]&&C[k].type!=="rune"&&C[k].speed!=="counter"&&(C[k].e||0)<=en);
+  if(!ks.length) return [];
+  const plans=[{name:"habituel"},{name:"moins chères d'abord",cheap:true},{name:"sorts après les unités",spellsLast:true},{name:"tout garder",none:true}];
+  if(O.hand.some(k=>REACT_KEYS.includes(k))) plans.push({name:"garder du mana",res:Math.min(3,en)});
+  ks.sort((a,b)=>(C[b].e||0)-(C[a].e||0)).slice(0,EXPV("CSKIP")||4).forEach(k=>plans.push({name:"garder "+k,skip:[k]}));
+  return plans;
+}
+async function expRolloutCards(realG,pol,seed){
+  setGameState(structuredClone(realG)); G.gid=null; G.shownEnd=true; G.combat=null; G.choose=null; G.pay=null;
+  const rnd=expSeeded(seed); expDeterminize(G,rnd);
+  if(typeof REPLAY!=="undefined")REPLAY=null;
+  G.expPol=Object.assign({t:G.turnNo},pol);
+  SIM={flip:false,maxTurns:G.turnNo+(EXPV("HOR")||4),timeout:EXP_MDEADLINE?Math.max(600,Math.min(4000,EXP_MDEADLINE-performance.now())):4000,cancel:false,lvA:3,lvB:3,rollout:true};
+  AI_LEVEL=3;
+  Math.random=expSeeded(seed^0x2545f491);
+  let finished=false;
+  const tick=()=>{if(finished)return;
+    if(G.choose&&G.choose.res){const r=G.choose.res;G.choose=null;r(null);}
+    if(G.pay&&G.pay.res){const r=G.pay.res;G.pay=null;r(false);}
+    if(G.combat&&!G.busy)onResolveClick();
+    _stSIM(tick,0);};
+  tick();
+  const pr=Promise.resolve(_runAI_EX());
+  const ok=await Promise.race([pr.then(()=>1,()=>1),new Promise(r=>_stSIM(()=>r(0),SIM.timeout))]);
+  const sc=expEval();
+  if(!ok){G.over=true;SIM.cancel=true;await Promise.race([pr.catch(()=>{}),new Promise(r=>_stSIM(r,3000))]);}
+  finished=true;
+  return sc;
+}
+async function expCardPlan(){
+  const realG=G; EXP_CUR=window["EXPA"+AI_LEVEL]||window.EXPA||null;
+  try{
+    const plans=expCardPlans(realG); if(plans.length<=1) return null;
+    const saved={SIM,lvl:AI_LEVEL,rep:typeof REPLAY!=="undefined"?REPLAY:null,st:window.setTimeout,rand:Math.random,undo:APP_RUNTIME.history.snapshotStack()};
+    const dets=EXPV("CDETS")||3, score=plans.map(()=>0), cnt=plans.map(()=>0);
+    EXP_MDEADLINE=performance.now()+(EXPV("CBUDGET")||(matchMedia("(max-width:700px)").matches?4000:8000));
+    EXP_DEPTH=1; SIM_PAUSE=true;
+    const st0=saved.st; window.setTimeout=(f,ms,...a)=>st0(f,0,...a);
+    try{
+      out: for(let d=0;d<dets;d++){const seed=Math.floor(saved.rand()*4294967295);
+        for(let i=0;i<plans.length;i++){if((d>0||i>0)&&performance.now()>EXP_MDEADLINE)break out;window.rbStep="réflexion cartes "+(d+1)+"/"+dets+" plan "+(i+1)+"/"+plans.length;
+          try{score[i]+=await expRolloutCards(realG,plans[i],seed);}catch(e){score[i]-=50;}cnt[i]++;}}
+    }finally{ EXP_MDEADLINE=0;
+      setGameState(realG); SIM=saved.SIM; AI_LEVEL=saved.lvl; if(typeof REPLAY!=="undefined")REPLAY=saved.rep;
+      window.setTimeout=saved.st; Math.random=saved.rand;
+      if(saved.undo){APP_RUNTIME.history.restoreStack(saved.undo);}
+      EXP_DEPTH=0; SIM_PAUSE=false;
+    }
+    // un autre plan que l'habituel doit faire nettement mieux, sur les tirages qu'il a tous joués
+    const avg=score.map((s,i)=>cnt[i]?s/cnt[i]:-Infinity);
+    let best=0; avg.forEach((s,i)=>{if(cnt[i]===cnt[0]&&s>avg[best]+(best===0?(EXPV("CBIAS")??1.5):0))best=i;});
+    if(window.EXP_DBG)EXP_DBG.push({cards:true,t:realG.turnNo,plans:plans.map((p,i)=>p.name+":"+Math.round(avg[i])),best:plans[best].name});
+    return best?plans[best]:null;
+  }finally{EXP_CUR=null;}
+}
+const _runAI_CARDS=runAI;
+runAI=async function(){
+  G.expPol=null;
+  if(AI_LEVEL===4&&botOn("cards")&&aiOn()&&EXP_DEPTH===0&&G&&!G.over&&G.active==="O"&&!G.puzzle){
+    let ind=null;if(!SIM){ind=document.createElement("div");ind.className="expthink";ind.textContent="Le bot Expert réfléchit aux cartes à jouer…";document.body.appendChild(ind);await new Promise(r=>setTimeout(r,60));}
+    let pol=null; try{pol=await expCardPlan();}catch(e){console.warn("expCardPlan",e);}
+    if(ind)ind.remove();
+    if(pol&&G&&!G.over) G.expPol=Object.assign({t:G.turnNo},pol);
+  }
+  return _runAI_CARDS.apply(this,arguments);
+};

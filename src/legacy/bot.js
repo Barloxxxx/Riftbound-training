@@ -93,6 +93,9 @@ async function aiCombatResponse(){
 const REACT_KEYS=window.RiftboundEngineConstants.REACT_KEYS;
 function aiReserve(){const O=G.O;return (O.runes.length>=4&&O.hand.some(k=>REACT_KEYS.includes(k)))?2:0;}
 const readyE = s => G[s].runes.filter(r=>r.ready).length;
+// Plan de cartes choisi par la réflexion Expert pour ce tour (expert.js) : cartes gardées en main, ordre, mana gardé
+function aiPol(){return G&&G.expPol&&G.expPol.t===G.turnNo&&G.active==="O"?G.expPol:null;}
+function aiPolSkip(k){const p=aiPol();return !!p&&(!!p.none||!!(p.skip&&p.skip.includes(k)));}
 async function runAI(){
   const O=G.O;
   const step=async()=>{render();await wait(600);};
@@ -105,11 +108,13 @@ async function runAI(){
     }
   }
   // Sorts hors combat
+  const pol=aiPol();
+  const spells=async()=>{
   let acted=true, guard=0;
   while(acted&&!G.over&&guard++<12){
     acted=false;
     for(const k of [...new Set(O.hand)]){
-      const f=FX[k]; if(!f||!f.aiMain&&k!=="sabotage"||aiFailed(k)) continue;
+      const f=FX[k]; if(!f||!f.aiMain&&k!=="sabotage"||aiFailed(k)||aiPolSkip(k)) continue;
       if(C[k].speed==="counter") continue;
       let T=null;
       if(k==="sabotage"){if(!G.P.hand.some(x=>C[x].type!=="unit"))continue;T=[];}
@@ -119,12 +124,14 @@ async function runAI(){
       await playCard("O",k,{from:"hand",T}); acted=true; await step(); break;
     }
   }
+  };
+  if(!(pol&&pol.spellsLast)) await spells();
   // Développement
-  let placed=true; guard=0;
+  let placed=true, guard=0;
   while(placed&&!G.over&&guard++<20){
     placed=false;
-    const reserve=aiReserve(), en=readyE("O");
-    const cands=O.hand.filter(k=>C[k].type==="unit").concat(O.champ&&!O.hand.includes(O.champ)?[O.champ]:[]).sort((a,b)=>C[b].e-C[a].e);
+    const reserve=pol&&pol.res!=null?pol.res:aiReserve(), en=readyE("O");
+    const cands=O.hand.filter(k=>C[k].type==="unit").concat(O.champ&&!O.hand.includes(O.champ)?[O.champ]:[]).filter(k=>!aiPolSkip(k)).sort((a,b)=>pol&&pol.cheap?C[a].e-C[b].e:C[b].e-C[a].e);
     if(O.hand.includes("arise")&&!aiFailed("arise")&&sideEquipCount("O")>=3&&canPay("O",costOf("arise","O"),true)){await playCard("O","arise",{from:"hand"});placed=true;await step();continue;}
     for(const k of cands){
       if(aiFailed(k)) continue;
@@ -139,7 +146,7 @@ async function runAI(){
       await playCard("O",k,{from,acc,extraF}); placed=true; await step(); break;
     }
     if(placed) continue;
-    for(const k of O.hand.filter(x=>C[x].type==="gear"&&!aiFailed(x)&&!(C[x].deploy&&typeof deployOK==="function"&&!G.bfs.some((b,i)=>deployOK("O",i))))){
+    for(const k of O.hand.filter(x=>C[x].type==="gear"&&!aiFailed(x)&&!aiPolSkip(x)&&!(C[x].deploy&&typeof deployOK==="function"&&!G.bfs.some((b,i)=>deployOK("O",i))))){
       const viaLegend=hasLeg("O","azir")&&O.legendReady&&readyE("O")-reserve>=C[k].e+1;
       if(C[k].e<=readyE("O")-reserve&&(unitsOf("O").length||viaLegend)&&canPay("O",costOf(k,"O"),false)){await playCard("O",k,{from:"hand"});placed=true;await step();break;}
     }
@@ -148,6 +155,7 @@ async function runAI(){
     if(hasLeg("O","azir")&&O.playedGear&&O.legendReady&&canPay("O",{e:1,p:{}},false)){aiPay({e:1,p:{}},false,"Légende Azir");O.legendReady=false;await putUnit("O","sand",{isCard:false});log("Légende Azir : un Sand Soldier 2 Might arrive dans sa base.","O");placed=true;await step();continue;}
     if(O.gearFree.length&&unitsOf("O").length){const before=O.gearFree.length;await aiEquip();if(O.gearFree.length<before){placed=true;await step();}}
   }
+  if(pol&&pol.spellsLast&&!G.over) await spells();
   const paws=unitsOf("O").find(u=>u.k==="paws"&&!u.emp);
   if(paws&&canPay("O",{e:7,p:{}},false)&&readyE("O")>=7){aiPay({e:7,p:{}},false,"Empower");paws.emp=7;log("Steel Paws est Empowered : +7 Might.","O");await step();}
   await XH.aiTurn();
