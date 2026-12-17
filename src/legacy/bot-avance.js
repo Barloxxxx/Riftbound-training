@@ -120,10 +120,14 @@ function aiFight(att,def,b,bonusAtt,bonusDef){
   const kills=(dmg,L)=>{let c=0;[...L].sort((x,y)=>(y.tank?1:0)-(x.tank?1:0)||(x.back?1:0)-(y.back?1:0)||(x.m-x.dmg)-(y.m-y.dmg)).forEach(e=>{const need=Math.max(1,e.m)-e.dmg;if(dmg>=need){dmg-=need;c++;}else dmg=0;});return c;};
   return {attAlive:A.length-kills(total(D),A),defAlive:D.length-kills(total(A),D)};
 }
+// Réglages « tenir le terrain » essayés sur le banc (tools/bot-ab.mjs, RB_AB_JS="window.AIMV_A={...}") : seul le
+// nouveau bot (deck A) les utilise ; en vraie partie, AIMV_A est vide et ce sont les valeurs par défaut ci-dessous.
+const AIMV_DEF={};
+function aiTerrain(){return botOn("terrain")?Object.assign({},AIMV_DEF,window.AIMV_A||{}):{};}
 async function aiMovesV2(s){
   const S=G[s], opp=ENEMY(s);
   const oppRunes=G[opp].runes.filter(r=>r.ready).length;
-  const P=Object.assign({risk:0,trade:false},window.AIMV||{}); // réglages (essais A/B : window.AIMV)
+  const P=Object.assign({risk:0,trade:false},window.AIMV||{},aiTerrain()); // réglages (essais A/B : window.AIMV ; nouveau bot : AIMV_A)
   const risk=P.risk*(G[opp].hand.length?(oppRunes>=3?2:oppRunes>=1?1:0):0); // l'adversaire peut renforcer un défenseur
   const trick=(S.hand.includes("punch")&&readyE(s)>=1)?3:(S.hand.some(k=>["disc","prep","cri"].includes(k))&&readyE(s)>=2?2:0);
   const pri=b=>{const bf=G.bfs[b];return bf.ctrl===opp?2:bf.ctrl?0:1;};
@@ -138,7 +142,11 @@ async function aiMovesV2(s){
     const pool=[...base,...gankers].sort((x,y)=>might(y,true)-might(x,true));
     if(!foes.length){
       if(bf.ctrl!==s&&!bf.units.some(u=>u.owner===s)&&base.length){
-        const u=[...base].sort((x,y)=>might(x)-might(y)).find(x=>x.k!=="faefolk")||base[0];
+        let u=[...base].sort((x,y)=>might(x)-might(y)).find(x=>x.k!=="faefolk")||base[0];
+        if(P.keeper){ // une unité qui résiste à l'attaque adverse du prochain tour, si possible
+          const thr=G[opp].base.filter(x=>!x.noMove).reduce((n,x)=>n+might(x,true),0)+(G[opp].hand.length&&oppRunes?1:0);
+          const k=[...base].sort((x,y)=>might(x)-might(y)).find(x=>might(x)>thr); if(k) u=k;
+        }
         await moveUnits(s,[u],b); await wait(300);
       }
       continue;
@@ -168,6 +176,7 @@ async function aiDefend(s){
   const threat=b=>allUnits().filter(u=>u.owner===opp&&(bfOf(u)<0||(bfOf(u)!==b&&hasGank(u)))&&!u.noMove);
   const mine=G.bfs.map((bf,i)=>i).filter(i=>G.bfs[i].ctrl===s&&!G.bfs[i].units.some(u=>u.owner===opp));
   const extra=G[opp].hand.length?1:0; // il peut aussi jouer une unité ou un sort
+  const T=aiTerrain();
   const lost=(b,def)=>{const att=threat(b);if(!att.length)return false;const r=aiFight(att,def,b,extra,0);return r.defAlive===0&&r.attAlive>0;};
   for(const b of mine.sort((x,y)=>(G.bfs[x].units.length)-(G.bfs[y].units.length))){
     if(G.over) return;
@@ -176,9 +185,28 @@ async function aiDefend(s){
     const pool=S.base.filter(u=>u.owner===s&&u.ready&&!u.noMove).sort((x,y)=>might(y)-might(x));
     const team=[];let ok=false;
     for(const u of pool){team.push(u);if(!lost(b,[...here,...team])){ok=true;break;}}
+    if(!ok&&T.defTrade){ // impossible à tenir : défendre quand même si l'adversaire y perd plus que nous
+      const att=threat(b);const r=aiFight(att,[...here,...pool],b,extra,0);
+      const lostOpp=att.length-r.attAlive, lostMe=here.length+pool.length-r.defAlive;
+      if(pool.length&&lostOpp>lostMe){await moveUnits(s,pool,b);await wait(250);}
+      continue;
+    }
     if(!ok) continue; // impossible à tenir : on garde les unités pour attaquer plus tard
     for(const u of [...team].sort((x,y)=>might(x)-might(y))) if(team.length>1){const t2=team.filter(x=>x!==u);if(!lost(b,[...here,...t2]))team.splice(team.indexOf(u),1);}
     await moveUnits(s,team,b); await wait(250);
+  }
+  // Course aux points : si tenir ses champs jusqu'à son prochain tour suffit pour gagner (le 8ᵉ point vient de
+  // l'Occupation), toutes les unités restées en base vont défendre, d'abord là où la menace est la plus forte.
+  if(T.race&&!G.over){
+    const held=G.bfs.map((bf,i)=>i).filter(i=>G.bfs[i].ctrl===s&&!G.bfs[i].units.some(u=>u.owner===opp));
+    if(held.length&&S.score+held.length>=8){
+      for(const u of S.base.filter(u=>u.owner===s&&u.ready&&!u.noMove).sort((x,y)=>might(y)-might(x))){
+        if(G.over) return;
+        const gap=b=>threat(b).reduce((n,x)=>n+might(x,true),0)-G.bfs[b].units.filter(x=>x.owner===s).reduce((n,x)=>n+might(x),0);
+        const b=[...held].sort((x,y)=>gap(y)-gap(x))[0]; if(gap(b)<=-2) break;
+        await moveUnits(s,[u],b); await wait(200);
+      }
+    }
   }
 }
 

@@ -5,6 +5,10 @@
 // et garde la façon de jouer qui lui laisse la meilleure position.
 // =====================================================================
 let EXP_DEPTH=0, SIM_PAUSE=false;
+// Réglages de la réflexion (horizon, nombre de plans, tirages, temps, note) : window.EXP_* pour tous ; sur le banc
+// d'essai (tools/bot-ab.mjs), window.EXPA ne s'applique qu'au nouveau bot (fixé au début de sa réflexion).
+let EXP_CUR=null;
+const EXPV=n=>EXP_CUR&&EXP_CUR[n]!==undefined?EXP_CUR[n]:window["EXP_"+n];
 const EXP_VARIANTS=[
   {name:"standard",f:{}},
   {name:"renforce",f:{reinforce:true}},
@@ -33,7 +37,7 @@ function expEval(){
   const mightOf=s=>allUnits().filter(u=>u.owner===s).reduce((n,u)=>n+might(u),0);
   const sO=Math.min(8,Os.score+ctrlO), sP=Ps.score;
   if(sO>=8) return 500;
-  if(window.EXP_EVAL===2){
+  if(EXPV("EVAL")===2){
     // valeur des points non linéaire : chaque point compte plus près de la victoire
     const pv=s=>s*10+Math.max(0,s-4)*4+Math.max(0,s-6)*8;
     const pP=Math.min(7,sP+ctrlP*0.6);
@@ -46,7 +50,7 @@ async function expRollout(realG,variant,seed){
   setGameState(structuredClone(realG)); G.gid=null; G.shownEnd=true; G.combat=null; G.choose=null; G.pay=null;
   const rnd=expSeeded(seed); expDeterminize(G,rnd);
   if(typeof REPLAY!=="undefined")REPLAY=null;
-  SIM={flip:false,maxTurns:G.turnNo+(window.EXP_HOR||2),timeout:4000,cancel:false,lvA:3,lvB:4,rollout:true};
+  SIM={flip:false,maxTurns:G.turnNo+(EXPV("HOR")||2),timeout:4000,cancel:false,lvA:3,lvB:4,rollout:true};
   AI_LEVEL=4; expSetFlags(variant.f);
   Math.random=expSeeded(seed^0x9e3779b9);
   let finished=false;
@@ -65,7 +69,7 @@ async function expRollout(realG,variant,seed){
 }
 async function expPlan(){
   const realG=G, saved={SIM,lvl:AI_LEVEL,rep:typeof REPLAY!=="undefined"?REPLAY:null,st:window.setTimeout,rand:Math.random,f:{...EXPF},undo:APP_RUNTIME.history.snapshotStack()};
-  const dets=window.EXP_DETS||3;
+  const dets=EXPV("DETS")||3;
   const score=EXP_VARIANTS.map(()=>0);
   EXP_DEPTH=1; SIM_PAUSE=true;
   const st0=saved.st; window.setTimeout=(f,ms,...a)=>st0(f,0,...a);
@@ -141,7 +145,7 @@ async function expRolloutPlan(realG,plan,seed){
   setGameState(structuredClone(realG)); G.gid=null; G.shownEnd=true; G.combat=null; G.choose=null; G.pay=null;
   const rnd=expSeeded(seed); expDeterminize(G,rnd);
   if(typeof REPLAY!=="undefined")REPLAY=null;
-  SIM={flip:false,maxTurns:G.turnNo+(window.EXP_HOR||2),timeout:EXP_MDEADLINE?Math.max(600,Math.min(4000,EXP_MDEADLINE-performance.now())):4000,cancel:false,lvA:3,lvB:3,rollout:true};
+  SIM={flip:false,maxTurns:G.turnNo+(EXPV("HOR")||(AI_LEVEL>=4?4:2)),timeout:EXP_MDEADLINE?Math.max(600,Math.min(4000,EXP_MDEADLINE-performance.now())):4000,cancel:false,lvA:3,lvB:3,rollout:true};
   AI_LEVEL=3;
   Math.random=expSeeded(seed^0x5bd1e995);
   let finished=false;
@@ -172,17 +176,20 @@ async function expRolloutPlan(realG,plan,seed){
 }
 let EXP_MDEADLINE=0;
 async function expMovePlan(){
-  const realG=G;
+  const realG=G; EXP_CUR=botOn("search")?(window["EXPA"+AI_LEVEL]||window.EXPA||null):null;
+  try{return await expMovePlan0(realG);}finally{EXP_CUR=null;}
+}
+async function expMovePlan0(realG){
   let plans=expPlansFor(realG); if(plans.length<=1) return null;
   const lite=AI_LEVEL===3; // Difficile : recherche allégée
-  const top=plans.slice(0,window.EXP_TOP||(lite?2:6));
+  const top=plans.slice(0,EXPV("TOP")||(lite?2:6));
   if(!top.some(p=>!p.moves.length)) top.push(plans.find(p=>!p.moves.length)); // toujours tester « ne rien bouger »
   top.unshift({def:true,moves:[]}); // et le jeu habituel du bot
   const saved={SIM,lvl:AI_LEVEL,rep:typeof REPLAY!=="undefined"?REPLAY:null,st:window.setTimeout,rand:Math.random,undo:APP_RUNTIME.history.snapshotStack()};
-  const dets=window.EXP_DETS||(lite?1:3), score=top.map(()=>0), cnt=top.map(()=>0);
+  const dets=EXPV("DETS")||(lite?1:3), score=top.map(()=>0), cnt=top.map(()=>0);
   // Temps de réflexion maximum : sur un téléphone, les 24 simulations pouvaient durer plus d'une minute (écran figé).
   // Quand le temps suffit (ordinateur), le choix est exactement le même qu'avant.
-  EXP_MDEADLINE=performance.now()+(window.EXP_BUDGET||(matchMedia("(max-width:700px)").matches?5000:12000));
+  EXP_MDEADLINE=performance.now()+(EXPV("BUDGET")||(matchMedia("(max-width:700px)").matches?5000:12000));
   EXP_DEPTH=1; SIM_PAUSE=true;
   const st0=saved.st; window.setTimeout=(f,ms,...a)=>st0(f,0,...a);
   try{
@@ -196,7 +203,7 @@ async function expMovePlan(){
     EXP_DEPTH=0; SIM_PAUSE=false;
   }
   const avg=score.map((s,i)=>cnt[i]?s/cnt[i]:-Infinity);
-  let best=0; avg.forEach((s,i)=>{if(s>avg[best]+(best===0?(window.EXP_BIAS??1.5):0))best=i;});
+  let best=0; avg.forEach((s,i)=>{if(s>avg[best]+(best===0?(EXPV("BIAS")??1.5):0))best=i;});
   if(window.EXP_DBG)EXP_DBG.push({t:realG.turnNo,n:top.length,sc:score.map(x=>Math.round(x/dets)),best,mv:top[best].moves&&top[best].moves.length});
   return top[best];
 }
