@@ -276,6 +276,11 @@ function expCardPlans(g){
   const plans=[{name:"habituel"},{name:"moins chères d'abord",cheap:true},{name:"sorts après les unités",spellsLast:true},{name:"tout garder",none:true}];
   if(O.hand.some(k=>REACT_KEYS.includes(k))) plans.push({name:"garder du mana",res:Math.min(3,en)});
   ks.sort((a,b)=>(C[b].e||0)-(C[a].e||0)).slice(0,EXPV("CSKIP")||4).forEach(k=>plans.push({name:"garder "+k,skip:[k]}));
+  if(EXPV("CMORE")){
+    const sp=ks.filter(k=>C[k].type!=="unit"), un=ks.filter(k=>C[k].type==="unit");
+    if(sp.length&&un.length){plans.push({name:"unités seulement",skip:sp});plans.push({name:"sorts seulement",skip:un});}
+    if(ks.length>=3)plans.push({name:"garder les 2 plus chères",skip:ks.slice(0,2)});
+  }
   return plans;
 }
 async function expRolloutCards(realG,pol,seed){
