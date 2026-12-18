@@ -29,6 +29,14 @@ function expDeterminize(g,rnd){
   for(const bf of g.bfs){if(bf.hidden&&bf.hidden.owner==="P"&&P.deck.length){const i=Math.floor(rnd()*P.deck.length);const k=P.deck[i];P.deck[i]=bf.hidden.k;bf.hidden.k=k;}}
   expShuffle(O.deck,rnd);
 }
+// Éléments d'une position du point de vue du joueur x (tools/bot-learn.mjs apprend leur poids sur des parties bot contre bot)
+function expFeat(x,myTurn){
+  const o=x==="P"?"O":"P",X=G[x],Y=G[o],t=myTurn?1:0;
+  const ct=s=>G.bfs.filter(b=>b.ctrl===s).length;
+  const us=s=>allUnits().filter(u=>u.owner===s);
+  const mt=s=>us(s).reduce((n,u)=>n+might(u),0);
+  return [X.score,Y.score,Math.max(0,X.score-5),Math.max(0,Y.score-5),ct(x),ct(o),ct(x)*t,ct(o)*(1-t),mt(x)-mt(o),us(x).length-us(o).length,X.hand.length-Y.hand.length,X.runes.length-Y.runes.length,t];
+}
 function expEval(){
   const oSlot=SIM.flip?"P":"O", pSlot=SIM.flip?"O":"P";
   const Os=G[oSlot],Ps=G[pSlot];
@@ -37,6 +45,8 @@ function expEval(){
   const mightOf=s=>allUnits().filter(u=>u.owner===s).reduce((n,u)=>n+might(u),0);
   const sO=Math.min(8,Os.score+ctrlO), sP=Ps.score;
   if(sO>=8) return 500;
+  const W=EXPV("W");
+  if(W){const f=expFeat(oSlot,G.active===oSlot);return f.reduce((n,x,i)=>n+x*(W[i]||0),0)*(EXPV("WK")||20);}
   if(EXPV("EVAL")===2){
     // valeur des points non linéaire : chaque point compte plus près de la victoire
     const pv=s=>s*10+Math.max(0,s-4)*4+Math.max(0,s-6)*8;
@@ -282,7 +292,7 @@ async function expRolloutCards(realG,pol,seed){
   return sc;
 }
 async function expCardPlan(){
-  const realG=G; EXP_CUR=window["EXPA"+AI_LEVEL]||window.EXPA||null;
+  const realG=G; EXP_CUR=botOn("search")?(window["EXPA"+AI_LEVEL]||window.EXPA||null):null;
   try{
     const plans=expCardPlans(realG); if(plans.length<=1) return null;
     const saved={SIM,lvl:AI_LEVEL,rep:typeof REPLAY!=="undefined"?REPLAY:null,st:window.setTimeout,rand:Math.random,undo:APP_RUNTIME.history.snapshotStack()};
