@@ -7,7 +7,7 @@
 let EXP_DEPTH=0, SIM_PAUSE=false;
 // Réglages de la réflexion (horizon, nombre de plans, tirages, temps, note) : window.EXP_* pour tous ; sur le banc
 // d'essai (tools/bot-ab.mjs), window.EXPA ne s'applique qu'au nouveau bot (fixé au début de sa réflexion).
-let EXP_CUR=null;
+let EXP_CUR=null, EXP_TOP_LVL=0; // niveau du bot qui réfléchit (les copies jouent en Difficile)
 const EXPV=n=>EXP_CUR&&EXP_CUR[n]!==undefined?EXP_CUR[n]:window["EXP_"+n];
 const EXP_VARIANTS=[
   {name:"standard",f:{}},
@@ -28,6 +28,15 @@ function expDeterminize(g,rnd){
   const hn=P.hand.length; P.hand=pool.slice(0,hn); P.deck=pool.slice(hn);
   for(const bf of g.bfs){if(bf.hidden&&bf.hidden.owner==="P"&&P.deck.length){const i=Math.floor(rnd()*P.deck.length);const k=P.deck[i];P.deck[i]=bf.hidden.k;bf.hidden.k=k;}}
   expShuffle(O.deck,rnd);
+  // lecture du jeu adverse : runes encore ouvertes pendant mon tour = il garde sûrement une réaction
+  const READ=EXPV("READ")??(EXP_TOP_LVL>=4?0.8:0); // Expert : mesuré 51,5 % contre sans, sur 2160 parties
+  if(READ&&P.hand.length){
+    const rr=P.runes.filter(r=>r.ready).length, isR=k=>C[k]&&(C[k].speed==="reaction"||C[k].speed==="counter")&&(C[k].e||0)<=rr;
+    if(rr>=2&&!P.hand.some(isR)&&rnd()<READ){
+      const di=P.deck.findIndex(isR);
+      if(di>=0){const hi=Math.floor(rnd()*P.hand.length);[P.hand[hi],P.deck[di]]=[P.deck[di],P.hand[hi]];}
+    }
+  }
 }
 // Éléments d'une position du point de vue du joueur x (tools/bot-learn.mjs apprend leur poids sur des parties bot contre bot)
 function expFeat(x,myTurn){
@@ -186,7 +195,7 @@ async function expRolloutPlan(realG,plan,seed){
 }
 let EXP_MDEADLINE=0;
 async function expMovePlan(){
-  const realG=G; EXP_CUR=botOn("search")?(window["EXPA"+AI_LEVEL]||window.EXPA||null):null;
+  const realG=G; EXP_TOP_LVL=AI_LEVEL; EXP_CUR=botOn("search")?(window["EXPA"+AI_LEVEL]||window.EXPA||null):null;
   try{return await expMovePlan0(realG);}finally{EXP_CUR=null;}
 }
 async function expMovePlan0(realG){
@@ -292,7 +301,7 @@ async function expRolloutCards(realG,pol,seed){
   return sc;
 }
 async function expCardPlan(){
-  const realG=G; EXP_CUR=botOn("search")?(window["EXPA"+AI_LEVEL]||window.EXPA||null):null;
+  const realG=G; EXP_TOP_LVL=AI_LEVEL; EXP_CUR=botOn("search")?(window["EXPA"+AI_LEVEL]||window.EXPA||null):null;
   try{
     const plans=expCardPlans(realG); if(plans.length<=1) return null;
     const saved={SIM,lvl:AI_LEVEL,rep:typeof REPLAY!=="undefined"?REPLAY:null,st:window.setTimeout,rand:Math.random,undo:APP_RUNTIME.history.snapshotStack()};
