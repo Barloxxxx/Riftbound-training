@@ -140,26 +140,17 @@ const imgTag=(u,cls)=>u&&!IMG_FAIL.has(u)?`<img class="${cls}" src="${u}" alt=""
     if(m[0]==="l"){const L=LEGS[m[1]];return L?`<b>${esc2(L.name)}</b><small>Légende · ${(L.doms||[]).map(d=>DOMLABEL[d]).join(" / ")}</small><p>${esc2(L.text||"")}</p>${zkw(L.text,esc2)}`:"";}
     const B=BFS[m[1]];return B?`<b>${esc2(B.name)}</b><small>Champ de bataille</small><p>${esc2(B.eff||B.text||"")}</p>`:"";
   };
-  let cur=null,bfT=0;
-  // carte sous la souris ; n'importe où sur un champ de bataille (hors unité ou bouton) : la carte du champ, en petit
-  const zoomEl=t=>{if(!t||!t.closest)return null;const el=t.closest("[data-zoom]");if(el)return el;
-    const bf=t.closest("#bfs .bf");return bf&&!t.closest("button,.unit,.gchip")?bf.querySelector(".bfart[data-zoom]"):null;};
+  let cur=null;
+  // carte sous la souris ; rien pour les champs de bataille : leur illustration et leur effet sont déjà sur le plateau
+  const zoomEl=t=>{const el=t&&t.closest?t.closest("[data-zoom]"):null;return el&&el.closest("#bfs .bfart")?null:el;};
   document.addEventListener("mouseover",e=>{
     const el=zoomEl(e.target);
     if(!el||!matchMedia("(hover:hover)").matches){if(!el&&cur){z.classList.remove("show");cur=null;}return;}
-    if(el===cur) return; clearTimeout(bfT); z.classList.remove("petit"); cur=el; const u=el.dataset.zoom; if(IMG_FAIL.has(u)) return;
+    if(el===cur) return; cur=el; const u=el.dataset.zoom; if(IMG_FAIL.has(u)) return;
     if(el.title){el.dataset.ztitle=el.title;el.removeAttribute("title");}
     // l'image précédente ne reste pas affichée pendant le chargement de la nouvelle (sinon on voit la carte voisine)
     const im=z.querySelector("img"); if(im.getAttribute("src")!==u){im.style.visibility="hidden";im.onload=()=>{if(cur===el)im.style.visibility="";};im.src=u;if(im.complete)im.style.visibility="";} z.classList.toggle("wide",!!el.dataset.wide);
     const zt=z.querySelector(".zt"), info=zinfo(u); zt.innerHTML=info; zt.style.display=info?"":"none";
-    const sec=el.classList.contains("bfart")&&el.closest("#bfs .bf");
-    if(sec){ // petit aperçu à côté de la souris, sans déborder sur l'autre champ, après un court arrêt ; jamais pendant un glisser
-      z.classList.remove("show");el.dataset.zturn=typeof G!=="undefined"&&G?G.active:"";const at=[e.clientX,e.clientY];
-      bfT=setTimeout(()=>{if(cur!==el||document.body.classList.contains("dragging"))return;
-        const [mx,my]=MXY||at,b=sec.getBoundingClientRect(),W=Math.min(230,b.width-16);z.style.width="";z.classList.add("petit");
-        const H=W*744/1038+(info?zt.offsetHeight+6:0);let X=mx+22;if(X+W>b.right-8)X=mx-W-22;
-        z.style.left=Math.max(b.left+8,Math.min(X,b.right-W-8))+"px";z.style.top=Math.max(8,Math.min(my-H/2,innerHeight-H-8))+"px";z.classList.add("show");},300);
-      return;}
     const r=el.getBoundingClientRect(), w=el.dataset.wide?380:250;
     let x=r.right+12; if(x+w>innerWidth-8) x=Math.max(8,r.left-w-12);
     // constructeur : l aperçu va dans la marge à côté de la fenêtre quand il y a la place (il cachait les cartes voisines et le panneau de droite)
@@ -182,6 +173,5 @@ const imgTag=(u,cls)=>u&&!IMG_FAIL.has(u)?`<img class="${cls}" src="${u}" alt=""
     hide("pos");},250);
   window.rbZoomState=()=>({shown:z.classList.contains("show"),src:z.querySelector("img").getAttribute("src"),cur:cur?cur.dataset.zoom:null});
 })();
-(function(){const s=document.createElement("style");s.textContent=`#cardzoom.petit{width:230px}#cardzoom.petit img{border-radius:9px}#cardzoom.petit .zt{margin-top:6px;padding:6px 9px;font-size:12px;line-height:1.35}#cardzoom.petit .zt b{font-size:13px}#cardzoom.petit .zt small,#cardzoom.petit .zk{display:none}
-#cardzoom .zt{margin-top:8px;background:rgba(14,15,26,.96);border:1px solid var(--gold);border-radius:12px;padding:9px 11px;box-shadow:0 12px 40px rgba(0,0,0,.6);font-size:13.5px;line-height:1.4;color:var(--ink)}
+(function(){const s=document.createElement("style");s.textContent=`#cardzoom .zt{margin-top:8px;background:rgba(14,15,26,.96);border:1px solid var(--gold);border-radius:12px;padding:9px 11px;box-shadow:0 12px 40px rgba(0,0,0,.6);font-size:13.5px;line-height:1.4;color:var(--ink)}
 #cardzoom .zt b{display:block;font-family:var(--display);font-size:15px;color:var(--gold)}#cardzoom .zt small{display:block;color:var(--muted);font-size:11.5px;margin:1px 0 4px}#cardzoom .zt p{margin:0}#cardzoom .zk{margin-top:7px;padding-top:6px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}#cardzoom .zk div+div{margin-top:3px}#cardzoom .zk b{display:inline;font-family:inherit;font-size:inherit;color:var(--ink)}`;document.head.appendChild(s);})();

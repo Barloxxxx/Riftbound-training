@@ -221,7 +221,7 @@ body.arena #bfs .bf.combat .lane.op>.unitwrap .unit{--dir:1}
 @keyframes arready{50%{translate:0 calc(var(--dir,-1)*3px)}}
 body.arena #pbase.dropzone{outline:none!important;box-shadow:none!important}
 body.arena .az.base:has(#pbase.dropzone){outline:3px dashed #d9b45f;outline-offset:-3px;background:#d9b45f10!important}
-body.arena .az.base:has(#pbase.dropon){outline-style:solid;background:#d9b45f22!important;box-shadow:0 0 26px #d9b45f55 inset}
+body.arena .az.base:has(#pbase.dropon){outline-width:4px;outline-color:#ffd777;background:#d9b45f22!important;box-shadow:0 0 26px #d9b45f55 inset}
 body.arena #hand>.hcard{bottom:auto!important;top:8px}
 body.arena .az .legend .lcard>button{max-width:calc(100% + 40px)!important}
 body.rbfull .board{max-width:none!important}
@@ -275,6 +275,10 @@ body.arena .ohand b{position:absolute;right:-4px;bottom:-2px;min-width:20px;heig
 body.arena .ohand[data-n="0"] b{background:#555;color:#ddd}
 body.arena.marena .ohand{transform:translateY(-45%) scale(.8);transform-origin:100% 50%;right:8px}
 body.arena .dropzone{outline:2px dashed #d9b45f!important;outline-offset:-4px}
-body.arena .dropzone.dropon{outline-style:solid!important;box-shadow:0 0 24px #d9b45f66 inset!important}
+body.arena .dropzone.dropon{outline:4px dashed #ffd777!important}
+/* champs : les pointillés passent au-dessus de l'illustration */
+body.arena #bfs .bf.dropzone{outline:none!important}
+body.arena #bfs .bf.dropzone::after{content:"";position:absolute;inset:3px;z-index:5;padding:0!important;pointer-events:none;border:3px dashed #d9b45f;border-radius:10px;background:none;box-shadow:none;animation:none}
+body.arena #bfs .bf.dropon::after{border:4px dashed #ffd777;background:#d9b45f22;box-shadow:0 0 30px #d9b45f77 inset}
 `;document.head.appendChild(css);
 })();

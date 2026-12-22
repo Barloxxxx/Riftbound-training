@@ -1,4 +1,4 @@
-// Glisser-déposer tolérant (drag.js) et petite carte au survol des champs (images.js).
+// Glisser-déposer tolérant (drag.js) pointillés autour du champ visé (arena.js), pas de carte au survol des champs (images.js).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { openGame } from "./lib/harness.mjs";
@@ -57,18 +57,20 @@ for (const mobile of [false, true]) {
   });
 }
 
-test("survol d'un champ : petite carte dans ce champ, pas pendant un glisser", async () => {
-  await ecran(false); let q = await plateau();
-  await p.eval(`(()=>{const u=imgURL(Object.values(BF_IMG)[0]);IMG_FAIL.delete(u);window.__b=()=>{document.querySelectorAll("#bfs .bf").forEach(s=>{if(!s.querySelector(".bfart"))s.insertAdjacentHTML("afterbegin",'<div class="bfart" data-zoom="'+u+'" data-wide="1"></div>')})};__b()})()`);
-  const vu = () => p.eval(`(()=>{const r=document.getElementById("cardzoom").getBoundingClientRect();return {on:rbZoomState().shown,petit:document.getElementById("cardzoom").classList.contains("petit"),l:r.left,r:r.right,w:r.width}})()`);
-  for (const i of [0, 1]) for (const x of [q.bf[i].l + 30, q.bf[i].x, q.bf[i].r - 30]) {
-    await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 700, y: 5 }); await p.sleep(80);
-    await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y: q.bf[i].y - 60 }); await p.sleep(650);
-    const v = await vu(); assert.ok(v.on && v.petit && v.w <= 232 && v.l >= q.bf[i].l && v.r <= q.bf[i].r, JSON.stringify({ i, x, v, bf: q.bf[i] }));
-  }
-  await ev("down", q.carte.x, q.carte.y); await ev("move", q.carte.x, q.carte.y - 30); await ev("move", q.bf[0].x, q.bf[0].y - 60); await p.sleep(600);
-  assert.equal((await vu()).on, false, "rien pendant le glisser");
-  await ev("move", q.carte.x, q.main.b - 10); await ev("up", q.carte.x, q.main.b - 10);
+test("unité glissée : pointillés au-dessus de l'illustration du champ visé ; rien au survol", async () => {
+  await ecran(false); const q = await plateau();
+  await p.eval(`document.querySelectorAll("#bfs .bf").forEach(s=>{if(!s.querySelector(".bfart"))s.insertAdjacentHTML("afterbegin",'<div class="bfart" data-zoom="x.png" data-wide="1"></div>')})`);
+  await ev("move", q.bf[0].x, q.bf[0].y - 60); await p.sleep(500);
+  assert.equal(await p.eval("rbZoomState().shown"), false, "pas de carte au survol");
+  const trait = () => p.eval(`[...document.querySelectorAll("#bfs .bf")].map(b=>{const a=getComputedStyle(b,"::after"),i=getComputedStyle(b.querySelector(".bfart"));return a.content==="none"?null:[a.borderTopStyle,a.borderTopWidth,(+a.zIndex||0)>(+i.zIndex||0)]})`);
+  assert.deepEqual(await trait(), [null, null]);
+  await ev("down", q.unite.x, q.unite.y); await ev("move", q.unite.x, q.unite.y - 30);
+  await ev("move", q.bf[0].x, q.bf[0].y); await p.sleep(100);
+  assert.deepEqual(await trait(), [["dashed", "4px", true], ["dashed", "3px", true]]);
+  await ev("move", q.bf[1].x, q.bf[1].y); await p.sleep(100);
+  assert.deepEqual(await trait(), [["dashed", "3px", true], ["dashed", "4px", true]]);
+  await ev("move", q.unite.x, q.unite.y); await ev("up", q.unite.x, q.unite.y); await p.sleep(100);
+  assert.deepEqual(await trait(), [null, null]);
 });
 
 test("aucune erreur de page", () => assert.deepEqual(p.errors, []));
