@@ -84,7 +84,7 @@
     guestHandleAsk(a.id,a.q);}
   function unstick(manual){
     if(guest()){if(NET.gAsk&&!askVisible())reshow();netSend({t:"resync"});}
-    else if(host()){syncNow();NET.pending.forEach((q,id)=>netSend({t:"ask",id,q}));}
+    else if(host()){syncNow(true);NET.pending.forEach((q,id)=>netSend({t:"ask",id,q}));}
     if(manual)toast("Connexion relancée : si une action t'attend, elle va s'afficher.");
   }
   let miss=0,idle=0;
@@ -155,7 +155,7 @@
   
   VIEW.layer("netOnMessage",{id:"netfix:156",order:50,file:"legacy/netfix.js",note:""},_nm=>function(m){
     if(m&&typeof m==="object"){
-      if(NET.role==="host"&&m.t==="resync"){syncNow();NET.pending.forEach((q,id)=>netSend({t:"ask",id,q}));return;}
+      if(NET.role==="host"&&m.t==="resync"){syncNow(true);NET.pending.forEach((q,id)=>netSend({t:"ask",id,q}));return;}
       if(NET.role!=="host"){
         if(m.t==="reset"){netResetPending();if(G){G.choose=null;G.pay=null;}return;}
         if(m.t==="toss"){tossUI(m.B,m.win,"them");return;}

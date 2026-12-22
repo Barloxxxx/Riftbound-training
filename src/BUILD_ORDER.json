@@ -101,6 +101,7 @@
   "legacy/card-fx.js",
   "legacy/fx_sequence.js",
   "legacy/sorts.js",
+  "legacy/net_fx.js",
   "legacy/regroupe-unites.js",
   "legacy/layout_fit.js",
   "legacy/sandbox.js",

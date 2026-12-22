@@ -112,6 +112,7 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
     await new Promise(r=>setTimeout(r,180*k2));stage.remove();
     return {x:c.x,y:c.y,col};
   }
+  window.rbReveal=(...a)=>reveal(...a);
   window.rbFx={sparks:(...a)=>sparks(...a),glow:(...a)=>glow(...a),bolt:(...a)=>bolt(...a),motes:(...a)=>motes(...a),
     arrow:(...a)=>arrow(...a),stun:e=>fxStun(e),buff:(e,c)=>fxBuff(e,c),debuff:e=>fxDebuff(e),shield:e=>fxShield(e),heal:e=>fxHeal(e),burn:e=>{const {d}=box(e,"rbc-burn");setTimeout(()=>d.remove(),2100*speed());}};
 

@@ -49,7 +49,7 @@
   function thaw(){if(!F)return;F.hold=false;if(F.dirty){F.dirty=false;window.rbSeqQuiet=true;try{render();window.rbFlushFrame&&rbFlushFrame();}finally{window.rbSeqQuiet=false;}}}
 
   VIEW.layer("render",{id:"fx_sequence:hold",order:9000,file:"legacy/fx_sequence.js",note:"Plateau retenu pendant la résolution d'un sort ou d'un combat"},_r=>function(){
-    if(F&&!sim()){if(F.g!==G)F=null;else if(F.hold&&!G.choose&&!G.pay&&Date.now()-F.t<25000){F.dirty=true;if(typeof NET!=="undefined"&&NET.on&&NET.role==="host")scheduleSync(); /* en ligne, l'invité n'attend pas */return;}}
+    if(F&&!sim()){if(F.g!==G&&F.suit)F.g=G;if(F.g!==G)F=null;else if(F.hold&&!G.choose&&!G.pay&&Date.now()-F.t<25000){F.dirty=true;if(typeof NET!=="undefined"&&NET.on&&NET.role==="host")scheduleSync(); /* en ligne, l'invité n'attend pas */return;}}
     return _r.apply(this,arguments);});
   RULES.layer("spellDamage",{id:"fx_sequence:dmg",order:9000,file:"legacy/fx_sequence.js",note:"Note les dégâts pour l'animation"},_s=>function(u){
     if(!live())return _s.apply(this,arguments);const a=u.dmg||0,r=_s.apply(this,arguments),n=(u.dmg||0)-a;
@@ -139,7 +139,9 @@
 
   // appels : engine2.js (effet d'un sort), card-fx.js (fin d'un sort), resolveCombat
   window.rbSeqSpell=(args,run)=>{begin("spell");return run();};
-  window.rbSeq={on:()=>!!(F&&F.g===G),kind:()=>F&&F.kind,endSpell,flush:async()=>{const f=F;if(!f||f.playing)return;await play();if(F===f)settle();},abort:()=>{const f=F;if(f){thaw();if(F===f)F=null;}}};
+  window.rbSeq={on:()=>!!(F&&F.g===G),kind:()=>F&&F.kind,endSpell,peut:can,
+    // sort déjà résolu ailleurs (net_fx.js) : on garde l'ancien plateau à l'écran, on applique le nouveau, puis endSpell rejoue les événements
+    distant(applique,ev){if(!begin("spell"))return false;const f=F;f.suit=true;applique();f.suit=false;if(F!==f)return false;f.ev=ev.slice();return true;},flush:async()=>{const f=F;if(!f||f.playing)return;await play();if(F===f)settle();},abort:()=>{const f=F;if(f){thaw();if(F===f)F=null;}}};
   RULES.layer("resolveCombat",{id:"fx_sequence:combat",order:55,file:"legacy/fx_sequence.js",note:"Combat rejoué dans l'ordre : coups, morts, Deathknells, nouvelles morts, puis bandeau"},_rc=>async function(){
     if(mcb()||F||!G||!G.combat||!begin("combat"))return _rc.apply(this,arguments);const f=F;
     try{return await _rc.apply(this,arguments);}finally{if(F===f){try{await play();}catch(e){}if(F===f){thaw();F=null;}}}});

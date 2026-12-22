@@ -97,12 +97,12 @@ function guestView(){
   g.log=g.log.slice(0,120).map(l=>({t:l.g||swapText(l.t),who:swapSide(l.who)}));
   return g;
 }
-function syncNow(){if(NET.on&&NET.role==="host"&&G&&NET.conn)netSend({t:"state",g:ser(guestView())});}
+function syncNow(force){if(NET.on&&NET.role==="host"&&G&&NET.conn&&!(window.rbNetFx&&rbNetFx.retient(force===true)))netSend({t:"state",g:ser(guestView())});}
 function scheduleSync(){if(NET.syncT)return;NET.syncT=setTimeout(()=>{NET.syncT=null;syncNow();},40);}
 
 // ---------- Côté hôte ----------
 function askRemote(q){
-  const id=++NET.askId; NET.waiting=true; NET.pending.set(id,q); syncNow(); render();
+  const id=++NET.askId; NET.waiting=true; window.rbNetFx&&rbNetFx.flush(); /* net_fx.js */ NET.pending.set(id,q); syncNow(); render();
   return new Promise(res=>{NET.asks.set(id,v=>{NET.pending.delete(id);NET.waiting=NET.pending.size>0;res(v);render();});netSend({t:"ask",id,q});});
 }
 async function remotePay(cost,isSpell,label){
@@ -321,7 +321,7 @@ function netOnMessage(m){
   if(NET.role==="host"){
     if(m.t==="hello"){
       NET.guestDeck=m.deck;
-      if(G&&NET.on&&!G.over){syncNow();NET.pending.forEach((q,id)=>netSend({t:"ask",id,q}));toast("Ton ami est revenu dans la partie.");netBanner();return;}
+      if(G&&NET.on&&!G.over){syncNow(true);NET.pending.forEach((q,id)=>netSend({t:"ask",id,q}));toast("Ton ami est revenu dans la partie.");netBanner();return;}
       if(NET.awaitingGuest){NET.awaitingGuest=false;hostStart(NET.hostDeck,m.deck);}
       return;
     }

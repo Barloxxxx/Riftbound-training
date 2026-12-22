@@ -233,5 +233,8 @@
       neufs.forEach(id=>{const e=uEl(id);if(e)EFFET.jeton(e,D);});if(neufs.length)await wait(420);
     }catch(e){console.warn("sorts",e);await _end.call(this,c);}finally{Object.assign(rbFx,base);actif=false;degats.clear();morts.clear();if(S)setTimeout(()=>S.el.remove(),900);}
   };
-  window.rbSceau={DOM,TRAJET,EFFET};
+  // en ligne, chez l'ami qui rejoint : le sort a été résolu chez l'hôte (net_fx.js)
+  const distant=m=>{avant=etat();degats.clear();morts.clear();m.ev.forEach(e=>{if(e.t==="dmg")degats.add(e.uid);if(e.t==="die")morts.add(e.uid);});resultat={s:m.s,k:m.k,ok:true,montre:!!m.suite};};
+  const montreContre=async(s,k,vise)=>{neuf();actif=true;try{await contre(s,k,vise);}catch(e){}finally{actif=false;}};
+  window.rbSceau={DOM,TRAJET,EFFET,estContre,distant,montreContre,centre:s=>{const q=main(s);return {x:q.x,y:q.y,col:"#fff"};}};
 })();
