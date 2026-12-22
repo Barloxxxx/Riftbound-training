@@ -42,6 +42,8 @@
   st.textContent=`
 @media ${MQ}{
  body.rbfit:not(.athome) .app{max-width:none;padding:6px 12px;gap:8px 10px;grid-template-columns:minmax(0,1fr) 264px!important;grid-template-rows:auto minmax(var(--fitH),auto)!important;align-content:start!important;min-height:100vh;box-sizing:border-box}
+ /* puzzle : le bandeau ajoute une rangée */
+ body.rbfit.pzon:not(.athome) .app{grid-template-rows:auto auto minmax(var(--fitH),auto)!important}
  body.rbfit:not(.athome) #bfs .bf>*{flex-shrink:0!important}
  body.rbfit:not(.athome) .app>.top{padding:4px 14px!important;min-height:0!important;margin:0!important}
  body.rbfit:not(.athome) .app>.top .scores.rfsc{padding:3px 12px}

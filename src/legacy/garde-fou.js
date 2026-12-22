@@ -36,7 +36,9 @@
   // page fermée ou passée en arrière-plan (appli balayée, onglet changé) : ce n'est pas un blocage. Une page figée ne passe jamais ici.
   const clearHb=()=>{try{APP_RUNTIME.storage.removeItem(HB);}catch(e){}};
   window.addEventListener("pagehide",clearHb);document.addEventListener("visibilitychange",()=>{if(document.hidden)clearHb();});
-  setTimeout(()=>{try{const raw=APP_RUNTIME.storage.getItem(HB);if(!raw)return;APP_RUNTIME.storage.removeItem(HB);const h=JSON.parse(raw);
+  // lue dès le chargement : une partie ouverte aussitôt (lien direct vers un puzzle) écrit déjà sa propre note
+  let raw=null;try{raw=localStorage.getItem(HB);localStorage.removeItem(HB);}catch(e){} // APP_RUNTIME.storage n'est pas encore prêt ici
+  setTimeout(()=>{try{if(!raw)return;const h=JSON.parse(raw);
     if(Date.now()-h.t>30*60000)return;
     report("la partie précédente s'est arrêtée net ("+h.i+(h.s?" · "+h.s:"")+" · sans bouger depuis "+h.idle+" s · "+h.v+") Dernières étapes : "+h.tr,"enregistreur");}catch(e){}},2500);
   // 3. tour du bot bloqué : diagnostic visible + bouton « Débloquer »

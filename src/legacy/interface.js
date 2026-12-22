@@ -44,7 +44,7 @@ function exportAllDecks(){
     let code="";try{if(typeof deckToCode==="function")code=deckToCode(d);}catch(e){}
     parts.push(`=== ${D.title||D.name||k} ===\n${code?`Code : ${code}\n`:""}${exportDeck(d)}`);n++;
   }catch(e){console.warn("export",k,e);}}
-  const txt=`Riftbound Entraînement — ${n} decks (${new Date().toLocaleDateString("fr-FR")})\n\n`+parts.join("\n\n")+"\n";
+  const txt=`Riftbound Training — ${n} decks (${new Date().toLocaleDateString("fr-FR")})\n\n`+parts.join("\n\n")+"\n";
   try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download="riftbound-decks.txt";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}catch(e){}
   openModal(`<h2>Export des ${n} decks</h2><p class="sum">Le fichier riftbound-decks.txt est téléchargé. Si le téléchargement ne marche pas (téléphone), copie le texte ci-dessous.</p><textarea readonly id="expall" style="width:100%;min-height:45vh;font-size:12px">${txt.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn primary" id="expcopy">Copier</button><button class="btn" id="expback">Retour</button></div>`);
   $("expcopy").onclick=()=>{const t=$("expall");t.select();try{navigator.clipboard.writeText(t.value);}catch(e){document.execCommand("copy");}toast("Decks copiés !");};

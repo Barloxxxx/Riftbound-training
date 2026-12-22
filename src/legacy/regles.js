@@ -128,7 +128,7 @@ function noMoveLog(u){log(`${nm(u.k)} ne peut pas bouger ce tour-ci.`,u.owner);}
       await predict(s,1,"Diana, Lunari");const k=G[s].deck[0];if(!k)continue;
       if(C[k].type==="spell"){G[s].hand.push(G[s].deck.shift());log(`Diana, Lunari révèle ${nm(k)} (sort) : ${SAY(s,"tu la pioches","l'adversaire la pioche")}.`,s);}else log(`Diana, Lunari révèle ${nm(k)}.`,s);}}
   window.startShowdown=async function(b,s){let done;const p=new Promise(r=>done=r);G.combat={b,att:s,done,aiActs:0,sd:true};G.prio="P";undoClear&&undoClear("un showdown a eu lieu");
-    log(`Showdown sur ${G.bfs[b].name} : ${s==="P"?"tu":"l'adversaire"} va conquérir, chacun peut encore jouer des cartes Action ou Réaction.`,"S");render();await showdownStart(b);render();return {done:p};};
+    log(`Showdown sur ${G.bfs[b].name} : ${s==="P"?"tu vas":"l'adversaire va"} conquérir, chacun peut encore jouer des cartes Action ou Réaction.`,"S");render();await showdownStart(b);render();return {done:p};};
   // Le joueur peut-il répondre ? (sinon on passe automatiquement)
   const pCanRespond=b=>{const P=G.P;const h=G.bfs[b].hidden;if(h&&(Array.isArray(h)?h:[h]).some(x=>x&&x.owner==="P"))return true;
     return P.hand.some(k=>{const c=C[k];if(!c||c.type!=="spell"||!(c.speed==="action"||c.speed==="reaction"))return false;try{return canPay("P",costOf(k,"P"),true)&&(!FX[k]||!FX[k].tg||hasTargets(k,"P",{}));}catch(e){return false;}});};

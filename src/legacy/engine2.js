@@ -131,7 +131,7 @@ const DECKS={
     source:"Base : liste Rengar, Pridestalker 2ᵉ du Regional Qualifier de Vancouver (mobalytics.gg).",
     howTo:["Ta Légende donne +1 Might à chaque unité jouée : joue tes unités avant d'attaquer.","Garde Inferna, Nidalee, Grim Apothecary et Rengar pour les faire surgir (Ambush) pendant un combat.","Punch First (+5) gagne presque n'importe quel combat.","Sabotage regarde la main adverse et recycle son meilleur sort."],
     vs:["Rengar fait surgir des unités (Ambush) quand tu attaques un champ où il a des unités.","Punch First donne +5 Might : garde une réponse (−Might, étourdissement, renvoi).","Irresistible Faefolk peut attirer une de tes petites unités sur un champ pour la tuer.","Sabotage regarde ta main et recycle ton meilleur sort."]},
-  train:{name:"Entraînement",title:"Deck d'entraînement",legend:null,legendName:"Aucune Légende",legendText:"Pas de capacité.",champ:null,runes:{B:12},bfs:["plaine"],aiOnly:true,
+  train:{name:"Entraînement",title:"Deck d'entraînement",legend:null,legendName:"Aucune Légende",legendText:"",champ:null,runes:{B:12},bfs:["plaine"],aiOnly:true,
     list:{o139:6,o130:6,o132:5,o131:4,o137:3,o268:8,disc:8},style:"Vraies cartes simples (Cithria, Crackshot Corsair, First Mate, Dune Drake, Stormclaw Ursine, Bullet Time, Discipline). Pour apprendre les bases.",
     howTo:[],vs:["Envoie tes unités conquérir tôt et garde un sort de réaction pour défendre."]}
 };
@@ -703,7 +703,7 @@ APP_RUNTIME.combat=window.RiftboundCombatEngine.create({
   chooseOption:(...args)=>chooseOpt(...args),stunBy:(...args)=>stunBy(...args),kennenStun:(...args)=>kennenStun(...args),
   removeUnit:(...args)=>removeUnit(...args),strongestOf,
   attackHooks:(...args)=>XH.attack(...args),hasTank:(...args)=>hasTank(...args),might:(...args)=>might(...args),immune:(...args)=>XH.immune(...args),
-  applyDeaths:()=>checkDeaths(),stats:()=>ST(),updateControl:(...args)=>updateControl(...args),draw:(...args)=>draw(...args),
+  applyDeaths:()=>checkDeaths(),lethal:u=>lethal(u),stats:()=>ST(),updateControl:(...args)=>updateControl(...args),draw:(...args)=>draw(...args),
   flushLater:(...args)=>flushLater(...args),
   clearHistory:(...args)=>undoClear(...args),log:(...args)=>log(...args),render:(...args)=>render(...args),
   assign:(...args)=>assign(...args)
@@ -1031,7 +1031,7 @@ function legendCard(s){
   const S=G[s], D=DECKS[S.deckKey];
   const azirBtn=s==="P"&&D.legend==="azir"&&S.legendReady&&S.playedGear&&mainOK()?`<button class="btn small" id="azirAct">Activer (1 énergie) : Sand Soldier</button>`:"";
   const st=D.legend&&D.legend!=="rengar"?`<div class="st" style="color:${S.legendReady?"var(--good)":"var(--muted)"}">${S.legendReady?"Prête":"Épuisée ce tour"}</div>`:"";
-  return `<div class="lcard ${s==="O"?"op":""} ${S.legendReady||!D.legend?"":"used"}"><b>${D.legendName}</b>${D.legendText}${st}${azirBtn}</div>`;
+  return `<div class="lcard ${D.legend?"":"noleg "}${s==="O"?"op":""} ${S.legendReady||!D.legend?"":"used"}"><b>${D.legendName}</b>${D.legendText}${st}${azirBtn}</div>`;
 }
 APP_RUNTIME.ui.status=window.RiftboundStatusRenderer.create({getElement:$,decks:DECKS,cardName:nm});
 APP_RUNTIME.ui.battlefields=window.RiftboundBattlefieldRenderer.create({getElement:$,unitHTML:(...args)=>unitHTML(...args),cardName:nm,canFlip:(...args)=>canFlip(...args),might:(...args)=>might(...args),isAttacking:(...args)=>isAttacking(...args),hasGank:(...args)=>hasGank(...args),locate:id=>locate(id)});

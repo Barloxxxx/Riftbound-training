@@ -14,6 +14,7 @@
   const s=document.createElement("style");
   s.textContent=`.gnav{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;padding:6px 8px;margin:-4px 0 4px;background:var(--panel,#151826);border:1px solid var(--line);border-radius:12px;position:sticky;top:0;z-index:30;backdrop-filter:blur(6px)}
   .gnav .btn{width:auto!important;padding:6px 14px;font-size:14px}
+  body.rb-modal-open .gnav{visibility:hidden}
   body.athome .gnav,body.athome .pzbanner{display:none!important}`;
   document.head.appendChild(s);
 })();

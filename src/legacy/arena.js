@@ -99,6 +99,7 @@ body.arena .rfhead{min-height:0!important;padding:0 2px!important;gap:10px!impor
 body.arena .rfhead .rfport{width:30px!important;height:40px!important}
 body.arena .rfhead .rfrunes,body.arena .rfhead .rfbase,body.arena .rfhead .rfbtns:empty{display:none!important}
 body.arena .az .legend .lcard{position:relative}
+body.arena .az .legend .lcard.noleg{background:none!important;border:0!important;box-shadow:none!important}
 body.arena .az .legend .lcard>.pill.xp{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:2;margin:0;padding:2px 8px;font:800 12px/1.2 var(--body-font,system-ui),sans-serif;background:rgba(10,12,20,.88);border:1px solid var(--gold,#d9b45f);color:var(--gold,#d9b45f);border-radius:999px;white-space:nowrap;pointer-events:auto}
 body.arena .rfop .side,body.arena .rfme .side{display:none!important}
 body.arena .arow{display:grid;grid-template-columns:minmax(250px,1.25fr) minmax(0,2fr) minmax(220px,1.15fr) 92px 92px 84px;gap:8px;margin-top:6px}

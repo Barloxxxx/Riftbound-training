@@ -11,11 +11,11 @@ const PUZZLES=[
   sol:["Falling Star est un leurre : il faut 2 runes Furie à recycler et tu n'as qu'une rune d'Esprit.","Envoie Fiora ET Xin Zhao au Sud : 8 contre 3. Même avec Discipline (5), Lucian meurt et une de tes unités survit.","Tu conquiers le Sud : 8ᵉ point. (Avec Fiora seule, Discipline la bat : 4 contre 5, et Stupefy ne fait qu'égaliser.)"]},
  {id:"q2",title:"L'appât",diff:"Moyen",deck:"train",
   goal:"Gagne la partie ce tour-ci (tu as 6 points).",
-  intro:"Au Sud, Horns of the Dragon (6, Tank). <b>L'adversaire a Defy en main</b> (il contre un sort qui coûte au plus 4 énergie et 1 rune à recycler) et une rune de Calme pour le payer. Il ne pourra contrer qu'une fois.",
+  intro:"Au Sud, Horns of the Dragon (6, Tank). <b>L'adversaire a Defy en main</b> (il contre un sort qui coûte au plus 4 énergie et 1 rune à recycler) et une rune de Calme pour le payer. Il ne pourra contrer qu'une fois, mais c'est lui qui choisit quel sort.",
   score:[6,6],bfs:[{name:"Champ du Nord",ctrl:null,units:[]},{name:"Champ du Sud",ctrl:"O",units:[["O","v118"]]}],
-  base:["o232","s113"],hand:["cleave","stupefy","disc"],runes:["F","M","Ca"],oHand:["defy"],oRunes:["Ca"],
-  hint:"Fiora a besoin de Cleave (+3 en attaque) pour battre le dragon : 7 contre 6. Mais l'adversaire contrera le premier sort important que tu lanceras pendant le combat…",
-  sol:["Envoie Lucian sur le Nord, libre : 7 points.","Envoie Fiora au Sud contre Horns of the Dragon.","Lance d'abord Stupefy sur le dragon : c'est l'appât, l'adversaire le contre avec Defy.","Il n'a plus de quoi contrer : joue Cleave sur Fiora (7 contre 6). Elle survit à 6 dégâts et conquiert : 8ᵉ point."]},
+  base:["o232","s113"],hand:["cleave","stupefy","disc"],runes:["F","M","Ca","Ca"],oHand:["defy"],oRunes:["Ca"],
+  hint:"Cleave (+3 en attaque) suffit à Fiora pour battre le dragon : 7 contre 6. Mais si l'adversaire garde Defy pour lui ? Compte ce qu'il te reste quand chacun de tes trois sorts est contré.",
+  sol:["Envoie Lucian sur le Nord, libre : 7 points.","Envoie Fiora au Sud contre Horns of the Dragon.","Lance d'abord Stupefy sur le dragon : c'est l'appât. S'il le contre avec Defy, Cleave sur Fiora suffit : 7 contre 6.","S'il laisse passer, le dragon tombe à 5. Joue Cleave sur Fiora : 7 contre 5.","S'il gardait Defy pour Cleave, réponds avec Discipline : 6 contre 5. Quoi qu'il contre, Fiora survit et conquiert : 8ᵉ point."]},
  {id:"q3",title:"Diviser pour régner",diff:"Moyen",deck:"train",
   goal:"Gagne la partie ce tour-ci : l'adversaire est à 7 points, tu n'auras pas d'autre tour.",
   intro:"Il tient les deux champs : Lucian (3) au Nord, Xin Zhao (4) au Sud. <b>Il a Smoke Screen en main</b> (−4 Might à une unité, en réaction) et 2 runes d'Esprit.",
@@ -42,8 +42,8 @@ const PUZZLES=[
   intro:"Nord : Lucian (3). Sud : Horns of the Dragon (6, Tank). <b>L'adversaire a Defy et Smoke Screen en main</b>, et 3 runes : il peut jouer les deux.",
   score:[6,7],bfs:[{name:"Champ du Nord",ctrl:"O",units:[["O","s113"]]},{name:"Champ du Sud",ctrl:"O",units:[["O","v118"]]}],
   base:["s127","o232","s176"],hand:["cleave","stupefy","disc"],runes:["F","M","Ca","Ca"],oHand:["defy","smoke"],oRunes:["Ca","M","M"],
-  hint:"Ses deux réponses ne servent qu'une fois chacune. Fais-les tomber au bon endroit, et ne mets jamais une seule unité face à un combat qu'un −4 peut retourner.",
-  sol:["Envoie Fiora et Xin Zhao ensemble au Nord contre Lucian : 8 contre 3. Ni Smoke Screen ni Defy ne peuvent le sauver : l'adversaire garde tout pour le Sud. 7 points.","Envoie Master Bingwen au Sud contre le dragon (6 contre 6).","Lance d'abord Stupefy sur le dragon : c'est l'appât, il le contre avec Defy.","Joue Cleave sur Bingwen (9 contre 6) : il répond avec Smoke Screen (5 contre 6).","Réponds avec Discipline (7 contre 6) : le dragon meurt, Bingwen survit. 8ᵉ point !"]},
+  hint:"Ses deux réponses ne servent qu'une fois chacune. Master Bingwen (6) a de la marge contre Lucian, pas contre le dragon. Et deux unités résistent mieux qu'une à un −4.",
+  sol:["Envoie Master Bingwen au Nord contre Lucian : 6 contre 3. S'il joue Smoke Screen (2 contre 3), réponds avec Cleave ; s'il contre Cleave avec Defy, joue Discipline (4 contre 3). Tu conquiers : 7 points.","Envoie Fiora et Xin Zhao ensemble au Sud : 8 contre 6. Sans réaction, le dragon meurt et une de tes unités survit.","S'il a gardé Smoke Screen pour ce combat, ton unité tombe à 1 (5 contre 6). Joue Stupefy sur le dragon, puis Cleave sur ton autre unité.","S'il contre l'un des deux avec Defy, il n'a plus rien : Cleave seul donne 8 contre 6, et sinon Discipline donne 7 contre 5. Le dragon meurt, une unité survit : 8ᵉ point !","(Le piège : Bingwen seul au Sud. Si l'adversaire garde Defy pour Cleave, Smoke Screen suffit à te battre.)"]},
  {id:"q7",title:"Embuscade",diff:"Moyen",deck:"train",
   goal:"Gagne la partie ce tour-ci (tu as 7 points et tu as déjà marqué en tenant le Nord).",
   intro:"Au Sud, Xin Zhao (4, Tank) défend. <b>L'adversaire a Discipline en main</b> (+2 Might à une de ses unités, en réaction) et 2 runes pour la payer. Tu n'as que 2 runes : tu ne pourras jouer qu'une seule de tes deux cartes.",
@@ -71,7 +71,7 @@ const PUZZLES=[
   score:[7,6],scored:[0],bfs:[{name:"Champ du Nord",ctrl:"P",units:[["P","s113"]]},{name:"Champ du Sud",ctrl:"O",units:[["O","s176"],["O","s113"]]}],
   base:["o232","o190"],hand:["disc"],runes:["Ca","Ca"],oHand:[],oRunes:[],
   hint:"Kog'Maw ne fait pas peur en combat… mais relis son Deathknell. Et rien n'oblige tes deux unités à attaquer ensemble.",
-  sol:["Envoie Kog'Maw seul au Sud. Il meurt au combat.","Son Deathknell inflige 4 à toutes les unités du Sud : Xin Zhao (1 + 4 dégâts) et Lucian meurent. Le Sud est vide.","Envoie Fiora au Sud : pas d'ennemi, tu conquiers. 8ᵉ point.","(Le piège : attaquer à deux avec Discipline sur Fiora. 7 contre 7, tout le monde meurt.)"]},
+  sol:["Envoie Kog'Maw seul au Sud. Il meurt au combat.","Son Deathknell inflige 4 à toutes les unités du Sud : Xin Zhao (4) et Lucian (3) meurent. Le Sud est vide.","Envoie Fiora au Sud : pas d'ennemi, tu conquiers. 8ᵉ point.","(Le piège : attaquer à deux avec Discipline sur Fiora. 7 contre 7, tout le monde meurt.)"]},
  {id:"q11",title:"Deux fronts",diff:"Moyen",deck:"train",
   goal:"Gagne la partie ce tour-ci (tu as 6 points, tu n'as encore marqué nulle part).",
   intro:"Le Nord est à l'adversaire mais vide. Au Sud, Lucian (3). <b>L'adversaire a Discipline</b> et 2 runes. Tu as Fiora (4), Watchful Sentry (1) et ta propre Discipline.",
@@ -85,7 +85,7 @@ const PUZZLES=[
   score:[6,7],bfs:[{name:"Champ du Nord",ctrl:"O",units:[["O","o210"]]},{name:"Champ du Sud",ctrl:"O",units:[["O","s176"]]}],
   base:["o232","sentry","o190"],hand:["disc"],runes:["Ca","Ca"],oHand:["disc"],oRunes:["Ca","Ca"],
   hint:"Il te faut deux conquêtes, et chaque Discipline ne sert qu'une fois. Le Deathknell de Kog'Maw (4 dégâts à tout son champ) tue n'importe laquelle des deux unités adverses… mais il faut ensuite quelqu'un pour prendre le champ vidé. Contre qui Fiora a-t-elle le plus de marge ?",
-  sol:["Envoie Kog'Maw seul au Sud. Il meurt ; son Deathknell inflige 4 à Xin Zhao, qui avait déjà pris 1 dégât : il meurt. Le Sud est vide.","Envoie Sentry au Sud : Conquête, 7 points.","Envoie Fiora au Nord contre Daring Poro (4 contre 2). Si l'adversaire joue Discipline (4 contre 4), réponds avec la tienne : 6 contre 4.","Fiora survit et conquiert le Nord : 8ᵉ point.","(Les pièges : Kog'Maw au Nord laisse Fiora face à Xin Zhao, où les deux Discipline finissent en égalité 6 contre 6 ; Fiora et Sentry ensemble au Sud ne laissent personne pour le Nord.)"]}
+  sol:["Envoie Kog'Maw seul au Sud. Il meurt ; son Deathknell inflige 4 à Xin Zhao (4) : il meurt. Le Sud est vide.","Envoie Sentry au Sud : Conquête, 7 points.","Envoie Fiora au Nord contre Daring Poro (4 contre 2). Si l'adversaire joue Discipline (4 contre 4), réponds avec la tienne : 6 contre 4.","Fiora survit et conquiert le Nord : 8ᵉ point.","(Les pièges : Kog'Maw au Nord laisse Fiora face à Xin Zhao, où les deux Discipline finissent en égalité 6 contre 6 ; Fiora et Sentry ensemble au Sud ne laissent personne pour le Nord.)"]}
 ];
 function pzSolved(){try{return JSON.parse(APP_RUNTIME.storage.getItem("rb_puzzles")||"{}");}catch(e){return {};}}
 function pzMark(id){const s=pzSolved();s[id]=Date.now();try{APP_RUNTIME.storage.setItem("rb_puzzles",JSON.stringify(s));}catch(e){}}
@@ -119,6 +119,7 @@ function startPuzzle(i){
 }
 function pzBanner(){
   let b=$("pzbanner");
+  document.body.classList.toggle("pzon",!!(G&&G.puzzle)); // layout_fit.js : une rangée de plus
   if(!G||!G.puzzle){if(b)b.remove();return;}
   const pz=PUZZLES[G.puzzle.i];
   if(!b){b=document.createElement("div");b.id="pzbanner";b.className="pzbanner";const nav=$("gnav");(nav||document.querySelector(".app")).after(b);}
@@ -179,3 +180,9 @@ try{const h=$("home");if(h&&getComputedStyle(h).display!=="none"&&typeof drawHom
 // en quittant les puzzles, on rend au bot son niveau et sa personnalité
 
 VIEW.layer("newGame",{id:"puzzles:181",order:70,file:"legacy/puzzles.js",note:""},_ngPZL=>function(){if(window.PZ_LV!=null){AI_LEVEL=window.PZ_LV;window.PZ_LV=null;}if(window.PZ_PERS!=null){AI_PERS=window.PZ_PERS;window.PZ_PERS=null;}return _ngPZL.apply(this,arguments);});
+
+// Lien direct vers un puzzle : /?puzzle=10 (numéro de la liste)
+(function(){const q=new URLSearchParams(location.search),n=+q.get("puzzle");if(!n||!PUZZLES[n-1])return;
+  addEventListener("load",()=>setTimeout(()=>{
+    q.delete("puzzle");const r=q.toString();try{history.replaceState(null,"",location.pathname+(r?"?"+r:"")+location.hash);}catch(e){}
+    if(typeof hideHome==="function")hideHome();startPuzzle(n-1);},0));})();

@@ -1,8 +1,8 @@
 // =====================================================================
 // Mode Scellé : 6 boosters, deck de 25 cartes minimum, 3 domaines maximum
 // (règles du Scellé Riftbound : runes fournies, champs vierges autorisés,
-// Légende et champion facultatifs dans les règles officielles ; ici la Légende
-// vient de tes boosters, ou une Légende « prêtée » de tes couleurs si tu n'en as pas ouvert)
+// Légende et champion facultatifs : s'il en manque un, 1 carte de plus à ta première phase
+// de début de tour, TR 602.4.a.5. En option : une Légende « prêtée » de tes couleurs)
 // =====================================================================
 (function(){
   const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -89,10 +89,11 @@
     return r;
   }
   // ---------- état ----------
+  const legOK=d=>!d.legend||!!LEGS[d.legend]; // sans Légende : autorisé
   let S=LS.get("rb_sealed",null); // {set,packs,deck:{doms,legend,borrowed,champ,list,bfs,runes},opened}
   const save=()=>LS.set("rb_sealed",S);
-  {const sd=LS.get("rb_sealed_decks",null);if(sd&&sd.P&&sd.O&&LEGS[sd.P.legend]&&LEGS[sd.O.legend]){DECKS.sealed_P=sd.P;DECKS.sealed_O=Object.assign(sd.O,{aiOnly:true});}}
-  {const sn=LS.get("rb_sealed_net",null);if(sn&&LEGS[sn.legend])DECKS.sealed_net=sn;}
+  {const sd=LS.get("rb_sealed_decks",null);if(sd&&sd.P&&sd.O&&legOK(sd.P)&&legOK(sd.O)){DECKS.sealed_P=sd.P;DECKS.sealed_O=Object.assign(sd.O,{aiOnly:true});}}
+  {const sn=LS.get("rb_sealed_net",null);if(sn&&legOK(sn))DECKS.sealed_net=sn;}
   if(!BFS.blank)BFS.blank={name:"Champ vierge",eff:"Aucun effet (champ vierge du Scellé)."};
   function deckDoms(d){const s=new Set();for(const k of Object.keys(d.list))domsOf(k).forEach(x=>s.add(x));if(d.champ)domsOf(d.champ).forEach(x=>s.add(x));(LEGS[d.legend]&&LEGS[d.legend].doms||[]).forEach(x=>s.add(x));return [...s];}
   function errors(d){const e=[];const n=Object.values(d.list).reduce((a,b)=>a+b,0)+(d.champ?1:0);
@@ -100,7 +101,7 @@
     const dd=deckDoms(d);if(dd.length>3)e.push(`3 domaines maximum (cartes, Légende et runes) : tu en as ${dd.length} (${dd.map(DLAB).join(", ")}).`);
     const r=Object.values(d.runes).reduce((a,b)=>a+b,0);if(r!==12)e.push(`Il faut 12 runes : ${r} pour l'instant.`);
     if(Object.keys(d.runes).some(x=>d.runes[x]>0&&!dd.includes(x)))e.push("Tes runes doivent être des domaines de ton deck.");
-    if(!LEGS[d.legend])e.push("Choisis une Légende.");
+    if(!legOK(d))e.push("Choisis une Légende.");
     if(new Set(d.bfs).size+d.bfs.filter(b=>b==="blank").length-(d.bfs.includes("blank")?1:0)<3||d.bfs.length!==3)e.push("Choisis 3 champs de bataille (les champs vierges comptent).");
     return e;}
   // ---------- interface ----------
@@ -139,8 +140,9 @@
       ov.innerHTML=`<div class="sctop"><button class="scx" data-sc="close">✕</button><b>Ton deck Scellé</b><span style="display:flex;gap:6px"><button class="btn small" data-sc="packs">Revoir les boosters</button><button class="btn small" data-sc="new">Nouveaux boosters</button></span></div>
       <div class="scbody scbuild">
         <div class="scdeck">
-          <div class="scrow"><label>Légende</label><select data-scsel="legend">${legOpts.map(l=>`<option value="${l}" ${l===d.legend?"selected":""}>${E(LEGS[l].name)}${pool.legs.includes(l)?"":" (prêtée)"}</option>`).join("")}${borrow.length?`<optgroup label="Légendes prêtées (pas dans tes boosters)">${borrow.map(l=>`<option value="${l}">${E(LEGS[l].name)}</option>`).join("")}</optgroup>`:""}</select></div>
+          <div class="scrow"><label>Légende</label><select data-scsel="legend"><option value="" ${d.legend?"":"selected"}>Aucune Légende</option>${legOpts.map(l=>`<option value="${l}" ${l===d.legend?"selected":""}>${E(LEGS[l].name)}${pool.legs.includes(l)?"":" (prêtée)"}</option>`).join("")}${borrow.length?`<optgroup label="Légendes prêtées (pas dans tes boosters)">${borrow.map(l=>`<option value="${l}">${E(LEGS[l].name)}</option>`).join("")}</optgroup>`:""}</select></div>
           <div class="scrow"><label>Champion</label><select data-scsel="champ"><option value="">Aucun</option>${champs.map(k=>`<option value="${k}" ${k===d.champ?"selected":""}>${E(nm(k))}</option>`).join("")}</select></div>
+          <p class="scnote">${d.legend&&d.champ?"Sans Légende ou sans champion, tu pioches 1 carte de plus au début de ton premier tour.":"Tu piocheras 1 carte de plus au début de ton premier tour."}</p>
           <div class="scrow"><label>Champs</label>${[0,1,2].map(i=>`<select data-scbf="${i}">${bfOpts.map(b=>`<option value="${b}" ${d.bfs[i]===b?"selected":""}>${E(BFS[b].name)}</option>`).join("")}</select>`).join("")}</div>
           <div class="scrow"><label>Runes</label><div class="scrunes">${dd.slice(0,4).map(x=>`<span><i style="background:${DCOLOR[x]}"></i>${E(DLAB(x))} <button data-scr="${x}:-1">−</button><b>${d.runes[x]||0}</b><button data-scr="${x}:1">+</button></span>`).join("")||"<em>Ajoute des cartes</em>"}</div></div>
           <div class="scstat"><b class="${n>=25?"ok":""}">${n} cartes</b> · ${dd.map(x=>`<i class="dd" style="background:${DCOLOR[x]}"></i>${E(DLAB(x))}`).join(" ")} ${dd.length>3?`<em class="bad">trop de domaines</em>`:""}</div>
@@ -157,9 +159,14 @@
       </div>`;
       return;}
   }
+  const legOf=d=>{const L=LEGS[d.legend];return L?{legend:d.legend,legendName:L.name,legendText:L.text||""}:{legend:null,legendName:"Aucune Légende",legendText:""};};
+  // TR 602.4.a.5.b : Légende ou champion absent = pioche 1 à sa première phase de début de tour (une seule, même s'il manque les deux)
+  RULES.layer("XH.beginning",{id:"sealed:beginning",order:5,file:"legacy/sealed.js",note:"Scellé sans Légende ou sans champion : 1 carte de plus au premier tour (TR 602.4.a.5.b)"},_bg=>async s=>{
+    const D=DECKS[G[s].deckKey];if(D&&D.sealed&&G[s].turns===0&&(!D.legend||!D.champ))drawN(s,1,"Scellé sans Légende ou sans champion");
+    return _bg(s);});
   function startPlay(){
-    const d=S.deck;const L=LEGS[d.legend];
-    const mk=(dk,dd,name)=>({name,title:`${name} — Scellé`,legend:dd.legend,legendName:LEGS[dd.legend].name,legendText:LEGS[dd.legend].text||"",champ:dd.champ||null,runes:dd.runes,bfs:dd.bfs,list:dd.list,neeko:[],side:{},style:"Deck Scellé.",howTo:[],vs:[],custom:true,sealed:true});
+    const d=S.deck;
+    const mk=(dk,dd,name)=>({name,title:`${name} — Scellé`,...legOf(dd),champ:dd.champ||null,runes:dd.runes,bfs:dd.bfs,list:dd.list,neeko:[],side:{},style:"Deck Scellé.",howTo:[],vs:[],custom:true,sealed:true});
     DECKS.sealed_P=mk("sealed_P",d,"Ton deck Scellé");
     const ai=autoBuild(poolCounts(openPool(S.set)));
     DECKS.sealed_O=Object.assign(mk("sealed_O",ai,"Scellé du bot"),{aiOnly:true});
@@ -168,7 +175,7 @@
     try{newGame("sealed_P","sealed_O");}catch(e){console.error(e);toast("Impossible de lancer la partie : "+e.message);}
   }
   // 1 contre 1 en ligne : chacun joue le deck construit avec ses propres boosters
-  function sealedDef(name){const d=S.deck;return {name,title:`${name} — Scellé`,legend:d.legend,legendName:LEGS[d.legend].name,legendText:LEGS[d.legend].text||"",champ:d.champ||null,runes:d.runes,bfs:d.bfs,list:d.list,neeko:[],side:{},style:"Deck Scellé.",howTo:[],vs:[],custom:true,sealed:true};}
+  function sealedDef(name){const d=S.deck;return {name,title:`${name} — Scellé`,...legOf(d),champ:d.champ||null,runes:d.runes,bfs:d.bfs,list:d.list,neeko:[],side:{},style:"Deck Scellé.",howTo:[],vs:[],custom:true,sealed:true};}
   function startNet(){
     if(typeof showNetLobby!=="function"){toast("Le jeu en ligne n'est pas disponible.");return;}
     const def=sealedDef("Mon deck Scellé");DECKS.sealed_net=def;LS.set("rb_sealed_net",def);
@@ -198,7 +205,7 @@
   }
   function autoRunes(d){if(d.runesManual&&Object.values(d.runes).reduce((a,b)=>a+b,0)===12&&Object.keys(d.runes).every(x=>!d.runes[x]||deckDoms(d).includes(x)))return;const dd=deckDoms(d).slice(0,3);d.runes=dd.length?runesFor(dd,d.list,d.champ):{};d.runesManual=false;}
   document.addEventListener("change",e=>{if(!ov)return;const t=e.target;const d=S&&S.deck;if(!d)return;
-    if(t.dataset.scsel==="legend"){d.legend=t.value;d.borrowed=!poolCounts(S.packs).legs.includes(t.value);autoRunes(d);save();draw();}
+    if(t.dataset.scsel==="legend"){d.legend=t.value||null;d.borrowed=!!d.legend&&!poolCounts(S.packs).legs.includes(t.value);autoRunes(d);save();draw();}
     else if(t.dataset.scsel==="champ"){const pool=poolCounts(S.packs);const k=t.value||null;
       if(d.champ){d.list[d.champ]=(d.list[d.champ]||0);} // l'ancien champion retourne en réserve
       if(k&&((d.list[k]||0)+1>pool.cards[k])){d.list[k]--;if(!d.list[k])delete d.list[k];}
@@ -253,7 +260,7 @@
     const _ns=netSend;netSend=function(o){if(o&&(o.t==="hello"||o.t==="deck")&&o.deck==="sealed_net"){const d=LS.get("rb_sealed_net",null);if(d)o={...o,sdef:d};}return _ns.apply(this,arguments.length>1?[o,...[].slice.call(arguments,1)]:[o]);};
     VIEW.layer("netOnMessage",{id:"sealed:254",order:80,file:"legacy/sealed.js",note:""},_nm=>function(m){
       if(m&&NET.role==="host"&&(m.t==="hello"||m.t==="deck")&&m.sdef&&typeof m.sdef==="object"){const d=m.sdef;
-        const ok=LEGS[d.legend]&&d.list&&Object.keys(d.list).every(k=>C[k])&&(!d.champ||C[d.champ])&&(d.bfs||[]).every(b=>BFS[b])&&d.runes;
+        const ok=legOK(d)&&d.list&&Object.keys(d.list).every(k=>C[k])&&(!d.champ||C[d.champ])&&(d.bfs||[]).every(b=>BFS[b])&&d.runes;
         if(ok){DECKS.net_sguest=Object.assign({},d,{name:"Scellé de ton ami",title:"Scellé de ton ami",custom:true,sealed:true});m={...m,deck:"net_sguest"};}}
       return _nm.call(this,m);});
     VIEW.layer("hostStart",{id:"sealed:259",order:20,file:"legacy/sealed.js",note:""},_hs=>function(hk,gk){if(hk==="sealed_net"&&DECKS.sealed_net){DECKS.sealed_host=Object.assign({},DECKS.sealed_net,{title:"Scellé de ton ami",aiOnly:true});hk="sealed_host";}return _hs.call(this,hk,gk);});

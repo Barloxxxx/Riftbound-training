@@ -3,6 +3,10 @@
 // neuve vidée (voir PRELUDE dans rulings.test.mjs), qui renvoie [obtenu, attendu].
 // Ajouter un cas ici pour chaque nouveau ruling codé.
 export default [
+  { card: "Kog'Maw, Caustic", rule: "les unités sont soignées avant que le Deathknell se résolve : 4 dégâts sur 5 Might, elle survit (CR 466.1.a.1, FAQ 9979, 11388)",
+    js: "const t=mkUnit('v118','O',true);t.mods.push(-1);const k=mkUnit('o190','P',true);G.bfs[0].units=[t,k];G.bfs[0].key='plaine';G.combat={b:0,att:'P',done:()=>{}};await resolveCombat();return [[!!locate(k.uid),!!locate(t.uid),t.dmg],[false,true,4]];" },
+  { card: "Mode Scellé", rule: "sans Légende ou sans champion : 1 carte de plus au premier tour, une seule fois (TR 602.4.a.5.b)",
+    js: "const r=[];const b=DECKS.m_jinx;for(const [l,c] of [[null,null],[null,b.champ],[b.legend,null],[b.legend,b.champ]]){DECKS.sealed_P={...b,sealed:true,legend:l,champ:c};newGame('sealed_P','m_jinx');const h=G.P.hand.length;await XH.beginning('P');G.P.turns=1;await XH.beginning('P');r.push(G.P.hand.length-h);}delete DECKS.sealed_P;return [r,[1,1,1,0]];" },
   { card: "Bellows Breath", rule: "trois unités différentes, pas trois fois la même (FAQ 168)",
     js: "const a=mkUnit('o210','O',true),b=mkUnit('o210','O',true);G.bfs[0].units.push(a,b);const seq=[a,a,a,b];let i=0;pickUnitP=async(p,f)=>{const x=seq[i++];return x&&f(x)?x:null;};const d0=[a.dmg,b.dmg];await FX.s080.run('P',[],{});return [[a.dmg-d0[0]>0,a.dmg-d0[0]===b.dmg-d0[1]||b.dmg===d0[1]],[true,true]];" },
   { card: "Blitzcrank, Impassive", rule: "quand il tient, retourne en main",

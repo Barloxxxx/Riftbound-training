@@ -73,7 +73,7 @@ ${inGame?`<label class="chk"><input type="checkbox" id="rtctx" checked> Joindre 
       const r=report(); if(r.message.length<3){st.textContent="Écris quelques mots pour expliquer le problème.";$$("rtmsg").focus();return;}
       const b=$$("rtsend"); b.disabled=true; st.textContent="Envoi…";
       const contact=$$("rtcontact").value.trim();
-      const data={_subject:`[Riftbound Entraînement] ${LABEL[r.kind]||"Retour"} : ${r.message.replace(/\s+/g," ").slice(0,60)}`,
+      const data={_subject:`[Riftbound Training] ${LABEL[r.kind]||"Retour"} : ${r.message.replace(/\s+/g," ").slice(0,60)}`,
         _template:"box",_captcha:"false",Type:LABEL[r.kind]||r.kind,Message:r.message,Contact:contact||"(non donné)",Page:r.page,"État de la partie":r.context};
       if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact)) data._replyto=contact;
       if(file){ sendWithImage(data,file,()=>{st.textContent="Merci ! Ton message et ton image sont partis.";b.hidden=true;$$("rtmsg").value="";clearImg();}); return; }

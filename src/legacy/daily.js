@@ -175,6 +175,6 @@ const st=document.createElement("style");st.textContent=`
 .dlday.lost i{color:#e0787088}.dlday.now{outline:1px solid #e8c674}.dlday.s1,.dlday.s2,.dlday.s3{background:#f0c75e1f;color:#f4ead2}
 .dlnext{font-size:12.5px;color:var(--muted,#a9a6b5);margin:8px 0}
 .dlbtns{display:flex;gap:8px;flex-wrap:wrap}
-@media (max-width:640px){.dlstats{grid-template-columns:repeat(2,1fr)}.dlcal{grid-template-columns:repeat(7,1fr)}.dlvs{gap:8px;flex-wrap:nowrap}.dlvs .dlpic{width:42px;height:42px}.dlvs b{font-size:14px;overflow-wrap:anywhere}.dlvs small{font-size:10px}.dlx{font-size:12px}}
+@media (max-width:640px){.dlstats{grid-template-columns:repeat(2,1fr)}.dlcal{grid-template-columns:repeat(7,1fr)}.dlvs{gap:6px;flex-wrap:nowrap}.dlvs .dlpic{width:36px;height:36px}.dlvs b{font-size:11.5px;letter-spacing:0}.dlvs small{font-size:10px}.dlx{font-size:10px}}
 `;document.head.appendChild(st);
 })();

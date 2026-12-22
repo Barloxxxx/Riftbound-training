@@ -24,7 +24,7 @@
 <p class="sum">En cas de doute, ce sont toujours les règles officielles et les arbitres qui font foi.</p>`],
     ["edit","Mentions légales",`
 <h4>Éditeur</h4>
-<p>Riftbound Entraînement est un site personnel, gratuit et sans publicité, édité par un particulier à titre non professionnel.
+<p>Riftbound Training est un site personnel, gratuit et sans publicité, édité par un particulier à titre non professionnel.
 Conformément à l'article 6, III, 2 de la loi n° 2004-575 du 21 juin 2004 (LCEN), l'éditeur non professionnel peut ne pas publier son identité : elle est connue de l'hébergeur.</p>
 <h4>Hébergeur</h4>
 <p>${HOST}</p>
@@ -47,8 +47,8 @@ Ces services, comme tout serveur, voient ton adresse IP le temps de la connexion
 <p>En dehors des retours que tu nous envoies, le site ne détient aucune donnée sur toi : tout est dans ton navigateur et sous ton contrôle. Pour faire effacer un e-mail envoyé, écris à riftboundtraining@gmail.com. Pour une question sur les services cités ci-dessus, adresse-toi à eux directement. Tu peux aussi saisir la CNIL (cnil.fr).</p>`],
     ["ip","Propriété intellectuelle",`
 <h4>Riftbound et Riot Games</h4>
-<p>Riftbound Entraînement n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque participe officiellement à la production ou à la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou des marques déposées de Riot Games, Inc.</p>
-<p class="en">Riftbound Entraînement isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+<p>Riftbound Training n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque participe officiellement à la production ou à la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou des marques déposées de Riot Games, Inc.</p>
+<p class="en">Riftbound Training isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
 <p>Les noms, textes et illustrations des cartes appartiennent à Riot Games et à leurs auteurs. Ils sont utilisés ici dans le cadre d'un projet de fan gratuit, sans aucune vente.</p>
 <h4>Le reste du site</h4>
 <p>Le code du simulateur, les tutoriels, les explications et la mise en page ont été écrits pour ce site.</p>`],

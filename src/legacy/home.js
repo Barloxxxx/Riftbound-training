@@ -38,6 +38,7 @@ const HICO={
   friends:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-3.3 3.1-6 7-6s7 2.7 7 6M19 8v6M16 11h6"/>',
   pz:'<path d="M4 7h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4h-4a2 2 0 1 0-4 0H4v-4a2 2 0 1 0 0-4z"/>',
   share:'<path d="M3 5h18v14H3zM10 9l5 3-5 3z"/>',
+  flask:'<path d="M9 3h6M10 3v6L4.6 18.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9V3M7.5 15h9"/>',
   ladder:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
   tuto:'<path d="M2 8l10-4 10 4-10 4zM6 10v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>',
   play:'<path d="M7 4l12 8-12 8z"/>',
@@ -60,11 +61,11 @@ function showHome(tab){
 const HTAB_SHORT={decks:()=>"Decks",sandbox:()=>tl("Libre","Sandbox")};
 function drawHome(){
   const h=$("home"), p=profile(), inGame=G&&!G.over&&G.gid;
-  const tabs=[["play","Jouer","play"],["decks","Mes decks","deck"],["sandbox",tl("Bac à sable","Sandbox"),"pz"],["profile","Profil","user"],["friends",p.pending.length?`Amis <span class="hfbadge">${p.pending.length}</span>`:"Amis","friends"],["options","Options","gear"]];
+  const tabs=[["play","Jouer","play"],["decks","Mes decks","deck"],["sandbox",tl("Bac à sable","Sandbox"),"flask"],["profile","Profil","user"],["friends",p.pending.length?`Amis <span class="hfbadge">${p.pending.length}</span>`:"Amis","friends"],["options","Options","gear"]];
   h.innerHTML=`<div class="hwrap">
-   <header class="hhead"><div class="hlogo">Riftbound <span>Entraînement</span></div>
+   <header class="hhead"><div class="hlogo">Riftbound <span>Training</span></div>
     <nav class="htabs">${tabs.map(([k,l,ic])=>`<button class="htab ${k===HOME_TAB?"on":""}" data-htab="${k}"${k===HOME_TAB?" aria-current=\"page\"":""}>${hico(ic)}<span class="htabl${HTAB_SHORT[k]?" hasshort":""}">${l}</span>${HTAB_SHORT[k]?`<span class="htabsh" aria-hidden="true">${HTAB_SHORT[k]()}</span>`:""}</button>`).join("")}</nav>
-    <span class="hrelay ${SOCIAL.ok?"on":SOCIAL.tried?"ko":""}"><i></i>${SOCIAL.ok?"Relais connecté":SOCIAL.tried?"Relais hors ligne":"Connexion au relais…"}</span><button class="hme" data-htab="profile">${avatarURL(p.avatar)?`<img src="${avatarURL(p.avatar)}" alt="" onerror="this.remove()">`:""}<span>${esc(p.name)}</span></button></header>
+    <span class="hrelay ${SOCIAL.ok?"on":SOCIAL.tried?"ko":""}" role="img" ${(t=>`title="${t}" aria-label="${t}"`)(SOCIAL.ok?tl("Relais connecté","Relay connected"):SOCIAL.tried?tl("Relais hors ligne","Relay offline"):tl("Connexion au relais…","Connecting to relay…"))}><i></i></span><button class="hme" data-htab="profile">${avatarURL(p.avatar)?`<img src="${avatarURL(p.avatar)}" alt="" onerror="this.remove()">`:""}<span>${esc(p.name)}</span></button></header>
    <main class="hbody">${homeTab(HOME_TAB,p,inGame)}</main></div>`;
   h.querySelectorAll("[data-htab]").forEach(el=>el.onclick=()=>{const ch=HOME_TAB!==el.dataset.htab;HOME_TAB=el.dataset.htab;drawHome();if(ch){/* nouvel onglet : on repart du haut */h.scrollTop=0;try{window.scrollTo(0,0);}catch(e){}}});
   bindHome(HOME_TAB,p);
@@ -101,7 +102,7 @@ function homeTab(t,p,inGame){
     const sv=(f,d)=>{try{return f();}catch(e){return d;}};
     const tutN=sv(()=>LESSONS.length,3), tutD=sv(()=>LESSONS.filter(l=>TU.les&&TU.les[l.id]).length,0);
     const hero=inGame?`<section class="hhero hresumehero"><div class="hrmain"><span class="hkicker">Partie en cours · Tour ${Math.max(1,Math.ceil(G.turnNo/2))}</span><h2>${ttl(G.P.deckKey)} contre ${ttl(G.O.deckKey)}</h2><p class="sum">${NET.on?"En ligne":"Contre le bot"} · deck ${esc(hdname(G.P.deckKey))}${domsOf(G.P.deckKey).length?" ("+domsOf(G.P.deckKey).map(x=>HDOMFR[x]).join(" / ")+")":""}.<br>${G.active==="P"?"C'est à toi de jouer.":"Tour de l'adversaire."}</p><div class="hrow"><button class="btn primary hbig" id="hresume">${hico("play")}Reprendre la partie</button>${NET.on?"":`<button class="btn hbig hghost" id="habandon">Abandonner</button>`}</div></div><div class="hscorebox"><div class="hsl"><span>Toi</span><b class="me">${G.P.score}<small> / 8</small></b></div>${hpips(G.P.score,"me")}<div class="hsl"><span>Adversaire</span><b class="op">${G.O.score}<small> / 8</small></b></div>${hpips(G.O.score,"op")}</div></section>`
-      :`<section class="hhero"><div class="hrmain"><span class="hkicker">Riftbound Entraînement</span><h2>Bienvenue, ${esc(p.name)} !</h2><p class="sum">Entraîne-toi contre le bot, défie un ami ou prépare ton prochain deck.</p><div class="hrow"><button class="btn primary hbig" id="hquick">${hico("play")}Jouer contre le bot</button></div></div><div class="hheroimgs">${["kaisa","jinx","ahri","yasuo","leona","viktor"].filter(k=>LEGEND_IMG[k]).map(k=>`<img src="${avatarURL(k)}" alt="" onerror="this.remove()">`).join("")}</div></section>`;
+      :`<section class="hhero"><div class="hrmain"><span class="hkicker">Riftbound Training</span><h2>Bienvenue, ${esc(p.name)} !</h2><p class="sum">Entraîne-toi contre le bot, défie un ami ou prépare ton prochain deck.</p><div class="hrow"><button class="btn primary hbig" id="hquick">${hico("play")}Jouer contre le bot</button></div></div><div class="hheroimgs">${["kaisa","jinx","ahri","yasuo","leona","viktor"].filter(k=>LEGEND_IMG[k]).map(k=>`<img src="${avatarURL(k)}" alt="" onerror="this.remove()">`).join("")}</div></section>`;
     const tuto=`<button class="hcardx htutocard" id="htuto">${hico("tuto")}<b>Apprendre à jouer</b><span>Les règles en animation et des leçons guidées, du premier tour au combat.</span><span class="hprog"><span><span>${tl("Leçons guidées","Guided lessons")}</span><b>${tutD} / ${tutN}</b></span><i><em style="width:${Math.round(100*tutD/Math.max(1,tutN))}%"></em></i></span></button>`;
     const card=(id,ic,ti,tx)=>`<button class="hcardx hnew" id="${id}">${hico(ic)}<span class="harrow" aria-hidden="true">→</span><b>${ti}</b><span>${tx}</span></button>`;
     const pzN=sv(()=>PUZZLES.length,0), pzS=sv(()=>{const S=pzSolved();return PUZZLES.filter(q=>S[q.id]).length;},0);

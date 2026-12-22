@@ -490,7 +490,7 @@ setTimeout(()=>{try{
   const p=profile(); const q=new URLSearchParams(location.search);
   if(TU.welcomed||(typeof G!=="undefined"&&G)||q.get("partie")||q.get("rejeu")||q.get("regarder")||(p.history&&p.history.length)) return;
   TU.welcomed=1; tuSave();
-  openModal(`<h2>Bienvenue sur Riftbound Entraînement !</h2><p>Tu découvres le jeu ? En quelques minutes, on t'explique tout, en animation puis sur le vrai plateau.</p>
+  openModal(`<h2>Bienvenue sur Riftbound Training !</h2><p>Tu découvres le jeu ? En quelques minutes, on t'explique tout, en animation puis sur le vrai plateau.</p>
     <div class="b3row"><button class="btn primary" id="tuw1">Apprendre à jouer</button><button class="btn" id="tuw2">Je connais déjà le jeu</button></div><p class="sum">Tu retrouveras le didacticiel à tout moment sur l'accueil.</p>`);
   $("tuw1").onclick=showTutoHub; $("tuw2").onclick=()=>closeModal();
 }catch(e){}},1200);

@@ -184,9 +184,15 @@
         deps.log(`Combat : attaquants ${attackTotal} Might contre défenseurs ${defendTotal} Might.`, "S");
         deps.assign(attackTotal, def, false);
         deps.assign(defendTotal, att, true);
+        // Nettoyage du combat (CR 323.4, 466.1.a.1) : les morts sont repérées, toutes les unités sont soignées,
+        // puis seulement les Deathknells se résolvent. Leurs dégâts ne s'ajoutent donc pas à ceux du combat.
+        const lethal = deps.lethal || (unit => unit.dmg > 0 && unit.dmg >= Math.max(1, deps.might(unit, unit.owner === combat.att)));
+        const everyone = [...game.P.base, ...game.O.base, ...game.bfs.flatMap(bf => bf.units)];
+        const dying = everyone.filter(unit => lethal(unit));
+        everyone.forEach(unit => { if (!dying.includes(unit)) unit.dmg = 0; });
         deps.applyDeaths();
-      }
-      battlefield.units.forEach(unit => { unit.dmg = 0; });
+        battlefield.units.forEach(unit => { if (dying.includes(unit)) unit.dmg = 0; }); // sauvée de la mort
+      } else battlefield.units.forEach(unit => { unit.dmg = 0; });
       const { att: remainingAtt, def: remainingDef } = combatSides(index);
       const stats = deps.stats();
       if (stats) {
