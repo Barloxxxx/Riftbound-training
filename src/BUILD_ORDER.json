@@ -106,5 +106,6 @@
   "legacy/legal.js",
   "legacy/feedback.js",
   "legacy/lang_switch.js",
+  "legacy/accueil_couleurs.js",
   "legacy/landing.js"
 ]

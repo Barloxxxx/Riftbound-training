@@ -67,14 +67,16 @@ async function showOff(s,pred,label,score,selfUid){
 // ---------- Cartes jouables jusqu'à ta prochaine fin de tour (Runeblade Anvil, Akali) ----------
 function banishPlay(s,label){const S=G[s];if(!S.deck.length)return;const k=S.deck.shift();(S.banished=S.banished||[]).push(k);(S.rban=S.rban||[]).push(k);log(`${label} : ${nm(k)} est bannie ; ${SAY(s,"tu peux","l'adversaire peut")} la jouer jusqu'à ${SAY(s,"ta","sa")} prochaine fin de tour.`,s);if(typeof banishedOwn==="function")banishedOwn(s);}
 const rbanOpts=s=>[...new Set(G[s].rban||[])].filter(k=>{const c=C[k];if(c.type==="spell"){const ok=c.speed==="normal"?mainOK(s):c.speed==="action"?(mainOK(s)||(!!G.combat&&reactOK(s))):reactOK(s);return ok&&hasTargets(k,s,{})&&canPay(s,costOf(k,s),true);}return mainOK(s)&&canPay(s,costOf(k,s),false);});
-async function playFromBan(s,k){const S=G[s];const i=(S.rban||[]).indexOf(k);if(i<0)return false;S.rban.splice(i,1);const j=(S.banished||[]).lastIndexOf(k);if(j>=0)S.banished.splice(j,1);S.hand.push(k);
-  const r=await playCard(s,k,{from:"hand",idx:S.hand.length-1});if(!r){const h=S.hand.lastIndexOf(k);if(h>=0)S.hand.splice(h,1);S.rban.push(k);(S.banished=S.banished||[]).push(k);}return r;}
+// cibles choisies par le bot pour un sort joué hors de sa main ; null = le sort a besoin d'une cible et n'en a pas
+const botSpellT=(s,k)=>{const f=FX[k];if(s==="P"||isRemote(s)||C[k].type!=="spell"||!f||!f.tg||!f.tg.length)return undefined;const T=f.aiMain?f.aiMain(s):null;return T&&T.length?T:null;};
+async function playFromBan(s,k){const BT=botSpellT(s,k);if(BT===null)return false;const S=G[s];const i=(S.rban||[]).indexOf(k);if(i<0)return false;S.rban.splice(i,1);const j=(S.banished||[]).lastIndexOf(k);if(j>=0)S.banished.splice(j,1);S.hand.push(k);
+  const r=await playCard(s,k,{from:"hand",idx:S.hand.length-1,...(BT?{T:BT}:{})});if(!r){const h=S.hand.lastIndexOf(k);if(h>=0)S.hand.splice(h,1);S.rban.push(k);(S.banished=S.banished||[]).push(k);}return r;}
 
 // ---------- Jouer une carte en ignorant son coût ----------
 async function playFree(s,k,label,{where=-1,payPower=false}={}){
   const c=C[k]; if(!c) return false;
   if(payPower&&powSum(k)>0&&!(await pay(s,{e:0,p:{...c.p}},c.type==="spell",nm(k)))) {log(`${label} : ${nm(k)} n'est pas jouée (runes non recyclées).`,s);G[s].trash.push(k);return false;}
-  if(c.type==="spell"){G[s].hand.push(k);const r=await playCard(s,k,{from:"hand",idx:G[s].hand.length-1,free:true});if(!r){const i=G[s].hand.lastIndexOf(k);if(i>=0)G[s].hand.splice(i,1);G[s].trash.push(k);}return r;}
+  if(c.type==="spell"){const BT=botSpellT(s,k);if(BT===null){log(`${nm(k)} n'a pas de cible.`,s);G[s].trash.push(k);return false;}G[s].hand.push(k);const r=await playCard(s,k,{from:"hand",idx:G[s].hand.length-1,free:true,...(BT?{T:BT}:{})});if(!r){const i=G[s].hand.lastIndexOf(k);if(i>=0)G[s].hand.splice(i,1);G[s].trash.push(k);}return r;}
   log(`${label} : ${SAY(s,"tu joues","l'adversaire joue")} ${nm(k)} sans payer son coût.`,s);
   if(c.type==="unit"){await putUnit(s,k,{where});afterPlayed(s,k);checkDeaths();await flushLater();if(where>=0&&!G.combat)await maybeCombat(where,s);render();return true;}
   if(c.equip){G[s].gearFree.push(k);G[s].playedGear=true;afterPlayed(s,k);render();return true;}

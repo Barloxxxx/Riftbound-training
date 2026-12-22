@@ -89,10 +89,17 @@ const PUZZLES=[
 ];
 function pzSolved(){try{return JSON.parse(APP_RUNTIME.storage.getItem("rb_puzzles")||"{}");}catch(e){return {};}}
 function pzMark(id){const s=pzSolved();s[id]=Date.now();try{APP_RUNTIME.storage.setItem("rb_puzzles",JSON.stringify(s));}catch(e){}}
+// trois cartes du puzzle (unités puis main), sans rien dire de la solution
+function pzCards(p){return [...new Set([...p.base.slice(0,2),...p.hand,...p.base])].filter(k=>IMG[k]).slice(0,3).map(k=>`<i><img src="${imgThumb(cardImg(k),160)}" alt="" loading="lazy" onerror="this.remove()"></i>`).join("");}
+async function pzShare(pz){
+  const txt=tl(`Puzzle Riftbound « ${pz.title} » : résolu ! À toi de trouver le coup gagnant.`,`Riftbound puzzle "${typeof trEN==="function"?trEN(pz.title):pz.title}": solved! Your turn to find the winning play.`)+`\nhttps://riftboundtraining.com/?puzzle=${pz.id}`;
+  try{if(navigator.share&&matchMedia("(hover:none)").matches){await navigator.share({text:txt});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+  try{await navigator.clipboard.writeText(txt);toast(tl("Résultat copié : colle-le où tu veux.","Result copied: paste it anywhere."));}catch(e){prompt(tl("Copie ton résultat :","Copy your result:"),txt);}
+}
 function showPuzzles(){
   const S=pzSolved();
   openModal(`<h2>Puzzles</h2><p class="sum">Une situation, un seul tour pour atteindre l'objectif. Tu connais les cartes de l'adversaire : anticipe ses réactions, méfie-toi des fausses bonnes idées dans ta main. Tu peux recommencer autant que tu veux, demander un indice ou voir la solution.</p>
-   <div class="pzlist">${PUZZLES.map((p,i)=>`<button class="pzitem ${S[p.id]?"done":""}" data-pz="${i}"><b>${S[p.id]?"✓":""} ${i+1}. ${p.title}</b><span class="pzdiff ${p.diff}">${p.diff}</span><span class="sum">${p.goal}</span></button>`).join("")}</div>
+   <div class="pzlist">${PUZZLES.map((p,i)=>`<button class="pzitem ${S[p.id]?"done":""}" data-pz="${i}"><em aria-hidden="true">${i+1}</em><span class="pzcards" aria-hidden="true">${pzCards(p)}</span><b>${S[p.id]?"✓ ":""}${i+1}. ${p.title}</b><span class="pzdiff ${p.diff}">${p.diff}</span><span class="sum">${p.goal}</span></button>`).join("")}</div>
    <p class="sum">${Object.keys(S).filter(k=>PUZZLES.some(p=>p.id===k)).length}/${PUZZLES.length} résolus.</p><button class="btn" id="pzclose">Fermer</button>`);
   document.querySelectorAll("[data-pz]").forEach(el=>el.onclick=()=>{closeModal();startPuzzle(+el.dataset.pz);});
   $("pzclose").onclick=closeModal;
@@ -134,9 +141,10 @@ function pzResult(ok){
   if(ok) pzMark(pz.id);
   const next=PUZZLES[i+1];
   openModal(`<h2>${ok?"✓ Puzzle réussi !":"✗ Pas encore…"}</h2><p>${ok?`Bravo, tu as résolu « ${pz.title} ».`:`L'objectif n'est pas atteint : ${pz.goal}`}</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">${ok&&next?`<button class="btn primary" id="pznext">Puzzle suivant : ${next.title}</button>`:""}<button class="btn ${ok?"":"primary"}" id="pzr2">↺ Recommencer</button>${ok?"":`<button class="btn" id="pzh2">Indice</button><button class="btn" id="pzs2">Solution</button>`}<button class="btn" id="pzl2">Tous les puzzles</button>${typeof showReplay==="function"&&REPLAY?`<button class="btn" id="pzrv">Revoir</button>`:""}</div>`);
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${ok&&next?`<button class="btn primary" id="pznext">Puzzle suivant : ${next.title}</button>`:""}<button class="btn ${ok?"":"primary"}" id="pzr2">↺ Recommencer</button>${ok?`<button class="btn" id="pzshare">${tl("Partager mon résultat","Share my result")}</button>`:`<button class="btn" id="pzh2">Indice</button><button class="btn" id="pzs2">Solution</button>`}<button class="btn" id="pzl2">Tous les puzzles</button>${typeof showReplay==="function"&&REPLAY?`<button class="btn" id="pzrv">Revoir</button>`:""}</div>`);
   if($("pznext"))$("pznext").onclick=()=>startPuzzle(i+1);
   $("pzr2").onclick=()=>startPuzzle(i);
+  if($("pzshare"))$("pzshare").onclick=()=>pzShare(pz);
   if($("pzh2"))$("pzh2").onclick=()=>$("pzhint").click();
   if($("pzs2"))$("pzs2").onclick=()=>$("pzsol").click();
   $("pzl2").onclick=showPuzzles;
@@ -171,6 +179,14 @@ if(typeof drawHome==="function"){VIEW.layer("drawHome",{id:"puzzles:166",order:2
 (function(){const s=document.createElement("style");s.textContent=`
 .pzlist{display:grid;gap:8px;margin:10px 0}.pzitem{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);cursor:pointer;font:inherit}
 .pzitem:hover{border-color:var(--gold)}.pzitem.done{border-color:#3f7a4f}.pzitem b{font-family:var(--display);color:var(--gold)}
+.pzlist{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.pzitem{position:relative;overflow:hidden;padding:12px 14px 14px;border-radius:16px;border-color:#a06eff66;background:linear-gradient(160deg,#3a2370,#170e2c 75%)}
+.pzitem:hover{border-color:#a06eff}.pzitem b{color:#f5f3ee;font-size:16px}.pzitem .sum{color:#cfc8e0}
+.pzitem em{position:absolute;right:10px;top:4px;font:800 60px/1 var(--body-font,system-ui),sans-serif;color:#a06eff33;font-style:normal}
+.pzcards{display:flex;justify-content:center;height:92px;margin:6px 0 10px;position:relative}
+.pzcards i{width:64px;height:90px;margin:0 -9px;border-radius:6px;overflow:hidden;box-shadow:0 6px 16px #000a;background:#241a48}
+.pzcards i:first-child{transform:rotate(-8deg)}.pzcards i:last-child{transform:rotate(8deg)}.pzcards img{width:100%;height:100%;object-fit:cover}
+@media(max-width:700px){.pzlist{grid-template-columns:1fr 1fr;gap:10px}.pzitem{padding:10px 11px 12px}.pzitem b{font-size:14px}}
 .pzdiff{display:inline-block;font-size:11px;padding:1px 8px;border-radius:20px;border:1px solid var(--line);width:max-content;font-family:inherit}
 .pzdiff.Facile{color:#7fd08f;border-color:#3f7a4f}.pzdiff.Moyen{color:#e0b860;border-color:#8a6d2f}.pzdiff.Difficile{color:#e07a7a;border-color:#8a3f3f}
 .pzbanner{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;margin-bottom:6px;border-radius:12px;background:linear-gradient(90deg,rgba(200,162,74,.18),transparent);border:1px solid var(--gold)}
@@ -181,8 +197,8 @@ try{const h=$("home");if(h&&getComputedStyle(h).display!=="none"&&typeof drawHom
 
 VIEW.layer("newGame",{id:"puzzles:181",order:70,file:"legacy/puzzles.js",note:""},_ngPZL=>function(){if(window.PZ_LV!=null){AI_LEVEL=window.PZ_LV;window.PZ_LV=null;}if(window.PZ_PERS!=null){AI_PERS=window.PZ_PERS;window.PZ_PERS=null;}return _ngPZL.apply(this,arguments);});
 
-// Lien direct vers un puzzle : /?puzzle=10 (numéro de la liste)
-(function(){const q=new URLSearchParams(location.search),n=+q.get("puzzle");if(!n||!PUZZLES[n-1])return;
+// Lien direct vers un puzzle : /?puzzle=q10 (ou 10)
+(function(){const q=new URLSearchParams(location.search),n=+(/^q?(\d+)$/i.exec(q.get("puzzle")||"")||[])[1];if(!n||!PUZZLES[n-1])return;
   addEventListener("load",()=>setTimeout(()=>{
     q.delete("puzzle");const r=q.toString();try{history.replaceState(null,"",location.pathname+(r?"?"+r:"")+location.hash);}catch(e){}
     if(typeof hideHome==="function")hideHome();startPuzzle(n-1);},0));})();

@@ -6,6 +6,12 @@ let game, page;
 before(async () => { game = await openGame(); page = game.page; });
 after(async () => { await game?.close(); });
 
+test("/?puzzle=q8 ouvre le puzzle 8 directement, sans fenêtre de bienvenue ; résultat partageable", async () => {
+  const url = await page.eval("location.origin+location.pathname");
+  await page.goto(url + "?puzzle=q8", { settle: 3200 });
+  assert.deepEqual(await page.eval("[G.puzzle.id,document.querySelector('#mbox h2').textContent.startsWith(PUZZLES[7].title)]"), ["q8", true]);
+  assert.equal(await page.eval("(async()=>{let t='';navigator.clipboard.writeText=async x=>{t=x;};navigator.share=async x=>{t=x.text;};pzResult(true);document.getElementById('pzshare').click();await new Promise(r=>setTimeout(r,100));return t.split('\\n')[1];})()"), "https://riftboundtraining.com/?puzzle=q8");
+});
 test("/?puzzle=10 ouvre le puzzle 10, sans faux message d'erreur", async () => {
   const url = await page.eval("location.origin+location.pathname");
   await page.goto(url + "?puzzle=10", { settle: 3200 });

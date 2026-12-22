@@ -37,7 +37,7 @@
   const clearHb=()=>{try{APP_RUNTIME.storage.removeItem(HB);}catch(e){}};
   window.addEventListener("pagehide",clearHb);document.addEventListener("visibilitychange",()=>{if(document.hidden)clearHb();});
   // lue dès le chargement : une partie ouverte aussitôt (lien direct vers un puzzle) écrit déjà sa propre note
-  let raw=null;try{raw=localStorage.getItem(HB);localStorage.removeItem(HB);}catch(e){} // APP_RUNTIME.storage n'est pas encore prêt ici
+  let raw=null;try{raw=window.RiftboundStorage.getItem(HB);window.RiftboundStorage.removeItem(HB);}catch(e){} // APP_RUNTIME n'est pas encore créé ici
   setTimeout(()=>{try{if(!raw)return;const h=JSON.parse(raw);
     if(Date.now()-h.t>30*60000)return;
     report("la partie précédente s'est arrêtée net ("+h.i+(h.s?" · "+h.s:"")+" · sans bouger depuis "+h.idle+" s · "+h.v+") Dernières étapes : "+h.tr,"enregistreur");}catch(e){}},2500);

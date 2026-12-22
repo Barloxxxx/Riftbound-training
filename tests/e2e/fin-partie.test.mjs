@@ -32,8 +32,7 @@ test("en ligne : écran de fin même si une fenêtre de la partie était restée
   assert.equal(g.h2, "Qui commence ?"); // fenêtre de la partie encore ouverte chez l'invité
   // fin de partie pendant que l'invité a encore « Qui commence ? » ouvert
   await ev(`(()=>{document.getElementById("h").contentWindow.eval("closeModal();G.P.score=8;checkWin();render();syncNow();");return 1;})()`);
-  await sleep(1500);
-  h = await st("h"); g = await st("g");
+  for (let i = 0; i < 40; i++) { await sleep(250); h = await st("h"); g = await st("g"); if (h.h2 === "Victoire !" && g.h2 === "Défaite") break; }
   assert.equal(h.h2, "Victoire !"); assert.equal(g.h2, "Défaite");
   assert.ok(h.btns.includes("rematch") && h.btns.includes("netclose"));
   // revanche (mêmes decks)
