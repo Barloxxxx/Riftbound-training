@@ -155,7 +155,8 @@ body.cfx-on .fxfloat.bad{animation-duration:1.5s}
 
   // 3 et 4. Résultat du combat : bannière, point qui s'envole, récapitulatif dans le journal
   function scoreEl(s){return document.getElementById("arS"+s)||document.querySelector(s==="P"?".score.me":".score.op")||document.getElementById("s"+s);}
-  function flyPoint(from,s,n){const to=scoreEl(s);if(!to)return;const last=G&&G.over,ms=last?1900:900; // dernier point : au ralenticonst t=center(to),o=document.createElement("div");o.className="cfx-orb";o.textContent="+"+n;
+  function flyPoint(from,s,n){const to=scoreEl(s);if(!to)return;const last=G&&G.over,ms=last?1900:900; /* dernier point : au ralenti */
+    const t=center(to),o=document.createElement("div");o.className="cfx-orb";o.textContent="+"+n;
     o.style.left=from.x+"px";o.style.top=from.y+"px";layer().appendChild(o);
     const dx=t.x-from.x,dy=t.y-from.y;
     o.animate([{transform:"scale(.3)",opacity:0},{transform:"scale(1.25)",opacity:1,offset:.18},{transform:`translate(${dx*.5}px,${dy*.5-60}px) scale(1)`,offset:.6},{transform:`translate(${dx}px,${dy}px) scale(.5)`,opacity:.2}],{duration:ms*speed(),easing:"cubic-bezier(.5,0,.3,1)",fill:"forwards"});

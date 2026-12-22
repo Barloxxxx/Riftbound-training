@@ -100,6 +100,7 @@
   "legacy/combat-fx.js",
   "legacy/card-fx.js",
   "legacy/fx_sequence.js",
+  "legacy/sorts.js",
   "legacy/regroupe-unites.js",
   "legacy/layout_fit.js",
   "legacy/sandbox.js",
@@ -108,5 +109,6 @@
   "legacy/feedback.js",
   "legacy/lang_switch.js",
   "legacy/accueil_couleurs.js",
+  "legacy/champ_bataille.js",
   "legacy/landing.js"
 ]

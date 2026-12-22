@@ -248,7 +248,7 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
   const counterOf=k=>{const c=C[k]||{};return /contre (un|le|ce|cette|une) (sort|carte)|counter (a|that|target) spell/i.test(c.text||"");};
   const _ap=afterPlayed;
   afterPlayed=function(s,k){const r=_ap.apply(this,arguments);
-    try{const c=C[k];if(on()&&c&&c.type==="spell"&&!playing.includes(k)&&!document.querySelector(".rbc-stage.rbc-side")){
+    try{const c=C[k];if(on()&&c&&c.type==="spell"&&!window.rbContre&&!playing.includes(k)&&!document.querySelector(".rbc-stage.rbc-side")){
       const ctr=counterOf(k);const pr=(async()=>{const label=ctr?"Contre":c.speed==="reaction"?"Réaction":"Sort";
         const p=reveal(s,k,label,true,"rbc-side");if(ctr)setTimeout(()=>{const x=document.createElement("div");x.className="rbc-x";x.innerHTML="<b>CONTRÉ</b>";layer().appendChild(x);sfx("shatter");
           // la croix part en même temps que la carte (avant : elle restait ~1,5 s de plus)
