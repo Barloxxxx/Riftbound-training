@@ -33,12 +33,12 @@
     for(const k of Object.keys(o)){ if(SKIP.has(k)) continue; const v=o[k]; if(typeof v==="string") o[k]=tr(v); else if(v&&typeof v==="object"&&typeof v!=="function") walk(v,depth+1); }
   };
   const ALL={META_GUIDES:typeof META_GUIDES!=="undefined"?META_GUIDES:null,META_RAW:typeof META_RAW!=="undefined"?META_RAW:null,
-    COMBOS:typeof COMBOS!=="undefined"?COMBOS:null,PUZZLES:typeof PUZZLES!=="undefined"?PUZZLES:null,SCENES:typeof SCENES!=="undefined"?SCENES:null,
-    LESSONS:typeof LESSONS!=="undefined"?LESSONS:null,GLOSSARY:typeof GLOSSARY!=="undefined"?GLOSSARY:null,DECK_SCENES:typeof DECK_SCENES!=="undefined"?DECK_SCENES:null,
+    COMBOS:typeof COMBOS!=="undefined"?COMBOS:null,PUZZLES:typeof PUZZLES!=="undefined"?PUZZLES:null,
+    GLOSSARY:typeof GLOSSARY!=="undefined"?GLOSSARY:null,DECK_SCENES:typeof DECK_SCENES!=="undefined"?DECK_SCENES:null,
     DSTEPS:typeof DSTEPS!=="undefined"?DSTEPS:null,DECKS:typeof DECKS!=="undefined"?DECKS:null,GUIDE:typeof GUIDE!=="undefined"?GUIDE:null,
     TS_TY:typeof TS_TY!=="undefined"?TS_TY:null,DOMFR:typeof DOMFR!=="undefined"?DOMFR:null};
   const G_=n=>ALL[n];
-  for(const n of ["META_GUIDES","META_RAW","COMBOS","PUZZLES","SCENES","LESSONS","GLOSSARY","DECK_SCENES","DSTEPS"]){ const o=G_(n); if(o) walk(o); }
+  for(const n of ["META_GUIDES","META_RAW","COMBOS","PUZZLES","GLOSSARY","DECK_SCENES","DSTEPS"]){ const o=G_(n); if(o) walk(o); }
   // decks : description, archétype, titre, source, adaptations (pas le nom)
   const DK=G_("DECKS"); if(DK) for(const d of Object.values(DK)) if(d) for(const f of ["style","arch","title","source","removed","legendName"]) if(typeof d[f]==="string") d[f]=tr(d[f]);
   // guide des termes : explication traduite, et le terme affiché en anglais (comme sur les cartes)

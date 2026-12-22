@@ -143,7 +143,7 @@ setInterval(()=>{
   if(st.say&&TUD.lastSay!==TUD.step+"|"+st.say()){TUD.lastSay=TUD.step+"|"+st.say();dBubble();return;}
   dHighlight();
 },450);
-(function(){const s=document.createElement("style");s.textContent=`body #tububble.deck,body.rb-modal-open:not(#rb-none) #tububble.deck{left:auto;right:14px;bottom:14px!important;top:auto!important;transform:none;width:min(380px,92vw)}
+(function(){const s=document.createElement("style");s.textContent=`body #tububble.deck,body.rb-modal-open:not(#rb-none) #tububble.deck{left:auto;right:14px;bottom:14px!important;top:auto!important;translate:none;width:min(380px,92vw)}
 #tububble.deck.shake{animation:none}
 .ts-bfc{border-radius:8px;overflow:hidden;border:1px solid #39406a;background:linear-gradient(180deg,#1f1a3d,#141a2e);box-shadow:0 6px 14px rgba(0,0,0,.45);display:flex;align-items:flex-end}
 .ts-bfc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ts-bfc b{position:relative;width:100%;padding:12px 6px 4px;font-size:10.5px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.85))}

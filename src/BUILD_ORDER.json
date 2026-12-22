@@ -111,5 +111,9 @@
   "legacy/lang_switch.js",
   "legacy/accueil_couleurs.js",
   "legacy/champ_bataille.js",
+  "legacy/equipements_caches.js",
+  "data/i18n_apprendre_en.js",
+  "legacy/apprendre.js",
+  "legacy/lecons.js",
   "legacy/landing.js"
 ]

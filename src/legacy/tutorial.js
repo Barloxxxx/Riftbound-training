@@ -91,172 +91,9 @@ function tsVs(id,x,y){return tsEl(id,"ts-vs",`<span class="me">Toi <b>0</b></spa
 function tsVsSet(id,a,b){tsT(id,`<span class="me">Toi <b>${a}</b></span><i>contre</i><span class="op"><b>${b}</b> Adv.</span>`);tsC(id,"bump");setTimeout(()=>tsC(id,"","bump"),500);}
 const tsLegURL=k=>typeof LEGEND_IMG!=="undefined"&&LEGEND_IMG[k]?imgURL(LEGEND_IMG[k]):null;
 
-const SCENES=[
- {id:"but",title:"Le but du jeu",
-  caps:["Deux joueurs, deux champs de bataille au milieu de la table.","Chacun a sa base (ses unités pas encore parties) et sa main de cartes.","On marque des points en prenant les champs de bataille (Conquête)…","…et en les gardant : chaque début de tour, chaque champ tenu rapporte 1 point.","Le premier à 8 points gagne la partie."],
-  build(){
-    const w=44;
-    tsZone("ob","Base adverse",210,6,300,80,"op");tsZone("bf1","Champ de bataille",40,98,300,140,"zbf");tsZone("bf2","Champ de bataille",380,98,300,140,"zbf");tsZone("mb","Ta base",210,250,300,84,"me");
-    tsScore("s1","Toi",0,22,292);tsScore("s2","Adv.",0,594,16,"op");
-    ["ob","mb"].forEach(k=>tsC(k,"dim"));
-    return [[300,0,()=>{tsC("bf1","glow");tsC("bf2","glow");}],
-      [2400,1,()=>{tsC("bf1","","glow");tsC("bf2","","glow");tsC("ob","","dim");tsC("mb","","dim");
-        tsCardAt("u1","s113","mb",0,2,{w,cls:"pop"});tsCardAt("u2","o232","mb",1,2,{w,cls:"pop"});tsCardAt("e1","s127","ob",0,1,{w,cls:"pop"});}],
-      [2600,2,()=>{tsArrowEl("u1","bf1");tsPut("u1","bf1",0,1,{w});}],
-      [900,null,()=>{tsC("bf1","mine");tsPopOn("bf1","+1 point : Conquête","gold",4);tsScoreSet("s1","Toi",1);}],
-      [1500,null,()=>{tsArrowEl("u2","bf2");tsPut("u2","bf2",0,1,{w});}],
-      [900,null,()=>{tsC("bf2","mine");tsPopOn("bf2","+1 point : Conquête","gold",4);tsScoreSet("s1","Toi",2);}],
-      [2000,3,()=>{tsC("bf1","glow");tsC("bf2","glow");tsPop("Tour suivant : +1 par champ tenu",360,170,"ctr btn");}],
-      [1200,null,()=>{tsPopOn("bf1","+1 : Tenir","gold",4);tsPopOn("bf2","+1 : Tenir","gold",4);tsScoreSet("s1","Toi",4);}],
-      [2400,4,()=>{tsC("bf1","","glow");tsC("bf2","","glow");let v=4;const it=setInterval(()=>{v++;tsScoreSet("s1","Toi",v);if(v>=8){clearInterval(it);tsC("s1","win");tsPop("Victoire !",360,160,"ctr big");}},380);TS.timers.push(it);}]];
-  }},
- {id:"tour",title:"Ton tour, phase par phase",
-  caps:["Réveil : tout ce qui était épuisé (couché) se redresse : unités et runes.","Début : chaque champ de bataille que tu contrôles te rapporte 1 point (« Tenir »).","Canalisation : tu poses 2 runes du dessus de ton paquet de runes (3 au tout premier tour du second joueur).","Pioche : tu pioches 1 carte.","Action : tu joues tes cartes et tu déplaces tes unités, dans l'ordre que tu veux.","Fin : tu cliques « Finir mon tour ». Les dégâts disparaissent, c'est à l'adversaire."],
-  build(){
-    const w=50;tsPhases(8);
-    tsZone("bf","Champ (à toi)",30,50,250,128,"zbf mine");tsZone("hz","Ta main",300,50,390,128,"me");
-    tsZone("mb","Ta base",30,196,250,128,"me");tsZone("rz","Tes runes",300,196,240,128,"me");
-    tsPile("rd","Paquet de runes",556,214,10,48);tsPile("dk","Deck",630,214,30,48);
-    tsScore("s","Toi",3,566,300);
-    tsCardAt("u0","o232","bf",0,1,{w,cls:"ex"});tsCardAt("u1","s113","mb",0,2,{w,gap:30,cls:"ex"});
-    tsRuneAt("r0","F","rz",0,4);tsRuneAt("r1","M","rz",1,4);tsC("r0","ex");tsC("r1","ex");
-    tsCardAt("c0","sentry","hz",0,3,{w});tsCardAt("c1","star","hz",1,3,{w});
-    return [[500,0,()=>{tsPhase(0);["u0","u1","r0","r1"].forEach((k,i)=>tsLater(i*200,()=>{tsC(k,"","ex");tsPopOn(k,"↻","good",-6);}));}],
-      [2700,1,()=>{tsPhase(1);tsC("bf","glow");tsPopOn("bf","+1 point : Tenir","gold",6);tsScoreSet("s","Toi",4);}],
-      [2700,2,()=>{tsPhase(2);tsC("bf","","glow");const p=tsXY("rd");["F","M"].forEach((d,i)=>{tsRune("r"+(2+i),d,p.x+6,p.y+8);tsC("r"+(2+i),"pop");tsLater(400+i*450,()=>{tsPut("r"+(2+i),"rz",2+i,4,{w:RW,gap:20});tsPileN("rd",9-i);});});}],
-      [2800,3,()=>{tsPhase(3);const p=tsXY("dk");tsBack("dr",p.x,p.y,w);tsPileN("dk",29);tsLater(450,()=>{tsPut("dr","hz",2,3,{w});tsC("dr","flip");});tsLater(950,()=>{tsDel("dr");tsCardAt("c2","darius","hz",2,3,{w,cls:"pop"});});}],
-      [2900,4,()=>{tsPhase(4);tsC("c0","lift glow");}],
-      [800,null,()=>{tsC("r0","ex");tsPopOn("r0","+1","good",-6);tsLater(300,()=>{tsC("r1","ex");tsPopOn("r1","+1","good",-6);});}],
-      [900,null,()=>{tsC("c0","ex","lift glow");tsPut("c0","mb",1,2,{w,gap:30});tsPopOn("mb","Watchful Sentry arrive dans ta base",'',6);tsPut("c1","hz",0,2,{w});tsPut("c2","hz",1,2,{w});}],
-      [1700,null,()=>{tsC("u1","sel");tsArrowEl("u1","bf");}],
-      [700,null,()=>{tsC("u1","ex","sel");tsPut("u0","bf",0,2,{w,gap:30});tsPut("u1","bf",1,2,{w,gap:30});tsPopOn("bf","Lucian rejoint Fiora (se déplacer l'épuise)",'',6);}],
-      [2600,5,()=>{tsPhase(5);tsPop("Finir mon tour ▶",600,96,"ctr btn long");}]];
-  }},
- {id:"runes",title:"Les runes : payer tes cartes",
-  caps:["Regarde le coin de la carte : le chiffre est le coût en énergie, de n'importe quelle couleur.","En dessous, les symboles colorés : les runes à recycler, qui doivent être de CETTE couleur.","Épuiser une rune (la coucher) donne 1 énergie. Elle se redressera à ton prochain tour.","Recycler une rune paie 1 symbole de sa couleur, mais elle repart sous ton paquet de runes.","Falling Star est payée : 2 énergie + 2 runes Furie à recycler."],
-  build(){
-    tsLens("L","star",30,30,160);
-    tsZone("rz","Tes runes",404,150,230,116,"me");for(let i=0;i<4;i++)tsRuneAt("r"+i,"F","rz",i,4,{w:40});
-    tsPile("rd","Paquet de runes",650,164,8,50);
-    tsPool("pool",404,66);
-    return [[600,0,()=>{tsRing("L","cost","Coût : <b>2 énergie</b>",{maxw:190});}],
-      [2800,1,()=>{tsRing("L","power","+ <b>2 runes Furie à recycler</b>",{cls:"red",maxw:190});}],
-      [2800,2,()=>{tsC("r0","glow");tsPop("Épuiser = coucher la rune",519,282,"ctr long");}],
-      [700,null,()=>{tsC("r0","ex","glow");tsPopOn("r0","+1 énergie","good",-8);tsPoolSet("pool",1);}],
-      [1100,null,()=>{tsC("r1","ex");tsPopOn("r1","+1 énergie","good",-8);tsPoolSet("pool",2,{},"✓ les 2 énergie sont payées");tsC("L","okc");}],
-      [2300,3,()=>{tsC("r2","glow lift");tsPop("Recycler = la remettre sous le paquet",519,282,"ctr long");}],
-      [900,null,()=>{const p=tsXY("rd");tsC("r2","under","glow lift");tsMv("r2",p.x+7,p.y+4);tsPopOn("r2","+1 Furie","red",-10);tsPoolSet("pool",2,{F:1});tsLater(700,()=>{tsDel("r2");tsPileN("rd",9);});}],
-      [1500,null,()=>{const p=tsXY("rd");tsC("r3","under");tsMv("r3",p.x+7,p.y+4);tsPopOn("r3","+1 Furie","red",-10);tsPoolSet("pool",2,{F:2},"✓ les runes aussi");tsLater(700,()=>{tsDel("r3");tsPileN("rd",10);});}],
-      [2000,4,()=>{tsRingsOff("L");tsC("L","cast");tsPop("✓ Payée !",110,120,"ctr big");tsPoolSet("pool",0,{},"2 runes couchées (prêtes au prochain tour), 2 parties sous le paquet");}]];
-  }},
- {id:"unite",title:"Jouer une unité",
-  caps:["Une unité : son coût en haut à gauche, sa Might (sa force) en haut à droite.","Tu paies, et elle arrive dans ta base épuisée (couchée) : elle ne peut pas bouger ce tour-ci.","À ton prochain tour, elle se redresse et peut partir au combat.","Le mot-clé Accelerate (ici sur Kai'Sa) : tu peux payer un supplément…","…et l'unité arrive prête : elle peut attaquer tout de suite !"],
-  build(){
-    const w=52;
-    tsZone("hz","Ta main",24,232,250,102,"me");tsCardAt("c0","o232","hz",0,2,{w});tsCardAt("c1","kaisa","hz",1,2,{w});
-    tsZone("rz","Tes runes",388,10,262,92,"me");["F","F","F","M","M","M"].forEach((d,i)=>tsRuneAt("r"+i,d,"rz",i,6,{w:30,gap:13}));
-    tsPile("rd","Paquet de runes",664,20,6,40);
-    tsZone("mb","Ta base",388,128,320,124,"me");
-    const ready=()=>{for(let i=0;i<6;i++)tsC("r"+i,"","ex");};
-    return [[500,0,()=>{tsC("c0","glow");tsLens("L","o232",36,14,140);tsLater(500,()=>{tsRing("L","cost","Coût : <b>4</b>");tsRing("L","might","Might : <b>4</b><br><small>sa force en combat</small>");});}],
-      [3400,1,()=>{tsLensOff("L");[0,1,2,3].forEach(i=>tsLater(i*220,()=>{tsC("r"+i,"ex");tsPopOn("r"+i,"+1","good",-6);}));}],
-      [1300,null,()=>{tsC("c0","","glow");tsPut("c0","mb",0,2,{w,gap:40});tsLater(700,()=>{tsC("c0","ex");tsPopOn("c0","Épuisée : ne bouge pas ce tour","",-14);});}],
-      [2800,2,()=>{tsPop("Tour suivant…",548,280,"ctr btn");ready();tsLater(500,()=>{tsC("c0","","ex");tsPopOn("c0","↻ prête","good",-14);});}],
-      [2700,3,()=>{tsC("c1","glow");tsLens("L","kaisa",36,14,140);tsLater(500,()=>{tsRing("L","cost","Coût : <b>4</b>");tsRing("L","accel","<b>Accelerate</b> : paie<br>+1 énergie +1 Furie<br>pour qu'elle arrive prête",{cls:"green"});});}],
-      [3600,4,()=>{tsLensOff("L");[0,1,3,4,5].forEach((i,j)=>tsLater(j*180,()=>{tsC("r"+i,"ex");tsPopOn("r"+i,"+1","good",-6);}));
-        tsLater(1000,()=>{const p=tsXY("rd");tsC("r2","under");tsMv("r2",p.x+5,p.y+4);tsPopOn("r2","+1 Furie","red",-8);tsLater(600,()=>{tsDel("r2");tsPileN("rd",7);});});}],
-      [2000,null,()=>{tsC("c1","","glow");tsPut("c1","mb",1,2,{w,gap:40});tsLater(700,()=>{tsC("c1","glow");tsPopOn("c1","Accelerate : prête tout de suite !","gold",-14);});}],
-      [2600,null,()=>{tsPop("Payé : 4 + 1 énergie, et 1 Furie (rune recyclée)",548,268,"ctr long");}]];
-  }},
- {id:"conq",title:"Se déplacer et conquérir",
-  caps:["Clique une unité prête (debout) dans ta base pour la sélectionner…","…puis « Envoyer la sélection ici » sur un champ. Se déplacer l'épuise.","Si le champ est libre, tu le prends : c'est une Conquête, +1 point.","Plus tard, une unité sur un champ peut revenir dans ta base (« Ramener en base »)."],
-  build(){
-    const w=56;
-    tsZone("bf","Champ du Nord",200,14,320,140,"zbf");tsZone("mb","Ta base",200,196,320,130,"me");
-    tsCardAt("u","s113","mb",0,2,{w,gap:40});tsCardAt("u2","s127","mb",1,2,{w,gap:40});tsScore("s","Toi",0,560,296);
-    return [[600,0,()=>{tsC("u","sel");tsPopOn("u","sélectionné","gold",-14);}],
-      [2400,1,()=>{tsArrowEl("u","bf");tsLater(300,()=>{tsC("u","","sel");tsPut("u","bf",0,1,{w});});tsLater(1000,()=>{tsC("u","ex");tsPopOn("u","épuisé par le déplacement","",-14);});}],
-      [2600,2,()=>{tsC("bf","mine glow");tsPopOn("bf","+1 point : Conquête","gold",6);tsScoreSet("s","Toi",1);}],
-      [2600,3,()=>{tsC("bf","","glow");tsPop("plus tard…",600,120,"ctr btn");tsLater(600,()=>{tsC("u","","ex");});tsLater(1100,()=>{tsArrowEl("u","mb");tsPut("u","mb",0,2,{w,gap:40});});}]];
-  }},
- {id:"combat",title:"Le combat",
-  caps:["Envoie une unité sur un champ occupé par l'ennemi : un combat commence.","Avant les dégâts, chacun peut jouer des sorts Action ou Réaction pour changer la Might.","Chaque camp inflige sa Might totale à l'autre. Une unité meurt si ses dégâts atteignent sa Might.","Si seuls tes attaquants survivent, tu conquiers le champ : +1 point.","Si c'est le défenseur qui survit, il garde le champ. À égalité (3 contre 3), les deux meurent."],
-  build(){
-    const w=56;
-    tsZone("bf","Champ du Sud (adverse)",190,8,340,196,"zbf op");tsZone("mb","Ta base",190,222,340,112,"me");
-    tsVs("vs",552,90);tsC("vs","dim");tsScore("s","Toi",5,566,296);
-    const ey=24, my=112;
-    tsCard("e","s113",332,ey,{w});tsCardAt("a","o232","mb",0,1,{w});
-    tsZone("hz","Ta main",20,222,150,112,"me");tsCardAt("sp","disc","hz",0,1,{w:50});tsC("sp","dim");
-    return [[600,0,()=>{tsArrowEl("a","bf");tsLater(300,()=>{tsMv("a",332,my);});tsLater(1100,()=>{tsC("bf","fight");tsC("vs","","dim");tsVsSet("vs",4,3);tsPopOn("bf","Combat !","bad",70);});}],
-      [2800,1,()=>{tsC("sp","","dim");tsLens("L","disc",20,30,124);tsLater(450,()=>tsRing("L","text","Réaction :<br><b>+2 Might</b> à une<br>unité alliée",{cls:"green",maxw:120}));}],
-      [2800,null,()=>{tsLensOff("L");tsDel("sp");tsBadge("a","6","up");tsPopOn("a","+2 Might","good",-14);tsVsSet("vs",6,3);}],
-      [2200,2,()=>{tsArrowEl("a","e","red");tsLater(500,()=>tsDmg("e",6));tsLater(900,()=>{tsArrowEl("e","a","red");});tsLater(1400,()=>{tsDmg("a",3);tsBadge("a","3 dégâts","dmgb","bl");});}],
-      [2600,null,()=>{tsPopOn("e","6 dégâts ≥ 3 : détruit","bad",-14);tsC("e","dead");tsPopOn("a","3 dégâts < 6 : survit","good",tsH(w)+18);}],
-      [2600,3,()=>{tsC("bf","mine","fight op");tsMv("a",332,64);tsBadge("a","",null,"bl");tsPopOn("bf","+1 point : Conquête","gold",6);tsScoreSet("s","Toi",6);}],
-      [2800,4,()=>{tsBadge("a","");tsC("bf","op fight","mine");tsMv("a",332,my);tsCard("e2","s127",332,ey,{w,cls:"pop"});tsVsSet("vs",4,6);tsPop("Autre combat : Fiora 4 contre Master Bingwen 6",360,212,"ctr long");}],
-      [2300,null,()=>{tsDmg("e2",4);tsDmg("a",6);tsLater(700,()=>{tsC("a","dead");tsPopOn("e2","4 < 6 : Bingwen tient","bad",-14);tsC("bf","","fight");});}]];
-  }},
- {id:"tenir",title:"Tenir et le 8ᵉ point",
-  caps:["Au début de chacun de tes tours, chaque champ que tu contrôles rapporte 1 point : c'est « Tenir ».","Tenir deux champs, c'est 2 points par tour : l'adversaire doit venir te déloger.","À 7 points, une Conquête ne donne le 8ᵉ point que si tu as déjà marqué sur TOUS les champs ce tour-ci.","Sinon tu pioches juste une carte. Le plus simple : tenir un champ, puis conquérir l'autre."],
-  build(){
-    const w=52;
-    tsZone("bf1","Nord (à toi)",40,36,290,140,"zbf mine");tsZone("bf2","Sud",390,36,290,140,"zbf");tsZone("mb","Ta base",390,196,290,130,"me");
-    tsCardAt("u","s113","bf1",0,1,{w});tsCardAt("u2","o232","mb",0,1,{w});tsScore("s","Toi",5,40,294);
-    tsEl("ph","ts-ph on wide","Début de ton tour",120,200);
-    return [[700,0,()=>{tsC("bf1","glow");tsPopOn("bf1","+1 : Tenir","gold",6);tsScoreSet("s","Toi",6);}],
-      [2800,1,()=>{tsC("bf1","","glow");tsArrowEl("u2","bf2");tsPut("u2","bf2",0,1,{w});tsLater(700,()=>{tsC("bf2","mine");tsScoreSet("s","Toi",7);tsPopOn("bf2","+1 : Conquête","gold",6);});}],
-      [2800,2,()=>{tsC("bf2","","mine");tsPut("u2","mb",0,1,{w});tsT("ph","Le tour suivant, à 7 points…");tsPopOn("bf2","L'adversaire a repris le Sud","bad",6);}],
-      [3000,3,()=>{tsC("bf1","glow");tsPopOn("bf1","Nord : +1 (Tenir) ✓ déjà marqué","gold",6);tsLater(1200,()=>{tsC("bf1","","glow");tsArrowEl("u2","bf2");tsPut("u2","bf2",0,1,{w});});tsLater(2000,()=>{tsC("bf2","mine");tsPopOn("bf2","Sud conquis : 8ᵉ point !","gold",6);tsScoreSet("s","Toi",8);tsC("s","win");});}]];
-  }},
- {id:"sorts",title:"Les sorts et leur vitesse",
-  caps:["Sort normal : seulement pendant ton tour, hors combat.","Action : aussi pendant un combat, même celui de l'adversaire.","Réaction : n'importe quand, même pendant le tour adverse ou en réponse à son sort.","Contre (ex. Defy) : annule un sort adverse. Le simulateur te le propose automatiquement."],
-  build(){
-    const rows=[["star","Sort normal","n"],["punch","Action","a"],["disc","Réaction","r"],["defy","Contre","c"]];
-    rows.forEach(([k,lab,cls],i)=>{tsCard("c"+i,k,24,6+i*83,{w:52});tsC("c"+i,"dim");tsEl("l"+i,"ts-lab "+cls,lab,90,34+i*83);tsC("l"+i,"dim");});
-    tsEl("tl","ts-time",`<span>Ton tour</span><span>Combat</span><span>Tour adverse</span>`,300,6);
-    rows.forEach((_,i)=>tsEl("b"+i,"ts-bar","",300,40+i*83,"width:0px"));
-    const grow=(i,w)=>{const e=tsE("b"+i);if(e)e.style.width=w+"px";};
-    const on=i=>{for(let j=0;j<4;j++){tsC("c"+j,j===i?"glow":"",j===i?"dim":"glow");tsC("l"+j,"",j===i?"dim":"");}};
-    return [[500,0,()=>{on(0);grow(0,128);}],[2600,1,()=>{on(1);grow(1,256);}],[2600,2,()=>{on(2);grow(2,384);}],
-      [2600,3,()=>{on(3);grow(3,384);tsLater(700,()=>tsPop("Sort adverse contré !",492,312,"ctr bad"));}]];
-  }},
- {id:"legende",title:"Ta Légende et ton champion",
-  caps:["Ta Légende est posée à côté de toi dès le début : elle a une capacité spéciale, souvent une fois par tour.","Ton champion attend dans sa zone : tu peux le jouer comme une unité quand tu veux.","Exemple : Kai'Sa (Légende) donne +1 rune recyclée de n'importe quelle couleur pour payer un sort.","Ton deck est construit autour d'eux : leurs couleurs fixent les cartes que tu peux jouer."],
-  build(){
-    tsPic("leg",tsLegURL("kaisa"),"Kai'Sa (Légende)",40,20,118);
-    tsCard("ch","kaisa",210,20,{w:118});
-    tsZone("mb","Ta base",400,200,290,124,"me");
-    tsCard("sp","star",560,24,{w:72});tsC("sp","dim");
-    return [[500,0,()=>{tsC("leg","glow");tsPopOn("leg","Ta Légende","gold",-14);}],
-      [2600,1,()=>{tsC("leg","","glow");tsC("ch","glow");tsPopOn("ch","Ton champion","gold",-14);}],
-      [1900,null,()=>{tsC("ch","","glow");tsArrowEl("ch","mb");tsLater(300,()=>{const p=tsSlot("mb",0,1,{w:58});tsMv("ch",p.x,p.y);const e=tsE("ch");if(e){e.style.width="58px";e.style.height=tsH(58)+"px";e.style.fontSize="9.5px";}});}],
-      [2400,2,()=>{tsC("leg","glow");tsC("sp","glow","dim");tsArrowEl("leg","sp","gold");tsLater(600,()=>tsPopOn("sp","+1 rune recyclée (n'importe quelle couleur)","red",-14));}],
-      [3000,3,()=>{tsC("leg","","glow");tsC("sp","","glow");tsPop("Couleurs du deck = couleurs de la Légende",360,170,"ctr gold long");}]];
-  }},
- {id:"cachees",title:"Les cartes cachées (Hidden)",
-  caps:["Certaines cartes ont « Hidden » : tu peux les poser face cachée sur un champ que tu contrôles, pour 1 rune à recycler.","L'adversaire ne sait pas ce que c'est : c'est un piège.","À partir de ton prochain tour, tu peux la révéler gratuitement, même pendant son tour (en réaction).","Attention : si tu perds le champ, la carte cachée est perdue."],
-  build(){
-    const w=56;
-    tsZone("bf","Nord (à toi)",250,16,300,170,"zbf mine");tsCard("u","s113",290,66,{w});
-    tsZone("hz","Ta main",250,214,300,116,"me");tsCardAt("c","switch","hz",0,1,{w});
-    tsZone("ob","Base adverse",570,16,140,130,"op");tsCardAt("e","s127","ob",0,1,{w});
-    return [[600,0,()=>{tsLens("L","switch",20,30,130);tsLater(450,()=>tsRing("L","text","<b>Hidden</b>",{cls:"green"}));}],
-      [2200,null,()=>{tsLensOff("L");tsArrowEl("c","bf");tsLater(300,()=>{tsMv("c",450,66);});tsLater(900,()=>{tsC("c","facedown");tsPopOn("c","posée face cachée","",-14);});}],
-      [2400,1,()=>{tsArrowEl("e","bf","red");tsLater(300,()=>tsMv("e",450,66));tsLater(300,()=>tsMv("c",370,66));tsPopOn("bf","L'adversaire attaque…","bad",150);}],
-      [2600,2,()=>{tsC("c","","facedown");tsC("c","glow");tsPopOn("c","Révélée gratuitement !","gold",-14);}],
-      [2800,3,()=>{tsC("c","","glow");tsC("bf","","mine");tsC("bf","op");tsC("c","dead");tsPopOn("bf","Champ perdu : la carte cachée aussi","bad",150);}]];
-  }},
- {id:"recap",title:"Récap : à ton tour, tu peux…",
-  caps:["Jouer des unités, des équipements et des sorts en payant avec tes runes.","Déplacer tes unités prêtes de ta base vers un champ de bataille (conquérir ou attaquer).","Ramener des unités d'un champ vers ta base.","Utiliser ta Légende, poser une carte cachée sur un champ à toi.","Puis « Finir mon tour ». Et pendant le tour adverse : réagir avec tes sorts Action/Réaction !"],
-  build(){
-    const it=["Jouer des cartes","→ Déplacer / attaquer","↩ Revenir en base","Légende, cacher","▶▶ Finir mon tour"];
-    it.forEach((t,i)=>{tsEl("i"+i,"ts-check",t,210,16+i*62);tsC("i"+i,"dim");});
-    return it.map((_,i)=>[i?2300:500,i,()=>{tsC("i"+i,"on","dim");tsPop("✓",186,28+i*62,"good");}]);
-  }}
-];
-let TS_IDX=0, TS_STEP=-1, TS_SET="regles";
-const tsList=()=>TS_SET==="deck"?DECK_SCENES:SCENES;
+// les règles en animation sont dans apprendre.js ; ce lecteur ne sert plus qu'à « Construire un deck » (deck_tuto.js)
+let TS_IDX=0, TS_STEP=-1;
+const tsList=()=>DECK_SCENES;
 function playScene(){
   tsClear(); const sc=tsList()[TS_IDX]; TS_STEP=-1;
   const steps=sc.build()||[]; let t=0;
@@ -265,8 +102,8 @@ function playScene(){
   TS.timers.push(setTimeout(()=>{document.querySelectorAll(".tscap").forEach(c=>{c.classList.remove("on");c.classList.add("done");});const n=$("tsnext");if(n)n.classList.add("pulse");},t+1800));
   TU.seen=TU.seen||{}; TU.seen[sc.id]=1; tuSave();
 }
-function showRulesAnim(i,set){
-  if(set)TS_SET=set; const SC=tsList();
+function showRulesAnim(i){
+  const SC=tsList();
   TS_IDX=Math.max(0,Math.min(SC.length-1,i||0));
   const sc=SC[TS_IDX];
   openModal(`<div class="tstop"><h2 style="margin:0">${sc.title}</h2><span class="sum">${TS_IDX+1}/${SC.length}</span></div>
@@ -274,7 +111,7 @@ function showRulesAnim(i,set){
     <div class="tswrap"><div class="tsstage" id="tsstage"></div></div>
     <ol class="tscaps">${sc.caps.map(c=>`<li class="tscap">${c}</li>`).join("")}</ol>
     <div class="b3row"><button class="btn" id="tsprev" ${TS_IDX?"":"disabled"}>◀ Précédent</button><button class="btn" id="tsreplay">↻ Rejouer</button>
-     ${TS_IDX<SC.length-1?`<button class="btn primary" id="tsnext">Suivant : ${SC[TS_IDX+1].title} ▶</button>`:`<button class="btn primary" id="tsend">${TS_SET==="deck"?"✓ Terminé : construire mon deck guidé":"✓ Terminé : passer aux leçons"}</button>`}
+     ${TS_IDX<SC.length-1?`<button class="btn primary" id="tsnext">Suivant : ${SC[TS_IDX+1].title} ▶</button>`:`<button class="btn primary" id="tsend">✓ Terminé : construire mon deck guidé</button>`}
      <button class="btn" id="tsclose">Fermer</button></div>`);
   $("mbox").classList.add("wide");
   TS.stage=$("tsstage");
@@ -285,7 +122,7 @@ function showRulesAnim(i,set){
   $("tsprev").onclick=()=>showRulesAnim(TS_IDX-1);
   $("tsreplay").onclick=playScene;
   if($("tsnext")) $("tsnext").onclick=()=>showRulesAnim(TS_IDX+1);
-  if($("tsend")) $("tsend").onclick=()=>{tsClear();if(TS_SET==="deck"){TU.danim=1;tuSave();startDeckLesson();}else{TU.anim=1;tuSave();showTutoHub();}};
+  if($("tsend")) $("tsend").onclick=()=>{tsClear();TU.danim=1;tuSave();startDeckLesson();};
   $("tsclose").onclick=()=>{tsClear();closeModal();};
 }
 
@@ -296,40 +133,7 @@ const uOn=(b,k,w="P")=>G.bfs[b].units.some(u=>u.k===k&&u.owner===w);
 const inBase=k=>G.P.base.some(u=>u.k===k);
 const handEl=k=>[...document.querySelectorAll("#hand .hcard")][G.P.hand.indexOf(k)];
 const unitEl=k=>{const u=G.P.base.find(x=>x.k===k);return u&&document.querySelector(`[data-u="${u.uid}"]`);};
-const LESSONS=[
- {id:"l1",title:"Découvrir le plateau",desc:"Une visite guidée de l'écran de jeu.",
-  setup:{score:[0,0],bfs:[{name:"Champ du Nord",ctrl:null,units:[]},{name:"Champ du Sud",ctrl:"O",units:[["O","v118"]]}],base:["s113"],hand:["o232","s127","disc"],runes:["Or","Or","Or"],oBase:["s176"],oRunes:2,oHand:3},
-  steps:[
-   {say:"Bienvenue ! Voici le plateau. <b>Le but : être le premier à 8 points.</b> Les scores sont ici.",target:".scores"},
-   {say:"Au milieu, les <b>deux champs de bataille</b>. Tu marques des points en les prenant et en les gardant. Le Sud est contrôlé par l'adversaire : ses Horns of the Dragon le gardent.",target:"#bfs"},
-   {say:"En haut, le camp de l'<b>adversaire</b> : sa base, ses runes, sa Légende. Tu ne vois pas sa main, seulement le nombre de cartes.",target:".board>.zone:first-of-type"},
-   {say:"En bas, <b>ta base</b> : tes unités qui ne sont pas encore parties au combat. Lucian y attend.",target:"#pbase"},
-   {say:"Tes <b>runes</b> : elles servent à payer tes cartes. Tu en as 3, toutes prêtes.",target:"#prunes"},
-   {say:"<b>Ta main</b> : les cartes que tu peux jouer. Le chiffre en haut à gauche est le coût en énergie ; pour une unité, le chiffre à droite est sa Might (sa force). <b>Survole une carte</b> pour la voir en grand avec son texte en français (sur téléphone : appui long).",target:"#hand"},
-   {say:"Cette <b>barre</b> te dit ce qui se passe et ce que tu peux faire. Là, c'est à toi : tu peux jouer tes cartes et déplacer tes unités.",target:"#phasebar"},
-   {say:"Quand tu as fini, tu cliques <b>« Finir mon tour »</b>. Tu peux aussi <b>annuler</b> ta dernière action si tu t'es trompé. C'est tout pour la visite !",target:"#endturn"}]},
- {id:"l2",title:"Les runes et ta première unité",desc:"Payer avec tes runes, jouer une unité, comprendre « épuisée ».",
-  setup:{score:[0,0],bfs:[{name:"Champ du Nord",ctrl:null,units:[]},{name:"Champ du Sud",ctrl:null,units:[]}],base:[],hand:["s113","o232"],runes:["Or","Or","Or"],runeDeck:["Or","Or","Or","Or"],deck:["s127","disc","s113","o232"]},
-  steps:[
-   {say:"Tu as <b>3 runes</b>. Chaque rune <b>épuisée</b> (couchée) donne 1 énergie. <b>Lucian, Merciless</b> coûte 3 : parfait.",target:"#prunes"},
-   {say:"<b>Clique sur Lucian</b> dans ta main.",target:()=>handEl("s113"),allow:["card:s113"],check:()=>inBase("s113")||!!$("payOk")||!!document.querySelector("#mbox [data-opt]")},
-   {say:"Choisis <b>Jouer</b> si on te le demande, puis <b>clique tes 3 runes</b> pour les épuiser (ou « Remplir automatiquement ») et valide avec <b>Payer</b>.",target:()=>$("payOk")?document.querySelector(".payrunes")||$("payOk"):document.querySelector("#mbox [data-opt]"),allow:[],check:()=>inBase("s113")},
-   {say:"Lucian est dans ta base. Il est <b>épuisé</b> (couché, grisé) : une unité qui vient d'arriver <b>ne peut pas bouger ce tour-ci</b>. Tes runes sont épuisées aussi.",target:"#pbase"},
-   {say:"Fiora coûte 4 : plus assez d'énergie. <b>Clique « Finir mon tour »</b>. L'adversaire n'a rien à jouer dans cette leçon, ce sera vite à toi.",target:"#endturn",endTurn:true,allow:[],check:()=>G.active==="P"&&G.phase==="action"&&G.P.turns>=5},
-   {say:"Nouveau tour ! Regarde : tes runes se sont <b>redressées</b>, tu as <b>canalisé 2 nouvelles runes</b> (5 en tout) et <b>pioché une carte</b>. Lucian est prêt.",target:"#prunes"},
-   {say:"Maintenant <b>joue Fiora, Victorious</b> (4 énergie).",target:()=>handEl("o232"),allow:["card:o232"],check:()=>inBase("o232")}]},
- {id:"l3",title:"Conquérir et tenir",desc:"Déplacer tes unités, prendre un champ, marquer en le gardant.",
-  setup:{score:[0,0],bfs:[{name:"Champ du Nord",ctrl:null,units:[]},{name:"Champ du Sud",ctrl:null,units:[]}],base:["s113","s127"],hand:[],runes:["Or","Or"],runeDeck:["Or","Or","Or","Or"],deck:["o232","disc","s113","s127"]},
-  steps:[
-   {say:"Tes deux unités sont <b>prêtes</b> (debout). Les deux champs sont <b>libres</b>.",target:"#pbase"},
-   {say:"<b>Clique sur Lucian</b> pour le sélectionner (il se surligne).",target:()=>unitEl("s113"),allow:["unit:s113"],check:()=>[...G.sel].some(id=>{const L=locate(id);return L&&L.u.k==="s113";})},
-   {say:"Sur le <b>Champ du Nord</b>, clique <b>« Envoyer la sélection ici »</b>.",target:'[data-dest="0"]',allow:["move:0","unit:s113"],check:()=>uOn(0,"s113")},
-   {say:"Le Nord est à toi : <b>+1 point</b>, c'est une <b>Conquête</b>. Normalement, se déplacer <b>épuise</b> l'unité… mais Lucian se redresse : son effet dit « la première fois que je conquiers à chaque tour, redresse-moi ». <b>Lis toujours le texte de tes cartes !</b>",target:".scores"},
-   {say:"Toujours pendant ce tour, prenons aussi le Sud. <b>Clique sur Master Bingwen</b> dans ta base pour le sélectionner.",target:()=>unitEl("s127"),allow:["unit:s127"],check:()=>[...G.sel].some(id=>{const L=locate(id);return L&&L.u.k==="s127";})},
-   {say:"Sur le <b>Champ du Sud</b>, clique <b>« Envoyer la sélection ici »</b>.",target:'[data-dest="1"]',allow:["move:1","unit:s127"],check:()=>uOn(1,"s127")},
-   {say:"Le Sud est à toi aussi : <b>2 points</b> ! Et ce n'est pas fini : <b>au début de chacun de tes tours, chaque champ que tu contrôles rapporte 1 point</b> (« Tenir »). <b>Finis ton tour</b> pour le voir.",target:"#endturn",endTurn:true,allow:[],check:()=>G.active==="P"&&G.phase==="action"&&G.P.score>=4},
-   {say:"<b>+2 points</b> en tenant tes deux champs : tu es à 4. Garder un champ, c'est marquer à chaque tour. L'adversaire devra venir te déloger… ce qu'on verra dans la leçon sur le combat !",target:".scores"}]}
-];
+const LESSONS=[]; // remplies par lecons.js
 // --- Pendant une leçon, seules les actions demandées par la bulle sont possibles
 function tuAllowed(tok){
   if(!TUL||!G||!G.tuto||G.active!=="P") return true;
@@ -413,18 +217,7 @@ function tuAdvance(manual){
   if(TUL.step>=L.steps.length-1){tuDone();return;}
   TUL.step++; tuBubble();
 }
-function tuDone(){
-  const i=TUL.i, L=LESSONS[i]; TU.les=TU.les||{}; TU.les[L.id]=1; tuSave();
-  TUL=null; if(G){G.tuto=false;G.over=true;G.shownEnd=true;G.replayed=true;} tuBubble();
-  const next=LESSONS[i+1];
-  openModal(`<h2>✓ Leçon terminée : ${L.title}</h2><p>${next?`Prochaine leçon : <b>${next.title}</b> — ${next.desc}`:"Tu as fait toutes les leçons disponibles. Lance une vraie partie contre le bot Facile pour t'entraîner !"}</p>
-    <div class="b3row">${next?`<button class="btn primary" id="tunx">Leçon suivante ▶</button>`:`<button class="btn primary" id="tuplay">Jouer contre le bot Facile</button>`}<button class="btn" id="tuhome">Retour à l'accueil</button><button class="btn" id="tuhub">Autres leçons</button></div>`);
-  window.__tuEnd=true; // fermer cette fenêtre, quelle que soit la façon, ramène à l'accueil : la partie d'exemple ne continue pas
-  $("tuhome").onclick=()=>{closeModal();};
-  if($("tunx")) $("tunx").onclick=()=>{window.__tuEnd=false;closeModal();startLesson(i+1);};
-  if($("tuplay")) $("tuplay").onclick=()=>{window.__tuEnd=false;closeModal();if(typeof setAILevel==="function")setAILevel(1);showDeckPicker();};
-  $("tuhub").onclick=()=>{window.__tuEnd=false;showTutoHub();};
-}
+function tuDone(){} // fin de leçon : lecons.js
 // vérification des étapes : à chaque rendu et régulièrement (pendant un paiement, rien n'est redessiné)
 function tuCheck(){
   if(!TUL||!G||!G.tuto) return false; const st=LESSONS[TUL.i].steps[TUL.step];
@@ -458,24 +251,7 @@ VIEW.layer("newGame",{id:"tutorial:456",order:90,file:"legacy/tutorial.js",note:
 // ---------------------------------------------------------------------
 // 3. Accueil du didacticiel, première visite, carte d'accueil
 // ---------------------------------------------------------------------
-function showTutoHub(){
-  const nL=LESSONS.filter(l=>TU.les&&TU.les[l.id]).length, nS=SCENES.filter(s=>TU.seen&&TU.seen[s.id]).length;
-  openModal(`<h2>Apprendre à jouer</h2>
-    <p class="sum">Nouveau sur Riftbound ? Commence par les règles en animation (10 minutes), puis fais les leçons sur le vrai plateau.</p>
-    <div class="tuhub">
-     <button class="tucard" id="tuanim"><span class="tuico"></span><b>Les règles en animation</b><span class="sum">${SCENES.length} chapitres courts, pas à pas : le but, ton tour, les runes, le combat, les points…</span><span class="tuprog">${nS}/${SCENES.length} vus</span></button>
-     <div class="tucard nob"><span class="tuico"></span><b>Leçons interactives</b><span class="sum">Tu joues pour de vrai, une bulle te guide.</span>
-      <div class="tulist">${LESSONS.map((l,i)=>`<button class="tuitem ${TU.les&&TU.les[l.id]?"done":""}" data-tul="${i}"><b>${TU.les&&TU.les[l.id]?"✓":(i+1)+"."} ${l.title}</b><span class="sum">${l.desc}</span></button>`).join("")}
-       <div class="tuitem soon"><b>Bientôt :</b><span class="sum">combat, sorts et réactions, Légende et champion, cartes cachées, première vraie partie.</span></div></div>
-      <span class="tuprog">${nL}/${LESSONS.length} terminées</span></div>
-    </div>
-    <div class="b3row" style="margin-top:10px"><button class="btn" id="tugloss">Guide des termes</button><button class="btn" id="tuclose">Fermer</button></div>`);
-  $("mbox").classList.add("wide");
-  $("tuanim").onclick=()=>{const f=SCENES.findIndex(s=>!(TU.seen&&TU.seen[s.id]));showRulesAnim(f>=0?f:0,"regles");};
-  document.querySelectorAll("[data-tul]").forEach(b=>b.onclick=()=>{closeModal();startLesson(+b.dataset.tul);});
-  $("tugloss").onclick=showGlossary;
-  $("tuclose").onclick=()=>closeModal();
-}
+function showTutoHub(){} // le parcours : lecons.js
 const GLOSSARY=[["Might","La force d'une unité : les dégâts qu'elle inflige et ceux qu'elle encaisse avant de mourir."],["Épuisée / prête","Une carte couchée et grisée est épuisée : une unité ne peut plus bouger, une rune ne peut plus donner d'énergie. Tout se redresse au début de ton tour."],["Énergie","Ce qu'on obtient en épuisant une rune. Le chiffre en haut à gauche d'une carte."],["Recycler","Renvoyer une rune sous ton paquet de runes : elle donne 1 énergie et paie 1 symbole de sa couleur. Certaines cartes demandent des runes à recycler en plus de l'énergie."],["Canaliser","Poser de nouvelles runes depuis ton paquet de runes (2 par tour)."],["Conquête","Prendre le contrôle d'un champ de bataille : 1 point."],["Tenir (Hold)","Contrôler un champ au début de ton tour : 1 point."],["Combat","Quand des unités ennemies se retrouvent sur le même champ. Chaque camp inflige sa Might totale."],["Tank","Une unité Tank doit recevoir les dégâts en premier."],["Assault","Bonus de Might quand l'unité attaque."],["Accelerate","Payer un coût en plus pour que l'unité arrive prête."],["Ambush","Unité qu'on peut jouer pendant un combat, directement sur le champ."],["Hidden","Carte qu'on peut poser face cachée sur un champ à soi, puis révéler gratuitement plus tard."],["Deflect","Les sorts qui ciblent cette unité coûtent plus cher."],["Légende","Ta carte de base, avec une capacité spéciale. Elle fixe les couleurs de ton deck."],["Champion","Une unité spéciale liée à ta Légende, jouable depuis sa zone."],["Action / Réaction","Vitesses de sort : jouables aussi pendant les combats, même au tour adverse."],["Sideboard","Cartes de réserve échangées 1 pour 1 entre les manches d'un BO3."]];
 function showGlossary(){
   openModal(`<h2>Guide des termes</h2><div class="tugl">${GLOSSARY.map(([k,v])=>`<div><b>${k}</b><span>${v}</span></div>`).join("")}</div><div class="b3row"><button class="btn" id="tuglb">◀ Didacticiel</button><button class="btn" id="tuglc">Fermer</button></div>`);
@@ -491,8 +267,8 @@ setTimeout(()=>{try{
   if(TU.welcomed||(typeof G!=="undefined"&&G)||q.get("partie")||q.get("rejeu")||q.get("regarder")||(p.history&&p.history.length)) return;
   TU.welcomed=1; tuSave();
   openModal(`<h2>Bienvenue sur Riftbound Training !</h2><p>Tu découvres le jeu ? En quelques minutes, on t'explique tout, en animation puis sur le vrai plateau.</p>
-    <div class="b3row"><button class="btn primary" id="tuw1">Apprendre à jouer</button><button class="btn" id="tuw2">Je connais déjà le jeu</button></div><p class="sum">Tu retrouveras le didacticiel à tout moment sur l'accueil.</p>`);
-  $("tuw1").onclick=showTutoHub; $("tuw2").onclick=()=>closeModal();
+    <div class="b3row"><button class="btn primary" id="tuw1">Apprendre à jouer</button><button class="btn" id="tuw3">${tl("Partie guidée contre le bot Facile","Guided game against the Easy bot")}</button><button class="btn" id="tuw2">Je connais déjà le jeu</button></div><p class="sum">Tu retrouveras le didacticiel à tout moment sur l'accueil.</p>`);
+  $("tuw1").onclick=()=>showTutoHub(); $("tuw3").onclick=()=>startLesson(LESSONS.length-1); $("tuw2").onclick=()=>closeModal();
 }catch(e){}},1200);
 
 (function(){const s=document.createElement("style");s.textContent=`
@@ -572,13 +348,13 @@ setTimeout(()=>{try{
 .tulist{display:flex;flex-direction:column;gap:5px}.tuitem{display:flex;flex-direction:column;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;color:var(--ink);font:inherit;cursor:pointer}.tuitem:hover{border-color:var(--gold)}.tuitem.done{border-color:var(--good)}.tuitem.soon{opacity:.6;cursor:default}
 .tugl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;max-height:60vh;overflow:auto}@media(max-width:700px){.tugl{grid-template-columns:1fr}}.tugl div{display:flex;flex-direction:column;padding:5px 0;border-bottom:1px solid var(--line)}.tugl span{font-size:13px;color:#c9cade}
 body.rb-modal-open:not(#rb-none) #tububble,#tububble.tutop{top:10px;bottom:auto!important}
-#tububble{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:42;width:min(560px,94vw);background:linear-gradient(160deg,#2b2140,#171b2c);border:2px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:fxcardin .35s}
+#tububble{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:42;width:min(560px,94vw);background:linear-gradient(160deg,#2b2140,#171b2c);border:2px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:fxcardin .35s}
 #tububble .tuh{display:flex;justify-content:space-between;font-size:12px;color:var(--gold);margin-bottom:4px}#tububble .tut{font-size:15px;line-height:1.4}#tububble .tub{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}#tububble .tub .sum{flex:1;width:auto}
 @media(max-width:700px){#tububble{bottom:74px}#tububble .tut{font-size:14px}}
 #tuspot{position:fixed;z-index:40;pointer-events:none;border-radius:14px;box-shadow:0 0 0 200vmax rgba(5,6,14,.68);opacity:0;transition:opacity .35s,left .35s cubic-bezier(.3,.8,.3,1),top .35s cubic-bezier(.3,.8,.3,1),width .35s,height .35s}
 #tuspot.on{opacity:1}#tuspot::after{content:"";position:absolute;inset:0;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 24px rgba(216,178,90,.55) inset,0 0 24px rgba(216,178,90,.55);animation:tuhl 1.6s infinite}
 .tuhl{position:relative;outline:3px solid var(--gold)!important;outline-offset:3px;border-radius:10px;animation:tuhl 1.2s infinite;z-index:3}
-#tububble.shake{animation:tushake .4s}@keyframes tushake{25%{transform:translateX(calc(-50% - 8px))}75%{transform:translateX(calc(-50% + 8px))}}
+#tububble.shake{animation:tushake .4s}@keyframes tushake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 @keyframes tuhl{50%{outline-color:rgba(216,178,90,.25);box-shadow:0 0 24px rgba(216,178,90,.6)}}
 .hcardx.tuhome{border-color:var(--gold);background:linear-gradient(160deg,#3a2d10,#1b1838)}`;document.head.appendChild(s);})();
 try{const h=$("home");if(h&&getComputedStyle(h).display!=="none")drawHome();}catch(e){}

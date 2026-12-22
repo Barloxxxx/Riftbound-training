@@ -32,7 +32,7 @@ function I18N_LOG_EN(src){
     S.rules=[
       R(`— Tour ${N} : à (toi|l'adversaire) —`,(m,n,w)=>`— Turn ${n}: ${w==="toi"?"you":"opponent"} —`),
       R(`Niveau du bot : ${X}\\.`,(m,l)=>`Bot level: ${({Facile:"Easy",Normal:"Normal",Difficile:"Hard",Expert:"Expert"})[l]||l}.`),
-      R(`Partie : ${X} \\(toi\\) contre ${X}\\. Champs : ${X} \\(à toi\\) et ${X}\\. (Tu commences|L'adversaire commence)\\.`,(m,a,b,f1,f2,w)=>`Game: ${a} (you) vs ${b}. Battlefields: ${f1} (yours) and ${f2}. ${/^Tu/.test(w)?"You go first":"The opponent goes first"}.`),
+      R(`Partie : ${X} \\(toi\\) contre ${X}\\. Champs : ${X} \\(à toi\\) et ${X}\\.(?: (Tu commences|L'adversaire commence)\\.)?`,(m,a,b,f1,f2,w)=>`Game: ${a} (you) vs ${b}. Battlefields: ${f1} (yours) and ${f2}.${w?/^Tu/.test(w)?" You go first.":" The opponent goes first.":""}`),
       R(`Combat sur ${X} ! (L'adversaire attaque|Tu attaques)\\.`,(m,b,w)=>`Combat at ${b}! ${/^Tu/.test(w)?"You attack":"The opponent attacks"}.`),
       R(`Combat : attaquants ${N} Might contre défenseurs ${N} Might\\.`,(m,a,d)=>`Combat: attackers ${a} Might vs defenders ${d} Might.`),
       R(`Showdown sur ${X} : (l'adversaire va|tu vas) conquérir, chacun peut encore jouer des cartes Action ou Réaction\\.`,(m,b,w)=>`Showdown at ${b}: ${/^tu/i.test(w)?"you are":"the opponent is"} about to conquer; both players can still play Action or Reaction cards.`),

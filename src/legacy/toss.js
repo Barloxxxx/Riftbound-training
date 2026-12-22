@@ -5,7 +5,7 @@
 function tossOn(){try{return APP_RUNTIME.storage.getItem("rb_toss")!=="0";}catch(e){return true;}}
 function showToss(){
   const skip=!G||G.forcedFirst||(typeof NET!=="undefined"&&NET.on)||G.P.deckKey==="train"||G.O.deckKey==="train"||(typeof SIM!=="undefined"&&SIM)||!tossOn();
-  if(skip){showMulligan();return;}
+  if(skip){if(G&&!(typeof SIM!=="undefined"&&SIM)){log(G.first==="P"?"Tu commences.":"L'adversaire commence.");render();}showMulligan();return;}
   const bfImg=k=>{try{const u=imgURL(BF_IMG[k]);return u&&!(typeof IMG_FAIL!=="undefined"&&IMG_FAIL.has(u))?u:null;}catch(e){return null;}};
   const B=G.bfs.map(b=>({key:b.key,name:b.name,owner:b.owner,img:bfImg(b.key)}));
   const win=Math.random()<.5?0:1; // index du champ tiré
