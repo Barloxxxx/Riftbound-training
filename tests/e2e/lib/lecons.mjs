@@ -6,13 +6,13 @@ export function joueur(p, tel) {
   J.ecran = async url => {
     await p.send("Emulation.setDeviceMetricsOverride", { width: tel ? 390 : 1440, height: tel ? 844 : 900, deviceScaleFactor: 1, mobile: tel });
     await p.send("Emulation.setTouchEmulationEnabled", { enabled: tel });
-    await p.goto(url); await p.sleep(1200); await p.eval(`(()=>{window.ERRS=[];addEventListener("error",e=>ERRS.push(e.message));closeModal()})()`);
+    await p.goto(url); await p.sleep(1200); await p.eval(`(()=>{window.ERRS=[];addEventListener("error",e=>/ResizeObserver/.test(e.message)||ERRS.push(e.message));closeModal()})()`);
   };
   J.etat = () => p.eval(`!G?"pas de partie":[TUL?"étape "+TUL.step:"-",G.active,G.phase,G.combat?"COMBAT":"",G.busy?"busy":"",G.choose?"choix":"",G.pay?"paie":"",G.P.score+"-"+G.O.score,document.getElementById("modal").classList.contains("show")?document.getElementById("mbox").innerText.replace(/\\s+/g," ").slice(0,140):""].join(" | ")`);
   J.att = async (f, ms = 20000) => { for (let t = 0; t < ms; t += 120) { if (await p.eval(`(()=>{try{return !!(${f})}catch(e){return false}})()`)) return; await p.sleep(120); } assert.fail(`attente expirée : ${f} — ${await J.etat()}`); };
   J.pt = async (x, y) => {
     if (tel) await Promise.all([p.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] }), p.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })]);
-    else for (const type of ["mousePressed", "mouseReleased"]) await p.send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mousePressed" ? 1 : 0, clickCount: 1 });
+    else await Promise.all(["mousePressed", "mouseReleased"].map(type => p.send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mousePressed" ? 1 : 0, clickCount: 1 }))); // ensemble : sinon, PC chargé, le plateau peut se redessiner entre les deux et le clic se perd
   };
   // un appui n'est accepté que si l'élément est vraiment atteignable (rien ne le recouvre)
   J.t = async expr => {

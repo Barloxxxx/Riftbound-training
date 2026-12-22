@@ -79,21 +79,7 @@ function histRows(H,max){
   return H.slice(0,max).map(x=>`<tr class="${x.win?"w":"l"}"><td>${new Date(x.d).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})} ${new Date(x.d).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</td><td><b>${x.win?"Victoire":"Défaite"}</b> ${esc(x.score)}</td><td>${esc(x.me)}</td><td>${histOpp(x)}</td><td>${x.turns} tours</td></tr>`).join("");
 }
 function homeTab(t,p,inGame){
-  if(t==="sandbox"){
-    const L=(fr,en)=>tl(fr,en);
-    return `<h2 class="hlabel">${L("Bac à sable","Sandbox")}</h2>
-    <section class="hpanel" style="max-width:760px">
-      <p>${L("Une partie sur une seule page où <b>tu joues les deux camps</b>, pour tester des combos et des interactions. Le bot ne joue pas et ne réagit pas. La partie ne compte pas dans ton historique ni tes statistiques.","A game on a single page where <b>you play both sides</b>, to test combos and interactions. The bot doesn't play or react. The game doesn't count in your history or stats.")}</p>
-      <ul style="margin:8px 0 12px;padding-left:18px;line-height:1.6">
-        <li>${L("<b>Fin de tour</b> : l'autre camp passe en bas de l'écran et tu joues son tour.","<b>End turn</b>: the other side moves to the bottom of the screen and you play its turn.")}</li>
-        <li>${L("<b>Jouer l'autre camp maintenant</b> : change de camp à tout moment, sans finir le tour.","<b>Play the other side now</b>: switch sides at any time, without ending the turn.")}</li>
-        <li>${L("Pour un camp ou l'autre : piocher, canaliser des runes, ajouter de l'énergie ou des points, tout redresser.","For either side: draw, channel runes, add energy or points, ready everything.")}</li>
-        <li>${L("Ajouter <b>n'importe quelle carte</b> en main, en base ou en défausse ; défausser, remettre sur le deck, détruire une unité, la renvoyer en main, reprendre une carte de la défausse.","Add <b>any card</b> to hand, base or trash; discard, put back on the deck, kill a unit, return it to hand, take a card back from the trash.")}</li>
-      </ul>
-      <p class="sum">${L("Choisis les deux decks de départ, puis utilise le panneau « Bac à sable » dans la colonne de droite du plateau.","Choose both starting decks, then use the \"Sandbox\" panel in the right column of the board.")}</p>
-      <button class="btn primary" id="hsbx">${L("Lancer le bac à sable","Start the sandbox")}</button>
-    </section>`;
-  }
+  if(t==="sandbox") return ""; // dessiné par sandbox.js (couche drawHome)
   if(t==="play"){
     const st=stats(p);
     const ttl=k=>esc((DECKS[k]||{}).title||hdname(k));
@@ -183,7 +169,6 @@ function homeTab(t,p,inGame){
 }
 function bindHome(t,p){
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
-  if(t==="sandbox") on("hsbx",()=>{if(typeof startSandbox==="function")startSandbox();});
   if(t==="play"){
     on("hresume",()=>hideHome());
     on("hia",()=>{if(typeof SANDBOX!=="undefined"){SANDBOX.armed=false;SANDBOX.on=false;}if(G&&G.gid&&!G.over&&G.active==="O"&&!NET.on){toast("Attends la fin du tour adverse.");return;}showDeckPicker();});

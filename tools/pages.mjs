@@ -68,7 +68,7 @@ export const FEATURES = [
     sections: [
       ["Construire un deck", "Choisis ta Légende, ton champion, tes trois champs de bataille, tes runes et tes cartes. Le constructeur signale ce qui manque pour que le deck soit complet, et « Compléter au hasard » peut finir la liste pour toi."],
       ["Importer une liste", "Copie ta liste sur Piltover Archive ou RiftAtlas, puis dans « Mes decks », choisis « Importer une liste » et colle-la."],
-      ["Tester tes combos", "Le bac à sable te fait jouer les deux camps : pioche, canalise, ajoute n'importe quelle carte et teste tes enchaînements sans pression."],
+      ["Tester tes combos", "Dans le bac à sable, pose les cartes que tu veux des deux côtés, joue la situation avec les vraies règles et recommence autant que tu veux."],
     ],
   },
 ];
