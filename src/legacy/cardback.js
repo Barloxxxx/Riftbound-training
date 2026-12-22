@@ -1,16 +1,27 @@
-// ===== Dos de carte (emblème du Rift) + champ du tirage au sort sans nom en surimpression
+// ===== Dos de carte officiels (pwa/dos) : bleu = deck principal, noir = Légendes et champs de bataille, blanc = runes
+// + champ du tirage au sort sans nom en surimpression
 (function(){try{
-  const EMB="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiIiBjeD0iLjUiIGN5PSIuNDIiIHI9Ii43NSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmEyMTQwIi8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iIzE0MTExZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBiMGExMiIvPjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2Y2ZGM5NiIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiNkOWI0NWYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5Yzc0MzIiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InYiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNjOWI2ZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM3YTU1ZTYiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ciIGN4PSIuNSIgY3k9Ii41IiByPSIuNSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYTk4YmZmIiBzdG9wLW9wYWNpdHk9Ii41NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2E5OGJmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+Cgo8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjE3MCIgZmlsbD0idXJsKCNnbG93KSIvPgo8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjE3NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjEwIi8+CjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTUyIiBmaWxsPSJub25lIiBzdHJva2U9IiNkOWI0NWYiIHN0cm9rZS1vcGFjaXR5PSIuNDUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWRhc2hhcnJheT0iNiAxMiIvPgo8ZyBmaWxsPSJ1cmwoI2cpIj48cGF0aCBkPSJNMjU2IDYyIGwxMiAzNCBoLTI0eiIvPjxwYXRoIGQ9Ik0yNTYgNDUwIGwxMiAtMzQgaC0yNHoiLz48cGF0aCBkPSJNNjIgMjU2IGwzNCAxMiB2LTI0eiIvPjxwYXRoIGQ9Ik00NTAgMjU2IGwtMzQgMTIgdi0yNHoiLz48L2c+CjxwYXRoIGQ9Ik0yNTYgMTIwIEwzMjYgMjU2IEwyNTYgMzkyIEwxODYgMjU2IFoiIGZpbGw9InVybCgjdikiIHN0cm9rZT0iI2Y2ZGM5NiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0yNTYgMTIwIEwyNzYgMjM2IEwyNTYgMzkyIEwyMzggMjcwIFoiIGZpbGw9IiMwYjBhMTIiIG9wYWNpdHk9Ii44NSIvPgo8cGF0aCBkPSJNMjU2IDEyMCBMMjc2IDIzNiBMMjU2IDM5MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjZkYzk2IiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTIwMCAyMDAgbC0yNiAtMjYgTTMxMiAzMTIgbDI2IDI2IE0zMTIgMjAwIGwyNiAtMjYgTTIwMCAzMTIgbC0yNiAyNiIgc3Ryb2tlPSIjZjZkYzk2IiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K";
-  window.RB_BACK=EMB;
+  const B=window.RB_BACKS={card:"./dos/carte.webp",legend:"./dos/legende.webp",field:"./dos/champ.webp",rune:"./dos/rune.webp"};
+  window.RB_BACK=B.card;
   const css=document.createElement("style");css.textContent=`
 .tbface:has(img) b,.tbface:has(img) span{display:none!important}
-.tbback,.rbback{background:radial-gradient(circle at 50% 45%,#2a2140,#14111f 60%,#0b0a12)!important;border-color:#b8893a!important}
+.tbback{background:#1b1a20 url("${B.field}") center/100% 100% no-repeat!important;border-color:#b8893a!important}
 .tbback>*{display:none!important}
-.tbback::before,.rbback::before{content:"";position:absolute;inset:8px;border:1px solid #d9b45f66;border-radius:8px}
-.tbback::after,.rbback::after{content:"";position:absolute;inset:0;background:url("${EMB}") center/min(62%,62vh) no-repeat}
-body.arena .apile.back{background:radial-gradient(circle at 50% 45%,#2a2140,#14111f 60%,#0b0a12)!important;border-color:#b8893a!important;position:relative}
+body.arena .apile.back{background:#053a5c url("${B.card}") center/100% 100% no-repeat!important;border-color:#e3c04f66!important}
 body.arena .apile.back>span{display:none}
-body.arena .apile.back::after{content:"";position:absolute;inset:0;background:url("${EMB}") center/78% no-repeat}
-.facedown .cardback{background:url("${EMB}") center/70% no-repeat,radial-gradient(circle at 50% 45%,#2a2140,#14111f 70%)!important;border-color:#b8893a!important}
+.facedown .cardback,.facedown2 .cardback{background:#053a5c url("${B.card}") center/100% 100% no-repeat!important;border-color:#e3c04f88!important}
+.rvback{background:#053a5c url("${B.card}") center/cover no-repeat!important}
+.runedeck{position:absolute;right:8px;bottom:8px;width:30px;aspect-ratio:372/520;border-radius:4px;background:#fff url("${B.rune}") center/100% 100% no-repeat;box-shadow:1px 1px 0 #cfd6dc,2px 2px 0 #8d979f,0 3px 8px #000a}
+.runedeck b{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);min-width:18px;padding:0 4px;border-radius:9px;background:#0f3a57;color:#fff;font:800 11px/16px Manrope,system-ui;text-align:center;box-shadow:0 1px 4px #000a}
+.runedeck[hidden]{display:none}
+body.arena .az.runes.hasrd .azb{padding-right:38px}
+body.arena.marena .runedeck{width:20px;right:4px;bottom:9px}
+body.arena.marena .az.runes.hasrd .azb{padding-right:24px}
 `;document.head.appendChild(css);
+  // deck de runes : petite pile blanche avec le nombre de runes restantes (cachée quand il est vide, ou sur téléphone quand la zone est pleine)
+  window.rbRuneDeck=function(){for(const s of ["P","O"]){const R=document.getElementById(s==="P"?"prunes":"orunes"),cell=R&&R.closest(".az");if(!cell)continue;
+    let d=cell.querySelector(".runedeck");if(!d){d=document.createElement("div");d.className="runedeck";d.innerHTML="<b></b>";cell.appendChild(d);}
+    const n=(G[s].runeDeck||[]).length,show=n>0&&!(document.body.classList.contains("marena")&&(G[s].runes||[]).length>8);
+    if(d.hidden===show)d.hidden=!show;cell.classList.toggle("hasrd",show);
+    if(d.dataset.n!==String(n)){d.dataset.n=n;d.firstChild.textContent=n;d.title=tl(`Deck de runes : ${n} restante${n>1?"s":""}`,`Rune deck: ${n} left`);}}};
 }catch(e){console.warn("rbback",e);}})();

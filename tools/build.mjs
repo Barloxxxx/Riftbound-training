@@ -74,9 +74,12 @@ function buildDist() {
   writeFile("robots.txt", ["User-agent: *", "Allow: /", "", `Sitemap: ${SITE}/sitemap.xml`, ""].join("\n"));
   // sons enregistrés (tools/prepare-sons.mjs) : chargés à la demande, mis en cache par le service worker au premier usage
   if (fs.existsSync(path.join(ROOT, "pwa/sons"))) for (const f of fs.readdirSync(path.join(ROOT, "pwa/sons"))) writeFile(`sons/${f}`, fs.readFileSync(path.join(ROOT, "pwa/sons", f)));
+  // dos de cartes (deck, Légendes et champs, runes)
+  for (const f of fs.readdirSync(path.join(ROOT, "pwa/dos"))) writeFile(`dos/${f}`, fs.readFileSync(path.join(ROOT, "pwa/dos", f)));
   // pas de "./index.html" : Cloudflare Pages le redirige vers "./" (une redirection en cache casserait le hors-ligne)
   const precache = ["./", ...modules.map(m => `./${moduleUrl(m)}`), `./${appFile}`, "./manifest.webmanifest",
-    ...["icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png", "favicon-64.png"].map(f => `./icons/${f}`)];
+    ...["icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png", "favicon-64.png"].map(f => `./icons/${f}`),
+    ...["carte", "champ", "rune"].map(f => `./dos/${f}.webp`)];
   writeFile("sw.js", swTemplate.replace("__VERSION__", version).replace("__PRECACHE__", JSON.stringify(precache)));
   // _headers : même syntaxe sur Cloudflare Pages et Netlify. Cloudflare sert les pages sans « .html »
   // (/ et /riftbound-entrainement) : on couvre les deux formes d'adresse.

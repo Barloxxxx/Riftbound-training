@@ -77,14 +77,14 @@ function layout(){
   {const A=$("arena"),H=$("hand");if(A&&H){A.style.setProperty("--handtop",(H.getBoundingClientRect().top-A.getBoundingClientRect().top)+"px");}}
   document.querySelectorAll("body.arena .az.base").forEach(cell=>{const g=cell.querySelector("#bgearP,#bgearO");const w=g&&g.children.length?Math.min(g.offsetWidth,cell.clientWidth*.5)+10:0;cell.style.setProperty("--gw",Math.round(w)+"px");});
   for(const s of ["P","O"]){const R=$(s==="P"?"prunes":"orunes");if(!R)continue;const cell=R.closest(".az");if(!cell)continue;const n=R.querySelectorAll(".rune").length;if(!n)continue;
-    const W=cell.clientWidth-18,H=cell.clientHeight-18-30-6;let best=20;for(let w=46;w>=18;w-=2){const per=Math.max(1,Math.floor((W+4)/(w+4)));const rows=Math.ceil(n/per);if(rows*(w*1.4+4)<=H){best=w;break;}}
+    const W=cell.clientWidth-18-(cell.classList.contains("hasrd")?38:0),H=cell.clientHeight-18-30-6;let best=20;for(let w=46;w>=18;w-=2){const per=Math.max(1,Math.floor((W+4)/(w+4)));const rows=Math.ceil(n/per);if(rows*(w*1.4+4)<=H){best=w;break;}}
     cell.style.setProperty("--rw",best+"px");}
   for(const id of ["pbase","obase"]){const L=$(id);if(!L)continue;const n=L.querySelectorAll(":scope>.unitwrap").length;const W=L.clientWidth||400;
     const H=(L.closest(".azb")||L).clientHeight-4||110;let z=1;
     for(;z>.45;z-=.04){const per=Math.max(1,Math.floor(W/(80*z+4)));if(Math.ceil(n/per)*(104*z+4)<=H)break;}
     L.style.setProperty("--bz",z.toFixed(2));}
 }
-VIEW.layer("render",{id:"arena:87",order:280,file:"legacy/arena.js",note:""},_r=>function(){const r=_r.apply(this,arguments);try{if(G){build();counts();rbAfterFrame("arena",()=>{layout();fan();});}}catch(e){console.warn("arena",e);}return r;});
+VIEW.layer("render",{id:"arena:87",order:280,file:"legacy/arena.js",note:""},_r=>function(){const r=_r.apply(this,arguments);try{if(G){build();counts();if(window.rbRuneDeck)rbRuneDeck();rbAfterFrame("arena",()=>{layout();fan();});}}catch(e){console.warn("arena",e);}return r;});
 window.addEventListener("resize",()=>{try{fan();}catch(e){}});
 const css=mk("style");css.textContent=`
 body.arena .board{grid-template-columns:minmax(0,1fr) 300px!important;align-items:start}
@@ -270,7 +270,7 @@ body.arena .ohand{position:absolute;right:16px;top:50%;transform:translateY(-38%
 body.arena .arow.op .az.base #bgearO{right:104px!important}
 body.arena .arow.op .az.base #obase{margin-right:calc(var(--gw,0px) + 96px)!important}
 body.arena .ohand i{position:absolute;left:50%;bottom:0;width:22px;height:31px;margin-left:-11px;border-radius:3px;transform-origin:50% 120%;
-  background:var(--back,none) center/70% no-repeat,linear-gradient(160deg,#2f2656,#15102a);border:1px solid #d9b45f;box-shadow:0 2px 5px #000b}
+  background:#053a5c var(--back,none) center/100% 100% no-repeat;border:1px solid #e3c04f88;box-shadow:0 2px 5px #000b}
 body.arena .ohand b{position:absolute;right:-4px;bottom:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d9b45f;color:#1a1206;font:900 12px/20px Manrope,system-ui;text-align:center;box-shadow:0 2px 6px #000a}
 body.arena .ohand[data-n="0"] b{background:#555;color:#ddd}
 body.arena.marena .ohand{transform:translateY(-45%) scale(.8);transform-origin:100% 50%;right:8px}

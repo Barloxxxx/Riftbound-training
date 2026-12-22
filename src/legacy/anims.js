@@ -76,7 +76,7 @@ function setAnim(v){ANIM=v;try{APP_RUNTIME.storage.setItem("rb_anim",v);}catch(e
       });
       // 2) ...puis toutes les modifications (une modification suivie d'une mesure forçait un recalcul par unité)
       const fresh=items.filter(x=>!x.o);
-      if(fresh.length&&(snap.size||prevScore)){fresh.forEach(x=>x.el.classList.remove("fxin"));void document.body.offsetWidth;fresh.forEach(x=>x.el.classList.add("fxin"));}
+      if(fresh.length&&(snap.size||prevScore)){fresh.forEach(x=>x.el.classList.remove("fxin"));void document.body.offsetWidth;fresh.forEach(x=>{if(full()&&fresh.length<=2&&x.u&&window.rbEnter&&rbEnter(x.el,x.u))return;x.el.classList.add("fxin");});}
       for(const {el,o,nr,u,lane} of items){
         if(!o) continue;
         const dx=o.r.left-nr.left, dy=o.r.top-nr.top;
@@ -91,6 +91,7 @@ function setAnim(v){ANIM=v;try{APP_RUNTIME.storage.setItem("rb_anim",v);}catch(e
       // unités qui ont quitté le plateau : fantôme qui s'efface
       snap.forEach((o,id)=>{
         if(seen.has(id)) return;
+        if(window.rbShown&&rbShown.dead.delete(+id)) return; // mort déjà montrée (fx_sequence.js)
         const L=typeof locate==="function"&&locate(+id); if(L) return; // toujours en jeu (hors écran)
         const g=document.createElement("div"); g.innerHTML=o.html; const el=g.firstElementChild; if(!el) return;
         el.classList.add("fxghost"); el.removeAttribute("data-u"); el.style.left=o.r.left+"px"; el.style.top=o.r.top+"px"; el.style.width=o.r.width+"px"; el.style.height=o.r.height+"px";
@@ -104,7 +105,7 @@ function setAnim(v){ANIM=v;try{APP_RUNTIME.storage.setItem("rb_anim",v);}catch(e
       prevScore=sc;
       // conquêtes
       const ctrl=G.bfs.map(b=>b.ctrl);
-      if(prevCtrl){const secs=document.querySelectorAll("#bfs .bf");ctrl.forEach((c,i)=>{if(c&&c!==prevCtrl[i]&&secs[i]){secs[i].classList.remove("fxconq-P","fxconq-O");void secs[i].offsetWidth;secs[i].classList.add("fxconq-"+c);
+      if(prevCtrl){const secs=document.querySelectorAll("#bfs .bf");ctrl.forEach((c,i)=>{if(c&&c!==prevCtrl[i]&&secs[i]){secs[i].classList.remove("fxconq-P","fxconq-O");void secs[i].offsetWidth;secs[i].classList.add("fxconq-"+c);if(full()&&window.rbSweep)rbSweep(secs[i],c);
         if(full()&&!(window.rbCombatResultT&&Date.now()-window.rbCombatResultT<3000)){const rr=secs[i].getBoundingClientRect();float(rr.left+rr.width/2,rr.top+30,c==="P"?"Conquis !":"Conquis par l'adversaire",c==="P"?"gold":"bad");}}});}
       prevCtrl=ctrl;
       // début de combat

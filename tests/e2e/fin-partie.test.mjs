@@ -43,7 +43,7 @@ test("en ligne : écran de fin même si une fenêtre de la partie était restée
   assert.ok(h.gid !== gid0 && h.gid === g.gid && !h.over, "revanche lancée des deux côtés");
   // nouvelle fin, l'invité ferme (croix) : retour à l'accueil, l'hôte est prévenu
   await ev(`(()=>{document.getElementById("h").contentWindow.eval("closeModal();G.O.score=8;checkWin();render();syncNow();");return 1;})()`);
-  await sleep(1500);
+  for (let i = 0; i < 40; i++) { await sleep(250); h = await st("h"); g = await st("g"); if (h.btns.includes("netclose") && g.btns.includes("netclose")) break; } // les deux écrans de fin sont ouverts
   await ev(`(()=>{document.getElementById("g").contentWindow.document.querySelector("#mbox .mclose").click();return 1;})()`);
   await sleep(1200);
   h = await st("h"); g = await st("g");

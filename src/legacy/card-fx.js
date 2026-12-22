@@ -112,7 +112,8 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
     await new Promise(r=>setTimeout(r,180*k2));stage.remove();
     return {x:c.x,y:c.y,col};
   }
-  window.rbFx={sparks:(...a)=>sparks(...a),glow:(...a)=>glow(...a),bolt:(...a)=>bolt(...a),motes:(...a)=>motes(...a)};
+  window.rbFx={sparks:(...a)=>sparks(...a),glow:(...a)=>glow(...a),bolt:(...a)=>bolt(...a),motes:(...a)=>motes(...a),
+    arrow:(...a)=>arrow(...a),stun:e=>fxStun(e),buff:(e,c)=>fxBuff(e,c),debuff:e=>fxDebuff(e),shield:e=>fxShield(e),heal:e=>fxHeal(e),burn:e=>{const {d}=box(e,"rbc-burn");setTimeout(()=>d.remove(),2100*speed());}};
 
   // ---- flèche de ciblage
   function arrow(p,q,col){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","rbc-svg");svg.style.setProperty("--rbc",col);
@@ -203,6 +204,7 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
     // Carte de l'adversaire ou carte révélée : elle claque au centre avant de se résoudre.
     // Tes propres sorts ne sont pas rejoués à l'écran (tu peux encore annuler le paiement) : flèche et effets partent de ta main.
     let pos={...from(s),col:domColor(k)};
+    const outer=!(window.rbSeq&&rbSeq.on());if(!outer)try{await rbSeq.flush();}catch(e){} // sort joué pendant un autre effet
     if(s==="O"||hidden){try{pos=await reveal(s,k,label,true);}catch(e){}}
     const before=snap(),rects=new Map();
     try{before.forEach((b,uid)=>{const el=unitEl(uid);if(el){const q=el.getBoundingClientRect();if(q.width)rects.set(uid,q);}});}catch(e){}
@@ -210,7 +212,9 @@ body.th-neon #bfs .bf.combat::after{color:#060716}
     const hold=full();if(hold)window.rbShatterHold=[];
     const release=()=>{if(window.rbShatterHold){const q=window.rbShatterHold;window.rbShatterHold=null;try{window.rbShatterRelease&&window.rbShatterRelease(q);}catch(e){}}};
     let r;
-    try{r=await _pc.apply(this,arguments);}catch(e){release();throw e;}
+    try{r=await _pc.apply(this,arguments);}catch(e){release();if(outer&&window.rbSeq)rbSeq.abort();throw e;}
+    // effets affichés à l'impact, l'un après l'autre (fx_sequence.js)
+    if(window.rbSeq&&rbSeq.on()){release();if(outer){try{if(pending.length)await window.rbFxWait();}catch(e){}await rbSeq.endSpell({s,k,pos});}return r;}
     try{if(pending.length)await window.rbFxWait();}catch(e){}
     try{if(!on()){release();return r;}
       const after=snap(),hits=[];

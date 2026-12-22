@@ -547,7 +547,7 @@ function spellCost(s,k,T,o){const c=costOf(k,s,o);const n=[...new Set(T)].filter
 const takeCard=(s,k,o)=>APP_RUNTIME.draw.takeCard(s,k,o);
 
 APP_RUNTIME.cards=window.RiftboundCardEngine.create({
-  getState:()=>APP_RUNTIME.state.game.get(),cards:C,effects:FX,runEffect:(...args)=>APP_RUNTIME.effects.run(...args),runHook:(...args)=>APP_RUNTIME.effects.runHook(...args),stats:()=>ST(),isRemote:(...args)=>isRemote(...args),
+  getState:()=>APP_RUNTIME.state.game.get(),cards:C,effects:FX,runEffect:(...args)=>{const run=()=>APP_RUNTIME.effects.run(...args);return window.rbSeqSpell?window.rbSeqSpell(args,run):run();}, /* fx_sequence.js */runHook:(...args)=>APP_RUNTIME.effects.runHook(...args),stats:()=>ST(),isRemote:(...args)=>isRemote(...args),
   fromHidden:(...args)=>XH.fromHidden(...args),pickTarget:(...args)=>pickUnitP(...args),
   targetFilter:(...args)=>tgFilter(...args),chooseUnit:(...args)=>chooseUnit(...args),
   render:()=>render(),toast:(...args)=>toast(...args),spellCost:(...args)=>spellCost(...args),

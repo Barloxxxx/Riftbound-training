@@ -11,7 +11,7 @@ function pzQuit(){if(!G)return;G.puzzle=null;G.over=true;G.shownEnd=true;G.repla
 })();
 // ===== Tutoriel : vrai dos de carte dans les animations d'explication (au lieu des rayures) =====
 (function(){try{const b=window.RB_BACK;if(!b)return;const st=document.createElement("style");
-  st.textContent=`body .ts-pile i,body .ts-card.back,body .ts-card.facedown{background:url("${b}") center/66% no-repeat,radial-gradient(circle at 50% 45%,#2a2140,#14111f 62%,#0b0a12)!important;border:1px solid #b8893a!important}`;
+  st.textContent=`body .ts-pile i,body .ts-card.back,body .ts-card.facedown{background:#053a5c url("${b}") center/100% 100% no-repeat!important;border:1px solid #b8893a!important}`;
   document.head.appendChild(st);}catch(e){}})();
 // Tutoriel : le projecteur suit sa cible quand le plateau bouge (unité déplacée, boutons qui apparaissent)
 setInterval(()=>{try{if(typeof TUL!=="undefined"&&TUL&&typeof tuSpotRefresh==="function")tuSpotRefresh();}catch(e){}},300);

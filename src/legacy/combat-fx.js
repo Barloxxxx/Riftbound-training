@@ -41,7 +41,7 @@ body.cfx-on .fxfloat.bad{font-size:30px;font-weight:800;color:#ff5a4a;text-shado
 .cfx-shard{position:fixed;margin:0;pointer-events:none;z-index:39;overflow:hidden;will-change:transform,opacity}
 .cfx-shard>*{position:absolute!important;inset:0!important;margin:0!important;transform:none!important;animation:none!important;filter:none!important}
 /* bannière de fin */
-.cfx-res{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;text-align:center;padding:14px 46px 12px;min-width:min(420px,86vw);
+.cfx-res{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;text-align:center;padding:14px 46px 12px;min-width:min(420px,86vw);
   font:800 clamp(24px,4.2vw,40px)/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:#fff;
   background:linear-gradient(90deg,transparent,rgba(10,10,20,.92) 14%,rgba(10,10,20,.92) 86%,transparent);border-top:1.5px solid var(--cfx-c);border-bottom:1.5px solid var(--cfx-c);
   text-shadow:0 0 22px var(--cfx-c);animation:cfxRes 1.5s cubic-bezier(.2,.9,.2,1) forwards}
@@ -108,12 +108,16 @@ body.cfx-on .fxfloat.bad{animation-duration:1.5s}
     if(typeof SND!=="undefined")try{SND.play("clash");SND.play("impact");}catch(e){}
     const close=Math.abs(aSum-dSum)<=1;
     if(f){impact(hit,close||aSum+dSum>=10);shake(close?1.25:1);}else impact(hit,false);
+    // poids : les cartes restent collées un court instant à l'impact
+    if(f){const as=[...aEl,...dEl].flatMap(e=>e.getAnimations?e.getAnimations():[]);as.forEach(a=>a.pause());setTimeout(()=>as.forEach(a=>{try{a.play();}catch(e){}}),80*k);}
     [...aEl,...dEl].forEach(e=>e.classList.add("fxhit"));
     const vs=document.createElement("div");vs.className="cfx-vs";vs.innerHTML=`<span class="${C0.att==="P"?"me":"op"}">${aSum}</span><i>contre</i><span class="${C0.att==="P"?"op":"me"}">${dSum}</span>`;
     vs.style.left=hit.x+"px";vs.style.top=hit.y+"px";layer().appendChild(vs);setTimeout(()=>vs.remove(),1200);
-    await sleep(f?560:380);
-    [...aEl,...dEl].forEach(e=>e.classList.remove("fxhit","cfx-hot"));sec.classList.remove("fxclash");
-    setTimeout(()=>document.body.classList.remove("cfx-on"),1600);
+    const clean=()=>{[...aEl,...dEl].forEach(e=>e.classList.remove("fxhit","cfx-hot"));sec.classList.remove("fxclash");};
+    setTimeout(()=>document.body.classList.remove("cfx-on"),2200);
+    // les dégâts s'affichent dès le choc (fx_sequence.js)
+    if(window.rbSeq&&rbSeq.on()){setTimeout(clean,420*k);await sleep(60);return;}
+    await sleep(f?560:380);clean();
   };
 
   // 2. Les morts : fissures puis éclats (sur les fantômes créés par anims.js)
@@ -137,6 +141,7 @@ body.cfx-on .fxfloat.bad{animation-duration:1.5s}
         setTimeout(()=>s.remove(),1200+i*30);});
     },220);
   }
+  window.rbShatter=shatter;
   const fl=document.getElementById("fxlayer");
   // Pendant un sort (card-fx.js), l'unité tuée reste affichée jusqu'à l'impact du rayon, puis éclate.
   function hold(n){const keep=n.cloneNode(true);keep.dataset.keep=1;keep.classList.remove("go");keep.style.transition="none";keep.style.filter="none";
@@ -150,11 +155,11 @@ body.cfx-on .fxfloat.bad{animation-duration:1.5s}
 
   // 3 et 4. Résultat du combat : bannière, point qui s'envole, récapitulatif dans le journal
   function scoreEl(s){return document.getElementById("arS"+s)||document.querySelector(s==="P"?".score.me":".score.op")||document.getElementById("s"+s);}
-  function flyPoint(from,s,n){const to=scoreEl(s);if(!to)return;const t=center(to),o=document.createElement("div");o.className="cfx-orb";o.textContent="+"+n;
+  function flyPoint(from,s,n){const to=scoreEl(s);if(!to)return;const last=G&&G.over,ms=last?1900:900; // dernier point : au ralenticonst t=center(to),o=document.createElement("div");o.className="cfx-orb";o.textContent="+"+n;
     o.style.left=from.x+"px";o.style.top=from.y+"px";layer().appendChild(o);
     const dx=t.x-from.x,dy=t.y-from.y;
-    o.animate([{transform:"scale(.3)",opacity:0},{transform:"scale(1.25)",opacity:1,offset:.18},{transform:`translate(${dx*.5}px,${dy*.5-60}px) scale(1)`,offset:.6},{transform:`translate(${dx}px,${dy}px) scale(.5)`,opacity:.2}],{duration:900*speed(),easing:"cubic-bezier(.5,0,.3,1)",fill:"forwards"});
-    setTimeout(()=>o.remove(),950*speed());}
+    o.animate([{transform:"scale(.3)",opacity:0},{transform:"scale(1.25)",opacity:1,offset:.18},{transform:`translate(${dx*.5}px,${dy*.5-60}px) scale(1)`,offset:.6},{transform:`translate(${dx}px,${dy}px) scale(.5)`,opacity:.2}],{duration:ms*speed(),easing:"cubic-bezier(.5,0,.3,1)",fill:"forwards"});
+    setTimeout(()=>o.remove(),(ms+50)*speed());}
   function banner(txt,sub,cls){const d=document.createElement("div");d.className="cfx-res "+cls;d.innerHTML=esc(txt)+(sub?`<small>${esc(sub)}</small>`:"");layer().appendChild(d);setTimeout(()=>d.remove(),2200*speed());}
   const names=us=>us.map(u=>nm(u.k)+(u.owner==="O"?" (adverse)":"")).join(", ");
 

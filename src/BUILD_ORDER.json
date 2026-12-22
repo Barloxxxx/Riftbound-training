@@ -99,6 +99,7 @@
   "legacy/themes-essai.js",
   "legacy/combat-fx.js",
   "legacy/card-fx.js",
+  "legacy/fx_sequence.js",
   "legacy/regroupe-unites.js",
   "legacy/layout_fit.js",
   "legacy/sandbox.js",

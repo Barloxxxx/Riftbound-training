@@ -266,7 +266,7 @@ const SND=(()=>{
         if(cur.over&&!prev.over)q.push(G.winner==="P"?"win":"lose");
         if(cur.ctrl!==prev.ctrl){const was=prev.ctrl.split(","),now=G.bfs.map(b=>b.ctrl);if(now.some((c,i)=>c==="P"&&was[i]!=="P"))q.push("conquer");else if(now.some((c,i)=>c==="O"&&was[i]!=="O"))q.push("lost");}
         if(cur.ps>prev.ps)q.push("point");
-        if(lost)q.push("death");
+        if(lost&&!window.rbSeqQuiet)q.push("death");
         if(cur.active!==prev.active&&!G.over)q.push("turn");
         if(!lost&&added&&Date.now()-lastCard>600)q.push("place");
         if(cur.hand>prev.hand&&cur.active===prev.active)q.push("draw");
