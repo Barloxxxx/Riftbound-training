@@ -14,8 +14,30 @@ RULES.layer("playCard",{id:"drag:10",order:80,file:"legacy/drag.js",note:""},_pc
 // --- Glisser-déposer
 let D=null, justDragged=0;
 const busy=()=>!G||G.over||G.choose||G.pay||G.busy||$("modal").classList.contains("show");
-const bfIndex=el=>{const b=el&&el.closest&&el.closest("#bfs .bf");if(!b)return -1;return [...document.querySelectorAll("#bfs .bf")].indexOf(b);};
-const overBase=el=>!!(el&&el.closest&&(el.closest("#pbase")||el.closest(".rfme .rfbase")||el.closest('[aria-label="Ton camp"] .side')||(()=>{const c=el.closest(".az.base");return !!(c&&c.contains($("pbase")));})()));
+// --- Où ça tombe : pas besoin de viser juste, c'est la zone possible la plus proche qui compte (elle s'allume pendant le geste).
+const rectOf=el=>el.getBoundingClientRect();
+const baseRect=()=>{const pb=$("pbase");return pb?rectOf(pb.closest(".arow")||pb.closest(".az.base")||pb):null;}; // toute ta rangée vaut « ta base »
+const distTo=(r,x,y)=>Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
+// la carte n'a pas quitté la main (ou y revient) : on la repose
+function backToHand(d,x,y){
+  if(d.idx<0){const l=$("legend");return !!l&&distTo(rectOf(l),x,y)===0;}
+  const h=$("hand");if(!h)return false;const r=rectOf(h),bas=Math.min(r.bottom,innerHeight);
+  return y>r.top+(bas-r.top)*.35||d.y0-y<30;
+}
+// renvoie l'indice du champ, -1 pour la base, null si rien (retour à la place d'origine), "non" si le champ visé est interdit
+function landing(d,x,y,zones){
+  const L=[];document.querySelectorAll("#bfs .bf").forEach((b,i)=>L.push({t:i,r:rectOf(b),ok:zones.has(i)}));
+  const br=baseRect();if(br)L.push({t:-1,r:br,ok:zones.has(-1)});
+  if(d.kind==="unit"){ // la zone de départ compte aussi : y revenir annule
+    let best=null;for(const z of L){if(!z.ok&&z.t!==d.from)continue;const k=distTo(z.r,x,y);if(!best||k<best.k)best={k,t:z.t};}
+    return best&&best.t!==d.from?best.t:null;}
+  if(backToHand(d,x,y))return null;
+  let best=null;for(const z of L){if(!z.ok)continue;const k=distTo(z.r,x,y);if(!best||k<best.k)best={k,t:z.t};}
+  const over=L.find(z=>z.t>=0&&!z.ok&&distTo(z.r,x,y)===0); // en plein sur un champ où elle ne peut pas aller
+  if(over&&(!d.anyDrop||d.baseOnly))return zones.has(-1)&&y>over.r.top+over.r.height/2?-1:"non"; // moitié basse (ton côté) : ta base ; moitié haute : message
+  return best?best.t:-1;
+}
+const zoneSet=()=>{const s=new Set();document.querySelectorAll("#bfs .bf").forEach((b,i)=>{if(b.classList.contains("dropzone"))s.add(i);});const pb=$("pbase");if(pb&&pb.classList.contains("dropzone"))s.add(-1);return s;};
 function targets(on){
   document.querySelectorAll(".dropzone").forEach(e=>e.classList.remove("dropzone","dropon"));
   if(!on||!D) return;
@@ -48,29 +70,26 @@ function move(e){
     begin(e);}
   e.preventDefault();
   D.g.style.left=(e.clientX-D.dx)+"px";D.g.style.top=(e.clientY-D.dy)+"px";
-  const under=document.elementFromPoint(e.clientX,e.clientY);
-  document.querySelectorAll(".dropon").forEach(x=>x.classList.remove("dropon"));
-  const b=bfIndex(under);const tgt=b>=0?document.querySelectorAll("#bfs .bf")[b]:overBase(under)?$("pbase"):null;
+  const t=landing(D,e.clientX,e.clientY,zoneSet());
+  const tgt=t===-1?$("pbase"):typeof t==="number"?document.querySelectorAll("#bfs .bf")[t]:null;
+  document.querySelectorAll(".dropon").forEach(x=>{if(x!==tgt)x.classList.remove("dropon");});
   if(tgt&&tgt.classList.contains("dropzone"))tgt.classList.add("dropon");
 }
 function end(e){
   if(!D) return; const d=D; D=null;
   if(!d.on) return;
   justDragged=Date.now();
-  document.querySelectorAll("#bfs .bf").forEach(x=>x.classList.toggle("dz-ok",x.classList.contains("dropzone")));
+  const b=landing(d,e.clientX,e.clientY,zoneSet());
   d.g.remove();d.el.classList.remove("dragsrc");document.body.classList.remove("dragging");targets(false);
-  const under=document.elementFromPoint(e.clientX,e.clientY);
-  const b=bfIndex(under), base=overBase(under);
   if(d.kind==="unit"){
-    if(b<0&&!(base&&d.from>=0)) return;
-    if(b===d.from) return;
+    if(b===null) return;
     if(!G.sel.has(d.uid)){clickUnit(d.uid);if(!G.sel.has(d.uid))return;}
-    moveSelP(b>=0?b:-1);
+    moveSelP(b);
     return;
   }
   // carte de la main (ou champion) : déposée hors de la main = on la joue
-  if(under&&under.closest&&(under.closest("#hand")||under.closest("#legend"))) return;
-  if(b>=0&&(!d.anyDrop||d.baseOnly)&&!document.querySelectorAll("#bfs .bf")[b].classList.contains("dz-ok")){toast(d.baseOnly&&d.anyDrop?"Cette unité se joue dans ta base : dépose-la sur ta base.":"Cette carte ne peut pas être jouée sur ce champ.");return;}
+  if(b===null) return;
+  if(b==="non"){toast(d.baseOnly&&d.anyDrop?"Cette unité se joue dans ta base : dépose-la sur ta base.":"Cette carte ne peut pas être jouée sur ce champ.");return;}
   clickCard(d.idx<0?0:d.idx,d.idx<0);
   if(b>=0){const name=G.bfs[b]&&G.bfs[b].name;let n=0;const it=setInterval(()=>{const opts=[...document.querySelectorAll("#mbox [data-opt]")];
       if(opts.length){clearInterval(it);const o=opts.find(x=>name&&x.textContent.includes(name)&&!/cach/i.test(x.textContent))||opts.find(x=>name&&x.textContent.includes(name));if(o)o.click();}
@@ -94,7 +113,7 @@ const css=`
 body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 #hand .hcard,.unit[data-u]{cursor:grab;-webkit-user-drag:none}
 #hand .hcard img,.unit img{-webkit-user-drag:none;pointer-events:none}
-@media (hover:none){#hand .hcard{touch-action:pan-x}}
+@media (hover:none){#hand .hcard,#pbase .unit[data-u]{touch-action:pan-x}#bfs .lane.me .unit[data-u]{touch-action:none}}
 .dropzone{outline:2px dashed rgba(216,178,90,.55);outline-offset:3px;transition:outline-color .15s,box-shadow .15s}
 .dropzone.dropon{outline:3px solid var(--gold);box-shadow:0 0 26px rgba(216,178,90,.45)}
 `;

@@ -142,7 +142,8 @@ const imgTag=(u,cls)=>u&&!IMG_FAIL.has(u)?`<img class="${cls}" src="${u}" alt=""
   };
   let cur=null;
   document.addEventListener("mouseover",e=>{
-    const el=e.target.closest&&e.target.closest("[data-zoom]");
+    let el=e.target.closest&&e.target.closest("[data-zoom]");
+    if(el&&el.closest("#bfs .bfart"))el=null; // champ de bataille : son illustration et son effet sont déjà sur le plateau
     if(!el||!matchMedia("(hover:hover)").matches){if(!el&&cur){z.classList.remove("show");cur=null;}return;}
     if(el===cur) return; cur=el; const u=el.dataset.zoom; if(IMG_FAIL.has(u)) return;
     if(el.title){el.dataset.ztitle=el.title;el.removeAttribute("title");}
