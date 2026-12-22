@@ -76,6 +76,8 @@ function buildDist() {
   if (fs.existsSync(path.join(ROOT, "pwa/sons"))) for (const f of fs.readdirSync(path.join(ROOT, "pwa/sons"))) writeFile(`sons/${f}`, fs.readFileSync(path.join(ROOT, "pwa/sons", f)));
   // dos de cartes (deck, Légendes et champs, runes)
   for (const f of fs.readdirSync(path.join(ROOT, "pwa/dos"))) writeFile(`dos/${f}`, fs.readFileSync(path.join(ROOT, "pwa/dos", f)));
+  // paquets du mode Scellé (sealed.js), chargés à la demande
+  for (const f of fs.readdirSync(path.join(ROOT, "pwa/boosters"))) writeFile(`boosters/${f}`, fs.readFileSync(path.join(ROOT, "pwa/boosters", f)));
   // pas de "./index.html" : Cloudflare Pages le redirige vers "./" (une redirection en cache casserait le hors-ligne)
   const precache = ["./", ...modules.map(m => `./${moduleUrl(m)}`), `./${appFile}`, "./manifest.webmanifest",
     ...["icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png", "favicon-64.png"].map(f => `./icons/${f}`),

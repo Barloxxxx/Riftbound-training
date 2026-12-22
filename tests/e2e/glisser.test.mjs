@@ -24,8 +24,8 @@ const ev = (t, x, y) => tel
   ? p.send("Input.dispatchTouchEvent", { type: { down: "touchStart", move: "touchMove", up: "touchEnd" }[t], touchPoints: t === "up" ? [] : [{ x, y }] })
   : p.send("Input.dispatchMouseEvent", { type: { down: "mousePressed", move: "mouseMoved", up: "mouseReleased" }[t], x, y, button: "left", buttons: t === "up" ? 0 : 1, clickCount: 1 });
 async function glisse(a, x, y) {
-  await ev("down", a.x, a.y); await p.sleep(40);
-  await ev("move", a.x, a.y - 14); await p.sleep(20);
+  await Promise.all([ev("down", a.x, a.y), ev("move", a.x, a.y - 14)]); // ensemble : sur un PC chargé, un doigt immobile trop longtemps devient un appui long
+  await p.sleep(20);
   for (let i = 1; i <= 8; i++) { await ev("move", a.x + (x - a.x) * i / 8, a.y - 14 + (y - a.y + 14) * i / 8); await p.sleep(16); }
   const cible = await p.eval(`(()=>{const e=document.querySelector(".dropon");return !e?null:e.id==="pbase"?-1:[...document.querySelectorAll("#bfs .bf")].indexOf(e)})()`);
   await ev("up", x, y); await p.sleep(500);

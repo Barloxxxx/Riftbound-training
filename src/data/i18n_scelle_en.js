@@ -1,0 +1,40 @@
+// Traduction anglaise du mode Scellé (sealed.js) : textes exacts, puis modèles à morceaux variables.
+for(const [fr,en] of Object.entries({
+"Scellé":"Sealed","Étapes":"Steps","Ouvrir":"Open","Couleurs":"Colors","Recommencer":"Start over","Reprendre ton Scellé Mélange de toutes":"Resume your Sealed pool: all sets mixed",
+"Joue avec ce que tu tires":"Play with what you open","Ouvre 6 boosters, construis un deck avec ces cartes, puis affronte le bot ou un ami.":"Open 6 boosters, build a deck with those cards, then face the bot or a friend.",
+"Choisis tes boosters":"Pick your boosters","Mélange":"Mixed","Mélange de toutes":"All sets mixed","Toutes les extensions":"All sets","Ce qui change en Scellé":"What changes in Sealed",
+"25 cartes":"25 cards","au lieu de 40, champion compris. Tu peux en mettre plus.":"instead of 40, champion included. You can play more.","3 couleurs":"3 colors","au maximum, au lieu de 2.":"at most, instead of 2.",
+"Sans limite":"No limit","Tu as tiré 5 fois la même carte ? Joue les 5.":"Opened the same card 5 times? Play all 5.","Légende et champion":"Legend and champion","facultatifs. S'il en manque, tu pioches 1 carte de plus au premier tour.":"are optional. If one is missing, you draw 1 extra card on your first turn.",
+"Les 12 runes sont fournies. S'il te manque des champs de bataille, des champs vierges les remplacent.":"The 12 runes are provided. If you are short on battlefields, blank battlefields take their place.",
+"Raretés exactes pour Origins et Unleashed, estimées pour les autres. Seules les cartes déjà jouables sur le site peuvent sortir.":"Exact rarities for Origins and Unleashed, estimated for the others. Only cards already playable on the site can show up.",
+"Carte cachée":"Hidden card","Tout ouvrir":"Open all","Touche les cartes qui brillent":"Tap the glowing cards","Tout retourner":"Flip all","Booster suivant ▶":"Next booster ▶","Choisir mes couleurs ▶":"Choose my colors ▶",
+"Champ":"Battlefield","Légende":"Legend","Peu commune":"Uncommon","Commune":"Common","Épique":"Epic","Rare":"Rare",
+"Choisis tes couleurs":"Choose your colors","Touche les couleurs que tu veux jouer.":"Tap the colors you want to play.",
+"Avec ces boosters, 2 couleurs ne donnent pas 25 cartes : il t'en faut 3, le maximum.":"With these boosters, 2 colors don't give you 25 cards: you need 3, the maximum.",
+"Reste à 2 couleurs si tu peux : tu auras plus souvent la bonne rune. Une 3e est permise.":"Stick to 2 colors if you can: you will have the right rune more often. A 3rd one is allowed.",
+"Conseillé":"Recommended","Ou compose toi-même":"Or make your own mix","Aucune couleur":"No color","Touche une couleur pour commencer.":"Tap a color to start.","Construis pour moi":"Build it for me","Choisir mes cartes ▶":"Choose my cards ▶",
+"3 couleurs au maximum. Enlèves-en une d'abord.":"3 colors at most. Remove one first.",
+"Mes cartes":"My cards","Mon deck":"My deck","Choisis 25 cartes":"Choose 25 cards","Touche une carte pour l'ajouter. Survole-la pour la lire.":"Click a card to add it. Hover over it to read it.","Touche une carte pour l'ajouter. Appuie longtemps pour la lire.":"Tap a card to add it. Press and hold to read it.",
+"Tout":"All","Unités":"Units","Sorts":"Spells","Équip.":"Gear","Changer":"Change","Aucune carte de ce type dans tes couleurs.":"No card of this type in your colors.","Compléter pour moi":"Complete it for me","Suite ▶":"Next ▶",
+"cartes":"cards","obligatoire":"required","unités":"units","conseil : elles prennent les champs":"tip: they take the battlefields","unités à 2 énergies ou moins":"units costing 2 energy or less","conseil : pour jouer dès le début":"tip: to play from the start",
+"Coût des cartes en énergie":"Energy cost of the cards","Coût en énergie":"Energy cost","Ton deck est vide. Touche une carte pour l'ajouter.":"Your deck is empty. Tap a card to add it.","Vider le deck":"Empty the deck","Tu n'as pas d'autre exemplaire de cette carte.":"You have no other copy of this card.",
+"Derniers choix":"Final choices","Tout est déjà rempli. Change ce que tu veux, ou joue tout de suite.":"Everything is already filled in. Change what you like, or play right away.",
+"Ton champion":"Your champion","Il attend à côté de ton deck : tu es sûr de l'avoir sous la main. Tu le joues en payant son coût, comme une unité.":"It waits next to your deck, so you always have it at hand. You play it by paying its cost, like a unit.","Sans champion":"No champion","Sans Légende":"No Legend","Prêtée":"Loaned",
+"Ta Légende":"Your Legend","Elle donne un pouvoir pendant toute la partie.":"It gives you an ability for the whole game.",
+"Elle donne un pouvoir pendant toute la partie. Tu n'en as pas tiré dans tes couleurs.":"It gives you an ability for the whole game. You didn't open one in your colors.",
+"Elle donne un pouvoir pendant toute la partie. Le site peut t'en prêter une, ce que le vrai format ne permet pas.":"It gives you an ability for the whole game. The site can loan you one, which the real format does not allow.",
+"Elle donne un pouvoir pendant toute la partie. Tu n'en as pas tiré dans tes couleurs. Le site peut t'en prêter une, ce que le vrai format ne permet pas.":"It gives you an ability for the whole game. You didn't open one in your colors. The site can loan you one, which the real format does not allow.",
+"Sans Légende, tu pioches 1 carte de plus au début de ton premier tour.":"Without a Legend, you draw 1 extra card at the start of your first turn.","Sans champion, tu pioches 1 carte de plus au début de ton premier tour.":"Without a champion, you draw 1 extra card at the start of your first turn.","Sans Légende ni champion, tu pioches 1 carte de plus au début de ton premier tour.":"Without a Legend or a champion, you draw 1 extra card at the start of your first turn.",
+"Tes champs de bataille":"Your battlefields","Il en faut 3. Touche ceux que tu veux garder ; un champ vierge remplace ceux que tu enlèves.":"You need 3. Tap the ones you want to keep; a blank battlefield replaces the ones you remove.","Champ vierge":"Blank battlefield","Tu as déjà 3 champs. Enlèves-en un d'abord.":"You already have 3 battlefields. Remove one first.",
+"Tes 12 runes":"Your 12 runes","Réparties selon les coûts de tes cartes.":"Split according to the costs of your cards.","Moins":"Less","Plus":"More","Ton deck":"Your deck","Niveau du bot":"Bot level","Le bot ouvre ses propres boosters et construit son deck.":"The bot opens its own boosters and builds its deck.",
+"Contre un ami":"Against a friend","Jouer contre le bot ▶":"Play against the bot ▶","Retour à mon deck Scellé":"Back to my Sealed deck","Nouveaux boosters":"New boosters","Mode Scellé":"Sealed mode",
+"Ouvre 6 boosters et construis un deck avec ce que tu tires, puis affronte le bot.":"Open 6 boosters and build a deck with what you get, then face the bot."
+})) if(!(fr in I18N_X_EN)) I18N_X_EN[fr]=en;
+I18N_X_TPL.push(
+["Scellé · {0}","Sealed · {0}"],["Reprendre ton Scellé {0}","Resume your {0} Sealed"],["Booster {0} sur 6","Booster {0} of 6"],["Deck : {0} carte{1} sur {2}","Deck: {0} of {2} cards"],["{0} cartes possibles","{0} possible cards"],
+["Ouvrir le booster {0}","Open booster {0}"],
+["{0} cartes jouables, dont {1} unités","{0} playable cards, including {1} units"],["{0} cartes jouables, dont {1} unités · ta Légende","{0} playable cards, including {1} units · your Legend"],["{0} cartes jouables","{0} playable cards"],["Il en faut au moins {0} : ajoute une couleur.","You need at least {0}: add a color."],
+["Ajouter {0}","Add {0}"],["Retirer {0}","Remove {0}"],["{0} / {1} cartes","{0} / {1} cards"],
+["Il en faut 3. Tu en as tiré {0} : des champs vierges, sans effet, complètent.","You need 3. You opened {0}: blank battlefields, with no effect, fill the gap."],
+["Il faut au moins 25 cartes (champion compris) : {0} pour l'instant.","You need at least 25 cards (champion included): {0} so far."],["Il faut 12 runes : {0} pour l'instant.","You need 12 runes: {0} so far."]
+);
