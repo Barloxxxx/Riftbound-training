@@ -38,7 +38,7 @@
   function dress() {
     if (typeof G === "undefined" || !G || (typeof SIM !== "undefined" && SIM) || !document.body.classList.contains("arena")) return;
     const root = document.getElementById("bfs"); if (!root) return;
-    root.classList.add("cb"); const jobs = [], effets = [];
+    root.classList.add("cb"); const jobs = [];
     const mob = document.body.classList.contains("marena"), ratio = mob ? 0.92 : RATIO;   // presque carré sur téléphone : la hauteur y est rare
     const picked = [...G.sel].map(id => locate(id)).filter(Boolean);
     root.querySelectorAll(":scope > .bf").forEach((sec, i) => {
@@ -57,7 +57,6 @@
       const who = G.P.scored.has(i) ? "P" : G.O.scored.has(i) ? "O" : "";
       const head = sec.querySelector(".bfhead");
       if (who && head && !head.querySelector(".cb-done")) (head.querySelector(".ctrl") || head).insertAdjacentElement("beforebegin", mark(who, who === "P" ? tl("✓ Marqué ce tour", "✓ Scored this turn") : tl("✓ Marqué par l'adversaire", "✓ Scored by the opponent")));
-      const eff = sec.querySelector(".bfeff"); if (eff) effets.push(eff);
       // taille des unités
       sec.querySelectorAll(":scope > .lane").forEach(lane => {
         const us = [...lane.querySelectorAll(":scope > .unitwrap")].filter(w => w.offsetParent !== null || getComputedStyle(w).display !== "none");
@@ -82,9 +81,6 @@
       const cs = getComputedStyle(j.lane), px = k => parseFloat(cs[k]) || 0;
       j.w = j.n ? j.fit(j.lane.clientWidth - px("paddingLeft") - px("paddingRight") - 1, j.lane.clientHeight - px("paddingTop") - px("paddingBottom"), px("columnGap")) : 0;
     });
-    // effet du champ coupé faute de place : texte complet au survol
-    const coupes = effets.map(e => e.scrollWidth > e.clientWidth + 1);
-    effets.forEach((e, i) => { if (coupes[i]) e.title = e.textContent.trim(); });
     jobs.forEach(({ lane, w }) => {
       lane.style.setProperty("--uw", w + "px"); lane.style.setProperty("--uh", Math.round(w / ratio) + "px");
       lane.classList.toggle("cb-small", w > 0 && w < 66); lane.classList.toggle("cb-tiny", w > 0 && w < 44);

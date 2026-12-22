@@ -1,4 +1,4 @@
-// Glisser-déposer tolérant (drag.js) et plus de grande carte au survol des champs (images.js).
+// Glisser-déposer tolérant (drag.js) et petite carte au survol des champs (images.js).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { openGame } from "./lib/harness.mjs";
@@ -57,13 +57,18 @@ for (const mobile of [false, true]) {
   });
 }
 
-test("survol d'un champ : pas de grande carte ; survol d'une unité : toujours", async () => {
-  await ecran(false); const q = await plateau();
-  await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: q.bf[1].x, y: q.bf[1].y - 40 }); await p.sleep(300);
-  assert.equal(await p.eval("rbZoomState().shown"), false);
-  const r = await p.eval(`(()=>{const b=document.createElement("div");b.className="bfart";b.dataset.zoom="x.png";document.querySelector("#bfs .bf").appendChild(b);b.dispatchEvent(new MouseEvent("mouseover",{bubbles:true}));const a=rbZoomState().shown;b.remove();
-    const u=document.createElement("div");u.dataset.zoom="y.png";document.body.appendChild(u);u.dispatchEvent(new MouseEvent("mouseover",{bubbles:true}));const c=rbZoomState().shown;u.remove();return [a,c]})()`);
-  assert.deepEqual(r, [false, true]);
+test("survol d'un champ : petite carte dans ce champ, pas pendant un glisser", async () => {
+  await ecran(false); let q = await plateau();
+  await p.eval(`(()=>{const u=imgURL(Object.values(BF_IMG)[0]);IMG_FAIL.delete(u);window.__b=()=>{document.querySelectorAll("#bfs .bf").forEach(s=>{if(!s.querySelector(".bfart"))s.insertAdjacentHTML("afterbegin",'<div class="bfart" data-zoom="'+u+'" data-wide="1"></div>')})};__b()})()`);
+  const vu = () => p.eval(`(()=>{const r=document.getElementById("cardzoom").getBoundingClientRect();return {on:rbZoomState().shown,petit:document.getElementById("cardzoom").classList.contains("petit"),l:r.left,r:r.right,w:r.width}})()`);
+  for (const i of [0, 1]) for (const x of [q.bf[i].l + 30, q.bf[i].x, q.bf[i].r - 30]) {
+    await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 700, y: 5 }); await p.sleep(80);
+    await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y: q.bf[i].y - 60 }); await p.sleep(650);
+    const v = await vu(); assert.ok(v.on && v.petit && v.w <= 232 && v.l >= q.bf[i].l && v.r <= q.bf[i].r, JSON.stringify({ i, x, v, bf: q.bf[i] }));
+  }
+  await ev("down", q.carte.x, q.carte.y); await ev("move", q.carte.x, q.carte.y - 30); await ev("move", q.bf[0].x, q.bf[0].y - 60); await p.sleep(600);
+  assert.equal((await vu()).on, false, "rien pendant le glisser");
+  await ev("move", q.carte.x, q.main.b - 10); await ev("up", q.carte.x, q.main.b - 10);
 });
 
 test("aucune erreur de page", () => assert.deepEqual(p.errors, []));
