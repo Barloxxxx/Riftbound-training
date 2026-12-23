@@ -73,4 +73,11 @@ test("unité glissée : pointillés au-dessus de l'illustration du champ visé ;
   assert.deepEqual(await trait(), [null, null]);
 });
 
+test("téléphone lent : l'aperçu de l'appui long ne s'ouvre pas pendant qu'on glisse une carte", async () => {
+  await ecran(true); const q = await plateau();
+  await Promise.all([ev("down", q.carte.x, q.carte.y), ev("move", q.carte.x, q.carte.y - 14)]); await p.sleep(700); // le doigt a peu bougé, puis plus rien ne bouge
+  assert.deepEqual(await p.eval(`[document.body.classList.contains("dragging"),document.getElementById("mzoom").classList.contains("show")]`), [true, false]);
+  await ev("up", q.carte.x, q.carte.y - 14); await p.sleep(200);
+});
+
 test("aucune erreur de page", () => assert.deepEqual(p.errors, []));

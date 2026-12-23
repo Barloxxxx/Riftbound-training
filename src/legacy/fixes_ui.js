@@ -142,7 +142,6 @@ const css=`
 #log .O .lgc{color:#ffbf86;border-bottom-color:rgba(255,191,134,.6)}
 /* survol de la main : on grossit depuis le bas au lieu de soulever la carte (le curseur ne « perd » plus la carte) */
 :where(body:not(.th-grim)) .hcard:hover{transform:scale(1.045)!important;transform-origin:50% 100%}
-body.th-grim .hcard:hover{transform:scale(1.045) rotate(-1deg)!important;transform-origin:50% 100%}
 @media (prefers-reduced-motion:reduce){.hcard:hover{transform:none!important}}
 `;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);

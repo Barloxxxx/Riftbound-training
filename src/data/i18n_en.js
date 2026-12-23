@@ -46,8 +46,8 @@ const I18N_EN={
 // ---------- Accueil : options ----------
 "Musique":"Music","Activée":"On","Désactivée":"Off","Effets sonores":"Sound effects",
 "Tu peux couper la musique et garder les effets sonores. Le bouton de son en bas à droite coupe tout.":"You can mute the music and keep the sound effects. The sound button at the bottom right mutes everything.",
-"Apparence (essai)":"Appearance (beta)","Apparence":"Appearance","Classique":"Classic","L'apparence actuelle.":"The current look.","Néon arcanique":"Arcane neon",
-"Verre, lueurs cyan et violet, combats électriques.":"Glass, cyan and purple glows, electric combat.","Grimoire":"Grimoire","Pierre, parchemin et sceaux de cire.":"Stone, parchment and wax seals.",
+"Apparence":"Appearance","Classique":"Classic","L'apparence actuelle.":"The current look.","Néon arcanique":"Arcane neon",
+"Verre, lueurs cyan et violet, combats électriques.":"Glass, cyan and purple glows, electric combat.",
 "Animations":"Animations","Complètes":"Full","Réduites":"Reduced","Désactivées":"Off",
 "Complètes : déplacements, bannières de combat et de tour. Réduites : seulement les infos (dégâts, cartes jouées, points).":"Full: movement, combat and turn banners. Reduced: information only (damage, cards played, points).",
 "Effacer toutes mes données (profil, decks, amis)":"Delete all my data (profile, decks, friends)",

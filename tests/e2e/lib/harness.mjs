@@ -22,6 +22,8 @@ export async function openGame() {
   const { page } = browser;
   await page.goto(server.url + entry);
   await page.eval("(()=>{try{localStorage.setItem('rb_toss','0')}catch(e){};try{closeModal()}catch(e){};return true})()");
+  // la plupart des tests lisent et touchent le plateau d'origine : ils tournent en vue classique (RB_VUE=relief : avec la vue 3D, réglage de base du site)
+  await page.eval(`(()=>{try{rbVue.choisis(${JSON.stringify(process.env.RB_VUE || "classique")})}catch(e){};return true})()`);
   return {
     page,
     async close() { await browser.close(); await server.close(); }

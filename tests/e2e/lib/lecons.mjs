@@ -16,12 +16,14 @@ export function joueur(p, tel) {
   };
   // un appui n'est accepté que si l'élément est vraiment atteignable (rien ne le recouvre)
   J.t = async expr => {
-    let r; for (let k = 0; k < 30; k++) {
-      r = await p.eval(`(()=>{let e;try{e=${expr}}catch(x){}if(!e||!e.getClientRects().length||e.disabled)return null;let r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight){e.scrollIntoView({block:"center",behavior:"instant"});r=e.getBoundingClientRect();}
+    let r, avant; for (let k = 0; k < 30; k++) {
+      avant = r; r = await p.eval(`(()=>{let e;try{e=${expr}}catch(x){}
+        if(e&&window.rbRelief&&rbRelief.actif()){const b=e.closest(".bf");if(e.dataset.dest&&b&&b.__p3)e=e.classList.contains("show")?b.__p3.i:null;else if(e.__p3)e=e.__p3.i;} // vue 3D : la même carte, sur la table
+        if(!e||!e.getClientRects().length||e.disabled)return null;let r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight){e.scrollIntoView({block:"center",behavior:"instant"});r=e.getBoundingClientRect();}
         const pts=[[.5,.5],[.5,.25],[.25,.5],[.75,.5],[.5,.8],[.15,.2]].map(([a,b])=>[r.left+r.width*a,r.top+r.height*b]);
-        for(const [x,y] of pts){const q=document.elementFromPoint(x,y);if(q&&(e===q||e.contains(q)))return {x,y};}
+        for(const [x,y] of pts){const q=document.elementFromPoint(x,y);if(q&&(e===q||e.contains(q)))return {x,y,v3:!!(window.rbRelief&&rbRelief.actif())};}
         const q=document.elementFromPoint(...pts[0]);return {cache:q?q.tagName+"#"+q.id+"."+q.className:"hors écran"};})()`);
-      if (r && r.x != null) break; await p.sleep(150);
+      if (r && r.x != null && (!r.v3 || avant && avant.x != null && Math.hypot(r.x - avant.x, r.y - avant.y) < 1)) break; await p.sleep(150); // en 3D, la carte glisse jusqu'à sa place : on attend qu'elle y soit
     }
     assert.ok(r && r.x != null, `inatteignable : ${expr} ${JSON.stringify(r)} — ${await J.etat()}`);
     await J.pt(r.x, r.y); await p.sleep(320);

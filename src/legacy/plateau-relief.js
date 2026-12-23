@@ -1,10 +1,10 @@
 // =====================================================================
-// Plateau en relief : une deuxième façon d'afficher la partie, choisie dans Options (« Vue du plateau »).
+// Plateau en relief : l'affichage de base des parties (la vue classique se choisit dans Options ou en pleine partie).
 // Le plateau d'origine reste dans la page, invisible : il garde les règles, le bot et tous les clics.
 // Ce fichier lit ce plateau après chaque render(), en dessine une version en 3D et lui renvoie les clics.
 //
-// - Rien n'est créé ni modifié tant que la vue en relief n'est pas choisie (réglage par défaut : classique).
-// - Elle sert contre le bot, en ligne et dans les puzzles. Ailleurs (voir permis()), la vue classique revient toute seule.
+// - Rien n'est créé ni modifié si la vue classique est choisie (réglage par défaut : relief).
+// - Elle sert contre le bot, en ligne, dans les puzzles et dans le bac à sable. Ailleurs (voir permis()), la vue classique revient toute seule.
 // - De 761 à 999 px (tablettes), arena.js demande rbVue.moyen() pour construire le plateau ; voir ecranMoyen().
 // - Règle de mise en page : chaque élément a une zone réservée sur la table (voir PLANS) et rien n'en sort.
 //   Dans une zone, ranger() cherche la plus grande taille qui tient sans que deux cartes se touchent
@@ -49,7 +49,7 @@ function place(o,x,y,s=1,ex=false,z=2){
   const px=W0*s/U,k=Math.max(.8,Math.min(px<50?3:2,U/s)),t2=px>=78?"g":px>=48?"m":"p";                       // taille des étiquettes : constante à l'écran
   if(o.k!==k.toFixed(2)){o.k=k.toFixed(2);o.e.style.setProperty("--k",o.k);}if(o.e.dataset.t!==t2)o.e.dataset.t=t2;const ic=px<70?"1":"0";if(o.e.dataset.i!==ic)o.e.dataset.i=ic;
   // un nom long s'écrit plus petit, pour ne jamais être coupé au milieu d'un mot
-  if(o.mots){const f=Math.max(.66,Math.min(1,(w-(15+14.5*o.chif)*k)/(o.mots*7*k))).toFixed(2);if(o.lf!==f){o.lf=f;o.e.style.setProperty("--f",f);}
+  if(o.mots){const f=Math.max(t2==="g"?.66:.62,Math.min(1,(w-(t2==="g"?15+14.5*o.chif:9)*k)/(o.mots*7*k))).toFixed(2);if(o.lf!==f){o.lf=f;o.e.style.setProperty("--f",f);}
     const q=(w-(o.st?48:22)*k)/((o.motcle||1)*6.4*k),g=q<.58?"0":Math.min(1,q).toFixed(2);if(o.lg!==g){o.lg=g;o.e.style.setProperty("--g",g);o.z.t.hidden=g==="0";}}}
 const classes=(o,l)=>{const c="p3-o "+l.filter(Boolean).join(" ");if(o.e.className!==c)o.e.className=c;};
 const lie=(o,orig)=>{o.orig=orig;if(orig)orig.__p3=o;};
@@ -75,19 +75,19 @@ function lireUnite(b,qui,ou){
   const w=b.closest(".unitwrap");if(w&&w.classList.contains("rb-dup"))return null;           // unités identiques : une seule carte et « ×3 », comme à plat
   const uid=b.dataset.u,cl=b.classList,u=(()=>{try{return allUnits().find(x=>String(x.uid)===uid);}catch(e){return null;}})();
   const art=$q(".art",b),src=b.dataset.zoom||(art&&art.src)||"",nom=($q(".n",b)||b).textContent;
-  const o=objet("u"+uid,"p3-u",face(src,nom),`<div class="p3-t"></div><button type="button" class="p3-ac" tabindex="-1" hidden>${p3dit("Pouvoir","Ability")}</button><i class="p3-n" hidden></i><div class="p3-h"><div class="p3-l1"><i class="p3-eq" hidden></i><i class="p3-d" hidden></i></div><div class="p3-l2"><span class="p3-nm"></span><b class="p3-m"></b></div></div>`);
-  if(!o.pret){o.pret=1;o.z={t:$q(".p3-t",o.i),ac:$q(".p3-ac",o.i),n:$q(".p3-n",o.i),l1:$q(".p3-l1",o.i),eq:$q(".p3-eq",o.i),d:$q(".p3-d",o.i),nm:$q(".p3-nm",o.i),m:$q(".p3-m",o.i)};}
+  const o=objet("u"+uid,"p3-u",face(src,nom),`<div class="p3-t"></div><button type="button" class="p3-ac" tabindex="-1" hidden>${p3dit("Pouvoir","Ability")}</button><i class="p3-n" hidden></i><div class="p3-h"><div class="p3-l1"><i class="p3-eq" hidden></i><i class="p3-d" hidden></i></div><div class="p3-l2"><span class="p3-nm"></span><span class="p3-nc"></span><b class="p3-m"></b></div></div>`);
+  if(!o.pret){o.pret=1;o.z={t:$q(".p3-t",o.i),ac:$q(".p3-ac",o.i),n:$q(".p3-n",o.i),l1:$q(".p3-l1",o.i),eq:$q(".p3-eq",o.i),d:$q(".p3-d",o.i),nm:$q(".p3-nm",o.i),nc:$q(".p3-nc",o.i),m:$q(".p3-m",o.i)};}
   if(o.neuf)o.depart=(x,y,s)=>`translate3d(${x}px,${y+(qui==="P"?170:-120)}px,160px) scale(${s*1.08})`;
   o.qui=qui;o.uid=uid;o.nom=nom;lie(o,b);const m=$q(".m",b),d=$q(".dmg",b),ex=cl.contains("ex"),Z=o.z;
   const mt=m?m.textContent.trim():"";if(Z.m.textContent!==mt){if(Z.m.textContent&&on)Z.m.animate([{scale:1},{scale:1.35},{scale:1}],{duration:480});Z.m.textContent=mt;}
   const mc="p3-m "+(m&&m.classList.contains("up")?"up":m&&m.classList.contains("down")?"down":"");if(Z.m.className!==mc)Z.m.className=mc;Z.m.hidden=!mt;
   const dg=u?u.dmg:d?parseInt(d.textContent)||0:0;met(Z.d,dg?dg+p3dit(" dég."," dmg"):"");if(Z.d.dataset.n!==String(dg)){Z.d.dataset.n=dg;Z.d.classList.toggle("court",dg>9);}
-  met(Z.nm,nom);o.mots=Math.max(...nom.split(/[\s-]+/).map(t=>t.length));o.chif=mt.length;const kw=$$(".cb-kw b",b).map(x=>x.textContent.replace(/\+true/i,"+1").trim()).map(x=>MOTS[x]||x),kt=kw.join("|");o.motcle=Math.max(1,...kw.slice(0,2).map(x=>x.length));if(o.kw!==kt){o.kw=kt;Z.t.innerHTML=kw.slice(0,2).map(x=>`<b>${esc(x)}</b>`).join("");}
+  met(Z.nm,nom);met(Z.nc,nom.split(",")[0]);o.mots=Math.max(...nom.split(/[\s-]+/).map(t=>t.length));o.chif=mt.length;const kw=$$(".cb-kw b",b).map(x=>x.textContent.replace(/\+true/i,"+1").trim()).map(x=>MOTS[x]||x),kt=kw.join("|");o.motcle=Math.max(1,...kw.slice(0,2).map(x=>x.length));if(o.kw!==kt){o.kw=kt;Z.t.innerHTML=kw.slice(0,2).map(x=>`<b>${esc(x)}</b>`).join("");}
   const ge=(u&&u.gear||[]).length;if(o.ge!==ge){o.ge=ge;Z.eq.hidden=!ge;Z.eq.innerHTML=ge?`<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/></svg>${ge}`:"";}
   const st=$q(".rb-stackn",b);met(Z.n,st?st.textContent:"");Z.n.orig=st;o.st=!!st;
   o.actions=w?$$(".ubtn",w).filter(x=>x.textContent.trim()).map(x=>({t:x.textContent.trim(),orig:x})):[];Z.ac.hidden=!o.actions.length;const hp=!!(ge||dg);Z.l1.hidden=!hp;
   const sel=cl.contains("sel");classes(o,["p3-u",qui,ex&&"ex",sel&&"sel",cl.contains("tgt")&&"tgt",cl.contains("cb-go")&&"go",u&&u.stun&&"stun",o.actions.length&&"pv",hp&&"hp"]);
-  o.e.dataset.zoom=src;o.e.setAttribute("aria-label",b.getAttribute("aria-label")||nom);o.ou=ou;
+  o.e.dataset.zoom=src;o.e.dataset.p3u=uid;o.e.setAttribute("aria-label",b.getAttribute("aria-label")||nom);o.ou=ou;
   return {o,ex,sel};}
 function fixe(id,cls,html,[x,y,w,h],z=0){let f=fixes[id];if(!f){const e=document.createElement("div");monde.appendChild(e);f=fixes[id]={id,e};}
   if(f.h!==html){f.h=html;f.e.innerHTML=html;}const t=`translate3d(${x}px,${y}px,${z}px)`,k=t+w+"/"+h;if(f.t!==k){f.t=k;f.e.style.transform=t;f.e.style.width=w+"px";f.e.style.height=h+"px";}
@@ -109,6 +109,7 @@ function lireGear(pre,s,l,boite,smax,sens=0){
 const relief3=(c,l)=>`<svg class="p3-decor" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="320" fill="${c[0]}"/><circle cx="322" cy="58" r="17" fill="${c[1]}" opacity=".32"/>${l.map((d,i)=>`<path d="${d}" fill="${c[i+2]}"/>`).join("")}</svg>`;
 const DECOR=[relief3(["#1d3358","#dce9ff","#37578a","#8fb0d8","#26446f","#16294a"],["M0 190L60 110L105 160L165 70L225 150L280 95L340 165L400 120V320H0Z","M165 70L188 101L172 96L160 108L146 95ZM280 95L298 116L282 112L268 118ZM60 110L74 126L60 124L49 126Z","M0 235L70 175L140 230L220 170L300 235L400 180V320H0Z","M0 285L90 240L190 280L290 235L400 275V320H0Z"]),
   relief3(["#5a3420","#ffe2a8","#8a5228","#a4662f","#6b3d1e","#432512"],["M0 170C70 120 130 130 200 165S330 190 400 130V320H0Z","M0 205C90 165 170 215 250 190S360 165 400 185V320H0Z","M0 245C80 215 150 265 240 235S350 215 400 240V320H0Z","M0 290C100 255 190 300 280 272S370 262 400 275V320H0Z"])];
+const allume=c=>c.contains("dropzone")?c.contains("dropon")?" pose posee":" pose":"";       // endroit où la carte qu'on déplace peut aller (drag.js)
 let attente=0;
 // hors de render() aussi, une erreur de dessin rend la vue classique au lieu de bloquer la partie
 const suis=()=>{try{lire();}catch(e){console.warn("plateau en relief",e);try{active(false);}catch(_){}}};
@@ -129,7 +130,7 @@ function lire(){
   bfs.forEach((s,i)=>{const c=p.champ(i),b=G.bfs[i];if(!b)return;const cl=s.classList,ctrl=cl.contains("ctrl-P")?"P":cl.contains("ctrl-O")?"O":"";
     const img=$q(".bfart img",s),pk=$q("[data-pickbf]",s),dest=pk||$q(".dest",s),vise=!!pk||dest&&dest.classList.contains("show"),feu=cb===i||cl.contains("combat");
     const pO=$q(".rfpow .op",s),pP=$q(".rfpow .me",s),eff=$q(".bfeff",s),ct=$q(".ctrl",s);
-    const f=fixe("bf"+i,`p3-bf ${ctrl} ${vise?"vise":""} ${feu?"feu":""}`,`<div class="p3-ch"><div class="p3-art">${img?`<img src="${esc(img.getAttribute("src"))}" alt="" draggable="false">`:DECOR[i%2]}</div></div>`,[c.x,c.y,c.w,c.h],3);
+    const f=fixe("bf"+i,`p3-bf ${ctrl} ${vise?"vise":""} ${feu?"feu":""}${allume(cl)}`,`<div class="p3-ch"><div class="p3-art">${img?`<img src="${esc(img.getAttribute("src"))}" alt="" draggable="false">`:DECOR[i%2]}</div></div>`,[c.x,c.y,c.w,c.h],3);
     f.orig=dest;f.e.dataset.bf=i;s.__p3={i:f.e};
     // à la souris, passer sur un champ n'ouvre pas sa carte (comme en vue classique) : clic droit pour la lire, appui long au doigt
     const za=$q(".bfart",s),lu=za&&za.dataset.zoom||"",cl2=matchMedia("(hover:hover)").matches?"lire":"zoom";for(const q of ["lire","zoom"])if(q===cl2&&lu)f.e.dataset[q]=lu;else delete f.e.dataset[q];
@@ -151,7 +152,7 @@ function lire(){
   // les deux camps
   for(const s of ["O","P"]){const L=p.camp(s),X=G[s],pw=p.pile,ps=pw/W0,ph=pw*p3haut,haut=z=>z[1]+ph/2+(T?0:4),ty=z=>z[1]+ph+(T?2:6),th=Math.max(T?25:22,Math.round((T?14.5:15)*U));
     const vb=s==="P"&&$q("#toBase.show");
-    fixe("base"+s,"p3-base "+s+(vb?" vise":"")+(G[s].base.length||(G[s].gear||[]).some(g=>g.bf==null)||(G[s].gearFree||[]).length?" plein":""),`<span>${s==="P"?p3dit("Ta base","Your base"):p3dit("Base adverse","Opponent's base")}</span>`,L.base,1).orig=s==="P"?$q("#toBase"):null;
+    fixe("base"+s,"p3-base "+s+(vb?" vise":"")+(s==="P"&&$q("#pbase")?allume($q("#pbase").classList):"")+(G[s].base.length||(G[s].gear||[]).some(g=>g.bf==null)||(G[s].gearFree||[]).length?" plein":""),`<span>${s==="P"?p3dit("Ta base","Your base"):p3dit("Base adverse","Opponent's base")}</span>`,L.base,1).orig=s==="P"?$q("#toBase"):null;
     ranger($$((s==="P"?"#pbase":"#obase")+" .unit").map(u=>lireUnite(u,s,-1)).filter(Boolean),L.unites,p.baseMax,T?7:10,6,-1);
     // le coin des jetons et des équipements, à droite de la base
     const chB=$$(s==="P"?"#bgearP .gchip":"#bgearO .gchip"),gB=(X.gear||[]).filter(g=>g.bf==null||g.bf<0);
@@ -243,16 +244,15 @@ Element.prototype.animate=function(k,o){const q=on&&this.__p3;if(q&&q.e&&q.pos&&
 let g=null;const agir=o=>{ferme();if(o&&o.isConnected){o.click();setTimeout(lire,30);}};
 const fixeDe=e=>{for(const id in fixes)if(fixes[id].e===e)return fixes[id];return null;};
 const origine=t=>{const h=t.closest(".p3-hc");if(h)return {e:h,orig:h.orig,main:true};const c=t.closest(".p3-o");if(c)for(const o of tw.values())if(o.e===c)return {e:c,o,orig:o.orig};return null;};
-const champSous=(x,y)=>{for(const e of document.elementsFromPoint(x,y)){const f=e.closest&&e.closest(".p3-x"),d=f&&fixeDe(f);if(d&&/^(bf|baseP)/.test(d.id))return d.id;}return null;};
 function bas(ev){if(ev.button)return;const c=origine(ev.target);if(!c||!c.orig||ev.target.closest(".p3-ac,.p3-n"))return;g={...c,x:ev.clientX,y:ev.clientY,id:ev.pointerId,glisse:false};}
 function bouge(ev){if(!g||ev.pointerId!==g.id)return;const dx=ev.clientX-g.x,dy=ev.clientY-g.y;
-  if(!g.glisse){if(Math.hypot(dx,dy)<9)return;const u=g.o&&g.o.uid&&g.o.qui==="P"&&!g.e.classList.contains("tgt");if(!g.main&&!u){g=null;return;}
-    g.glisse=true;const q=rect(g.main?g.e:g.o.i),f=document.createElement("div");f.className="p3-fant";f.innerHTML=`<img src="${esc(p3vign(g.e.dataset.zoom))}" alt="">`;f.style.width=Math.max(70,Math.min(q.width,q.height))+"px";document.body.appendChild(f);g.f=f;g.e.classList.add("pris");
-    if(u&&!g.e.classList.contains("sel"))agir(g.orig);}
+  if(!g.glisse){if(Math.hypot(dx,dy)<9)return;const u=g.o&&g.o.uid&&g.o.qui==="P"&&!g.e.classList.contains("tgt"),ch=g.o&&g.o.id==="CP";
+    g.d=g.main||u||ch?rbGlisse.prend(g.orig,u?"unit":"card",{clientX:g.x,clientY:g.y,pointerId:g.id}):null;if(!g.d){g=null;return;}
+    g.glisse=true;ferme();document.body.classList.add("dragging");try{dispatchEvent(new Event("rb-drag"));}catch(_){}rbGlisse.allume(g.d);racine.classList.toggle("sort",!!g.d.sort);const z=document.getElementById("cardzoom");if(z)z.classList.remove("show");const q=rect(g.main?g.e:g.o.i),f=document.createElement("div");f.className="p3-fant";f.innerHTML=`<img src="${esc(p3vign(g.e.dataset.zoom))}" alt="">`;f.style.width=Math.max(70,Math.min(q.width,q.height))+"px";document.body.appendChild(f);g.f=f;g.e.classList.add("pris");}
+  rbGlisse.vise(g.d,ev.clientX,ev.clientY);
   g.f.style.transform=`translate(${ev.clientX}px,${ev.clientY}px) translate(-50%,-60%) rotate(${Math.max(-12,Math.min(12,dx/22))}deg)`;}
-function haut(ev){if(!g||ev.pointerId!==g.id)return;const d=g;g=null;if(!d.glisse)return;ev.preventDefault();d.f.remove();d.e.classList.remove("pris");muet=Date.now();
-  if(d.main){if(ev.type!=="pointercancel"&&ev.clientY<rect(main).top+10)agir(d.e.orig);return;}
-  const c=ev.type!=="pointercancel"&&champSous(ev.clientX,ev.clientY);setTimeout(()=>{lire();const b=c&&fixes[c]&&fixes[c].orig;if(b&&b.classList.contains("show"))agir(b);else if(d.o.orig&&d.o.orig.classList.contains("sel"))agir(d.o.orig);},40);}
+function haut(ev){if(!g||ev.pointerId!==g.id)return;const d=g;g=null;if(!d.glisse)return;ev.preventDefault();d.f.remove();d.e.classList.remove("pris");racine.classList.remove("sort");document.body.classList.remove("dragging");muet=Date.now();
+  if(ev.type==="pointercancel")rbGlisse.eteint();else rbGlisse.pose(d.d,ev.clientX,ev.clientY);setTimeout(suis,30);}
 let muet=0;
 function clic(ev){if(Date.now()-muet<350)return;const t=ev.target,p=t.closest(".p3-pop button");if(p)return agir(p.orig);if(t.closest(".p3-pop"))return;
   const deja=popDe;ferme();const c=origine(t),x=t.closest(".p3-x"),fx=x&&fixeDe(x);
@@ -277,24 +277,23 @@ function taille(){const a=plan,bd=racine.parentNode,vis=innerHeight-(rect(bd).to
   monde.style.setProperty("--b",plan.bord+"px");}
 /* la consigne « Choisis une unité » vit dans le plateau d'origine : on la prête à la vue en relief */
 let consigne=null;function preteConsigne(v){const t=document.getElementById("tgtbar");if(!t)return;if(v&&t.parentNode!==racine){consigne=document.createComment("tgtbar");t.before(consigne);racine.appendChild(t);new MutationObserver(()=>suis()).observe(t,{attributes:true,attributeFilter:["class"]});}else if(!v&&consigne&&consigne.isConnected){consigne.replaceWith(t);consigne=null;}}
-/* contre le bot, en ligne et dans les puzzles. Leçons, première partie guidée et bac à sable posent leurs propres repères sur le plateau
-   d'origine : ils restent en vue classique. Pour en ouvrir un, retirer sa condition et le tester. */
+/* contre le bot, en ligne, dans les puzzles et dans le bac à sable. Leçons et première partie guidée posent leurs propres repères sur le plateau
+   d'origine : elles restent en vue classique. Pour en ouvrir un, retirer sa condition et le tester. */
 const permis=()=>permisHors()&&!!document.getElementById("arena");
 function permisHors(){
   if(typeof G==="undefined"||!G||!G.P||!G.bfs)return false;
-  if(typeof SANDBOX!=="undefined"&&SANDBOX.on)return false;
-  if(G.tuto||G.guide||G.sandbox)return false;
+  if(G.tuto||G.guide)return false;
   if(typeof TUL!=="undefined"&&TUL)return false;
-  const b=document.body.classList;return !b.contains("lc-on")&&!b.contains("sandbox");}
+  const b=document.body.classList;return !b.contains("lc-on");}
 const accorde=()=>{const v=vue==="relief"&&permis();if(v!==on)active(v);};
 function active(v){on=!!v;if(!on&&racine){preteConsigne(false);ferme();}if(on&&!document.getElementById("arena")){on=false;return;}document.body.classList.toggle("p3on",on);if(on){if(!racine)creer();preteConsigne(true);ecranMoyen();taille();lire();}}
-VIEW.layer("render",{id:"plateau-relief:render",order:9900,file:"legacy/plateau-relief.js",note:"Plateau en relief (3D), si choisi dans Options"},_r=>function(){const r=_r.apply(this,arguments);if(vue==="relief"||on){try{accorde();if(on)lire();}catch(e){console.warn("plateau en relief",e);try{active(false);}catch(_){}}}try{if(racine)ecranMoyen();bouton();}catch(e){console.warn("plateau en relief : bouton",e);}return r;});
-window.rbRelief={permis,active,actif:()=>on,lire,tw,fixes,ecran,plan:()=>plan,cam:()=>cam};
+VIEW.layer("render",{id:"plateau-relief:render",order:9900,file:"legacy/plateau-relief.js",note:"Plateau en relief (3D), sauf si la vue classique est choisie"},_r=>function(){const r=_r.apply(this,arguments);if(vue==="relief"||on){try{accorde();if(on)lire();}catch(e){console.warn("plateau en relief",e);try{active(false);}catch(_){}}}try{if(racine)ecranMoyen();bouton();}catch(e){console.warn("plateau en relief : bouton",e);}return r;});
+window.rbRelief={base:()=>fixes.baseP?rect(fixes.baseP.e):null,main:()=>rect(main),permis,active,actif:()=>on,lire,tw,fixes,ecran,plan:()=>plan,cam:()=>cam};
 
 /* ---------- le réglage, dans Options : Classique ou En relief ---------- */
-const CLE="rb_vue";let vue=(()=>{try{return APP_RUNTIME.storage.getItem(CLE);}catch(e){return null;}})()==="relief"?"relief":"classique";
-function choisis(v){vue=v==="relief"?"relief":"classique";try{APP_RUNTIME.storage.setItem(CLE,vue);}catch(e){}try{accorde();if(typeof G!=="undefined"&&G&&G.P)render();}catch(e){}$$("[data-rbvue]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rbvue===vue)));}
-const ligneVue=()=>`<h3>${p3dit("Vue du plateau","Board view")}</h3><div class="rb-themes rb-vues" role="group" aria-label="${p3dit("Vue du plateau","Board view")}">${[["classique",p3dit("Classique","Classic"),p3dit("Le plateau à plat.","The flat board.")],["relief",p3dit("En relief (3D)","3D table"),p3dit("Une table vue de haut, avec les cartes posées dessus. Se change aussi en pleine partie.","A table seen from above, with the cards laid on it. You can also switch during a game.")]].map(([k,n,d])=>`<button type="button" data-rbvue="${k}" aria-pressed="${vue===k}"><b>${n}</b><span>${d}</span></button>`).join("")}</div>`;
+const CLE="rb_vue";let vue=(()=>{try{return APP_RUNTIME.storage.getItem(CLE);}catch(e){return null;}})()==="classique"?"classique":"relief";
+function choisis(v){vue=v==="classique"?"classique":"relief";try{APP_RUNTIME.storage.setItem(CLE,vue);}catch(e){}try{accorde();if(typeof G!=="undefined"&&G&&G.P)render();}catch(e){}$$("[data-rbvue]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rbvue===vue)));}
+const ligneVue=()=>`<h3>${p3dit("Vue du plateau","Board view")}</h3><div class="rb-themes rb-vues" role="group" aria-label="${p3dit("Vue du plateau","Board view")}">${[["relief",p3dit("En relief (3D)","3D table"),p3dit("Une table vue de haut, avec les cartes posées dessus. Se change aussi en pleine partie.","A table seen from above, with the cards laid on it. You can also switch during a game.")],["classique",p3dit("Classique","Classic"),p3dit("Le plateau à plat.","The flat board.")]].map(([k,n,d])=>`<button type="button" data-rbvue="${k}" aria-pressed="${vue===k}"><b>${n}</b><span>${d}</span></button>`).join("")}</div>`;
 const branche=()=>$$("[data-rbvue]").forEach(b=>b.onclick=()=>choisis(b.dataset.rbvue));
 VIEW.layer("homeTab",{id:"plateau-relief:options",order:50,file:"legacy/plateau-relief.js",note:"Vue du plateau dans Options"},_h=>function(t){let h=_h.apply(this,arguments);if(t==="options"){const a="<h3>Apparence",b=h.includes(a)?a:'<div class="hrow">';h=h.replace(b,()=>ligneVue()+b);};return h;});
 VIEW.layer("bindHome",{id:"plateau-relief:options",order:50,file:"legacy/plateau-relief.js",note:""},_b=>function(){const r=_b.apply(this,arguments);branche();return r;});
@@ -363,12 +362,15 @@ body.p3on #p3{display:block;position:absolute;inset:0;border-radius:16px;overflo
 .ex .p3-t b:nth-child(2){display:none}.p3-u.ex .p3-h{min-height:44%;background:linear-gradient(transparent,#0a0913b3 40%,#0a0913f0)}
 .p3-n{position:absolute;right:calc(4px*var(--k,1));top:calc(4px*var(--k,1));font:800 calc(13px*var(--k,1))/1 Manrope,sans-serif;padding:calc(3px*var(--k,1)) calc(5px*var(--k,1));border-radius:calc(7px*var(--k,1));background:#11131c;border:1.5px solid #e8c674;color:#ffe08a;cursor:pointer}
 /* petites cartes : seulement l'essentiel, plus gros */
-.p3-o[data-t=m] .p3-nm,.p3-o[data-t=p] .p3-nm,.p3-o[data-t=p] .p3-t,.p3-o[data-t=p] .p3-eq{display:none}
+.p3-nc,.p3-o[data-t=p] .p3-nm,.p3-o[data-t=p] .p3-t,.p3-o[data-t=p] .p3-eq{display:none}
 .p3-o[data-t=m] .p3-t b:nth-child(2){display:none}.p3-u.ex.hp[data-t=m] .p3-t{display:none}.p3-o[data-t=m] .p3-m{font-size:calc(21px*var(--k,1))}
 .p3-o[data-t=m] .p3-h,.p3-o[data-t=p] .p3-h{padding-top:calc(8px*var(--k,1))}
 .p3-o[data-t=p] .p3-h{padding:calc(2px*var(--k,1));gap:0}.p3-o[data-t=p] .p3-m{font-size:calc(17px*var(--k,1))}.p3-o[data-t=p] .p3-d{font-size:0;padding:calc(1px*var(--k,1)) calc(3px*var(--k,1))}.p3-o[data-t=p] .p3-d::before{content:"−" attr(data-n);font-size:calc(11px*var(--k,1))}
 .p3-o[data-t=p] .p3-n{top:calc(1px*var(--k,1));right:calc(1px*var(--k,1));font-size:calc(10px*var(--k,1));padding:calc(1px*var(--k,1)) calc(3px*var(--k,1))}
 .p3-o.p3-g .p3-n{right:50%;top:50%;translate:50% -50%;font-size:calc(14px*var(--k,1))}
+/* le nom passe au-dessus de la Might ; sur les plus petites, seulement le début (« Fiora »), sur une ligne */
+.p3-o:is([data-t=m],[data-t=p]) .p3-l2{flex-wrap:wrap;gap:0}.p3-o[data-t=m] .p3-nm{flex:1 0 100%;overflow-wrap:anywhere}
+.p3-o[data-t=p] .p3-nc{display:block;flex:1 0 100%;min-width:0;width:100%;font:700 calc(8.5px*var(--k,1))/1.15 Manrope,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px #000}.p3-u.ex.hp[data-t=p] .p3-nc{display:none}
 /* bouton « Pouvoir » : toujours dans la carte */
 .p3-ac{position:absolute;left:50%;top:calc(4px*var(--k,1));translate:-50% 0;z-index:3;border:1.5px solid #fff3c4;background:#e8c674;color:#1a1408;border-radius:calc(8px*var(--k,1));font:800 calc(11px*var(--k,1))/1 Manrope,sans-serif;padding:calc(6px*var(--k,1)) calc(7px*var(--k,1));margin:0;min-height:0;min-width:0;cursor:pointer;white-space:nowrap;max-width:calc(100% - 6px);box-sizing:border-box;box-shadow:0 2px 6px #000a}
 .p3-u.pv .p3-t{display:none}
@@ -380,6 +382,10 @@ body.p3on #p3{display:block;position:absolute;inset:0;border-radius:16px;overflo
 .p3-art{position:absolute;inset:0;border-radius:12px;overflow:hidden}.p3-art img{position:absolute;left:50%;top:-51%;height:250%;transform:translateX(-50%);min-width:115%;object-fit:cover;opacity:.62}.p3-art::after{content:"";position:absolute;inset:0;background:linear-gradient(#07070f55,#07070f33 36%,#07070fb8 42% 58%,#07070f33 64%,#07070f55)}
 .p3-bf.P .p3-ch{border-color:#ffd873;box-shadow:0 5px 0 #5c4519,0 0 20px #ffd87355}.p3-bf.O .p3-ch{border-color:#ff8f61;box-shadow:0 5px 0 #5a2c16,0 0 18px #ff8f6144}
 .p3-bf.vise{cursor:pointer}.p3-bf.vise .p3-ch{border-color:#fff3c4;box-shadow:0 5px 0 #5c4519,0 0 0 4px #ffe08a88,0 0 26px #ffd45e;animation:p3-pu 1.1s ease-in-out infinite}@keyframes p3-pu{50%{filter:brightness(1.35)}}
+/* pendant qu'on déplace une carte : les endroits possibles s'allument, celui où elle va tomber encore plus */
+.p3-bf.pose .p3-ch{border:3px dashed #ffd873;box-shadow:0 5px 0 #5c4519,0 0 26px #ffd45eaa,inset 0 0 60px #ffd45e66}.p3-bf.posee .p3-ch{border:4px solid #fff3c4;box-shadow:0 5px 0 #5c4519,0 0 0 4px #ffe08a88,0 0 34px #ffd45e,inset 0 0 70px #ffd45e77}
+.p3-base.pose{border:3px dashed #ffd873;background:#ffd45e1f;box-shadow:0 0 22px #ffd45e66}.p3-base.posee{border:4px solid #fff3c4;background:#ffd45e4d;box-shadow:0 0 0 4px #ffe08a88,0 0 34px #ffd45e}.p3-base.pose>span{color:#ffe9b0}
+#p3.sort .p3-table{border-color:#ffe08a;box-shadow:0 0 0 4px #ffe08a88,0 0 60px #ffd45eaa}#p3.sort .p3-base.pose{border:2px dashed #ffffff26;background:#ffffff07;box-shadow:none}
 .p3-bf.feu .p3-ch{border-color:#ff5b45;box-shadow:0 5px 0 #551611,0 0 28px #ff5b45aa,inset 0 0 60px #ff5b4544}
 .p3-bd{display:flex;align-items:center;gap:calc(8px*var(--u,1));pointer-events:none}
 .p3-nom{flex:1;min-width:0;text-align:center;text-shadow:0 1px 3px #000,0 0 8px #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2px*var(--u,1))}.p3-nom b{font:700 calc(17px*var(--u,1)*var(--f,1)*var(--c,1))/1.05 Cinzel,serif;color:#fff;display:block}.p3-nom small{font:500 calc(12px*var(--u,1)*var(--c,1))/1.22 Manrope,sans-serif;color:#eee6d2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.p3-nom>*{max-width:100%;box-sizing:border-box}.p3-nom em{font:700 calc(11px*var(--u,1)*var(--c,1))/1 Manrope,sans-serif;color:#ffd873}
@@ -442,7 +448,7 @@ body.p3tab:not(.athome) .app>aside>.mactbar{padding:8px 10px!important;margin:0!
 body.p3tab:not(.athome) .app>aside>.mactbar>h3{display:none!important}
 body.p3tab:not(.athome) .app>aside .mactbar .actions{display:grid!important;grid-template-columns:minmax(0,2.2fr) minmax(0,1.9fr) minmax(0,1.9fr) auto;gap:8px!important;align-items:stretch;padding-right:50px}
 body.p3tab:not(.athome) .app>aside .mactbar .actions>*{margin:0!important}
-body.p3tab.pzon:not(.athome) .app>aside .mactbar .actions{grid-template-columns:minmax(0,1.7fr) minmax(0,1.4fr) auto minmax(0,1.7fr) auto}   /* puzzles : un bouton de plus, toujours sur une ligne */
+body.p3tab.pzon:not(.athome):not(.sandbox) .app>aside .mactbar .actions{grid-template-columns:minmax(0,1.7fr) minmax(0,1.4fr) auto minmax(0,1.7fr) auto}   /* puzzles : un bouton de plus, toujours sur une ligne */
 body.p3tab:not(.athome) .app>aside .mactbar .actions>#endturn{min-height:46px}
 body.p3tab:not(.athome) #rbvuebtn,body.p3tab:not(.athome) #p3plusb{min-height:44px;margin:0;font-size:13px}
 body:not(.p3tab) #p3plusb{display:none!important}

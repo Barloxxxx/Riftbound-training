@@ -1,10 +1,10 @@
-// Apparences à l'essai (Options) : « Classique » reste l'apparence par défaut.
+// Apparences (Options) : « Classique » est l'apparence par défaut.
 //   Néon arcanique : verre, lueurs cyan et violet (body.th-neon, ce fichier).
-//   Grimoire : pierre, parchemin, sceaux de cire (body.th-grim, voir theme_grimoire.js).
-// Le choix est gardé dans le navigateur (rb_theme).
+// Le choix est gardé dans le navigateur (rb_theme) ; une ancienne apparence retirée (« grim ») revient à Classique.
+let THEME="classic";
 (function(){
-  const THEMES=[["classic","Classique","L'apparence actuelle."],["neon","Néon arcanique","Verre, lueurs cyan et violet, combats électriques."],["grim","Grimoire","Pierre, parchemin et sceaux de cire."]];
-  const apply=t=>{if(!THEMES.some(x=>x[0]===t))t="classic";THEME=t;document.body.classList.toggle("th-grim",t==="grim");document.body.classList.toggle("th-neon",t==="neon");};
+  const THEMES=[["classic","Classique","L'apparence actuelle."],["neon","Néon arcanique","Verre, lueurs cyan et violet, combats électriques."]];
+  const apply=t=>{if(!THEMES.some(x=>x[0]===t))t="classic";THEME=t;document.body.classList.toggle("th-neon",t==="neon");};
   window.setTheme=function(t){apply(t);try{APP_RUNTIME.storage.setItem("rb_theme",THEME);}catch(e){}};
   try{apply(APP_RUNTIME.storage.getItem("rb_theme")||"classic");}catch(e){apply("classic");}
 
@@ -77,9 +77,6 @@ ${N} .unit.rb-geared{box-shadow:0 0 0 1.5px var(--rbn-cyan),0 0 12px rgba(59,227
 ${N} .modal{background:rgba(4,5,16,.72)!important;backdrop-filter:blur(4px)}
 ${N} :is(input,select,textarea){background:rgba(255,255,255,.05);border-color:var(--rbn-edge);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){${N} #bfs .bf:is(.combat,.fxclash){animation:none}${N} .unit.fxhit{animation:none}}
-/* Grimoire : l'ancienne barre de navigation du plateau n'a plus lieu d'être */
-body.rfboard.th-grim #gnav{display:none!important}
-body.th-grim #home .hcardx.htutocard{background:radial-gradient(circle at 30% 20%,#3a2a1c,#211710)!important;border-color:#8a6a40!important}
 /* choix dans Options */
 .rb-themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:6px 0 4px}
 .rb-themes button{all:unset;cursor:pointer;display:grid;gap:3px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
@@ -89,7 +86,7 @@ body.th-grim #home .hcardx.htutocard{background:radial-gradient(circle at 30% 20
 `;document.head.appendChild(st);
 
   VIEW.layer("homeTab",{id:"themes-essai:66",order:40,file:"legacy/themes-essai.js",note:"Choix de l'apparence dans Options"},_ht=>function(t){let h=_ht.apply(this,arguments);
-    if(t==="options"){const row=`<h3>Apparence (essai)</h3><div class="rb-themes" role="group" aria-label="Apparence">${THEMES.map(([k,n,d])=>`<button data-rbtheme="${k}" aria-pressed="${THEME===k}"><b>${n}</b><span>${d}</span></button>`).join("")}</div>`;
+    if(t==="options"){const row=`<h3>Apparence</h3><div class="rb-themes" role="group" aria-label="Apparence">${THEMES.map(([k,n,d])=>`<button data-rbtheme="${k}" aria-pressed="${THEME===k}"><b>${n}</b><span>${d}</span></button>`).join("")}</div>`;
       h=h.replace('<div class="hrow">',row+'<div class="hrow">');}
     return h;});
   VIEW.layer("bindHome",{id:"themes-essai:71",order:40,file:"legacy/themes-essai.js",note:""},_bh=>function(){const r=_bh.apply(this,arguments);

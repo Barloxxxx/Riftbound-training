@@ -130,8 +130,8 @@
       if(D&&D.champ){return {img:cardImg(D.champ),txt:descK(D.champ)};}}
     const zEl=el.matches("[data-zoom]")?el:el.querySelector("[data-zoom]");
     if(zEl) img=zEl.dataset.zoom;
-    if(el.matches(".unit")){
-      const u=typeof allUnits==="function"&&allUnits().find(x=>String(x.uid)===el.dataset.u);
+    if(el.matches(".unit,.p3-u")){
+      const u=typeof allUnits==="function"&&allUnits().find(x=>String(x.uid)===(el.dataset.u||el.dataset.p3u));
       if(u&&C[u.k]){txt=descK(u.k).replace(/· \d+ Might/,`· ${might(u)} Might`)+(window.rbGearText&&u.gear&&u.gear.length?"\n"+rbGearText(u):"");if(!img&&typeof cardImg==="function"){const ci=cardImg(u.k);if(ci&&!(typeof IMG_FAIL!=="undefined"&&IMG_FAIL.has(ci)))img=ci;}}
       else txt=el.title||el.innerText;
     } else if(el.matches(".bf")){
@@ -162,6 +162,7 @@
       z.classList.add("show"); if(navigator.vibrate)try{navigator.vibrate(15);}catch(_){}
     },450);
   },{passive:true});
+  addEventListener("rb-drag",()=>{clearTimeout(timer);startXY=null;}); // la carte part en glisser : ce n'est plus un appui long (sinon, sur un téléphone lent, l'aperçu s'ouvrait par-dessus)
   document.addEventListener("touchmove",e=>{if(!startXY)return;const t=e.touches[0];if(Math.abs(t.clientX-startXY[0])+Math.abs(t.clientY-startXY[1])>12){clearTimeout(timer);startXY=null;}},{passive:true});
   document.addEventListener("touchend",e=>{clearTimeout(timer);startXY=null;if(fired){e.preventDefault();}},{passive:false});
   document.addEventListener("click",e=>{if(fired&&!e.target.closest("#mzoom")){e.stopPropagation();e.preventDefault();fired=false;}},true);

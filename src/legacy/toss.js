@@ -19,7 +19,7 @@ function showToss(){
   const T=[];const later=(ms,f)=>T.push(setTimeout(f,ms));
   const a=$("tb0"),b=$("tb1");
   let swapped=false;
-  const finish=()=>{T.forEach(clearTimeout);
+  const finish=()=>{T.forEach(clearTimeout);if(!$("tossres"))return;
     a.classList.add("flip");b.classList.add("flip");
     const wEl=win===0?a:b, lEl=win===0?b:a;
     setTimeout(()=>{wEl.classList.remove("flip");wEl.classList.add("won");lEl.classList.add("lost");},180);

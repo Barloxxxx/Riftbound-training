@@ -48,7 +48,6 @@
   "legacy/tutorial.js",
   "legacy/deck_tuto.js",
   "legacy/decklist_visual.js",
-  "legacy/theme_grimoire.js",
   "legacy/refonte_home.js",
   "legacy/refonte_board.js",
   "legacy/score_track.js",

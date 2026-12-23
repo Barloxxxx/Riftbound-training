@@ -53,7 +53,6 @@ body.cfx-on .fxfloat.bad{font-size:30px;font-weight:800;color:#ff5a4a;text-shado
 body.th-neon .cfx-res{background:linear-gradient(90deg,transparent,rgba(6,7,22,.9) 14%,rgba(6,7,22,.9) 86%,transparent);font-family:var(--display)}
 body.th-neon .cfx-res.good{--cfx-c:#3be3ff;color:#bff6ff}
 body.th-neon .cfx-orb{background:radial-gradient(circle at 35% 30%,#fff,#3be3ff 55%,#2a6cff);color:#060716}
-body.th-grim .cfx-res{background:linear-gradient(90deg,transparent,rgba(40,26,14,.94) 14%,rgba(40,26,14,.94) 86%,transparent)}
 .cfx-flash{animation-duration:.55s}.cfx-ring{animation-duration:.8s}.cfx-spark{animation-duration:.85s}.cfx-vs{animation-duration:1.5s}.cfx-res{animation-duration:2.1s}
 body.cfx-on .fxfloat.bad{animation-duration:1.5s}
 @media (max-width:700px){.cfx-res{padding:12px 26px 10px}.cfx-vs{font-size:18px}

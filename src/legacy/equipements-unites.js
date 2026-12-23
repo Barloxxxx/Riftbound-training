@@ -36,8 +36,9 @@ body.th-neon .unit .rb-gearbadge2{border-color:#3be3ff;color:#3be3ff}
 #mzoom.rb-hasgear>img{max-height:38vh!important}
 #mzoom.rb-hasgear .mzt{max-height:18vh!important}
 `;document.head.appendChild(st3);
+  const UNITE=".unit[data-u],.p3-u[data-p3u]"; // vue classique, vue 3D (plateau-relief.js)
   let lastUid=null,lastT=0;
-  document.addEventListener("touchstart",e=>{const u=e.target.closest&&e.target.closest(".unit[data-u]");lastUid=u?u.dataset.u:null;lastT=Date.now();},{passive:true,capture:true});
+  document.addEventListener("touchstart",e=>{const u=e.target.closest&&e.target.closest(UNITE);lastUid=u?u.dataset.u||u.dataset.p3u:null;lastT=Date.now();},{passive:true,capture:true});
   const mz=()=>document.getElementById("mzoom");
   function decorate(z){
     if(z.classList.contains("rb-hasgear"))z.classList.remove("rb-hasgear");const old=z.querySelector(".rb-mzg");if(old)old.remove();
@@ -68,7 +69,7 @@ body.th-neon .unit .rb-gearbadge2{border-color:#3be3ff;color:#3be3ff}
 #cardzoom .rb-gzi em{font-style:normal;color:var(--gold,#d9b45f);font-weight:800;margin-left:4px;font-family:var(--body-font,system-ui),sans-serif;font-size:13px}
 #cardzoom .rb-gzi p{margin:2px 0 0;font-size:12.5px;line-height:1.38;color:var(--muted,#a9a6b5)}
 `;document.head.appendChild(st2);
-  const unitOf=el=>{const b=el&&el.closest&&el.closest(".unit[data-u]");if(!b||typeof allUnits!=="function")return null;try{return allUnits().find(x=>String(x.uid)===b.dataset.u)||null;}catch(e){return null;}};
+  const unitOf=el=>{const b=el&&el.closest&&el.closest(UNITE);if(!b||typeof allUnits!=="function")return null;try{return allUnits().find(x=>String(x.uid)===(b.dataset.u||b.dataset.p3u))||null;}catch(e){return null;}};
   const gearHTML=u=>`<div class="rb-gzl"><span class="rb-gzh">Équipement${u.gear.length>1?"s":""} (${u.gear.length})</span>${u.gear.map(g=>{const c=C[g.k]||{},b=bonusOf(g),src=img(g.k);
     return `<div class="rb-gzi">${src?`<img src="${esc(src)}" alt="">`:"<span></span>"}<div><b>${esc(nm(g.k))}${b?`<em>+${b} Might</em>`:""}</b><p>${esc(c.text||"Pas d'effet particulier.")}</p></div></div>`;}).join("")}</div>`;
   document.addEventListener("mouseover",e=>{

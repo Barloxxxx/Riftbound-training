@@ -40,4 +40,11 @@ test("appui long sur une unité sans équipement, puis avec équipement", async 
   assert.ok(g); const z2 = await longPress(".unit[data-u]"); assert.equal(z2.show, true); assert.equal(z2.gear, true);
 });
 
+test("vue 3D : l'appui long et le survol d'une unité équipée montrent aussi ses équipements", async () => {
+  await page.eval(`(()=>{rbVue.choisis("relief");render();return 1})()`); await new Promise(r => setTimeout(r, 900));
+  const z = await longPress("#p3 .p3-u.P"); assert.deepEqual(z, { show: true, gear: true });
+  const s = await page.eval(`(()=>{const m=window.matchMedia.bind(window);window.matchMedia=q=>/hover:\\s*hover/.test(q)?{matches:true,addEventListener(){},addListener(){}}:m(q);document.querySelector("#p3 .p3-u.P .p3-f").dispatchEvent(new MouseEvent("mouseover",{bubbles:true}));return !!document.querySelector("#cardzoom .rb-gzl")})()`);
+  assert.equal(s, true); await page.eval(`(()=>{rbVue.choisis("classique");return 1})()`);
+});
+
 test("aucune erreur de page", () => { assert.deepEqual(page.errors, []); });
