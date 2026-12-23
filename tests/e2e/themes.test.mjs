@@ -24,4 +24,11 @@ test("Options : choisir une apparence change le site et reste en mémoire", asyn
   assert.deepEqual(r.after, [false, "classic"]);
 });
 
+test("accueil : les illustrations des 6 modes sont là dès l'ouverture, sans rien toucher", async () => {
+  // les images sont bloquées pendant les tests (elles s'enlèvent) : on note donc celles qui sont posées
+  await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `window.POSEES=new Set();new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.className==="hart")POSEES.add(m.target.id);n.querySelectorAll?.(".hart").forEach(i=>POSEES.add(i.parentElement.id));}}).observe(document,{subtree:true,childList:true});` });
+  await page.goto(await page.eval("location.href")); await page.sleep(500);
+  assert.deepEqual(await page.eval("[...POSEES].sort()"), ["hia", "hmm", "hnet", "hpz", "hsealed", "hshare"]);
+});
+
 test("aucune erreur de page", () => { assert.deepEqual(page.errors, []); });
