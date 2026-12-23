@@ -714,8 +714,10 @@ function sortForDamage(...args){return APP_RUNTIME.combat.sortForDamage(...args)
 function assign(...args){return APP_RUNTIME.combat.assign(...args);}
 function simulateH(...args){return APP_RUNTIME.combat.simulateH(...args);}
 function goodFor(...args){return APP_RUNTIME.combat.goodFor(...args);}
+let combatEnCours=null; // combat en train de se résoudre : un deuxième appui sur « J'ai fini » ne le rejoue pas
 async function onResolveClick(){
-  if(!G.combat||G.busy) return;
+  if(!G.combat||G.busy||combatEnCours===G.combat) return;
+  const ceCombat=combatEnCours=G.combat;
   G.busy=true; render();
   try{
     const {att,def}=combatSides(G.combat.b);
@@ -731,7 +733,7 @@ async function onResolveClick(){
       if(await (G.combat.sd?aiShowdownResponse():aiCombatResponse())){if(G.combat){G.combat.aiActs++;toast("L'adversaire a réagi ! Tu peux répondre, puis repasser la main.");}G.busy=false;render();return;}
     }
     G.busy=false; if(G.combat) await resolveCombat();
-  } finally {G.busy=false;render();}
+  } finally {if(combatEnCours===ceCombat)combatEnCours=null;G.busy=false;render();}
 }
 function resolveCombat(...args){return APP_RUNTIME.combat.resolveCombat(...args);}
 

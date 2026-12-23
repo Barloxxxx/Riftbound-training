@@ -116,5 +116,6 @@
   "data/i18n_apprendre_en.js",
   "legacy/apprendre.js",
   "legacy/lecons.js",
+  "legacy/plateau-relief.js",
   "legacy/landing.js"
 ]
