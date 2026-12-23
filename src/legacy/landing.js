@@ -39,3 +39,6 @@
     return r;
   });
 })();
+// Dernier fichier chargé : l'accueil, affiché pendant le chargement, est redessiné une fois complet (sinon les illustrations des modes
+// et le nombre de leçons n'arrivaient qu'au premier clic). Classe « show » et pas « display » : sur téléphone, la fenêtre de bienvenue cache l'accueil ouvert dessous.
+try{const h=$("home");if(h&&h.classList.contains("show"))drawHome();}catch(e){}

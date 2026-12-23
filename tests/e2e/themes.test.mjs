@@ -24,7 +24,7 @@ test("Options : choisir une apparence change le site et reste en mémoire", asyn
   assert.deepEqual(r.after, [false, "classic"]);
 });
 
-test("accueil : les illustrations des 6 modes sont là dès l'ouverture, sans rien toucher", async () => {
+test("accueil : les illustrations des 6 modes et le nombre de leçons sont là dès l'ouverture, sans rien toucher", async () => {
   // les images sont bloquées pendant les tests (elles s'enlèvent) : on note donc celles qui sont posées
   await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `window.POSEES=new Set();new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.className==="hart")POSEES.add(m.target.id);n.querySelectorAll?.(".hart").forEach(i=>POSEES.add(i.parentElement.id));}}).observe(document,{subtree:true,childList:true});` });
   for (const [width, height, mobile] of [[1440, 900, false], [390, 844, true]]) {
@@ -32,6 +32,7 @@ test("accueil : les illustrations des 6 modes sont là dès l'ouverture, sans ri
     await page.eval("localStorage.clear()"); // première visite : la fenêtre de bienvenue est ouverte par-dessus
     await page.goto(await page.eval("location.href")); await page.sleep(500);
     assert.deepEqual(await page.eval("[...POSEES].sort()"), ["hia", "hmm", "hnet", "hpz", "hsealed", "hshare"], `écran ${width}`);
+    assert.match(await page.eval(`document.querySelector("#htuto .hprog b").textContent`), /^0 \/ [1-9]/); // nombre de leçons
   }
 });
 

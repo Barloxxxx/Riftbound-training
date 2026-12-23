@@ -29,7 +29,4 @@ ${C}.hart{display:block;position:absolute;right:-6px;top:0;height:100%;width:44%
 @media(max-width:1180px){${C}.hheroimgs img{width:104px;margin:0 -27px}}
 @media(max-width:700px){${C}.hhero:not(.hresumehero){min-height:0}${C}.hart{width:58%;opacity:.45}}
 `;document.head.appendChild(st);
-  // l'accueil est déjà affiché quand ce fichier se charge : on le redessine, sinon les illustrations n'arrivaient qu'au premier clic
-  // (classe « show » et pas « display » : sur téléphone, la fenêtre de bienvenue cache l'accueil ouvert dessous)
-  try{const h=$("home");if(h&&h.classList.contains("show"))drawHome();}catch(e){}
 })();
