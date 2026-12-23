@@ -39,7 +39,7 @@
             : `Combat · ${battlefield} : réagis ou résous`
           : game.active === "P"
             ? game.phase === "action" ? "À toi : joue tes cartes et déplace tes unités" : "Début de ton tour…"
-            : "Le bot joue son tour";
+            : deps.online && deps.online() ? "L'adversaire joue son tour" : "Le bot joue son tour";
       html("phasebar", `<span class="ph on">${phase}</span>`);
 
       text("turninfo", game.phase === "mulligan"

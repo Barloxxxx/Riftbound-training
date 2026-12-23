@@ -32,7 +32,7 @@
     if(!cb||box.style.display==="none"){ return; }
     if(cb._chainStart==null) cb._chainStart=G.log.length;
     const list=plays(cb);
-    const who=G.busy?"Le bot réfléchit…":(G.prio==="O"?"À l'adversaire de répondre":"À toi : réagis ou passe la main");
+    const who=G.busy?(typeof NET!=="undefined"&&NET.on?"Action en cours…":"Le bot réfléchit…"):(G.prio==="O"?"À l'adversaire de répondre":"À toi : réagis ou passe la main");
     const items=list.length?list.map((p,i)=>{
       const img=p.k&&typeof cardImg==="function"?cardImg(p.k):"";
       return `<li class="${p.me?"me":"op"}"><span class="n">#${i+1}</span>${img?`<img src="${escH(img)}" alt="" loading="lazy">`:""}<span class="t"><b>${escH(p.name)}</b><small>${p.me?"Toi":"Adversaire"} · résolu</small></span></li>`;}).join("")

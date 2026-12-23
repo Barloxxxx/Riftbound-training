@@ -132,3 +132,12 @@ test("les deux pages délèguent la région de statut et le worker la précharge
   assert.match(worker, /const V="[0-9a-f]{10}"/);
   assert.ok(worker.includes('"./src/ui/StatusRenderer.js"'));
 });
+
+test("tour adverse : le bot contre le bot, « l'adversaire » en ligne", () => {
+  for (const [online, attendu] of [[undefined, "Le bot joue son tour"], [() => false, "Le bot joue son tour"], [() => true, "L'adversaire joue son tour"]]) {
+    const els = {};
+    const vue = factory.create({ getElement: id => (els[id] ||= {}), decks: { player: { title: "a" }, opponent: { title: "b" } }, cardName: k => k, online });
+    vue.render({ ...game(), active: "O" });
+    assert.ok(els.phasebar.innerHTML.includes(attendu));
+  }
+});

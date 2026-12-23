@@ -4,7 +4,8 @@
 // Ce fichier lit ce plateau après chaque render(), en dessine une version en 3D et lui renvoie les clics.
 //
 // - Rien n'est créé ni modifié tant que la vue en relief n'est pas choisie (réglage par défaut : classique).
-// - Elle ne sert que contre le bot. Ailleurs (voir permis()), la vue classique revient toute seule.
+// - Elle sert contre le bot, en ligne et dans les puzzles. Ailleurs (voir permis()), la vue classique revient toute seule.
+// - De 761 à 999 px (tablettes), arena.js demande rbVue.moyen() pour construire le plateau ; voir ecranMoyen().
 // - Règle de mise en page : chaque élément a une zone réservée sur la table (voir PLANS) et rien n'en sort.
 //   Dans une zone, ranger() cherche la plus grande taille qui tient sans que deux cartes se touchent
 //   (une carte épuisée est couchée, elle compte donc pour sa largeur couchée), sur une ou plusieurs lignes.
@@ -104,6 +105,10 @@ function lireGear(pre,s,l,boite,smax,sens=0){
     classes(o,["p3-g",s,!g.ok&&"ex",(g.libre?s==="P"&&$q("#gearpill.ok"):o.actions.length)&&"go",(o.actions.length||g.libre&&s==="P")&&"act"]);return {o,ex:!g.ok};});
   ranger(t,boite,smax,tel()?6:8,4,sens);}
 
+// décor des champs sans carte (puzzles) : montagnes au nord, dunes au sud
+const relief3=(c,l)=>`<svg class="p3-decor" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="320" fill="${c[0]}"/><circle cx="322" cy="58" r="17" fill="${c[1]}" opacity=".32"/>${l.map((d,i)=>`<path d="${d}" fill="${c[i+2]}"/>`).join("")}</svg>`;
+const DECOR=[relief3(["#1d3358","#dce9ff","#37578a","#8fb0d8","#26446f","#16294a"],["M0 190L60 110L105 160L165 70L225 150L280 95L340 165L400 120V320H0Z","M165 70L188 101L172 96L160 108L146 95ZM280 95L298 116L282 112L268 118ZM60 110L74 126L60 124L49 126Z","M0 235L70 175L140 230L220 170L300 235L400 180V320H0Z","M0 285L90 240L190 280L290 235L400 275V320H0Z"]),
+  relief3(["#5a3420","#ffe2a8","#8a5228","#a4662f","#6b3d1e","#432512"],["M0 170C70 120 130 130 200 165S330 190 400 130V320H0Z","M0 205C90 165 170 215 250 190S360 165 400 185V320H0Z","M0 245C80 215 150 265 240 235S350 215 400 240V320H0Z","M0 290C100 255 190 300 280 272S370 262 400 275V320H0Z"])];
 let attente=0;
 // hors de render() aussi, une erreur de dessin rend la vue classique au lieu de bloquer la partie
 const suis=()=>{try{lire();}catch(e){console.warn("plateau en relief",e);try{active(false);}catch(_){}}};
@@ -113,7 +118,10 @@ function lire(){
   // le bot réfléchit en simulant des coups sur une copie de la partie : on ne dessine que la vraie
   if((typeof SIM!=="undefined"&&SIM)||(typeof EXP_DEPTH!=="undefined"&&EXP_DEPTH)){if(!attente)attente=setTimeout(()=>{attente=0;suis();},70);return;}
   const A=document.getElementById("arena"),bfs=$$("#bfs .bf");if(!A||bfs.length<2||!A.contains(bfs[0]))return;
-  tour++;const p=plan,T=tel();camera();const cb=G.combat?bfs.findIndex((x,j)=>G.combat.b===j||G.combat.bf===j||x.classList.contains("combat")):-1;monde.classList.toggle("cbt",cb>=0&&!G.choose);
+  tour++;const p=plan,T=tel();camera();
+  // en ligne : le bandeau « Partie en ligne » se range au-dessus de la table, à gauche, au lieu de couvrir la main ou les boutons
+  if(enLigne()){const q=rect(racine),de=document.documentElement.style;de.setProperty("--p3nx",(q.left+8).toFixed(0)+"px");de.setProperty("--p3ny",(q.top+(T?5:8)).toFixed(0)+"px");}
+  const cb=G.combat?bfs.findIndex((x,j)=>G.combat.b===j||G.combat.bf===j||x.classList.contains("combat")):-1;monde.classList.toggle("cbt",cb>=0&&!G.choose);
   // la pastille « 5 contre 7 » du site se pose pile au centre du champ disputé
   if(cb>=0){const c=p.champ(cb).bande,q=ecran(c[0]+c[2]/2,c[1]+c[3]/2),rr=rect(racine),de=document.documentElement.style;de.setProperty("--p3vx",(rr.left+q[0]).toFixed(0)+"px");de.setProperty("--p3vy",(rr.top+q[1]).toFixed(0)+"px");}
   racine.classList.toggle("choix",!!($q("#tgtbar")&&$q("#tgtbar").classList.contains("show")));
@@ -121,14 +129,15 @@ function lire(){
   bfs.forEach((s,i)=>{const c=p.champ(i),b=G.bfs[i];if(!b)return;const cl=s.classList,ctrl=cl.contains("ctrl-P")?"P":cl.contains("ctrl-O")?"O":"";
     const img=$q(".bfart img",s),pk=$q("[data-pickbf]",s),dest=pk||$q(".dest",s),vise=!!pk||dest&&dest.classList.contains("show"),feu=cb===i||cl.contains("combat");
     const pO=$q(".rfpow .op",s),pP=$q(".rfpow .me",s),eff=$q(".bfeff",s),ct=$q(".ctrl",s);
-    const f=fixe("bf"+i,`p3-bf ${ctrl} ${vise?"vise":""} ${feu?"feu":""}`,`<div class="p3-ch"><div class="p3-art">${img?`<img src="${esc(img.getAttribute("src"))}" alt="" draggable="false">`:""}</div></div>`,[c.x,c.y,c.w,c.h],3);
+    const f=fixe("bf"+i,`p3-bf ${ctrl} ${vise?"vise":""} ${feu?"feu":""}`,`<div class="p3-ch"><div class="p3-art">${img?`<img src="${esc(img.getAttribute("src"))}" alt="" draggable="false">`:DECOR[i%2]}</div></div>`,[c.x,c.y,c.w,c.h],3);
     f.orig=dest;f.e.dataset.bf=i;s.__p3={i:f.e};
-    const za=$q(".bfart",s);if(za&&za.dataset.zoom)f.e.dataset.zoom=za.dataset.zoom;
+    // à la souris, passer sur un champ n'ouvre pas sa carte (comme en vue classique) : clic droit pour la lire, appui long au doigt
+    const za=$q(".bfart",s),lu=za&&za.dataset.zoom||"",cl2=matchMedia("(hover:hover)").matches?"lire":"zoom";for(const q of ["lire","zoom"])if(q===cl2&&lu)f.e.dataset[q]=lu;else delete f.e.dataset[q];
     const autres=$$("button",s).filter(x=>x.dataset.bmkt!==undefined&&!x.disabled).map(x=>({t:x.textContent.trim(),orig:x}));
     const n=fixe("bd"+i,`p3-bd ${ctrl}`,`<div class="p3-pw O">${esc(pO?pO.textContent:"0")}</div><div class="p3-nom"><b style="--f:${Math.min(1,(c.bande[2]-(T?50:80)*U-16*U)/(Math.max(...b.name.split(" ").map(t=>t.length))*(T?13:17)*.78*U)).toFixed(2)}">${esc(b.name)}</b>${T?"":`<small>${esc(eff?eff.textContent:"")}</small>`}${autres.length?`<button type="button" class="p3-ac" tabindex="-1">${esc(b.name)}</button>`:!T&&ctrl&&ct?`<em>${esc(ct.textContent)}</em>`:""}</div><div class="p3-pw P">${esc(pP?pP.textContent:"0")}</div>`,c.bande,5);
     // nom + effet + contrôle : si l'ensemble ne tient pas dans la bande, il s'écrit un peu plus petit
     const tn=[b.name,eff&&eff.textContent,ctrl,U.toFixed(2),p.W].join("|");if(n.tn!==tn){n.tn=tn;for(const f of [1,.93,.86,.79,.72]){n.e.style.setProperty("--c",f);if(n.e.scrollHeight<=n.e.offsetHeight)break;}}
-    n.actions=autres;n.nom=b.name;
+    n.actions=autres;n.nom=b.name;if(lu&&cl2==="lire")n.e.dataset.lire=lu;else delete n.e.dataset.lire;
     // de chaque côté : les unités, et une colonne réservée pour les cartes cachées et les équipements posés là
     const gb=[...(G.P.gear||[]).map(g=>["P",g]),...(G.O.gear||[]).map(g=>["O",g])].filter(([,g])=>g.bf===i),chips=$$(".rdeploy .gchip",s),hid=$$(".facedown",s);
     for(const q of ["O","P"]){const z=c[q],hq=hid.filter(h=>h.classList.contains("mine")===(q==="P")),gq=gb.filter(g=>g[0]===q).map(([,g])=>({k:g.k,ok:g.ready,lock:g.lock,chip:chips[gb.findIndex(x=>x[1]===g)]}));
@@ -149,12 +158,14 @@ function lire(){
     lireGear("e",s,[...(X.gearFree||[]).map(k=>({k,ok:true,libre:true})),...gB.map((g,j)=>({k:g.k,ok:g.ready,chip:chB[j]}))],L.plateau,p.plateauMax,1);
     // Légende et champion
     const lz=$q(s==="P"?"#legend":"#oplegend"),lc=lz&&$q(".lcard:not(.champ)",lz),cc=lz&&(s==="P"?$q(".hcard.champ",lz):$$(".lcard",lz)[1]);
-    if(lc){const im=lc.dataset.zoom||($q("img",lc)||{}).src,o=objet("L"+s,"p3-l",face(im,($q("b",lc)||lc).textContent),`<button type="button" class="p3-ac" tabindex="-1" hidden>${p3dit("Pouvoir","Ability")}</button>`);o.nom=($q("b",lc)||lc).textContent;lie(o,lc);o.e.dataset.zoom=im||"";
+    if(lc&&(lc.dataset.zoom||$q("img",lc))){const im=lc.dataset.zoom||($q("img",lc)||{}).src,o=objet("L"+s,"p3-l",face(im,($q("b",lc)||lc).textContent),`<button type="button" class="p3-ac" tabindex="-1" hidden>${p3dit("Pouvoir","Ability")}</button>`);o.nom=($q("b",lc)||lc).textContent;lie(o,lc);o.e.dataset.zoom=im||"";
       o.actions=s==="P"?$$("button",lc).filter(b=>!b.disabled&&b.textContent.trim()).map(b=>({t:b.textContent.trim(),orig:b})):[];$q(".p3-ac",o.i).hidden=!o.actions.length;
       const us=!X.legendReady&&lc.classList.contains("used");classes(o,["p3-l",s,us&&"ex",o.actions.length&&"go act"]);const ls=us?Math.min(ps,L.leg[2]/H0):ps;place(o,L.leg[0]+L.leg[2]/2,haut(L.leg),ls,us,4);
       const xp=X.xp||0;fixe("xp"+s,"p3-txt xp",xp?`<b>${xp} XP</b>`:"",[L.leg[0],ty(L.leg),L.leg[2],th],3);}
     if(cc&&X.champ){const im=cc.dataset.zoom||cardImg(X.champ),o=objet("C"+s,"p3-l",face(im,nm(X.champ)));o.nom=nm(X.champ);lie(o,cc);o.e.dataset.zoom=im||"";classes(o,["p3-l","champ",s,cc.classList.contains("ok")&&"go"]);place(o,L.ch[0]+L.ch[2]/2,haut(L.ch),ps,false,4);}
     // runes : les prêtes d'abord, les épuisées couchées
+    const inv=typeof NET!=="undefined"&&NET.on&&NET.role==="guest";
+    if(inv)(X.runes||[]).forEach((r,i)=>{if(!r.p3)Object.defineProperty(r,"p3",{value:"r"+s+"i"+i,enumerable:false});});   // en ligne, l'invité reçoit une copie neuve de la partie à chaque action : la place de la rune sert de repère
     const rn=[...(X.runes||[])].sort((a,b)=>b.ready-a.ready);
     ranger(rn.map(r=>{if(!r.p3)Object.defineProperty(r,"p3",{value:"r"+s+(++nr),enumerable:false});const im=runeImg(r.dom)||"",o=objet(r.p3,"p3-r",`<div class="p3-f"><img src="${esc(p3vign(im))}" alt="" draggable="false"></div>`);
       if(o.neuf)o.depart=(x,y,sc)=>`translate3d(${L.jauge[0]+20}px,${L.jauge[1]+100}px,60px) scale(${sc})`;classes(o,["p3-r",r.ready?"":"ex"]);return {o,ex:!r.ready};}),L.runes,T?.34:.46,T?5:6,3,-1);
@@ -183,8 +194,9 @@ let nr=0;
 const CONNUS="[data-pickbf],[data-bmkt],.unit,.hcard,.apile,.dest,.facedown,#decklist,.trbtn,.rfmydl2,#mydecklist,#tgtcancel,#gearpill,.lgc,[data-eq]";
 
 /* ---------- la main : à plat, face au joueur ; toutes les cartes tiennent dans la largeur ---------- */
+const enLigne=()=>typeof NET!=="undefined"&&!!NET.on;
 function mesures(){const bw=racine.clientWidth,bh=racine.clientHeight,T=tel(),cw=T?Math.min(88,bw/4.3):Math.min(134,bw/7.6,bh*.165);
-  return {bw,bh,cw,bas:cw*p3haut*.62+(T?4:8),haut:T?5:Math.max(44,Math.min(58,bh*.07))};}
+  return {bw,bh,cw,bas:cw*p3haut*.62+(T?4:8),haut:T?(enLigne()?36:5):Math.max(44,Math.min(58,bh*.07))};}
 function lireMain(){
   const h=$$("#hand .hcard"),n=h.length,M=mesures(),T=tel(),box=M.bw;let cw=M.cw;
   // la main se resserre avant de dépasser : angle, puis écart, puis taille
@@ -208,14 +220,14 @@ function ferme(){popDe=null;if(pop)pop.hidden=true;}
 
 /* ---------- caméra : la table entière tient toujours entre la bande du haut et la main ---------- */
 function projette(p,s,rx,x,y){const a=rx*Math.PI/180,X=x-p.W/2,Y=y-p.H/2,f=p.persp/(p.persp-Y*Math.sin(a));return [X*s*f,Y*s*Math.cos(a)*f];}
-let cam={};
+let cam={};const T0=()=>tel()?2.4:9;                    // très petit téléphone : le texte cesse de grossir avant de déborder
 function camera(){
   const M=mesures(),{bw,bh}=M;if(!bw||!bh)return;const cq=racine.classList.contains("choix")&&document.querySelector("#p3 #tgtbar.show");if(cq){const m=tel()?18:32,mx=Math.max(M.bas,bh*.21);const k=[cq.textContent,bw,bh].join("|");if(cq.dataset.k!==k){cq.dataset.k=k;for(const f of tel()?[14,13,12,11]:[15,14,13]){cq.style.setProperty("font-size",f+"px","important");if(cq.offsetHeight+m<=mx)break;}}M.bas=Math.max(M.bas,Math.min(mx,cq.offsetHeight+m));}const p=plan,rx=p.rx,B=p.bord+4,ep=tel()?12:20,h0=M.haut,h1=bh-M.bas-4;
   const taille=()=>{let a=.1,b=3;for(let i=0;i<20;i++){const s=(a+b)/2,g=projette(p,s,rx,-B,p.H+B),h=projette(p,s,rx,0,-B);-g[0]*2<=bw-(tel()?2:8)&&g[1]+ep*s-h[1]<=h1-h0?a=s:b=s;}return a;};
   // la table s'étire dans le sens où il reste de la place, sans que les cartes rapetissent
   const cle=[bw,bh].join("x");if(p.cle!==cle){p.cle=cle;const [d0,d1]=p.jeu;p[p.axe]=d0;const s0=taille();let d=d0;while(d+10<=d1){p[p.axe]=d+10;if(taille()<s0*.985)break;d+=10;}p[p.axe]=d;}
   const a=taille();
-  const s=a,hy=projette(p,s,rx,0,-B)[1],by=projette(p,s,rx,0,p.H+B)[1]+ep*s,ty=h0+(h1-h0)/2-(by+hy)/2,tx=bw/2;U=Math.max(.8,1/s);cam={s,rx,tx,ty,p};
+  const s=a,hy=projette(p,s,rx,0,-B)[1],by=projette(p,s,rx,0,p.H+B)[1]+ep*s,ty=h0+(h1-h0)/2-(by+hy)/2,tx=bw/2;U=Math.max(.8,Math.min(T0(),1/s));cam={s,rx,tx,ty,p};
   const t=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px)`,m=`scale(${s.toFixed(4)}) rotateX(${rx}deg) translate(${-p.W/2}px,${-p.H/2}px)`;
   if(scene.t!==t+m){scene.t=t+m;scene.style.transform=t;monde.style.transform=m;scene.style.perspective=p.persp+"px";monde.style.width=p.W+"px";monde.style.height=p.H+"px";monde.style.setProperty("--u",U.toFixed(3));
     const rr=rect(racine),c=p.champ(0),y=v=>(rr.top+projette(p,s,rx,p.W/2,v)[1]+ty).toFixed(0)+"px",de=document.documentElement.style;de.setProperty("--p3cx",(rr.left+bw/2).toFixed(0)+"px");de.setProperty("--p3y1",y(c.O[1]+c.O[3]/2));de.setProperty("--p3y2",y(c.P[1]+c.P[3]/2));mainO.style.height=M.haut+"px";}}
@@ -256,37 +268,61 @@ function clic(ev){if(Date.now()-muet<350)return;const t=ev.target,p=t.closest(".
 /* ---------- mise en place ---------- */
 function creer(){detourne();const b=$q(".board");racine=document.createElement("div");racine.id="p3";racine.innerHTML='<div class="p3-fond"></div><div class="p3-mo"></div><div class="p3-scene"><div class="p3-monde"><div class="p3-table"></div></div></div><div class="p3-main"></div><div class="p3-pop" role="dialog" aria-label="'+p3dit("Pouvoirs","Abilities")+'" hidden></div><div class="p3-bas">'+p3dit("Tourne ton téléphone à la verticale pour voir la table.","Turn your phone upright to see the table.")+'</div>';b.appendChild(racine);
   scene=$q(".p3-scene",racine);monde=$q(".p3-monde",racine);main=$q(".p3-main",racine);pop=$q(".p3-pop",racine);mainO=$q(".p3-mo",racine);
-  racine.addEventListener("click",clic);racine.addEventListener("pointerdown",bas);addEventListener("pointermove",bouge);addEventListener("pointerup",haut);addEventListener("pointercancel",haut);racine.addEventListener("contextmenu",e=>{e.preventDefault();const c=e.target.closest("[data-zoom]");if(c&&c.dataset.zoom&&matchMedia("(hover:hover)").matches)lirecarte(c.dataset.zoom);});racine.addEventListener("dragstart",e=>e.preventDefault());
+  racine.addEventListener("click",clic);racine.addEventListener("pointerdown",bas);addEventListener("pointermove",bouge);addEventListener("pointerup",haut);addEventListener("pointercancel",haut);racine.addEventListener("contextmenu",e=>{e.preventDefault();const c=e.target.closest("[data-zoom],[data-lire]"),u=c&&(c.dataset.zoom||c.dataset.lire);if(u&&matchMedia("(hover:hover)").matches)lirecarte(u);});racine.addEventListener("dragstart",e=>e.preventDefault());
   new MutationObserver(()=>suis()).observe(document.getElementById("arena"),{childList:true,subtree:true,attributes:true,attributeFilter:["class"],characterData:true});
-  new ResizeObserver(()=>{taille();lire();}).observe(b);addEventListener("resize",()=>{if(on){taille();lire();}});}
+  new ResizeObserver(()=>{taille();lire();}).observe(b);addEventListener("resize",()=>{ecranMoyen();if(on){taille();suis();}});}
 let parImage=null;function lirecarte(u){if(!parImage){parImage=new Map();for(const k of Object.keys(C)){try{const v=cardImg(k);if(v&&!parImage.has(v))parImage.set(v,k);}catch(e){}}}
   const k=parImage.get(u);if(k&&window.mShowCard)return mShowCard(k);const z=document.getElementById("mzoom");if(z){z.innerHTML=`<img src="${esc(u)}" alt=""><div class="mzh">${p3dit("Touche pour fermer","Tap to close")}</div>`;z.classList.add("show");}}
-function taille(){const a=plan,bd=racine.parentNode,vis=innerHeight-(rect(bd).top+scrollY)-8;racine.style.bottom=innerWidth>=1000&&vis>=430&&vis<bd.clientHeight-2?bd.clientHeight-vis+"px":"0";plan=racine.clientWidth<700||racine.clientHeight>racine.clientWidth*1.05?PLANS.haut:PLANS.large;racine.classList.toggle("tel",plan===PLANS.haut);racine.classList.toggle("bas",racine.clientHeight<230);if(a!==plan)ferme();
+function taille(){const a=plan,bd=racine.parentNode,vis=innerHeight-(rect(bd).top+scrollY)-8;racine.style.bottom=innerWidth>=1000&&!document.body.classList.contains("p3tab")&&vis>=430&&vis<bd.clientHeight-2?bd.clientHeight-vis+"px":"0";plan=racine.clientWidth<700||racine.clientHeight>racine.clientWidth*1.05?PLANS.haut:PLANS.large;racine.classList.toggle("tel",plan===PLANS.haut);racine.classList.toggle("bas",racine.clientHeight<230);if(a!==plan)ferme();
   monde.style.setProperty("--b",plan.bord+"px");}
 /* la consigne « Choisis une unité » vit dans le plateau d'origine : on la prête à la vue en relief */
 let consigne=null;function preteConsigne(v){const t=document.getElementById("tgtbar");if(!t)return;if(v&&t.parentNode!==racine){consigne=document.createComment("tgtbar");t.before(consigne);racine.appendChild(t);new MutationObserver(()=>suis()).observe(t,{attributes:true,attributeFilter:["class"]});}else if(!v&&consigne&&consigne.isConnected){consigne.replaceWith(t);consigne=null;}}
-/* contre le bot seulement. Leçons, première partie guidée, puzzles, bac à sable, parties en ligne et revue de partie ont leurs propres
-   repères posés sur le plateau d'origine : ils restent en vue classique. Pour en ouvrir un, retirer sa condition et le tester. */
-function permis(){
+/* contre le bot, en ligne et dans les puzzles. Leçons, première partie guidée et bac à sable posent leurs propres repères sur le plateau
+   d'origine : ils restent en vue classique. Pour en ouvrir un, retirer sa condition et le tester. */
+const permis=()=>permisHors()&&!!document.getElementById("arena");
+function permisHors(){
   if(typeof G==="undefined"||!G||!G.P||!G.bfs)return false;
-  if(typeof NET!=="undefined"&&NET.on)return false;
   if(typeof SANDBOX!=="undefined"&&SANDBOX.on)return false;
-  if(G.puzzle||G.tuto||G.guide||G.sandbox)return false;
+  if(G.tuto||G.guide||G.sandbox)return false;
   if(typeof TUL!=="undefined"&&TUL)return false;
-  const b=document.body.classList;return !b.contains("lc-on")&&!b.contains("sandbox")&&!!document.getElementById("arena");}
+  const b=document.body.classList;return !b.contains("lc-on")&&!b.contains("sandbox");}
 const accorde=()=>{const v=vue==="relief"&&permis();if(v!==on)active(v);};
-function active(v){on=!!v;if(!on&&racine){preteConsigne(false);ferme();}if(on&&!document.getElementById("arena")){on=false;return;}document.body.classList.toggle("p3on",on);if(on){if(!racine)creer();preteConsigne(true);taille();lire();}}
-VIEW.layer("render",{id:"plateau-relief:render",order:9900,file:"legacy/plateau-relief.js",note:"Plateau en relief (3D), si choisi dans Options"},_r=>function(){const r=_r.apply(this,arguments);if(vue==="relief"||on){try{accorde();if(on)lire();}catch(e){console.warn("plateau en relief",e);try{active(false);}catch(_){}}}return r;});
+function active(v){on=!!v;if(!on&&racine){preteConsigne(false);ferme();}if(on&&!document.getElementById("arena")){on=false;return;}document.body.classList.toggle("p3on",on);if(on){if(!racine)creer();preteConsigne(true);ecranMoyen();taille();lire();}}
+VIEW.layer("render",{id:"plateau-relief:render",order:9900,file:"legacy/plateau-relief.js",note:"Plateau en relief (3D), si choisi dans Options"},_r=>function(){const r=_r.apply(this,arguments);if(vue==="relief"||on){try{accorde();if(on)lire();}catch(e){console.warn("plateau en relief",e);try{active(false);}catch(_){}}}try{if(racine)ecranMoyen();bouton();}catch(e){console.warn("plateau en relief : bouton",e);}return r;});
 window.rbRelief={permis,active,actif:()=>on,lire,tw,fixes,ecran,plan:()=>plan,cam:()=>cam};
 
 /* ---------- le réglage, dans Options : Classique ou En relief ---------- */
 const CLE="rb_vue";let vue=(()=>{try{return APP_RUNTIME.storage.getItem(CLE);}catch(e){return null;}})()==="relief"?"relief":"classique";
 function choisis(v){vue=v==="relief"?"relief":"classique";try{APP_RUNTIME.storage.setItem(CLE,vue);}catch(e){}try{accorde();if(typeof G!=="undefined"&&G&&G.P)render();}catch(e){}$$("[data-rbvue]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rbvue===vue)));}
-const ligneVue=()=>`<h3>${p3dit("Vue du plateau","Board view")}</h3><div class="rb-themes rb-vues" role="group" aria-label="${p3dit("Vue du plateau","Board view")}">${[["classique",p3dit("Classique","Classic"),p3dit("Le plateau à plat.","The flat board.")],["relief",p3dit("En relief (3D)","3D table"),p3dit("Une table vue de haut, avec les cartes posées dessus. Pour les parties contre le bot.","A table seen from above, with the cards laid on it. For games against the bot.")]].map(([k,n,d])=>`<button type="button" data-rbvue="${k}" aria-pressed="${vue===k}"><b>${n}</b><span>${d}</span></button>`).join("")}</div>`;
+const ligneVue=()=>`<h3>${p3dit("Vue du plateau","Board view")}</h3><div class="rb-themes rb-vues" role="group" aria-label="${p3dit("Vue du plateau","Board view")}">${[["classique",p3dit("Classique","Classic"),p3dit("Le plateau à plat.","The flat board.")],["relief",p3dit("En relief (3D)","3D table"),p3dit("Une table vue de haut, avec les cartes posées dessus. Se change aussi en pleine partie.","A table seen from above, with the cards laid on it. You can also switch during a game.")]].map(([k,n,d])=>`<button type="button" data-rbvue="${k}" aria-pressed="${vue===k}"><b>${n}</b><span>${d}</span></button>`).join("")}</div>`;
 const branche=()=>$$("[data-rbvue]").forEach(b=>b.onclick=()=>choisis(b.dataset.rbvue));
 VIEW.layer("homeTab",{id:"plateau-relief:options",order:50,file:"legacy/plateau-relief.js",note:"Vue du plateau dans Options"},_h=>function(t){let h=_h.apply(this,arguments);if(t==="options"){const a="<h3>Apparence",b=h.includes(a)?a:'<div class="hrow">';h=h.replace(b,()=>ligneVue()+b);};return h;});
 VIEW.layer("bindHome",{id:"plateau-relief:options",order:50,file:"legacy/plateau-relief.js",note:""},_b=>function(){const r=_b.apply(this,arguments);branche();return r;});
-window.rbVue={choisis,actuelle:()=>vue};
+/* ---------- changer de vue en pleine partie : colonne d'actions (ordinateur, tablette) et menu ☰ (téléphone) ---------- */
+const possible=()=>{const a=document.getElementById("arena")||moyen(true);return !!a&&(permis()||!document.getElementById("arena")&&permisHors());};
+const bascule=()=>{choisis(vue==="relief"?"classique":"relief");};
+const mot=()=>vue==="relief"?p3dit("Passer en vue classique","Switch to classic view"):p3dit("Passer en vue 3D","Switch to 3D view");
+const icone='<svg viewBox="0 0 20 16" width="17" height="14" aria-hidden="true"><path d="M5 2h10l4 11H1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M3 7.5h14M10 2v11" stroke="currentColor" stroke-width="1.3"/></svg>';
+function bouton(){
+  const row=$q(".app>aside .actions .rfactrow");if(!row)return;let b=document.getElementById("rbvuebtn");
+  if(!b){b=document.createElement("button");b.id="rbvuebtn";b.type="button";b.className="btn small";b.onclick=bascule;row.after(b);}
+  const t=mot();if(b.dataset.t!==t){b.dataset.t=t;b.innerHTML=icone+`<span>${esc(t)}</span>`;}b.hidden=!possible();}
+document.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#mmenu,#mmsheet"))return;setTimeout(()=>{      // le menu ☰ se redessine à chaque ouverture
+  const x=$q("#mmsheet.on .mmbox");if(!x||$q("#mmvue",x)||!possible())return;const b=document.createElement("button");b.id="mmvue";b.type="button";b.innerHTML=icone+`<span>${esc(mot())}</span>`;
+  b.onclick=()=>{const f=document.getElementById("mmx");if(f)f.click();bascule();};$q("h4",x).after(b);},0);});
+
+/* ---------- écrans moyens (761 à 999 px : tablettes, petites fenêtres) : la partie tient dans l'écran, les actions sur une ligne en bas ---------- */
+const moyen=v=>(v||vue==="relief")&&innerWidth>760&&innerWidth<1000&&innerHeight>=500;
+function ecranMoyen(){
+  const b=document.body.classList,v=!!racine&&moyen(true)&&!!document.getElementById("arena")&&!b.contains("athome");if(b.contains("p3tab")!==v)b.toggle("p3tab",v);
+  if(!v){if(b.contains("p3plus"))b.remove("p3plus");return;}
+  const acts=$q(".app>aside .mactbar .actions");if(acts&&!document.getElementById("p3plusb")){const x=document.createElement("button");x.id="p3plusb";x.type="button";x.className="btn small";acts.appendChild(x);
+    x.onclick=()=>{b.toggle("p3plus");plus();if(b.contains("p3plus"))x.closest(".panel").scrollIntoView({block:"start",behavior:"smooth"});else scrollTo({top:0,behavior:"smooth"});};}
+  plus();const bd=$q(".app>.board"),pn=acts&&acts.closest(".panel");if(!bd||!pn)return;
+  const h=Math.max(380,Math.floor(innerHeight-(rect(bd).top+scrollY)-(b.contains("p3plus")?64:rect(pn).height)-16))+"px",d=document.documentElement.style;if(d.getPropertyValue("--p3h")!==h)d.setProperty("--p3h",h);}
+const plus=()=>{const x=document.getElementById("p3plusb"),o=document.body.classList.contains("p3plus");if(x){const t=o?p3dit("Fermer ▴","Close ▴"):p3dit("Plus ▾","More ▾");if(x.textContent!==t)x.textContent=t;x.setAttribute("aria-expanded",String(o));}};
+new MutationObserver(()=>{const h=document.body.classList.contains("athome");if(h!==chezSoi){chezSoi=h;if(racine)ecranMoyen();}}).observe(document.body,{attributes:true,attributeFilter:["class"]});let chezSoi=document.body.classList.contains("athome");
+window.rbVue={choisis,actuelle:()=>vue,moyen:()=>moyen()&&permisHors()};
 const st=document.createElement("style");st.textContent=`
 .board{position:relative}#p3{display:none}
 body.p3on #arena{visibility:hidden}
@@ -388,5 +424,46 @@ body.p3on .cfx-res:has(~ .cfx-res),body.p3on .fxbanner:has(~ .fxbanner){display:
 /* 10 dégâts et plus : forme courte ; écran trop bas : un message plutôt qu'une table illisible */
 .p3-o:not([data-t=p]) .p3-d.court{font-size:0}.p3-o:not([data-t=p]) .p3-d.court::before{content:"−" attr(data-n);font-size:calc(14px*var(--k,1))}
 .p3-bas{display:none;position:absolute;inset:0;place-items:center;text-align:center;padding:12px;font:700 15px/1.35 Manrope,sans-serif;color:#ffe9b0}#p3.bas>.p3-bas{display:grid}#p3.bas>:not(.p3-fond):not(.p3-bas){visibility:hidden}
+.p3-decor{position:absolute;inset:0;width:100%;height:100%;opacity:.8}
+/* bouton « Passer en vue 3D » */
+#rbvuebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;color:#f1d999;border-color:#8a743f}#rbvuebtn[hidden]{display:none!important}#rbvuebtn:hover{border-color:#e8c674;color:#ffe9b0}#mmvue{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffe9b0!important;border-color:#8a743f!important}
+/* puzzles sur téléphone : le bandeau prend moins de place, la table en gagne */
+@media(max-width:760px){body.p3on.pzon .pzbanner{padding:6px 8px;gap:5px 4px;margin-bottom:4px;align-items:baseline}body.p3on.pzon .pzbanner b{font-size:12.5px}body.p3on.pzon .pzbanner span{min-width:0;flex:1 1 60%;font-size:12.5px;line-height:1.25}body.p3on.pzon .pzbanner .btn{flex:1 1 auto;padding:6px 3px;min-height:36px;font-size:11.5px;white-space:nowrap}}
+body.p3on.rbfit.pzon:not(.athome) .app>.board{height:var(--fitH)!important;max-height:var(--fitH)!important}
+/* écrans moyens */
+body.p3tab:not(.athome) .app{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;align-content:start!important;gap:8px!important;padding:6px 10px!important;max-width:none}
+body.p3tab:not(.athome) .app>*{grid-column:1/-1!important;min-width:0}
+body.p3tab:not(.athome) .app>.top{padding:4px 12px!important;margin:0!important;min-height:0!important}
+body.p3tab:not(.athome) .app>.board,body.p3tab:not(.athome) #arena{height:var(--p3h)!important;min-height:0!important;max-height:none!important;box-sizing:border-box}
+body.p3tab:not(.athome) .app>.board{overflow:hidden}
+body.p3tab:not(.athome) .app>.top .phasebar{flex:1 1 0;min-width:0}body.p3tab:not(.athome) .app>.top .phasebar .ph{font-size:11px;letter-spacing:.02em;line-height:1.25;padding:5px 10px}
+body.p3tab:not(.athome) .app>aside{display:flex!important;flex-direction:column;gap:8px;position:static!important}
+body.p3tab:not(.athome) .app>aside>.mactbar{padding:8px 10px!important;margin:0!important}
+body.p3tab:not(.athome) .app>aside>.mactbar>h3{display:none!important}
+body.p3tab:not(.athome) .app>aside .mactbar .actions{display:grid!important;grid-template-columns:minmax(0,2.2fr) minmax(0,1.9fr) minmax(0,1.9fr) auto;gap:8px!important;align-items:stretch;padding-right:50px}
+body.p3tab:not(.athome) .app>aside .mactbar .actions>*{margin:0!important}
+body.p3tab.pzon:not(.athome) .app>aside .mactbar .actions{grid-template-columns:minmax(0,1.7fr) minmax(0,1.4fr) auto minmax(0,1.7fr) auto}   /* puzzles : un bouton de plus, toujours sur une ligne */
+body.p3tab:not(.athome) .app>aside .mactbar .actions>#endturn{min-height:46px}
+body.p3tab:not(.athome) #rbvuebtn,body.p3tab:not(.athome) #p3plusb{min-height:44px;margin:0;font-size:13px}
+body:not(.p3tab) #p3plusb{display:none!important}
+body.p3tab.p3plus .app>aside .mactbar .actions>:is(.rfmore,#replayturn,#qgDraw,#qgAband,#qgFull,#aispd){grid-column:1/-1}
+body.p3tab:not(.athome):not(.p3plus) .app>aside .mactbar .actions>:is(.rfmore,#replayturn,#fitmore,#qgDraw,#qgAband,#qgFull,#aispd,.hrow),body.p3tab:not(.athome):not(.p3plus) .app>aside .aispd,body.p3tab:not(.athome):not(.p3plus) .app>aside>.panel:not(.mactbar):not(.combatbox){display:none!important}
+/* combat : une bande basse à la place de la ligne d'actions ; la main reste visible et cliquable pour réagir */
+body.p3tab:not(.athome) .panel.combatbox{position:fixed!important;left:10px;right:10px;bottom:6px;top:auto;z-index:45;margin:0!important;padding:8px 60px 8px 12px!important;box-sizing:border-box;height:88px;overflow:hidden;box-shadow:0 -4px 22px #0009}
+body.p3tab:not(.athome) .panel.combatbox:not([style*="none"]){display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) auto;grid-template-rows:auto minmax(0,1fr);gap:2px 12px;align-items:start}
+body.p3tab:not(.athome) .combatbox>*{margin:0!important}
+body.p3tab:not(.athome) .combatbox>h3{grid-area:1/1;font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.p3tab:not(.athome) .combatbox>p{display:none}
+body.p3tab:not(.athome) .combatbox>p:first-of-type{grid-area:2/1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.3}
+body.p3tab:not(.athome) .combatbox>.rbchain{grid-area:1/2/span 2;max-height:72px;overflow:auto;box-sizing:border-box;padding:4px 8px!important;font-size:12px}
+body.p3tab:not(.athome) .combatbox>:is(#resolve,.btn){grid-area:1/3/span 2;align-self:center;min-height:46px;max-width:190px}
+body.p3tab:not(.athome) .combatbox .hkey,body.p3tab:not(.athome) .combatbox kbd{display:none}
+/* vue classique après la 3D, à ces tailles : les zones gardent une largeur utile */
+body.p3tab:not(.athome) .arow{grid-template-columns:128px minmax(0,2fr) minmax(0,1.5fr) 58px 68px!important;gap:6px!important;margin-top:0!important}body.p3tab:not(.athome) .az.pts{display:none!important}
+body.p3tab:not(.athome) #arena{padding:8px!important;gap:6px!important;display:flex!important;flex-direction:column!important}body.p3tab:not(.athome) #arena>.zone{flex:none}body.p3tab:not(.athome) #arena>#bfs{flex:1 1 0;min-height:0;align-items:stretch!important;align-content:stretch!important;grid-auto-rows:minmax(0,1fr)}body.p3tab:not(.athome) #arena>#bfs>.bf{height:auto!important;max-height:none!important;min-height:0;display:flex!important;flex-direction:column}body.p3tab:not(.athome) #arena>#bfs .lane{flex:1 1 auto!important;min-height:44px}
+body.p3tab:not(.athome):not(.p3on) .app>.board,body.p3tab:not(.athome):not(.p3on) #arena{height:auto!important;min-height:var(--p3h)!important}body.p3tab:not(.athome):not(.p3on) #arena>#bfs{flex:1 0 auto;min-height:250px}body.p3tab:not(.athome):not(.p3on) .arow{zoom:.84}
+/* en ligne */
+body.p3on #netbar{left:var(--p3nx,12px)!important;top:var(--p3ny,80px)!important;bottom:auto!important;max-width:min(46vw,440px);font-size:12px;padding:4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:999px){body.p3on #netbar{max-width:calc(100vw - 32px);font-size:11px}}
 `;document.head.appendChild(st);
 })();

@@ -87,7 +87,7 @@ const I18N_EN={
 "Chacun peut encore jouer des sorts Action/Réaction ou sa carte cachée ici.":"Each player can still play Action/Reaction spells or their Hidden card here.",
 "Si personne ne réagit, la conquête a lieu.":"If no one reacts, the conquest happens.","(les unités étourdies n'infligent aucun dégât)":"(stunned units deal no damage)",
 "⛓ Chaîne":"⛓ Chain","Aucune carte jouée pour l'instant.":"No cards played yet.","À toi : réagis ou passe la main":"Your move: react or pass",
-"À l'adversaire de répondre":"Waiting for the opponent","Le bot réfléchit…":"The bot is thinking…","Toi · résolu":"You · resolved","Adversaire · résolu":"Opponent · resolved",
+"À l'adversaire de répondre":"Waiting for the opponent","Action en cours…":"Resolving…","L'adversaire joue son tour":"Your opponent is playing their turn","Le bot réfléchit…":"The bot is thinking…","Toi · résolu":"You · resolved","Adversaire · résolu":"Opponent · resolved",
 // ---------- Piste des points ----------
 "8ᵉ point : la victoire":"8th point: victory","La course aux 8 points":"The race to 8 points","Conquête":"Conquer","Occupation":"Hold","Effet de carte":"Card effect",
 "Prochain tour":"Next turn","Légende :":"Key:","Prochain tour :":"Next turn:","Aucun point pour l'instant.":"No points yet.","Prévu":"Projected","victoire":"victory",

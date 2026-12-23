@@ -86,7 +86,7 @@ VIEW.layer("newGame",{id:"ai_levels:80",order:30,file:"legacy/ai_levels.js",note
       const O=G.O;let n=0;
       for(let i=O.hand.length-1;i>=0&&n<2;i--){const k=O.hand[i];if(C[k]&&C[k].e>=5&&O.deck.length){O.deck.push(O.hand.splice(i,1)[0]);O.hand.push(O.deck.shift());n++;}}
     }
-    if(G&&!(typeof SANDBOX!=="undefined"&&(SANDBOX.on||(SANDBOX.armed&&Date.now()<SANDBOX.armedUntil)))) log(`Niveau du bot : ${AI_LEVELS[AI_LEVEL].name}.`,"S");
+    if(G&&!NET.on&&!(typeof SANDBOX!=="undefined"&&(SANDBOX.on||(SANDBOX.armed&&Date.now()<SANDBOX.armedUntil)))) log(`Niveau du bot : ${AI_LEVELS[AI_LEVEL].name}.`,"S");
   }catch(e){}
   return r;
 });

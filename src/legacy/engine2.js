@@ -1035,7 +1035,7 @@ function legendCard(s){
   const st=D.legend&&D.legend!=="rengar"?`<div class="st" style="color:${S.legendReady?"var(--good)":"var(--muted)"}">${S.legendReady?"Prête":"Épuisée ce tour"}</div>`:"";
   return `<div class="lcard ${D.legend?"":"noleg "}${s==="O"?"op":""} ${S.legendReady||!D.legend?"":"used"}"><b>${D.legendName}</b>${D.legendText}${st}${azirBtn}</div>`;
 }
-APP_RUNTIME.ui.status=window.RiftboundStatusRenderer.create({getElement:$,decks:DECKS,cardName:nm});
+APP_RUNTIME.ui.status=window.RiftboundStatusRenderer.create({getElement:$,decks:DECKS,cardName:nm,online:()=>typeof NET!=="undefined"&&!!NET.on});
 APP_RUNTIME.ui.battlefields=window.RiftboundBattlefieldRenderer.create({getElement:$,unitHTML:(...args)=>unitHTML(...args),cardName:nm,canFlip:(...args)=>canFlip(...args),might:(...args)=>might(...args),isAttacking:(...args)=>isAttacking(...args),hasGank:(...args)=>hasGank(...args),locate:id=>locate(id)});
 APP_RUNTIME.ui.playerZones=window.RiftboundPlayerZoneRenderer.create({getElement:$,decks:DECKS,cards:C,legendCard:s=>legendCard(s),cardHTML:(...args)=>cardHTML(...args),playOptions:(...args)=>playOptionsP(...args),cardName:nm});
 APP_RUNTIME.ui.resources=window.RiftboundResourceRenderer.create({getElement:$,domains:DOMS,domainLabels:DOMLABEL,domainColors:DOMCOLOR,decks:DECKS,cards:C,cardName:nm,mainAllowed:(...args)=>mainOK(...args),unitsOf:(...args)=>unitsOf(...args)});

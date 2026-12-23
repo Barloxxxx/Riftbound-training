@@ -36,7 +36,7 @@ test("un effet sur le plateau suit le défilement de la page", async () => {
     const bfs=document.getElementById("bfs");const b0=bfs.getBoundingClientRect().top;
     rbFx.glow({x:200,y:300},"#ff0000",60,3000);await new Promise(r=>setTimeout(r,50));
     const el=document.querySelector(".rbc-pl i:last-child");
-    document.scrollingElement.scrollTop+=200;await new Promise(r=>setTimeout(r,120));
+    document.scrollingElement.scrollTop+=200;for(let i=0;i<40&&!el.style.translate;i++)await new Promise(r=>setTimeout(r,50));
     const moved=bfs.getBoundingClientRect().top-b0;const tr=el.style.translate;
     document.scrollingElement.scrollTop=0;pad.remove();window.RB_NOFIT=false;render();return {moved,tr};})()`);
   assert.ok(r.moved < 0, "la page a bien défilé : " + r.moved);

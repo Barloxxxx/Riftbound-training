@@ -5,7 +5,7 @@
 (function(){
 const q=(s,r=document)=>r.querySelector(s);
 const mk=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;};
-const wide=()=>(matchMedia("(min-width: 1000px)").matches||matchMedia("(max-width: 760px)").matches);
+const wide=()=>(matchMedia("(min-width: 1000px)").matches||matchMedia("(max-width: 760px)").matches||!!(window.rbVue&&rbVue.moyen())); // rbVue.moyen : vue 3D choisie sur un écran moyen (plateau-relief.js)
 let built=false;
 function cell(cls,label,nodes){const c=mk("div","az "+cls);c.appendChild(mk("span","azl",label));const b=mk("div","azb");nodes.filter(Boolean).forEach(n=>b.appendChild(n));c.appendChild(b);return c;}
 function build(){

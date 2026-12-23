@@ -1,5 +1,6 @@
 // Vue « En relief » (plateau-relief.js) : réglage dans Options, modes où elle ne s'applique pas,
-// et surtout aucun chevauchement, plateau presque vide ou rempli au maximum, ordinateur et téléphone.
+// bouton pour changer de vue en partie, tablettes, puzzles, partie en ligne à deux,
+// et surtout aucun chevauchement, plateau presque vide ou rempli au maximum, ordinateur, tablette et téléphone.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { openGame } from "./lib/harness.mjs";
@@ -40,7 +41,7 @@ const ecran = async (w, h, mobile, vue = "relief") => {
       document.querySelectorAll(".p3-mo>*").forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.bottom-R.top>haut+1)D.push("main adverse sur la table");});
       return D;};return 1})()`);
 };
-const TAILLES = [[1440, 900], [1280, 720], [1366, 650], [390, 844, true], [360, 640, true]];
+const TAILLES = [[1440, 900], [1280, 720], [1366, 650], [900, 700], [768, 1024], [390, 844, true], [360, 640, true]];
 const vue = () => page.eval(`({relief:document.body.classList.contains("p3on"),arene:getComputedStyle(document.getElementById("arena")).visibility})`);
 before(async () => { game = await openGame(); page = game.page; url = await page.eval("location.href"); });
 after(async () => { await game?.close(); });
@@ -89,13 +90,60 @@ test("les clics arrivent au jeu : sélectionner une unité puis l'envoyer sur un
   assert.deepEqual(r, { sel: true, la: true });
 });
 
-test("leçon, puzzle, bac à sable et partie en ligne : vue classique, puis retour au relief", async () => {
-  await ecran(1440, 900);
-  for (const [nom, js] of [["leçon", "startLesson(0)"], ["puzzle", "startPuzzle(3)"], ["bac à sable", `rbLabo.experience("combat")`], ["en ligne", "partie();NET.on=true;render()"]]) {
-    await page.eval(`(()=>{window.confirm=()=>true;${js};return 1})()`); await pause(500);
-    const v = await vue(), c = await page.eval(`!!document.getElementById("tgtbar").closest("#p3")`); await page.eval("NET.on=false");
-    assert.deepEqual([v.relief, v.arene, c], [false, "visible", false], nom);
-    await ecran(1440, 900); await page.eval("partie()"); await pause(300); assert.equal((await vue()).relief, true, "retour après " + nom);
+test("leçon, bac à sable et partie guidée : vue classique, puis retour au relief", async () => {
+  for (const [w, h] of [[1440, 900], [768, 1024]]) {
+    await ecran(w, h); await page.eval("partie()"); await pause(300);
+    for (const [nom, js] of [["leçon", "startLesson(0)"], ["bac à sable", `rbLabo.experience("combat")`], ["partie guidée", `newGame("train","train");G.guide=1;closeModal();render()`]]) {
+      await page.eval(`(()=>{window.confirm=()=>true;${js};return 1})()`); await pause(500);
+      const v = await vue(), c = await page.eval(`!!document.getElementById("tgtbar").closest("#p3")`), b = await page.eval(`document.getElementById("rbvuebtn").hidden`);
+      assert.deepEqual([v.relief, v.arene, c, b], [false, "visible", false, true], `${w} ${nom}`);
+      await ecran(w, h); await page.eval("partie()"); await pause(300); assert.equal((await vue()).relief, true, "retour après " + nom);
+    }
+  }
+});
+
+test("puzzles : les douze en relief, sans défaut et sans défiler", async () => {
+  for (const [w, h, m] of TAILLES) {
+    await ecran(w, h, m); await page.eval(`hideHome();setAnim("off")`);
+    const r = await page.eval(`(async()=>{const R=[];for(let i=0;i<PUZZLES.length;i++){startPuzzle(i);closeModal();await new Promise(r=>setTimeout(r,160));const d=defauts();if(!rbRelief.actif())d.push("vue classique");if(document.scrollingElement.scrollHeight>innerHeight+1&&!(innerWidth>999&&innerHeight<700))d.push("défile");if(d.length)R.push(i+1+" : "+d.slice(0,3).join(", "))}return R})()`);
+    assert.deepEqual(r, [], `${w}x${h}`);
+  }
+});
+
+test("la souris sur un champ n'ouvre pas sa carte ; sur la main, si", async () => {
+  await ecran(1440, 900); // le navigateur de test n'a pas de souris déclarée : on répond « oui » à (hover:hover)
+  await page.eval(`(()=>{const m=window.matchMedia.bind(window);window.matchMedia=q=>/hover:\\s*hover/.test(q)?{matches:true,addEventListener(){},addListener(){}}:m(q);partie();return 1})()`); await pause(400);
+  const survol = async q => { const c = await page.eval(`(()=>{const r=document.querySelector(${JSON.stringify(q)}).getBoundingClientRect();return [r.x+r.width/2,r.y+Math.min(r.height/2,30)]})()`);
+    await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 4, y: 4 }); await pause(200);
+    for (const k of [6, 0]) await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: c[0] + k, y: c[1] }); await pause(500);
+    return page.eval(`(()=>{const z=document.getElementById("cardzoom");return !!z&&z.classList.contains("show")})()`); };
+  assert.equal(await survol('#p3 .p3-bf[data-bf="0"]'), false); assert.equal(await survol("#p3 .p3-nom"), false); assert.equal(await survol("#p3 .p3-hc"), true);
+  await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 4, y: 4 });
+});
+
+test("bouton en pleine partie : ordinateur, tablette et menu du téléphone, même pendant un choix de cible", async () => {
+  for (const [w, h, m] of [[1440, 900], [768, 1024], [390, 844, true]]) {
+    await ecran(w, h, m, "classique"); await page.eval("partie()"); await pause(400);
+    const appuie = () => page.eval(m ? `(async()=>{document.getElementById("mmenu").click();await new Promise(r=>setTimeout(r,150));document.getElementById("mmvue").click();return 1})()` : `document.getElementById("rbvuebtn").click()`);
+    assert.equal(await page.eval(`document.body.classList.contains("p3on")`), false); await appuie(); await pause(400);
+    assert.deepEqual([await vue(), await page.eval(`APP_RUNTIME.storage.getItem("rb_vue")`)], [{ relief: true, arene: "hidden" }, "relief"], `${w}`);
+    await page.eval(`(()=>{G.bfs[0].units=[mkUnit("s176","O",true)];G.P.hand=["hextech"];G.P.runes=Array.from({length:6},()=>({dom:"F",ready:true}));render();playCard("P","hextech",{from:"hand",idx:0});return 1})()`);
+    assert.ok(await jusqua(`G.choose&&document.querySelector("#p3 #tgtbar.show")`), `${w} : la consigne est dans la vue 3D`);
+    await appuie(); await pause(300); assert.ok(await page.eval(`!!G.choose&&!!document.querySelector("#arena #tgtbar.show")`), `${w} : la consigne suit en classique`);
+    await appuie(); await pause(300); assert.deepEqual(await page.eval("defauts()"), [], `${w}`);
+    await page.eval(`document.querySelector("#p3 .p3-u.O.tgt").click()`); assert.ok(await jusqua("!G.choose"), `${w} : la cible est choisie en 3D`);
+  }
+});
+
+test("tablette : la partie tient dans l'écran, la main reste visible pendant un combat", async () => {
+  for (const [w, h] of [[768, 1024], [900, 700]]) {
+    await ecran(w, h); await page.eval("partie()"); await pause(400);
+    const tient = () => page.eval(`({s:document.scrollingElement.scrollHeight-innerHeight,x:document.scrollingElement.scrollWidth-innerWidth,fin:document.getElementById("endturn").getBoundingClientRect().bottom<=innerHeight})`);
+    assert.deepEqual(await tient(), { s: 0, x: 0, fin: true }, `${w}`);
+    await page.eval(`(()=>{const u=mkUnit("o232","P",true);G.P.base=[u];G.P.hand=["disc"];G.P.runes=[{dom:"Ca",ready:true},{dom:"Ca",ready:true}];G.bfs[0].units=[mkUnit("s176","O",true)];G.bfs[0].ctrl="O";render();document.querySelector("#p3 .p3-u.P").click();setTimeout(()=>document.querySelector('#p3 .p3-bf[data-bf="0"]').click(),150);return 1})()`);
+    assert.ok(await jusqua(`document.getElementById("resolve")&&document.getElementById("resolve").offsetHeight>0&&!document.getElementById("resolve").disabled`), "combat");
+    const c = await page.eval(`(()=>{const h=document.querySelector(".p3-hc").getBoundingClientRect(),b=document.getElementById("combatbox").getBoundingClientRect(),r=document.getElementById("resolve").getBoundingClientRect();return {vu:b.top-h.top>50,bas:r.bottom<=innerHeight&&r.top>=b.top}})()`);
+    assert.deepEqual(c, { vu: true, bas: true }, `${w}`); assert.deepEqual(await page.eval("defauts()"), []);
   }
 });
 
@@ -113,4 +161,23 @@ test("appuyer plusieurs fois sur « J'ai fini » ne résout le combat qu'une foi
     for(let i=0;i<80&&G.combat;i++)await new Promise(r=>setTimeout(r,100));await new Promise(r=>setTimeout(r,1500));
     return {fini:!G.combat,points:G.P.score-s,lignes:G.log.filter(x=>/attaques .*Might contre/.test(JSON.stringify(x))).length}})()`);
   assert.deepEqual(r, { fini: true, points: 1, lignes: 1 });
+});
+
+test("en ligne : hôte et invité en relief, repères stables, aucune carte cachée révélée", async () => {
+  await ecran(1440, 900); const u = url.split("?")[0], ev = js => page.eval(js, { timeout: 40000 });
+  await ev(`(()=>{document.open();document.write('<!doctype html><body style="margin:0"><iframe id="h" src="${u}?mock=host" style="width:1200px;height:850px;border:0"></iframe><iframe id="g" src="${u}?mock=guest" style="width:390px;height:844px;border:0"></iframe></body>');document.close();
+    window.addEventListener("message",e=>{const d=e.data;if(!d||!d.mock||d.to)return;const to=d.from==="host"?"guest":"host";document.getElementById(to==="host"?"h":"g").contentWindow.postMessage({mock:1,to,t:d.t},"*");});return 1})()`); await pause(3500);
+  await ev(`(()=>{window.H=document.getElementById("h").contentWindow;window.I=document.getElementById("g").contentWindow;window.ERR=[];for(const w of [H,I]){w.addEventListener("error",e=>ERR.push(e.message));w.localStorage.setItem("rb_toss","0");try{w.closeModal()}catch(e){}w.eval('setAnim("off")')}H.createGame("m_vi");setTimeout(()=>I.joinGame("mock1","m_viktor"),300);return 1})()`);
+  for (let i = 0; i < 60; i++) { await pause(300); if (await ev(`(()=>{for(const w of [H,I]){const b=[...w.document.querySelectorAll("button")].find(b=>b.offsetParent&&!b.disabled&&/^(Je commence|Continuer|Garder)/i.test(b.textContent.trim()));if(b)b.click()}return H.eval("G&&G.phase")==="action"&&![H,I].some(w=>w.document.getElementById("modal").classList.contains("show"))})()`)) break; }
+  await ev(`H.eval('G.bfs[0].units=[mkUnit("s113","P",true)];G.bfs[0].ctrl="P";G.bfs[1].units=[mkUnit("s176","O",true)];G.bfs[1].ctrl="O";G.bfs[0].hidden={k:"disc",owner:"P",turn:0};G.bfs[1].hidden={k:"hextech",owner:"O",turn:0};G.O.runes=Array.from({length:5},()=>({dom:"M",ready:true}));render();syncNow()')`); await pause(1000);
+  const r = await ev(`(()=>{const n=(w,k)=>{const i=w.eval('cardImg("'+k+'")').split("/").pop();return w.document.getElementById("p3").innerHTML.split(i).length>1};return {vues:[H,I].map(w=>w.rbRelief.actif()),hote:[n(H,"disc"),n(H,"hextech")],invite:[n(I,"disc"),n(I,"hextech")],unites:[H,I].map(w=>w.document.querySelectorAll("#p3 .p3-u").length)}})()`);
+  assert.deepEqual(r, { vues: [true, true], hote: [true, false], invite: [false, true], unites: [2, 2] });
+  const st = await ev(`(async()=>{const e=[...I.document.querySelectorAll("#p3 .p3-o")];for(let i=0;i<3;i++){H.eval("syncNow()");await new Promise(r=>setTimeout(r,250))}return [e.length>7,e.every(x=>x.isConnected)]})()`);
+  assert.deepEqual(st, [true, true], "l'invité ne redessine pas tout à chaque synchronisation");
+  // en ligne, aucun texte ne parle du bot
+  const mots = await ev(`(async()=>{const R=[];for(const s of ["P","O"]){H.eval('G.active="'+s+'";render();syncNow()');await new Promise(r=>setTimeout(r,400));R.push([H,I].map(w=>w.document.getElementById("phasebar").textContent))}H.eval('G.active="P";render();syncNow()');await new Promise(r=>setTimeout(r,300));return {bot:R.flat().filter(t=>/bot/i.test(t)),adv:[R[1][0],R[0][1]],journal:H.eval('G.log.some(l=>/Niveau du bot/.test(JSON.stringify(l)))')}})()`);
+  assert.deepEqual(mots, { bot: [], adv: ["L'adversaire joue son tour", "L'adversaire joue son tour"], journal: false });
+  // le bandeau « Partie en ligne » ne couvre ni la table ni la main
+  const nb = await ev(`[H,I].map(w=>{const b=w.document.getElementById("netbar").getBoundingClientRect(),t=[...w.document.querySelectorAll("#p3 .p3-o,.p3-hc")].map(e=>(e.querySelector(".p3-i")||e).getBoundingClientRect());return t.some(r=>r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top)})`);
+  assert.deepEqual(nb, [false, false]); assert.deepEqual(await ev("ERR"), []);
 });
